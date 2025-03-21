@@ -1,0 +1,100 @@
+@startuml
+
+allowmixing
+
+
+
+package domain{
+    class User{
+        -email
+        -password
+        -isEnabled
+        -name
+        -phone
+        -roles
+
+        +updateUser()
+        +enable()
+        +disable()
+    }
+
+    class UserFactory{
+          -email
+          -password
+          -name
+          -phone
+          -roles
+
+          +validateRoles()
+          +validateEmail()
+          +validatePassword()
+          +validateName()
+          +validatePhone()
+          +createUser()
+          +updateUser()
+    }
+
+    enum Role{
+        ADMIN
+        USER
+        MANAGER
+        GUEST
+
+        +hasRole()
+    }
+
+
+}
+
+package persistence{
+    class userRepository{
+        +storeUser()
+        +getUser()
+    }
+
+    interface entityRepository{
+        +save()
+        +get()
+    }
+}
+
+package presentation{
+    class registerUI{
+        -email
+        -password
+        -name
+        -phone
+        -roles
+
+        +onRegister()
+    }
+
+    class loginUI{
+        -email
+        -password
+
+        +onLogin()
+    }
+}
+
+package application{
+    class UserController{
+        +createUser()
+        +enableUser()
+        +disableUser()
+        +login()
+    }
+}
+
+User -> Role
+UserFactory -> User
+UserController -> UserFactory
+UserController -> User
+loginUI -> UserController
+registerUI -> UserController
+
+UserController -> userRepository
+
+
+
+@enduml

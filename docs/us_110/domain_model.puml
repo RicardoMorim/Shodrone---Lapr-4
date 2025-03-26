@@ -2,8 +2,6 @@
 
 allowmixing
 
-
-
 package domain{
     class User{
         -email
@@ -46,15 +44,15 @@ package domain{
 
 }
 
+
 package persistence{
     class userRepository{
         +storeUser()
         +getUser()
     }
 
-    interface entityRepository{
-        +save()
-        +get()
+    interface RepositoryFactory{
+        +userRepository()
     }
 }
 
@@ -94,7 +92,9 @@ loginUI -> UserController
 registerUI -> UserController
 
 UserController -> userRepository
+UserController -> RepositoryFactory
 
+RepositoryFactory -> userRepository
 
 
 @enduml

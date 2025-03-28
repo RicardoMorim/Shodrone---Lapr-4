@@ -1,100 +1,39 @@
-@startuml
+@startuml Domain Model Puro
 
-allowmixing
+!pragma layout smetana
+top to bottom direction
+skinparam linetype ortho
 
-package domain{
-    class User{
-        -email
-        -password
-        -isEnabled
-        -name
-        -phone
-        -roles
-
-        +updateUser()
-        +enable()
-        +disable()
-    }
-
-    class UserFactory{
-          -email
-          -password
-          -name
-          -phone
-          -roles
-
-          +validateRoles()
-          +validateEmail()
-          +validatePassword()
-          +validateName()
-          +validatePhone()
-          +createUser()
-          +updateUser()
-    }
-
-    enum Role{
-        ADMIN
-        USER
-        MANAGER
-        GUEST
-
-        +hasRole()
-    }
-
-
+class User <<Entity>> <<AggregateRoot>> {
 }
 
-
-package persistence{
-    class userRepository{
-        +storeUser()
-        +getUser()
-    }
-
-    interface RepositoryFactory{
-        +userRepository()
-    }
+class Email <<ValueObject>> {
 }
 
-package presentation{
-    class registerUI{
-        -email
-        -password
-        -name
-        -phone
-        -roles
-
-        +onRegister()
-    }
-
-    class loginUI{
-        -email
-        -password
-
-        +onLogin()
-    }
+class Password <<ValueObject>> {
 }
 
-package application{
-    class UserController{
-        +createUser()
-        +enableUser()
-        +disableUser()
-        +login()
-    }
+class Name <<ValueObject>> {
 }
 
-User -> Role
-UserFactory -> User
-UserController -> UserFactory
-UserController -> User
-loginUI -> UserController
-registerUI -> UserController
+class Phone <<ValueObject>> {
+}
 
-UserController -> userRepository
-UserController -> RepositoryFactory
+class AccountStatus <<ValueObject>> {
+}
 
-RepositoryFactory -> userRepository
+enum Role <<ValueObject>> {
+  ADMIN
+  USER
+  MANAGER
+  GUEST
+}
 
+User "1" *-down- "1" Email
+User "1" *-down- "1" Password
+User "1" *-down- "1" Name
+User "1" *-down- "1" Phone
+User "1" *-down- "1" AccountStatus
+User "1" *-down- "0..*" Role
 
 @enduml

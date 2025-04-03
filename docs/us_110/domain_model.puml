@@ -49,5 +49,38 @@ package "Library of Figures" <<Rectangle>> #FFFFCC {
     Figure "1" o-- "1..*" FigureElement : "composed of"
 }
 
+' ======= User Management Aggregate =======
+package "User Management" <<Rectangle>> #FFCCCC {
+    class User <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: register, authenticate, updateProfile, assignRole, etc.
+    }
+    class Email <<ValueObject>> { }
+    class Password <<ValueObject>> { }
+    class Name <<ValueObject>> { }
+    class Phone <<ValueObject>> { }
+
+    enum AccountStatus <<ValueObject>> {
+      ENABLED
+      DISABLED
+      LOCKED
+      PENDING_VERIFICATION
+    }
+
+    enum Role <<ValueObject>> {
+      ADMIN
+      CRM_MANAGER
+      CRM_COLLABORATOR
+      SHOW_DESIGNER
+      DRONE_TECHNICIAN
+      CUSTOMER_REPRESENTATIVE
+    }
+
+    User "1" *-- "1" Email
+    User "1" *-- "1" Password
+    User "1" *-- "1" Name
+    User "1" *-- "0..1" Phone
+    User "1" *-- "1" AccountStatus
+    User "1" -- "1.." Role
+}
 
 @enduml

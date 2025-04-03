@@ -1,39 +1,25 @@
-@startuml Domain Model Puro
+@startuml Domain Model - Shodrone Management
 
 !pragma layout smetana
-top to bottom direction
 skinparam linetype ortho
+skinparam nodesep 80
+skinparam ranksep 100
 
-class User <<Entity>> <<AggregateRoot>> {
+
+' ======= Drone Inventory Aggregate =======
+package "Drone Inventory" <<Rectangle>> #CCFFFF {
+    class DroneInventory <<AggregateRoot>> {
+      // Business behaviors: addDrone, removeDrone, listDrones
+    }
+    class Drone <<Entity>> {
+      // Business behaviors: updateStatus, assignToShow, etc.
+    }
+    class DroneModel <<ValueObject>> {
+      // Business rules for drone model specifications and supported features
+    }
+
+    DroneInventory "1" o-- "0..*" Drone
+    Drone "1" *-- "1" DroneModel
 }
-
-class Email <<ValueObject>> {
-}
-
-class Password <<ValueObject>> {
-}
-
-class Name <<ValueObject>> {
-}
-
-class Phone <<ValueObject>> {
-}
-
-class AccountStatus <<ValueObject>> {
-}
-
-enum Role <<ValueObject>> {
-  ADMIN
-  USER
-  MANAGER
-  GUEST
-}
-
-User "1" *-down- "1" Email
-User "1" *-down- "1" Password
-User "1" *-down- "1" Name
-User "1" *-down- "1" Phone
-User "1" *-down- "1" AccountStatus
-User "1" *-down- "0..*" Role
 
 @enduml

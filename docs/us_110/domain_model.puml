@@ -22,4 +22,32 @@ package "Drone Inventory" <<Rectangle>> #CCFFFF {
     Drone "1" *-- "1" DroneModel
 }
 
+' ======= Library of Figures Aggregate =======
+package "Library of Figures" <<Rectangle>> #FFFFCC {
+    class Figure <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: addFigure, updateDSLCode, validateDesign, decommission
+    }
+    class DSLCode <<ValueObject>> { }
+    class DSLVersion <<ValueObject>> { }
+
+    enum FigureType <<ValueObject>> {
+      STATIC
+      DYNAMIC
+    }
+
+    Figure "1" *-- "1" DSLCode
+    Figure "1" *-- "1" DSLVersion
+    Figure "1" *-- "1" FigureType
+
+    ' Figure Composition
+    class FigureElement <<Entity>> {
+      // Business behaviors: assignDroneModel, updateMovementScript, etc.
+    }
+
+    ' Each figure element is implemented using a drone from the inventory
+    Figure "1" o-- "1..*" DroneInventory : "uses"
+    Figure "1" o-- "1..*" FigureElement : "composed of"
+}
+
+
 @enduml

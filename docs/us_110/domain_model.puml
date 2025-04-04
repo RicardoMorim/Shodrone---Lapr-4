@@ -128,4 +128,15 @@ package "Customer Management" <<Rectangle>> #CCFFCC {
     Customer "1" o-- "1..*" ShowRequest : "owns"
 }
 
+' ======= Show Management Aggregate =======
+package "Show Management" <<Rectangle>> #FFCCFF {
+    class Show <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: createShow, addFigure, generateProposal, scheduleShow, simulate
+    }
+
+    Show "1" --> "1" ShowRequest : "originates from"
+    Show "1" o--> "1..*" Figure : "composed of"
+
+}
+
 @enduml

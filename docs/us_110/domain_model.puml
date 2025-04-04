@@ -105,5 +105,27 @@ package "Show Request Management" <<Rectangle>> #CCCCFF {
     ShowRequest "1" o-- "1..*" Figure : "requests"
 }
 
+' ======= Customer Management Aggregate =======
+package "Customer Management" <<Rectangle>> #CCFFCC {
+    class Customer <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: registerCustomer, updateDetails, addRepresentative, changeStatus
+    }
+    class VATNumber <<ValueObject>> { }
+    class Address <<ValueObject>> { }
+
+    enum CustomerStatus <<ValueObject>> {
+      CREATED
+      REGULAR
+      VIP
+      DELETED
+      INFRINGEMENT
+    }
+
+    Customer "1" *-- "1" VATNumber
+    Customer "1" *-- "1" Address
+    Customer "1" *-- "1" CustomerStatus
+    Customer "1" o-- "0..*" User : "representative"
+    Customer "1" o-- "1..*" ShowRequest : "owns"
+}
 
 @enduml

@@ -83,4 +83,27 @@ package "User Management" <<Rectangle>> #FFCCCC {
     User "1" -- "1.." Role
 }
 
+' ======= Show Request Management Aggregate =======
+package "Show Request Management" <<Rectangle>> #CCCCFF {
+    class ShowRequest <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: createRequest, updateRequest, submitForApproval, scheduleShow, cancelRequest
+    }
+
+    enum RequestStatus <<ValueObject>> {
+      PENDING_VALIDATION
+      APPROVED
+      REJECTED
+      CANCELLED
+    }
+
+    class ExclusivityContract <<ValueObject>> {
+      // Defines exclusivity agreement terms
+    }
+
+    ShowRequest "1" *-- "1" RequestStatus
+    ShowRequest "1" *-- "0..1" ExclusivityContract
+    ShowRequest "1" o-- "1..*" Figure : "requests"
+}
+
+
 @enduml

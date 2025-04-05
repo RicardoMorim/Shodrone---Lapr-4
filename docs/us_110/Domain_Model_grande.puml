@@ -122,37 +122,47 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
 ' ======= Show Request Management Aggregate =======
 package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     class ShowRequest <<Entity>> <<Root>> {
-      // Business behaviors: createRequest, updateRequest, submitForApproval, scheduleShow, cancelRequest
+      // Business behaviors: createRequest, updateRequest, submitRequest, cancelRequest
     }
 
     enum RequestStatus <<ValueObject>> {
-      PENDING_VALIDATION
-      APPROVED
-      REJECTED
+      PENDING
+      SUBMITTED
       CANCELLED
     }
-    class ShowLocation <<ValueObject>> {
-      // Represents the location of the show
+
+    class Place <<ValueObject>> {
+      // Local onde o show será realizado
     }
-    class ShowTime <<ValueObject>> {
-      // Represents the scheduled time (date and time) of the show request
+
+    class Time <<ValueObject>> {
+      // Data e hora solicitadas para o show
     }
-    class DroneCount <<ValueObject>> {
-      // Tentative number of drones requested
+
+    class RequestedDroneCount <<ValueObject>> {
+      // Número de drones solicitados pelo cliente
     }
+
     class Duration <<ValueObject>> {
-      // Duration of the show
+      // Duração solicitada para o show
     }
+
     class ShowDescription <<ValueObject>> {
-      // Document or description detailing the sequence of figures
+      // Documento com a sequência de figuras do catálogo
+      // e/ou pedidos de novas figuras
+    }
+
+    class ExclusivityRequirements <<ValueObject>> {
+      // Requisitos de exclusividade solicitados pelo cliente
     }
 
     ShowRequest *-- "1" RequestStatus
-    ShowRequest *-- "1" ShowLocation
-    ShowRequest *-- "1" ShowTime
-    ShowRequest *-- "1" DroneCount
+    ShowRequest *-- "1" Place
+    ShowRequest *-- "1" Time
+    ShowRequest *-- "1" RequestedDroneCount
     ShowRequest *-- "1" Duration
     ShowRequest *-- "1" ShowDescription
+    ShowRequest *-- "0..1" ExclusivityRequirements
 }
 
 ' ======= Show Proposal Management Aggregate =======
@@ -219,7 +229,6 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     Show *-- "1" ShowDescription
     Show *-- "0..1" ExclusivityContract
 
-    ' Relations to originating request and accepted proposal
 
 }
 
@@ -227,7 +236,7 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
 
 ' Relações do agregado Library of Figures
 Figure "0..1" --> "1" Customer : "exclusive for"
-Figure "1" *-- "1...*" Drone : "implements with"
+Figure "1" --> "1...*" Drone : "implements with"
 
 Customer "1" --> "1" ShowRequest : "creates"
 ShowRequest "1" --> "1...*" ShowProposal : "creates"

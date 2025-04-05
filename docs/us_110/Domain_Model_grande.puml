@@ -1,0 +1,241 @@
+@startuml Domain Model - Shodrone Management
+
+
+@startuml Domain Model - Shodrone Management
+
+' Layout principal
+
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+' Melhorias para a legibilidade
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+' Melhorias de espaçamento e layout
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+' Configurações específicas para relações
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+
+' Minimize cruzamentos
+skinparam groupInheritance 2
+
+' ======= Drone Inventory Aggregate =======
+package "Drone Inventory" <<Rectangle>> #CCFFFF {
+
+    class Drone <<AggregateRoot>> {
+      // Business behaviors: updateStatus, assignToShow, etc.
+    }
+    class DroneModel <<ValueObject>> {
+      // Business rules for drone model specifications and supported features
+    }
+    class SerialNumber <<ValueObject>> {
+      // Represents the drone's unique serial number
+    }
+
+    Drone "1" *-- "1" DroneModel
+    Drone "1" *-- "1" SerialNumber
+}
+
+' ======= Library of Figures Aggregate =======
+package "Library of Figures" <<Rectangle>> #FFFFCC {
+    class Figure <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: addFigure, updateDSLCode, validateDesign, decommission
+    }
+    class DSLCode <<ValueObject>> { }
+    class DSLVersion <<ValueObject>> { }
+    enum FigureType <<ValueObject>> {
+      STATIC
+      DYNAMIC
+    }
+    class FigureCode <<ValueObject>> {
+      // Unique identifier for the figure
+    }
+    class FigureDescription <<ValueObject>> {
+      // Detailed description of the figure
+    }
+    class Category <<ValueObject>> {
+      // Classification of the figure
+    }
+    class Keywords <<ValueObject>> {
+      // Keywords associated with the figure
+    }
+
+    Figure "1" *-- "1" DSLCode
+    Figure "1" *-- "1" DSLVersion
+    Figure "1" *-- "1" FigureType
+    Figure "1" *-- "1" FigureCode
+    Figure "1" *-- "1" FigureDescription
+    Figure "1" *-- "1" Category
+    Figure "1" *-- "1" Keywords
+
+    ' Figure Composition
+    class FigureElement <<Entity>> {
+      // Business behaviors: assignDroneModel, updateMovementScript, etc.
+    }
+    Figure "1" o-- "1..*" FigureElement : "composed of"
+}
+
+' ======= Customer Management Aggregate =======
+package "Customer Management" <<Rectangle>> #CCFFCC {
+    class Customer <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: registerCustomer, updateDetails, addRepresentative, changeStatus
+    }
+    class VATNumber <<ValueObject>> { }
+    class Address <<ValueObject>> { }
+    enum CustomerStatus <<ValueObject>> {
+      CREATED
+      REGULAR
+      VIP
+      DELETED
+      INFRINGEMENT
+    }
+
+    class CustomerRepresentative <<Entity>> {
+      // Attributes: RepresentativeEmail, RepresentativeName, Position
+    }
+    class RepresentativeEmail <<ValueObject>> { }
+    class RepresentativeName <<ValueObject>> { }
+    class Position <<ValueObject>> { }
+
+    Customer *-- "1" VATNumber
+    Customer *-- "1" Address
+    Customer *-- "1" CustomerStatus
+    Customer o-- "0..*" CustomerRepresentative : "has representatives"
+
+    CustomerRepresentative *-- "1" RepresentativeEmail
+    CustomerRepresentative *-- "1" RepresentativeName
+    CustomerRepresentative *-- "1" Position
+}
+
+' ======= Show Request Management Aggregate =======
+package "Show Request Management" <<Rectangle>> #CCCCFF {
+    class ShowRequest <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: createRequest, updateRequest, submitForApproval, scheduleShow, cancelRequest
+    }
+
+    enum RequestStatus <<ValueObject>> {
+      PENDING_VALIDATION
+      APPROVED
+      REJECTED
+      CANCELLED
+    }
+    class ShowLocation <<ValueObject>> {
+      // Represents the location of the show
+    }
+    class ShowTime <<ValueObject>> {
+      // Represents the scheduled time (date and time) of the show request
+    }
+    class DroneCount <<ValueObject>> {
+      // Tentative number of drones requested
+    }
+    class Duration <<ValueObject>> {
+      // Duration of the show
+    }
+    class ShowDescription <<ValueObject>> {
+      // Document or description detailing the sequence of figures
+    }
+
+    ShowRequest *-- "1" RequestStatus
+    ShowRequest *-- "1" ShowLocation
+    ShowRequest *-- "1" ShowTime
+    ShowRequest *-- "1" DroneCount
+    ShowRequest *-- "1" Duration
+    ShowRequest *-- "1" ShowDescription
+}
+
+' ======= Show Proposal Management Aggregate =======
+package "Show Proposal Management" <<Rectangle>> #FFCCCC {
+    class ShowProposal <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: createProposal, updateProposal, cancelProposal, acceptProposal, rejectProposal
+    }
+    enum ProposalStatus <<ValueObject>> {
+      DRAFT
+      SENT
+      ACCEPTED
+      REJECTED
+    }
+    class ShowTime <<ValueObject>> {
+      // Represents the proposed date and time of the show
+    }
+    class DroneCount <<ValueObject>> {
+      // Number of drones proposed for the show
+    }
+    class Duration <<ValueObject>> {
+      // Proposed duration of the show
+    }
+    class ShowDescription <<ValueObject>> {
+      // Description of the show proposal
+    }
+    class ExclusivityContract <<ValueObject>> {
+      // Defines exclusivity agreement terms for the proposal
+    }
+
+    ShowProposal *-- "1" ProposalStatus
+    ShowProposal *-- "1" ShowTime
+    ShowProposal *-- "1" DroneCount
+    ShowProposal *-- "1" Duration
+    ShowProposal *-- "1" ShowDescription
+    ShowProposal *-- "0..1" ExclusivityContract
+
+
+}
+
+' ======= Show Management Aggregate =======
+package "Show Management" <<Rectangle>> #FFCCFF {
+    class Show <<Entity>> <<AggregateRoot>> {
+      // Business behaviors: createShow, addFigure, scheduleShow, simulate
+    }
+    class ShowTime <<ValueObject>> {
+      // Represents the scheduled date and time of the show
+    }
+    class DroneCount <<ValueObject>> {
+      // Number of drones for the show
+    }
+    class Duration <<ValueObject>> {
+      // Duration of the show
+    }
+    class ShowDescription <<ValueObject>> {
+      // Detailed description of the show sequence
+    }
+    class ExclusivityContract <<ValueObject>> {
+      // Defines exclusivity agreement terms for the show
+    }
+
+    Show *-- "1" ShowTime
+    Show *-- "1" DroneCount
+    Show *-- "1" Duration
+    Show *-- "1" ShowDescription
+    Show *-- "0..1" ExclusivityContract
+
+    ' Relations to originating request and accepted proposal
+
+}
+
+' ====== RELACIONAMENTOS ENTRE AGREGADOS (externos) ======
+
+' Relações do agregado Library of Figures
+Figure "0..1" --> "1" Customer : "exclusive for"
+Figure "1" *-- "1...*" Drone : "implements with"
+
+Customer "1" --> "1" ShowRequest : "creates"
+ShowRequest "1" --> "1...*" ShowProposal : "Creates"
+ShowProposal "1" --> "1" Show : "creates"
+
+Show "1" --> "1...*" Figure: "uses"
+
+@enduml

@@ -32,9 +32,9 @@ skinparam svgLinkTarget _top
 skinparam groupInheritance 2
 
 ' ======= Drone Inventory Aggregate =======
-package "Drone Inventory" <<Rectangle>> #CCFFFF {
+package "Drone Inventory Aggregate" <<Rectangle>> #CCFFFF {
 
-    class Drone <<AggregateRoot>> {
+    class Drone <<Root>> {
       // Business behaviors: updateStatus, assignToShow, etc.
     }
     class DroneModel <<ValueObject>> {
@@ -49,8 +49,8 @@ package "Drone Inventory" <<Rectangle>> #CCFFFF {
 }
 
 ' ======= Library of Figures Aggregate =======
-package "Library of Figures" <<Rectangle>> #FFFFCC {
-    class Figure <<Entity>> <<AggregateRoot>> {
+package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
+    class Figure <<Entity>> <<Root>> {
       // Business behaviors: addFigure, updateDSLCode, validateDesign, decommission
     }
     class DSLCode <<ValueObject>> { }
@@ -88,8 +88,8 @@ package "Library of Figures" <<Rectangle>> #FFFFCC {
 }
 
 ' ======= Customer Management Aggregate =======
-package "Customer Management" <<Rectangle>> #CCFFCC {
-    class Customer <<Entity>> <<AggregateRoot>> {
+package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
+    class Customer <<Entity>> <<Root>> {
       // Business behaviors: registerCustomer, updateDetails, addRepresentative, changeStatus
     }
     class VATNumber <<ValueObject>> { }
@@ -120,8 +120,8 @@ package "Customer Management" <<Rectangle>> #CCFFCC {
 }
 
 ' ======= Show Request Management Aggregate =======
-package "Show Request Management" <<Rectangle>> #CCCCFF {
-    class ShowRequest <<Entity>> <<AggregateRoot>> {
+package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
+    class ShowRequest <<Entity>> <<Root>> {
       // Business behaviors: createRequest, updateRequest, submitForApproval, scheduleShow, cancelRequest
     }
 
@@ -156,8 +156,8 @@ package "Show Request Management" <<Rectangle>> #CCCCFF {
 }
 
 ' ======= Show Proposal Management Aggregate =======
-package "Show Proposal Management" <<Rectangle>> #FFCCCC {
-    class ShowProposal <<Entity>> <<AggregateRoot>> {
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
+    class ShowProposal <<Entity>> <<Root>> {
       // Business behaviors: createProposal, updateProposal, cancelProposal, acceptProposal, rejectProposal
     }
     enum ProposalStatus <<ValueObject>> {
@@ -193,8 +193,8 @@ package "Show Proposal Management" <<Rectangle>> #FFCCCC {
 }
 
 ' ======= Show Management Aggregate =======
-package "Show Management" <<Rectangle>> #FFCCFF {
-    class Show <<Entity>> <<AggregateRoot>> {
+package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
+    class Show <<Entity>> <<Root>> {
       // Business behaviors: createShow, addFigure, scheduleShow, simulate
     }
     class ShowTime <<ValueObject>> {
@@ -230,7 +230,7 @@ Figure "0..1" --> "1" Customer : "exclusive for"
 Figure "1" *-- "1...*" Drone : "implements with"
 
 Customer "1" --> "1" ShowRequest : "creates"
-ShowRequest "1" --> "1...*" ShowProposal : "Creates"
+ShowRequest "1" --> "1...*" ShowProposal : "creates"
 ShowProposal "1" --> "1" Show : "creates"
 
 Show "1" --> "1...*" Figure: "uses"

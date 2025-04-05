@@ -1,8 +1,5 @@
 @startuml Domain Model - Shodrone Management
 
-
-@startuml Domain Model - Shodrone Management
-
 ' Layout principal
 
 skinparam dpi 300

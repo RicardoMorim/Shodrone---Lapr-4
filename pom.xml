@@ -8,8 +8,8 @@
     <artifactId>shodrone</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <module>shodrone.app1</module>
-        <module>shodrone.app2</module>
+        <module>backoffice</module>
+        <module>show_simulator</module>
         <module>shodrone.util.ci</module>
     </modules>
     <version>0.1.0</version>

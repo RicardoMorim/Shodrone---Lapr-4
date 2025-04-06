@@ -34,7 +34,7 @@ skinparam groupInheritance 2
 ' ======= Drone Inventory Aggregate =======
 package "Drone Inventory Aggregate" <<Rectangle>> #CCFFFF {
 
-    class Drone <<Root>> {
+    class Drone <<Entity>> <<Root>> {
     }
     class DroneModel <<ValueObject>> {
     }
@@ -214,8 +214,8 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
 Figure "0..1" --> "1" Customer : "exclusive for"
 Figure "1" --> "1...*" Drone : "implements with"
 
-Customer "1" --> "1...*" ShowRequest : "creates"
-ShowRequest "1" --> "1...*" ShowProposal : "creates"
+Customer "1" --> "0...*" ShowRequest : "creates"
+ShowRequest "1" --> "0...*" ShowProposal : "creates"
 ShowProposal "1" --> "1" Show : "creates"
 
 Show "1" --> "1...*" Figure: "uses"

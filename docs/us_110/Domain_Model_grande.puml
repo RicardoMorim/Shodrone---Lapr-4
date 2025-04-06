@@ -35,13 +35,10 @@ skinparam groupInheritance 2
 package "Drone Inventory Aggregate" <<Rectangle>> #CCFFFF {
 
     class Drone <<Root>> {
-      // Business behaviors: updateStatus, assignToShow, etc.
     }
     class DroneModel <<ValueObject>> {
-      // Business rules for drone model specifications and supported features
     }
     class SerialNumber <<ValueObject>> {
-      // Represents the drone's unique serial number
     }
 
     Drone "1" *-- "1" DroneModel
@@ -51,25 +48,22 @@ package "Drone Inventory Aggregate" <<Rectangle>> #CCFFFF {
 ' ======= Library of Figures Aggregate =======
 package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     class Figure <<Entity>> <<Root>> {
-      // Business behaviors: addFigure, updateDSLCode, validateDesign, decommission
     }
     class DSLCode <<ValueObject>> { }
+
     class DSLVersion <<ValueObject>> { }
+
     enum FigureType <<ValueObject>> {
       STATIC
       DYNAMIC
     }
     class FigureCode <<ValueObject>> {
-      // Unique identifier for the figure
     }
     class FigureDescription <<ValueObject>> {
-      // Detailed description of the figure
     }
     class Category <<ValueObject>> {
-      // Classification of the figure
     }
     class Keywords <<ValueObject>> {
-      // Keywords associated with the figure
     }
 
     Figure "1" *-- "1" DSLCode
@@ -82,7 +76,6 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
 
     ' Figure Composition
     class FigureElement <<Entity>> {
-      // Business behaviors: assignDroneModel, updateMovementScript, etc.
     }
     Figure "1" o-- "1..*" FigureElement : "composed of"
 }
@@ -90,10 +83,11 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
 ' ======= Customer Management Aggregate =======
 package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     class Customer <<Entity>> <<Root>> {
-      // Business behaviors: registerCustomer, updateDetails, addRepresentative, changeStatus
     }
     class VATNumber <<ValueObject>> { }
+
     class Address <<ValueObject>> { }
+
     enum CustomerStatus <<ValueObject>> {
       CREATED
       REGULAR
@@ -103,8 +97,9 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     }
 
     class CustomerRepresentative <<Entity>> {
-      // Attributes: RepresentativeEmail, RepresentativeName, Position
     }
+
+
     class RepresentativeEmail <<ValueObject>> { }
     class RepresentativeName <<ValueObject>> { }
     class Position <<ValueObject>> { }
@@ -122,7 +117,6 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
 ' ======= Show Request Management Aggregate =======
 package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     class ShowRequest <<Entity>> <<Root>> {
-      // Business behaviors: createRequest, updateRequest, submitRequest, cancelRequest
     }
 
     enum RequestStatus <<ValueObject>> {
@@ -132,28 +126,22 @@ package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     }
 
     class Place <<ValueObject>> {
-      // Local onde o show será realizado
     }
 
     class Time <<ValueObject>> {
-      // Data e hora solicitadas para o show
     }
 
     class RequestedDroneCount <<ValueObject>> {
-      // Número de drones solicitados pelo cliente
     }
 
     class Duration <<ValueObject>> {
-      // Duração solicitada para o show
     }
 
     class ShowDescription <<ValueObject>> {
-      // Documento com a sequência de figuras do catálogo
-      // e/ou pedidos de novas figuras
+
     }
 
     class ExclusivityRequirements <<ValueObject>> {
-      // Requisitos de exclusividade solicitados pelo cliente
     }
 
     ShowRequest *-- "1" RequestStatus
@@ -168,7 +156,6 @@ package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
 ' ======= Show Proposal Management Aggregate =======
 package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     class ShowProposal <<Entity>> <<Root>> {
-      // Business behaviors: createProposal, updateProposal, cancelProposal, acceptProposal, rejectProposal
     }
     enum ProposalStatus <<ValueObject>> {
       DRAFT
@@ -177,19 +164,14 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
       REJECTED
     }
     class ShowTime <<ValueObject>> {
-      // Represents the proposed date and time of the show
     }
     class DroneCount <<ValueObject>> {
-      // Number of drones proposed for the show
     }
     class Duration <<ValueObject>> {
-      // Proposed duration of the show
     }
     class ShowDescription <<ValueObject>> {
-      // Description of the show proposal
     }
     class ExclusivityContract <<ValueObject>> {
-      // Defines exclusivity agreement terms for the proposal
     }
 
     ShowProposal *-- "1" ProposalStatus
@@ -205,22 +187,16 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
 ' ======= Show Management Aggregate =======
 package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     class Show <<Entity>> <<Root>> {
-      // Business behaviors: createShow, addFigure, scheduleShow, simulate
     }
     class ShowTime <<ValueObject>> {
-      // Represents the scheduled date and time of the show
     }
     class DroneCount <<ValueObject>> {
-      // Number of drones for the show
     }
     class Duration <<ValueObject>> {
-      // Duration of the show
     }
     class ShowDescription <<ValueObject>> {
-      // Detailed description of the show sequence
     }
     class ExclusivityContract <<ValueObject>> {
-      // Defines exclusivity agreement terms for the show
     }
 
     Show *-- "1" ShowTime

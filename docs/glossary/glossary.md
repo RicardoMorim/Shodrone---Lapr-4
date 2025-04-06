@@ -45,6 +45,7 @@
 | *Show*                               | Sequential composition of figures with associated scheduling and proposal details.                                                                |
 | *Show Creation and Management*       | An entity representing a show, defined as a sequential composition of figures with associated scheduling and proposal details.                    |
 | *Show Description*                   | A value object containing a description of the show or proposal sequence, including catalogued figures and/or custom requests.                    |
+| *Show Location*                      | Defines where the drone show happens, including address, coordinates, and airspace details.                                                       |
 | *Show Proposal*                      | A root entity representing a formal offer to perform a show, including time, number of drones, and exclusivity terms.                             |
 | *Show Proposal Document*             | A value object encapsulating the details of a proposed show, including formatted content and a video preview link.                                |
 | *Show Proposal Management*           | The business logic and processes involved in creating, updating, and managing show proposals.                                                     |

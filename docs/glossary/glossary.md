@@ -34,6 +34,7 @@
 | *Figure Type*                        | A value object categorizing a figure as either STATIC or DYNAMIC.                                                                                 |
 | *Inter-Aggregate Relationships*      | The defined associations between aggregates (e.g., shows, customers, figures, and drone inventory) that facilitate integrated business processes. |
 | *Keywords*                           | A value object representing a list of keywords associated with a figure for search and classification purposes.                                   |
+| *Library of Figures*                 | A catalogue of figures available for use in the drone shows.                                                                                      |
 | *Place*                              | A value object representing the location where a show will take place.                                                                            |
 | *Position*                           | A value object indicating the professional position of a customer representative.                                                                 |
 | *Proposal Status*                    | A value object describing the state of a show proposal (e.g., Draft, Sent, Accepted, Rejected).                                                   |

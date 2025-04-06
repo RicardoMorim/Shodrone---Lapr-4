@@ -1,4 +1,22 @@
 @echo off
-echo Starting shodrone.app1...
-start java -jar shrodoneapp1\target\shrodoneapp1-0.1.0.jar
+echo Starting backoffice...
+
+REM Get the directory where the script is located
+SET SCRIPT_DIR=%~dp0
+SET DEPLOY_DIR=%SCRIPT_DIR%deploy\backoffice
+
+SET JAR_FILE=
+FOR %%F IN ("%DEPLOY_DIR%\*.jar") DO (
+  SET JAR_FILE=%%F
+  GOTO :found
+)
+
+:found
+IF "%JAR_FILE%"=="" (
+  echo Error: No JAR file found in %DEPLOY_DIR%
+  exit /b 1
+)
+
+echo Using JAR file: %JAR_FILE%
+start java -jar "%JAR_FILE%"
 

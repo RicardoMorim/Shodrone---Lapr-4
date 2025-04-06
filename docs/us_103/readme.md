@@ -31,7 +31,7 @@ N/A
 
 ## 6. Integration/Demonstration
 
-N/A
+![Estrutura do programa Backoffice](./backoffice_program_format.jpeg)
 
 ## 7. Observations
 

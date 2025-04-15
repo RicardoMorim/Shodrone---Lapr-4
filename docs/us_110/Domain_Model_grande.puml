@@ -41,8 +41,8 @@ package "Drone Inventory Aggregate" <<Rectangle>> #CCFFFF {
     class SerialNumber <<ValueObject>> {
     }
 
-    Drone "1" *-- "1" DroneModel
-    Drone "1" *-- "1" SerialNumber
+    Drone "1" --> "1" DroneModel
+    Drone "1" --> "1" SerialNumber
 }
 
 ' ======= Library of Figures Aggregate =======
@@ -66,18 +66,18 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     class Keywords <<ValueObject>> {
     }
 
-    Figure "1" *-- "1" DSLCode
-    Figure "1" *-- "1" DSLVersion
-    Figure "1" *-- "1" FigureType
-    Figure "1" *-- "1" FigureCode
-    Figure "1" *-- "1" FigureDescription
-    Figure "1" *-- "1" Category
-    Figure "1" *-- "1" Keywords
+    Figure "1" --> "1" DSLCode
+    Figure "1" --> "1" DSLVersion
+    Figure "1" --> "1" FigureType
+    Figure "1" --> "1" FigureCode
+    Figure "1" --> "1" FigureDescription
+    Figure "1" --> "1" Category
+    Figure "1" --> "1" Keywords
 
     ' Figure Composition
     class FigureElement <<Entity>> {
     }
-    Figure "1" o-- "1..*" FigureElement : "composed of"
+    Figure "1" --> "1..*" FigureElement : "composed of"
 }
 
 ' ======= Customer Management Aggregate =======
@@ -104,14 +104,14 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     class RepresentativeName <<ValueObject>> { }
     class Position <<ValueObject>> { }
 
-    Customer *-- "1" VATNumber
-    Customer *-- "1" Address
-    Customer *-- "1" CustomerStatus
-    Customer o-- "0..*" CustomerRepresentative : "has representatives"
+    Customer --> "1" VATNumber
+    Customer --> "1" Address
+    Customer --> "1" CustomerStatus
+    Customer --> "0..*" CustomerRepresentative : "has representatives"
 
-    CustomerRepresentative *-- "1" RepresentativeEmail
-    CustomerRepresentative *-- "1" RepresentativeName
-    CustomerRepresentative *-- "1" Position
+    CustomerRepresentative --> "1" RepresentativeEmail
+    CustomerRepresentative --> "1" RepresentativeName
+    CustomerRepresentative --> "1" Position
 }
 
 ' ======= Show Request Management Aggregate =======
@@ -144,13 +144,13 @@ package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     class ExclusivityRequirements <<ValueObject>> {
     }
 
-    ShowRequest *-- "1" RequestStatus
-    ShowRequest *-- "1" Place
-    ShowRequest *-- "1" Time
-    ShowRequest *-- "1" RequestedDroneCount
-    ShowRequest *-- "1" Duration
-    ShowRequest *-- "1" ShowDescription
-    ShowRequest *-- "0..1" ExclusivityRequirements
+    ShowRequest --> "1" RequestStatus
+    ShowRequest --> "1" Place
+    ShowRequest --> "1" Time
+    ShowRequest --> "1" RequestedDroneCount
+    ShowRequest --> "1" Duration
+    ShowRequest --> "1" ShowDescription
+    ShowRequest --> "0..1" ExclusivityRequirements
 }
 
 ' ======= Show Proposal Management Aggregate =======
@@ -174,12 +174,12 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     class ExclusivityContract <<ValueObject>> {
     }
 
-    ShowProposal *-- "1" ProposalStatus
-    ShowProposal *-- "1" ShowTime
-    ShowProposal *-- "1" DroneCount
-    ShowProposal *-- "1" Duration
-    ShowProposal *-- "1" ShowDescription
-    ShowProposal *-- "0..1" ExclusivityContract
+    ShowProposal --> "1" ProposalStatus
+    ShowProposal --> "1" ShowTime
+    ShowProposal --> "1" DroneCount
+    ShowProposal --> "1" Duration
+    ShowProposal --> "1" ShowDescription
+    ShowProposal --> "0..1" ExclusivityContract
 
 
 }
@@ -199,11 +199,11 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     class ExclusivityContract <<ValueObject>> {
     }
 
-    Show *-- "1" ShowTime
-    Show *-- "1" DroneCount
-    Show *-- "1" Duration
-    Show *-- "1" ShowDescription
-    Show *-- "0..1" ExclusivityContract
+    Show --> "1" ShowTime
+    Show --> "1" DroneCount
+    Show --> "1" Duration
+    Show --> "1" ShowDescription
+    Show --> "0..1" ExclusivityContract
 
 
 }

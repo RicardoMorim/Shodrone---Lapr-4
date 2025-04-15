@@ -32,7 +32,7 @@ skinparam svgLinkTarget _top
 skinparam groupInheritance 2
 
 ' ======= Drone Inventory Aggregate =======
-package "Drone Inventory Aggregate" <<Rectangle>> #CCFFFF {
+package "Drone Aggregate" <<Rectangle>> #CCFFFF {
 
     class Drone <<Entity>> <<Root>> {
     }
@@ -53,7 +53,7 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
 
     class DSLVersion <<ValueObject>> { }
 
-    enum FigureType <<ValueObject>> {
+    enum FigureType <<Enum>> {
       STATIC
       DYNAMIC
     }
@@ -88,7 +88,7 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
 
     class Address <<ValueObject>> { }
 
-    enum CustomerStatus <<ValueObject>> {
+    enum CustomerStatus <<Enum>> {
       CREATED
       REGULAR
       VIP
@@ -119,7 +119,7 @@ package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     class ShowRequest <<Entity>> <<Root>> {
     }
 
-    enum RequestStatus <<ValueObject>> {
+    enum RequestStatus <<Enum>> {
       PENDING
       SUBMITTED
       CANCELLED
@@ -150,14 +150,14 @@ package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     ShowRequest --> "1" RequestedDroneCount
     ShowRequest --> "1" Duration
     ShowRequest --> "1" ShowDescription
-    ShowRequest --> "0..1" ExclusivityRequirements
+    ShowRequest --> "1" ExclusivityRequirements
 }
 
 ' ======= Show Proposal Management Aggregate =======
 package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     class ShowProposal <<Entity>> <<Root>> {
     }
-    enum ProposalStatus <<ValueObject>> {
+    enum ProposalStatus <<Enum>> {
       DRAFT
       SENT
       ACCEPTED
@@ -179,7 +179,7 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     ShowProposal --> "1" DroneCount
     ShowProposal --> "1" Duration
     ShowProposal --> "1" ShowDescription
-    ShowProposal --> "0..1" ExclusivityContract
+    ShowProposal --> "1" ExclusivityContract
 
 
 }
@@ -203,7 +203,7 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     Show --> "1" DroneCount
     Show --> "1" Duration
     Show --> "1" ShowDescription
-    Show --> "0..1" ExclusivityContract
+    Show --> "1" ExclusivityContract
 
 
 }
@@ -219,5 +219,18 @@ ShowRequest "1" --> "0...*" ShowProposal : "creates"
 ShowProposal "1" --> "1" Show : "creates"
 
 Show "1" --> "1...*" Figure: "uses"
+
+
+'  ====== Classes de Interface ======
+Interface DroneInventoryInterface <<Interface>> {
+
+}
+
+Interface FigureLibraryInterface <<Interface>> {
+
+}
+
+DroneInventoryInterface --> "1" Drone
+FigureLibraryInterface --> "1" Figure
 
 @enduml

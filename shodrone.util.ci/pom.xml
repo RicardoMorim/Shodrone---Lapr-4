@@ -27,7 +27,7 @@
         <dependency>
             <version>0.1.0</version>
             <groupId>lapr4</groupId>
-            <artifactId>backoffice</artifactId>
+            <artifactId>console</artifactId>
         </dependency>
         <dependency>
             <version>0.1.0</version>

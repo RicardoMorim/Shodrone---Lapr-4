@@ -8,18 +8,16 @@
     <artifactId>shodrone</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <module>base.app.backoffice.console</module>
+
         <module>show_simulator</module>
         <module>shodrone.util.ci</module>
-        <module>base.app.infraestructure.authz</module>
-        <module>base.app.user.console</module>
-        <module>backoffice.app.user.console</module>
-        <module>usermanagement.application</module>
-        <module>usermanagement.domain</module>
-        <module>backoffice.app.components.base.console</module>
-        <module>ecafetaria.infraestructure.app</module>
-        <module>backoffice.app.components.authz.console</module>
-        <module>backoffice.infraestructure.authz</module>
+        <module>shodrone.util.ci</module>
+        <module>shodrone.app.backoffice.console</module>
+        <module>shodrone.app.common.console</module>
+        <module>shodrone.infraestructure.application</module>
+        <module>shodrone.core</module>
+        <module>persistance.impl.jpa</module>
+
     </modules>
     <version>0.1.0</version>
 
@@ -35,8 +33,8 @@
 
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.source>23</maven.compiler.source>
+        <maven.compiler.target>23</maven.compiler.target>
     </properties>
 
     <repositories>
@@ -170,12 +168,12 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.8.1</version>
                 <configuration>
-                    <release>11</release>
+                    <release>23</release>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>1.18.24</version>
+                            <version>1.18.30</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

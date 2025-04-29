@@ -1,0 +1,80 @@
+package eapli.shodrone.infrastructure.persistence;
+
+
+import eapli.framework.domain.repositories.TransactionalContext;
+import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
+import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
+import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
+import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.ShodroneUserRepository;
+import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.SignupRequestRepository;
+
+/**
+ * The interface for the repository factory of eCafeteria.
+ * <p>
+ * This is the Abstract Factory in the Abstract Factory (GoF) pattern. Each of
+ * the return types is an Abstract Product. For instance,
+ * {@link eapli.ecafeteria.integration.dishes.import_.repositories.DishImporterPluginRepository.DishRepository
+ * DishRepository} is an Abstract Product while
+ * {@link eapli.ecafeteria.persistence.impl.jpa.JpaDishRepository
+ * JpaDishRepository} is a Concrete Product.
+ * </p>
+ *
+ * @author Paulo Gandra Sousa
+ */
+public interface RepositoryFactory {
+
+	/**
+	 * Factory method to create a transactional context to use in the repositories
+	 *
+	 * @return
+	 */
+	TransactionalContext newTransactionalContext();
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	UserRepository users(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	UserRepository users();
+
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	ShodroneUserRepository shodroneUsers(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	ShodroneUserRepository shodroneUsers();
+
+	/**
+	 * @param autoTx the transactional context to enroll
+	 *
+	 * @return
+	 */
+	SignupRequestRepository signupRequests(TransactionalContext autoTx);
+
+	/**
+	 * repository will be created in auto transaction mode
+	 *
+	 * @return
+	 */
+	SignupRequestRepository signupRequests();
+
+	EventConsumptionRepository eventConsumption();
+
+	EventRecordRepository eventRecord();
+
+}

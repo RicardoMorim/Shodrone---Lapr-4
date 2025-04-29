@@ -1,4 +1,4 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain;
+package eapli.shodrone.shodroneusermanagement.domain;
 
 import jakarta.persistence.Embeddable;
 

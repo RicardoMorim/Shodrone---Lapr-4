@@ -8,9 +8,9 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.MecanographicNumber;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.ShodroneUser;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.ShodroneUserRepository;
+import eapli.shodrone.shodroneusermanagement.domain.MecanographicNumber;
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
+import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 
 /**
  *

@@ -1,9 +1,9 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.events;
+package eapli.shodrone.shodroneusermanagement.domain.events;
 
 import eapli.framework.domain.events.DomainEvent;
 import eapli.framework.domain.events.DomainEventBase;
 import eapli.framework.infrastructure.authz.domain.model.Username;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.MecanographicNumber;
+import eapli.shodrone.shodroneusermanagement.domain.MecanographicNumber;
 
 /**
  * @author Paulo Gandra de Sousa

@@ -21,7 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain;
+package eapli.shodrone.shodroneusermanagement.domain;
 
 import java.util.Calendar;
 

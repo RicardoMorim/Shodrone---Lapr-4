@@ -1,4 +1,4 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application;
+package eapli.shodrone.shodroneusermanagement.application;
 
 
 import eapli.framework.application.UseCaseController;
@@ -8,9 +8,9 @@ import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.pubsub.EventPublisher;
 import eapli.framework.validations.Preconditions;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.SignupRequest;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.events.SignupAcceptedEvent;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.SignupRequestRepository;
+import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
+import eapli.shodrone.shodroneusermanagement.domain.events.SignupAcceptedEvent;
+import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import lombok.RequiredArgsConstructor;
 

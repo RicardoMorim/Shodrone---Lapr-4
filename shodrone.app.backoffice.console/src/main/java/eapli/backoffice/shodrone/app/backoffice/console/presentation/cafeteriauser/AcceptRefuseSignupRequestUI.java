@@ -1,9 +1,9 @@
 
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.cafeteriauser;
 
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application.AcceptRefuseSignupFactory;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application.AcceptRefuseSignupRequestController;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.SignupRequest;
+import eapli.shodrone.shodroneusermanagement.application.AcceptRefuseSignupFactory;
+import eapli.shodrone.shodroneusermanagement.application.AcceptRefuseSignupRequestController;
+import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

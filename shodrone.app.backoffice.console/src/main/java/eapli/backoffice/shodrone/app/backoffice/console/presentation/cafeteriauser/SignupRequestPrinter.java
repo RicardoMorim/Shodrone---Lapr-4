@@ -1,7 +1,7 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.cafeteriauser;
 
 import eapli.framework.visitor.Visitor;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.SignupRequest;
+import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 
 /**
  * Created by AJS on 08/04/2016.

@@ -1,4 +1,4 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application;
+package eapli.shodrone.shodroneusermanagement.application;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -11,10 +11,10 @@ import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.ShodroneUserBuilder;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.SignupRequest;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.ShodroneUserRepository;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.SignupRequestRepository;
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
+import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
+import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
+import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 

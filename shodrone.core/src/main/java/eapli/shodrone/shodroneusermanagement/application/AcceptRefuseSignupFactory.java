@@ -1,5 +1,5 @@
 
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application;
+package eapli.shodrone.shodroneusermanagement.application;
 
 
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;

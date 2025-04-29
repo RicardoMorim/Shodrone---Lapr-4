@@ -1,9 +1,9 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application.eventhandlers;
+package eapli.shodrone.shodroneusermanagement.application.eventhandlers;
 
 import eapli.framework.domain.events.DomainEvent;
 import eapli.framework.infrastructure.pubsub.EventHandler;
 import eapli.framework.validations.Preconditions;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.events.NewUserRegisteredFromSignupEvent;
+import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 
 /**
  * @author Paulo Gandra de Sousa

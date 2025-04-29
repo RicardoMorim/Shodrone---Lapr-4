@@ -1,4 +1,4 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.events;
+package eapli.shodrone.shodroneusermanagement.domain.events;
 
 
 import eapli.framework.domain.events.DomainEventBase;
@@ -6,8 +6,8 @@ import eapli.framework.general.domain.model.EmailAddress;
 import eapli.framework.infrastructure.authz.domain.model.Name;
 import eapli.framework.infrastructure.authz.domain.model.Password;
 import eapli.framework.infrastructure.authz.domain.model.Username;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.MecanographicNumber;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.SignupRequest;
+import eapli.shodrone.shodroneusermanagement.domain.MecanographicNumber;
+import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 
 /**
  * This is the event that is published when a {@link SignupRequest} is

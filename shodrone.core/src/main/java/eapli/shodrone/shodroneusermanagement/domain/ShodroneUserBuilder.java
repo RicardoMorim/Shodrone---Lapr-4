@@ -1,4 +1,4 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain;
+package eapli.shodrone.shodroneusermanagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;

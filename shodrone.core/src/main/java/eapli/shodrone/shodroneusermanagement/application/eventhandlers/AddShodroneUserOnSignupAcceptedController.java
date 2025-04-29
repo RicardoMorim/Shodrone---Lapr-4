@@ -1,4 +1,4 @@
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application.eventhandlers;
+package eapli.shodrone.shodroneusermanagement.application.eventhandlers;
 
 import java.util.Optional;
 
@@ -6,10 +6,10 @@ import java.util.Optional;
 import eapli.framework.functional.Functions;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.ShodroneUser;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.ShodroneUserBuilder;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.events.NewUserRegisteredFromSignupEvent;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.ShodroneUserRepository;
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
+import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
+import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 
 /**

@@ -21,10 +21,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.application;
+package eapli.shodrone.shodroneusermanagement.application;
 
 
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.SignupRequest;
+import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 
 /**
  * The controller for the use case "Accept or refuse signup request".

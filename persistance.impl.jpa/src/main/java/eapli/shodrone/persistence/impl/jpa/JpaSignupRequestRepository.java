@@ -4,8 +4,8 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.SignupRequest;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.SignupRequestRepository;
+import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
+import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 
 /**
  *

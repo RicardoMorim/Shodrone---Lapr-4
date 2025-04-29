@@ -5,8 +5,8 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.ShodroneUserRepository;
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.repositories.SignupRequestRepository;
+import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
+import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 
 /**
  * The interface for the repository factory of eCafeteria.

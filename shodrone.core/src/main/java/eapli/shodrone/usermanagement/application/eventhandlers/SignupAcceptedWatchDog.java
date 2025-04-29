@@ -1,7 +1,7 @@
 
 package eapli.shodrone.usermanagement.application.eventhandlers;
 
-import eapli.shodrone.cafeteriausermanagement.cafeteriausermanagement.domain.events.SignupAcceptedEvent;
+import eapli.shodrone.shodroneusermanagement.domain.events.SignupAcceptedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

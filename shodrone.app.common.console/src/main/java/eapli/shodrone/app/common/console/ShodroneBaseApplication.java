@@ -1,6 +1,8 @@
 package eapli.shodrone.app.common.console;
 
 
+import eapli.shodrone.infrastructure.bootstrapers.MasterUsersBootstrapper;
+import eapli.shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -27,6 +29,14 @@ public abstract class ShodroneBaseApplication {
 
         try {
             setupEventHandlers();
+
+            ShodroneBootstrapper bootstrapper = new ShodroneBootstrapper();
+
+            if (bootstrapper.execute()) {
+                LOGGER.info("Bootstrapper data injected successfully");
+            } else {
+                LOGGER.error("Bootstrapper failed");
+            }
 
             doMain(args);
 

@@ -17,6 +17,7 @@
         <module>shodrone.infraestructure.application</module>
         <module>shodrone.core</module>
         <module>persistance.impl.jpa</module>
+        <module>shodrone.bootstrappers</module>
 
     </modules>
     <version>0.1.0</version>

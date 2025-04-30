@@ -28,6 +28,11 @@
             <artifactId>persistance.impl.jpa</artifactId>
             <version>0.1.0</version>
         </dependency>
+        <dependency>
+            <groupId>lapr4</groupId>
+            <artifactId>shodrone.bootstrappers</artifactId>
+            <version>0.1.0</version>
+        </dependency>
     </dependencies>
 
 </project>

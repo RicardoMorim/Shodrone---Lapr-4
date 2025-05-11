@@ -1,0 +1,114 @@
+@startuml Generic_Data_Creation_With_Event_Sequence_Diagram
+title Generic Data Creation/Registration with Event Publishing Sequence Diagram
+
+actor User
+participant "UI (e.g., RegisterCustomerUI)" as UI
+participant "Controller (e.g., RegisterCustomerControllerEventfulImpl)" as CTRL
+participant "DomainEntityFactory (Conceptual)" as FACTORY
+participant "DomainEntity (e.g., Customer)" as ENTITY
+participant "ValueObject (e.g., VATNumber, Address)" as VO
+participant "Repository (e.g., CustomerRepository)" as REPO
+participant "PersistenceContext" as P_CTX
+participant "RepositoryFactory" as REPO_FACTORY
+participant "JPARepository (e.g., JpaCustomerRepository)" as JPA_REPO
+participant "EntityManager" as EM
+participant "AuthzRegistry" as AUTHZ_REG
+participant "AuthorizationService" as AUTHZ_SVC
+participant "EventPublisher (e.g., PubSubRegistry.publisher())" as EVENT_PUB
+participant "DomainEvent (e.g., CustomerRepresentativeRequiresUserAccountEvent)" as DOMAIN_EVENT
+participant "EventHandler (e.g., RegisterUserForCustomerRepresentativeWatchdog)" as EVENT_HANDLER
+participant "OtherService (e.g., UserManagementService)" as OTHER_SVC
+participant "Console" as CONSOLE
+
+activate User
+User -> UI : selectsMenuOption()
+activate UI
+UI -> UI : headline()
+
+loop for each required input field
+    UI -> CONSOLE : readLine(promptForInput)
+    activate CONSOLE
+    CONSOLE --> UI : rawInputData
+    deactivate CONSOLE
+end
+
+UI -> CTRL : create()
+activate CTRL
+CTRL -> AUTHZ_REG : authorizationService()
+activate AUTHZ_REG
+AUTHZ_REG --> CTRL : authzService
+deactivate AUTHZ_REG
+CTRL -> AUTHZ_SVC : ensureAuthenticatedUserHasAnyOf(Roles)
+activate AUTHZ_SVC
+deactivate AUTHZ_SVC
+
+CTRL -> P_CTX : repositories()
+activate P_CTX
+P_CTX -> REPO_FACTORY : create()
+activate REPO_FACTORY
+REPO_FACTORY --> P_CTX : repoFactory
+deactivate REPO_FACTORY
+P_CTX -> REPO_FACTORY : getSpecificRepository()
+activate REPO_FACTORY
+REPO_FACTORY -> JPA_REPO : create(persistenceUnitName)
+activate JPA_REPO
+deactivate JPA_REPO
+REPO_FACTORY --> P_CTX : specificRepository
+deactivate REPO_FACTORY
+P_CTX --> CTRL : specificRepository (as REPO)
+deactivate P_CTX
+
+note over CTRL : Validate input data (e.g., non-null, format)
+CTRL -> VO : valueOf(rawInputData)
+activate VO
+VO --> CTRL : valueObjectInstance
+deactivate VO
+note over CTRL : Repeat for all necessary Value Objects
+
+CTRL -> FACTORY : createEntity(valueObjectInstance1, valueObjectInstance2, ...)
+note right of FACTORY : Or directly: new DomainEntity(...)
+activate FACTORY
+FACTORY -> ENTITY : create(valueObjectInstance1, ...)
+activate ENTITY
+deactivate ENTITY
+FACTORY --> CTRL : newEntityInstance
+deactivate FACTORY
+
+CTRL -> REPO : save(newEntityInstance)
+activate REPO
+REPO -> JPA_REPO : save(newEntityInstance)
+activate JPA_REPO
+JPA_REPO -> EM : persist(newEntityInstance) / merge(newEntityInstance)
+activate EM
+deactivate EM
+JPA_REPO --> REPO : savedEntityInstance
+deactivate JPA_REPO
+REPO --> CTRL : savedEntityInstance
+deactivate REPO
+
+CTRL -> DOMAIN_EVENT : create(dataFromSavedEntity, otherData)
+activate DOMAIN_EVENT
+deactivate DOMAIN_EVENT
+CTRL -> EVENT_PUB : publish(domainEventInstance)
+activate EVENT_PUB
+EVENT_PUB -> EVENT_HANDLER : onEvent(domainEventInstance)
+note right of EVENT_PUB : Asynchronous dispatch
+deactivate EVENT_PUB
+activate EVENT_HANDLER
+EVENT_HANDLER -> OTHER_SVC : performAction(eventData)
+activate OTHER_SVC
+note over OTHER_SVC : Further processing, e.g., creating another entity
+OTHER_SVC --> EVENT_HANDLER : result
+deactivate OTHER_SVC
+deactivate EVENT_HANDLER
+
+CTRL --> UI : successMessage / savedEntityInstance
+deactivate CTRL
+UI -> CONSOLE : print(successMessage)
+activate CONSOLE
+deactivate CONSOLE
+UI --> User : displaysResult
+deactivate UI
+deactivate User
+
+@enduml

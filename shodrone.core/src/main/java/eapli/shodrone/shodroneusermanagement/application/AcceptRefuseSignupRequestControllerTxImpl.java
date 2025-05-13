@@ -24,10 +24,9 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
  * <p>
  * Following the guideline that a controller should only change one Aggregate,
  * we shouldn't be changing all these entities here, but should instead use
- * asynchronous events. However in this case we will take advantage of
+ * asynchronous events. However, in this case we will take advantage of
  * TransactionalContext
  *
- * @author AJS on 08/04/2016.
  */
 @UseCaseController
 public class AcceptRefuseSignupRequestControllerTxImpl implements AcceptRefuseSignupRequestController {
@@ -41,13 +40,6 @@ public class AcceptRefuseSignupRequestControllerTxImpl implements AcceptRefuseSi
     private final SignupRequestRepository signupRequestsRepository = PersistenceContext.repositories()
             .signupRequests(txCtx);
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see eapli.ecafeteria.cafeteriausermanagement.application.
-     * AcceptRefuseSignupRequestController#acceptSignupRequest(eapli.ecafeteria.
-     * cafeteriausermanagement.domain.SignupRequest)
-     */
     @Override
     public SignupRequest acceptSignupRequest(SignupRequest theSignupRequest) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);

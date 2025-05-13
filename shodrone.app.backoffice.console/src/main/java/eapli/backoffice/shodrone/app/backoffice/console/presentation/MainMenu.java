@@ -17,6 +17,7 @@ import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.shodrone.app.common.console.presentation.authz.MyUserMenu;
+import eapli.shodrone.app.common.console.presentation.customer.RegisterCustomerAction;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 import eapli.shodrone.Application;
@@ -33,11 +34,19 @@ public class MainMenu extends AbstractUI {
     private static final int DEACTIVATE_USER_OPTION = 3;
     private static final int ACCEPT_REFUSE_SIGNUP_REQUEST_OPTION = 4;
 
+    // MAIN MENU
     private static final int MY_USER_OPTION = 1;
     private static final int USERS_OPTION = 2;
     private static final int SETTINGS_OPTION = 4;
 
+
+    // CUSTOMERS MENU
+    private static final int CUSTOMERS_OPTION = 3; // Assign a number
+    private static final int REGISTER_CUSTOMER_OPTION = 1; // Option within Customers menu
+
+
     private static final String SEPARATOR_LABEL = "--------------";
+
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
 
@@ -89,6 +98,12 @@ public class MainMenu extends AbstractUI {
         }
 
 
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN)) {
+            final Menu customersMenu = buildCustomersMenu();
+            mainMenu.addSubMenu(CUSTOMERS_OPTION, customersMenu);
+        }
+
+
         if (!Application.settings().isMenuLayoutHorizontal()) {
             mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
         }
@@ -109,8 +124,6 @@ public class MainMenu extends AbstractUI {
     }
 
 
-
-
     private Menu buildUsersMenu() {
         final Menu menu = new Menu("Users >");
 
@@ -124,7 +137,13 @@ public class MainMenu extends AbstractUI {
         return menu;
     }
 
-
+    private Menu buildCustomersMenu() {
+        final Menu menu = new Menu("Customers >");
+        menu.addItem(REGISTER_CUSTOMER_OPTION, "Register Customer", new RegisterCustomerAction());
+        // Add other customer-related actions here later
+        menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
+        return menu;
+    }
 
 
 }

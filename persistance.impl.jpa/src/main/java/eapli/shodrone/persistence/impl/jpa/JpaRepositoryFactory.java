@@ -11,6 +11,8 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.jpa.JpaAutoTxEventRecordRepository;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
+import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
+import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
 
@@ -55,6 +57,27 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	public SignupRequestRepository signupRequests() {
 		return new JpaSignupRequestRepository(Application.settings().persistenceUnitName());
 	}
+
+	@Override
+    public CustomerRepositoryInterface customers(final TransactionalContext autoTx) {
+        return new CustomerRepository(autoTx);
+    }
+
+    @Override
+    public CustomerRepositoryInterface customers() {
+        return new CustomerRepository(Application.settings().persistenceUnitName());
+    }
+
+    @Override
+    public CustomerRepresentativeRepositoryInterface customerRepresentatives(final TransactionalContext autoTx) {
+         return new CustomerRepresentativeRepository(autoTx);
+    }
+
+    @Override
+    public CustomerRepresentativeRepositoryInterface customerRepresentatives() {
+        return new CustomerRepresentativeRepository(Application.settings().persistenceUnitName());
+    }
+
 
 
 	@Override

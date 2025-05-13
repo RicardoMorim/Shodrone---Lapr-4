@@ -1,0 +1,112 @@
+package eapli.shodrone.customer.domain;
+
+import eapli.framework.domain.model.AggregateRoot;
+import eapli.framework.domain.model.DomainEntities;
+import eapli.framework.validations.Preconditions;
+import jakarta.persistence.*;
+import lombok.Getter;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Getter
+public class Customer implements AggregateRoot<VATNumber> {
+
+    @Version
+    private Long version;
+
+    // Using VATNumber as the business identifier (Aggregate Root ID)
+    @EmbeddedId
+    private VATNumber vatNumber;
+
+    @Embedded
+    private Address address;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CustomerStatus status;
+
+    // CascadeType.ALL and orphanRemoval=true means representatives are managed lifecycle-wise with the customer
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Set<CustomerRepresentative> representatives = new HashSet<>();
+
+    protected Customer() {
+        // for ORM
+    }
+
+    public Customer(final VATNumber vatNumber, final Address address) {
+        Preconditions.nonNull(vatNumber, "VAT Number cannot be null");
+        Preconditions.nonNull(address, "Address cannot be null");
+        this.vatNumber = vatNumber;
+        this.address = address;
+        this.status = CustomerStatus.CREATED; // Default status
+    }
+
+    @Override
+    public boolean sameAs(Object other) {
+        if (!(other instanceof Customer)) {
+            return false;
+        }
+
+        final Customer that = (Customer) other;
+        if (this == that) {
+            return true;
+        }
+
+        return identity().equals(that.identity());
+    }
+
+    @Override
+    public VATNumber identity() {
+        return this.vatNumber;
+    }
+
+    public CustomerRepresentative addRepresentative(final RepresentativeName name, final RepresentativeEmail email, final Position position) {
+        // Add any validation/business rules here if needed
+        Preconditions.nonNull(name);
+        Preconditions.nonNull(email);
+        Preconditions.nonNull(position);
+
+        // Check for duplicates within this customer if necessary
+        boolean emailExists = this.representatives.stream().anyMatch(rep -> rep.email().equals(email));
+        if (emailExists) {
+            throw new IllegalArgumentException("A representative with this email already exists for this customer.");
+        }
+
+        final CustomerRepresentative newRep = new CustomerRepresentative(this, name, email, position);
+        this.representatives.add(newRep);
+        return newRep;
+    }
+
+    public boolean addRepresentative(final CustomerRepresentative representative) {
+        // Ensure the representative belongs to this customer
+        if (representative == null || !representative.sameAs(this)) {
+            throw new IllegalArgumentException("Representative must belong to this customer.");
+        }
+        return this.representatives.add(representative);
+    }
+
+    public boolean removeRepresentative(final CustomerRepresentative representative) {
+        if (representative == null || !representative.sameAs(this)) {
+            return false; // Or throw exception
+        }
+        return this.representatives.remove(representative);
+    }
+
+    public void changeStatus(CustomerStatus newStatus) {
+        Preconditions.nonNull(newStatus);
+        // Add business logic/validation for status changes if needed
+        this.status = newStatus;
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        return DomainEntities.areEqual(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return DomainEntities.hashCode(this);
+    }
+}

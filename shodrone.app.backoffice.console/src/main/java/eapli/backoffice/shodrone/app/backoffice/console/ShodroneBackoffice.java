@@ -6,6 +6,8 @@ import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.pubsub.EventDispatcher;
 import eapli.shodrone.app.common.console.ShodroneBaseApplication;
 import eapli.shodrone.app.common.console.presentation.authz.LoginUI;
+import eapli.shodrone.customer.application.eventHandlers.RegisterUserForCustomerRepresentativeWatchdog;
+import eapli.shodrone.customer.domain.events.CustomerRepresentativeRequiresUserAccountEvent;
 import eapli.shodrone.shodroneusermanagement.application.eventhandlers.NewUserRegisteredFromSignupWatchDog;
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 import eapli.shodrone.shodroneusermanagement.domain.events.SignupAcceptedEvent;
@@ -66,5 +68,6 @@ public final class ShodroneBackoffice extends ShodroneBaseApplication {
     protected void doSetupEventHandlers(final EventDispatcher dispatcher) {
         dispatcher.subscribe(new NewUserRegisteredFromSignupWatchDog(), NewUserRegisteredFromSignupEvent.class);
         dispatcher.subscribe(new SignupAcceptedWatchDog(), SignupAcceptedEvent.class);
+        dispatcher.subscribe(new RegisterUserForCustomerRepresentativeWatchdog(), CustomerRepresentativeRequiresUserAccountEvent.class);
     }
 }

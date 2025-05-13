@@ -15,6 +15,8 @@
         <class>eapli.framework.infrastructure.authz.domain.model.RoleAssignment</class>
         <class>eapli.shodrone.shodroneusermanagement.domain.ShodroneUser</class>
         <class>eapli.shodrone.shodroneusermanagement.domain.SignupRequest</class>
+        <class>eapli.shodrone.customer.domain.Customer</class>
+        <class>eapli.shodrone.customer.domain.CustomerRepresentative</class>
 
 
         <properties>

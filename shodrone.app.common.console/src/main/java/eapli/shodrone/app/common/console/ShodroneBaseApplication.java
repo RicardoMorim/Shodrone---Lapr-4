@@ -32,11 +32,7 @@ public abstract class ShodroneBaseApplication {
 
             ShodroneBootstrapper bootstrapper = new ShodroneBootstrapper();
 
-            if (bootstrapper.execute()) {
-                LOGGER.info("Bootstrapper data injected successfully");
-            } else {
-                LOGGER.error("Bootstrapper failed");
-            }
+            bootstrapData(bootstrapper);
 
             doMain(args);
 
@@ -74,6 +70,14 @@ public abstract class ShodroneBaseApplication {
             PubSubRegistry.dispatcher().shutdown();
         } catch (final Exception e) {
             LOGGER.error("Unable to cleanup event handlers", e);
+        }
+    }
+
+    private final void bootstrapData(ShodroneBootstrapper bootstrapper){
+        if (bootstrapper.execute()) {
+            LOGGER.info("Bootstrapper data injected successfully");
+        } else {
+            LOGGER.error("Bootstrapper failed");
         }
     }
 

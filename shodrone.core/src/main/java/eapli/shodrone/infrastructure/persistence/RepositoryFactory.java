@@ -5,6 +5,9 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
+import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
+import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
+
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 
@@ -65,6 +68,35 @@ public interface RepositoryFactory {
 	 * @return
 	 */
 	SignupRequestRepository signupRequests(TransactionalContext autoTx);
+
+    /**
+     * repository for Customers
+     *
+     * @param autoTx the transactional context to enrol
+     * @return CustomerRepositoryInterface
+     */
+    CustomerRepositoryInterface customers(TransactionalContext autoTx);
+
+    /**
+     * repository for Customers
+     * @return CustomerRepositoryInterface
+     */
+    CustomerRepositoryInterface customers();
+
+     /**
+     * repository for CustomerRepresentatives
+     *
+     * @param autoTx the transactional context to enrol
+     * @return CustomerRepresentativeRepositoryInterface
+     */
+    CustomerRepresentativeRepositoryInterface customerRepresentatives(TransactionalContext autoTx);
+
+    /**
+     * repository for CustomerRepresentatives
+     * @return CustomerRepresentativeRepositoryInterface
+     */
+    CustomerRepresentativeRepositoryInterface customerRepresentatives();
+
 
 	/**
 	 * repository will be created in auto transaction mode

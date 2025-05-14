@@ -15,6 +15,7 @@ import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
+import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 
 
 /**
@@ -78,6 +79,15 @@ public class JpaRepositoryFactory implements RepositoryFactory {
         return new CustomerRepresentativeRepository(Application.settings().persistenceUnitName());
     }
 
+	@Override
+	public ShowRequestRepository showRequests(final TransactionalContext autoTx) {
+		return new JpaShowRequestRepository(autoTx);
+	}
+
+	@Override
+	public ShowRequestRepository showRequests() {
+		return new JpaShowRequestRepository(Application.settings().persistenceUnitName());
+	}
 
 
 	@Override

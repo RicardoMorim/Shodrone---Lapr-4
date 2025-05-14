@@ -4,10 +4,8 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.validations.Preconditions;
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Version;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
+import jakarta.persistence.*;
 
 /**
  * A Cafeteria User.
@@ -21,7 +19,6 @@ import jakarta.persistence.Version;
  * native type attributes but provides for real semantic of the domain and
  * follows the Single Responsibility Pattern
  *
- * @author Jorge Santos ajs@isep.ipp.pt
  */
 @Entity
 public class ShodroneUser implements AggregateRoot<MecanographicNumber> {
@@ -32,7 +29,7 @@ public class ShodroneUser implements AggregateRoot<MecanographicNumber> {
     private Long version;
 
     @EmbeddedId
-    private MecanographicNumber mecanographicNumber;
+    private MecanographicNumber mecanographicNumber; // This will use a column named "number" by default from MecanographicNumber.number
 
     /**
      * cascade = CascadeType.NONE as the systemUser is part of another aggregate
@@ -40,20 +37,30 @@ public class ShodroneUser implements AggregateRoot<MecanographicNumber> {
     @OneToOne(optional = false)
     private SystemUser systemUser;
 
+
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "number", column = @Column(name = "phone_number_value"))
+    })
+    private PhoneNumber phoneNumber; // The "number" field within PhoneNumber will now map to "phone_number_value" column
+
+
     /**
      * @param user
      * @param mecanographicNumber
      */
-    public ShodroneUser(final SystemUser user, final MecanographicNumber mecanographicNumber) {
+    public ShodroneUser(final SystemUser user, final MecanographicNumber mecanographicNumber, final PhoneNumber phoneNumber) {
         Preconditions.noneNull(mecanographicNumber, user);
 
         this.systemUser = user;
         this.mecanographicNumber = mecanographicNumber;
+        this.phoneNumber = phoneNumber;
     }
 
     protected ShodroneUser() {
         // for ORM only
     }
+
 
     public SystemUser user() {
         return this.systemUser;

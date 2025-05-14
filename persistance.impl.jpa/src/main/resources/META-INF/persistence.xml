@@ -13,11 +13,22 @@
         <class>eapli.framework.infrastructure.authz.domain.model.Role</class>
         <class>eapli.framework.infrastructure.authz.domain.model.RoleSet</class>
         <class>eapli.framework.infrastructure.authz.domain.model.RoleAssignment</class>
+        
+        <!-- Users-->
         <class>eapli.shodrone.shodroneusermanagement.domain.ShodroneUser</class>
         <class>eapli.shodrone.shodroneusermanagement.domain.SignupRequest</class>
+        <!-- Customers -->
         <class>eapli.shodrone.customer.domain.Customer</class>
         <class>eapli.shodrone.customer.domain.CustomerRepresentative</class>
-
+        <!-- Show Request -->
+        <class>eapli.shodrone.showrequest.domain.ShowRequest</class>
+        <class>eapli.shodrone.showrequest.domain.ShowRequestCode</class>
+        <class>eapli.shodrone.showrequest.domain.Place</class>
+        <class>eapli.shodrone.showrequest.domain.Time</class>
+        <class>eapli.shodrone.showrequest.domain.RequestedDroneCount</class>
+        <class>eapli.shodrone.showrequest.domain.Duration</class>
+        <class>eapli.shodrone.showrequest.domain.ShowDescription</class>
+        <class>eapli.shodrone.showrequest.domain.ExclusivityRequirements</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/C:/db/lapr/db"/>

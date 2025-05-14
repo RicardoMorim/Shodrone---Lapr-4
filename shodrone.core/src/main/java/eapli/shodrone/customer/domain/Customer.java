@@ -16,8 +16,8 @@ public class Customer implements AggregateRoot<VATNumber> {
     @Version
     private Long version;
 
-    // Using VATNumber as the business identifier (Aggregate Root ID)
     @EmbeddedId
+    @AttributeOverride(name = "number", column = @Column(name = "vat_number"))
     private VATNumber vatNumber;
 
     @Embedded

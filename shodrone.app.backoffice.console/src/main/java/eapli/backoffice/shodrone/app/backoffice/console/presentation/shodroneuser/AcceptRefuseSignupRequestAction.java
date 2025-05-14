@@ -1,5 +1,5 @@
 
-package eapli.backoffice.shodrone.app.backoffice.console.presentation.cafeteriauser;
+package eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser;
 
 import eapli.framework.actions.Action;
 

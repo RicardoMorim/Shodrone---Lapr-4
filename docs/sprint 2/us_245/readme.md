@@ -2,7 +2,7 @@
 
 ## 1. Context
 
-The functionality described here is being developed for the first time. It is essential for organizing the figure catalogue (essentially the category of the figures), which supports the creation and management of drone show figures.
+This user story aims to support back-office operations related to drone show management. The functionality described here is being developed for the first time. It is essential for organizing the figure catalogue (essentially the category of the figures), which supports the creation and management of drone show figures.
 
 ### 1.1 List of issues
 
@@ -32,7 +32,7 @@ Test: Verify constraints (uniqueness, case insensitivity) and correct persistenc
 
 - This US is closely related to US246 (Edit Figure Category), US247 (List Categories), and US248 (Activate/Inactivate Categories).
 
-- The category will be used in US233 (Add Figure to Catalogue), so proper persistence and retrieval are essential.
+- The category will be reference in US233 (Add Figure to Catalogue), so proper persistence and retrieval are essential.
 
 ## 3. Analysis
 
@@ -42,7 +42,7 @@ Test: Verify constraints (uniqueness, case insensitivity) and correct persistenc
 
 ### 4.1. Realization
 
-![Class Diagram](class-diagram-us245.svg "Class Diagram")
+![Class Diagram](4.design/svg/class-diagram-us245.svg "Class Diagram")
 
 ### 4.3. Applied Patterns
 

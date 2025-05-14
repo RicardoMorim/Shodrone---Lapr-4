@@ -10,6 +10,7 @@ import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInte
 
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
+import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 
 /**
  * The interface for the repository factory of eCafeteria.
@@ -97,6 +98,20 @@ public interface RepositoryFactory {
      */
     CustomerRepresentativeRepositoryInterface customerRepresentatives();
 
+    /**
+     * Repository for ShowRequests.
+     *
+     * @param autoTx the transactional context to enroll
+     * @return ShowRequestRepository instance
+     */
+    ShowRequestRepository showRequests(TransactionalContext autoTx);
+
+    /**
+     * Repository for ShowRequests (auto-transaction mode).
+     *
+     * @return ShowRequestRepository instance
+     */
+    ShowRequestRepository showRequests();
 
 	/**
 	 * repository will be created in auto transaction mode

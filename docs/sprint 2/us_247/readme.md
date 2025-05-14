@@ -1,4 +1,4 @@
-# US 247
+# US247 - List Figure Categories
 
 ## 1. Context
 
@@ -52,7 +52,7 @@ Test:  Verify correct listing order, inclusion of active/inactive status, and em
 
 ### 4.4. Acceptance Tests
 
-*Test 1:* Verifies that all categories are returned with correct names and statuses.
+*Test 1:* Verifies that all categories are returned with correct names and status.
 
 *Refers to Acceptance Criteria:* US247.1
 

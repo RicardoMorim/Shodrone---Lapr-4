@@ -1,4 +1,4 @@
-# US 245
+# US245 - Add Figure Category
 
 ## 1. Context
 

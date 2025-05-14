@@ -1,4 +1,4 @@
-# US 246
+# US246 - Edit Figure Category
 
 ## 1. Context
 

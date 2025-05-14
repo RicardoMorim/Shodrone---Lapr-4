@@ -1,4 +1,4 @@
-# US231 - Figure Catalogue
+# US231 - List Public Figures in Figure Catalogue
 
 ## 1. Context
 

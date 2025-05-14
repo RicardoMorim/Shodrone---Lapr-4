@@ -1,0 +1,20 @@
+@startuml
+actor User
+boundary System
+
+activate System
+activate User
+User -> System: requests to put components into production
+System -> User: requests BOO file
+User -> System: provides BOO file
+System -> User: requests operations file
+User -> System: provides operations file
+System -> User: requests items file
+User -> System: provides items file
+System -> System: extracts BOO tree
+System -> System: stores operations in AVL tree
+System -> System: traverses AVL tree
+System -> System: puts components into production
+System -> User: confirms components are in production
+
+@enduml

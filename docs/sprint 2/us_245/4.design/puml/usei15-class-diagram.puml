@@ -1,0 +1,71 @@
+@startuml
+class ProductionTree {
+    - Node root
+    - Map<String, Node> nodeMap
+    - AVLTree avlTree
+    --
+    + buildTree() : void
+    + createProductionOrders() : List<ProductionOrder>
+    + putComponentsIntoProduction() : void
+    + calculateTotalQuantitiesAndTime() : void
+    + getRoot() : Node
+    + getNodeById(String) : Node
+}
+
+class Node {
+    - String id
+    - String name
+    - String type
+    - double quantity
+    - Double time
+    - int depth
+    - List<Node> children
+    --
+    + getDepth() : int
+    + setDepth(int) : void
+    + getId() : String
+    + getName() : String
+    + getType() : String
+    + getQuantity() : double
+    + getTime() : double
+    + setTime(double) : void
+    + setQuantity(double) : void
+    + getChildren() : List<Node>
+    + addChild(Node) : void
+}
+
+class AVLTree {
+    - Node root
+    --
+    + insert(String, int) : void
+    + inOrderTraversal() : void
+}
+
+
+class ProductionOrder {
+    - int id
+    - String idItem
+    - int priority
+    - List<String> operations
+    --
+    + addOperation(String) : void
+    + setPriority(int) : void
+    + getOperations() : List<String>
+}
+
+class SimulationRunner {
+    - PriorityQueue<Workstation> workstations
+    - List<ProductionOrder> productionOrders
+    - SimulationResults simulationResults;
+    - List<ScheduledOperation> scheduledOperations;
+    --
+    + runSimulation() : void
+    + getSimulationResults() : SimulationResults
+}
+
+ProductionTree "1" *-- "1" Node : root
+ProductionTree "1" *-- "1" AVLTree : avlTree
+Node "1" *-- "0..*" Node : children
+ProductionTree "1" --> "1..*" ProductionOrder : Creates
+SimulationRunner "1" *-- "1...*" ProductionOrder: uses
+@enduml

@@ -2,6 +2,7 @@ package eapli.shodrone.shodroneusermanagement.domain;
 
 import eapli.framework.domain.model.DomainFactory;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
 
 /**
  * A factory for User entities.
@@ -15,6 +16,7 @@ public class ShodroneUserBuilder implements DomainFactory<ShodroneUser> {
 
 	private SystemUser systemUser;
 	private MecanographicNumber mecanographicNumber;
+	private PhoneNumber phoneNumber;
 
 	public ShodroneUserBuilder withSystemUser(final SystemUser systemUser) {
 		this.systemUser = systemUser;
@@ -31,10 +33,19 @@ public class ShodroneUserBuilder implements DomainFactory<ShodroneUser> {
 		return this;
 	}
 
+	public ShodroneUserBuilder withPhoneNumber(final PhoneNumber phoneNumber) {
+		this.phoneNumber = phoneNumber;
+		return this;
+	}
+
+	public ShodroneUserBuilder withPhoneNumber(final String phoneNumberString) {
+		this.phoneNumber = PhoneNumber.valueOf(phoneNumberString);
+		return this;
+	}
+
 	@Override
 	public ShodroneUser build() {
-		// since the factory knows that all the parts are needed it could throw
-		// an exception. however, we will leave that to the constructor
-		return new ShodroneUser(this.systemUser, this.mecanographicNumber);
+		// The ShodroneUser constructor will handle Preconditions.noneNull for systemUser and mecanographicNumber
+		return new ShodroneUser(this.systemUser, this.mecanographicNumber, this.phoneNumber);
 	}
 }

@@ -1,0 +1,183 @@
+package eapli.shodrone.showrequest.domain;
+
+import eapli.framework.domain.model.AggregateRoot;
+import eapli.framework.domain.model.DomainEntities;
+import eapli.framework.validations.Preconditions;
+import eapli.shodrone.customer.domain.Customer; // Import Customer
+import jakarta.persistence.*;
+import lombok.Getter; // Using Lombok Getter for brevity
+
+import java.time.LocalDateTime;
+
+/**
+ * Represents a request for a drone show made by a customer.
+ * This is the Aggregate Root for the Show Request Management context.
+ */
+@Entity
+@Getter 
+public class ShowRequest implements AggregateRoot<ShowRequestCode> {
+
+    private static final long serialVersionUID = 1L;
+
+    @Version
+    private Long version;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "show_request_id") // Explicit column name for the generated ID
+    private Long id; // Simple Long ID for JPA auto-generation
+
+
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) // Many requests can belong to one customer
+    @JoinColumn(name = "VAT_NUMBER") // Name of the foreign key column
+    private Customer customer;
+
+    @Embedded
+    private Place place;
+
+    @Embedded
+    private Time time;
+
+    @Embedded
+    private RequestedDroneCount requestedDroneCount;
+
+    @Embedded
+    private Duration duration;
+
+    @Embedded
+    private ShowDescription description;
+
+    @Embedded
+    private ExclusivityRequirements exclusivityRequirements;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RequestStatus status;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(nullable = false, updatable = false) // Should not be updated after creation
+    private LocalDateTime createdAt;
+
+    // Constructor for JPA
+    protected ShowRequest() {
+    }
+
+    /**
+     * Creates a new ShowRequest.
+     *
+     * @param customer The customer making the request.
+     * @param place The requested location.
+     * @param time The requested time.
+     * @param requestedDroneCount The number of drones requested.
+     * @param duration The requested duration.
+     * @param description The description of the show.
+     * @param exclusivityRequirements Any exclusivity requirements.
+     */
+    public ShowRequest(
+            final Customer customer,
+            final Place place,
+            final Time time,
+            final RequestedDroneCount requestedDroneCount,
+            final Duration duration,
+            final ShowDescription description,
+            final ExclusivityRequirements exclusivityRequirements) {
+
+        Preconditions.nonNull(customer, "Customer cannot be null");
+        Preconditions.nonNull(place, "Place cannot be null");
+        Preconditions.nonNull(time, "Time cannot be null");
+        Preconditions.nonNull(requestedDroneCount, "Requested drone count cannot be null");
+        Preconditions.nonNull(duration, "Duration cannot be null");
+        Preconditions.nonNull(description, "Description cannot be null");
+        Preconditions.nonNull(exclusivityRequirements, "Exclusivity requirements cannot be null (can be empty)");
+        
+        this.customer = customer;
+        this.place = place;
+        this.time = time;
+        this.requestedDroneCount = requestedDroneCount;
+        this.duration = duration;
+        this.description = description;
+        this.exclusivityRequirements = exclusivityRequirements;
+
+        this.status = RequestStatus.PENDING; // Initial status
+        this.createdAt = LocalDateTime.now();
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        return DomainEntities.areEqual(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return DomainEntities.hashCode(this);
+    }
+    @Override
+    public boolean sameAs(final Object other) {
+        if (!(other instanceof ShowRequest that)) {
+            return false;
+        }
+        if (this == that) {
+            return true;
+        }
+        if (this.id != null && that.id != null) { // If both have been persisted
+            return this.id.equals(that.id);
+        }
+        // Fallback for new, unpersisted entities (though less reliable)
+        return this.customer.equals(that.customer) &&
+                this.time.equals(that.time) &&
+                this.place.equals(that.place) &&
+                this.createdAt.equals(that.createdAt);
+    }
+
+
+    @Override
+    public ShowRequestCode identity() {
+        return this.id != null ? ShowRequestCode.valueOf(this.id) : null;
+    }
+
+
+    /**
+     * Marks the request as cancelled.
+     * Can only be cancelled if in PENDING state.
+     *
+     * @throws IllegalStateException if the request is not in PENDING state.
+     */
+    public void cancel() {
+        if (this.status != RequestStatus.PENDING) {
+            throw new IllegalStateException("Cannot cancel a show request that is not PENDING. Current status: " + this.status);
+        }
+        this.status = RequestStatus.CANCELLED;
+        // Consider publishing a Domain Event: ShowRequestCancelledEvent
+    }
+
+    /**
+     * Marks the request as having a proposal created.
+     * Typically called when a ShowProposal is successfully generated from this request.
+     *
+     * @throws IllegalStateException if the request is not in PENDING state.
+     */
+    public void markAsProposalCreated() {
+        if (this.status != RequestStatus.PENDING) {
+            throw new IllegalStateException("Cannot mark proposal created for a request not in PENDING state. Current status: " + this.status);
+        }
+        this.status = RequestStatus.PROPOSAL_CREATED;
+        // Consider publishing a Domain Event: ShowRequestProposalCreatedEvent
+    }
+
+    /**
+     * Marks the request as rejected.
+     * Typically called when it's determined the request cannot be fulfilled.
+     *
+     * @throws IllegalStateException if the request is not in PENDING state.
+     */
+    public void reject() {
+        if (this.status != RequestStatus.PENDING) {
+            throw new IllegalStateException("Cannot reject a request not in PENDING state. Current status: " + this.status);
+        }
+        this.status = RequestStatus.REJECTED;
+        // Consider publishing a Domain Event: ShowRequestRejectedEvent
+    }
+
+
+}

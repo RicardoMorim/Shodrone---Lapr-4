@@ -1,0 +1,47 @@
+package eapli.shodrone.usermanagement.domain;
+
+import eapli.framework.domain.model.ValueObject;
+import eapli.framework.validations.Preconditions;
+import jakarta.persistence.Embeddable;
+import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.util.regex.Pattern;
+
+@Embeddable
+@EqualsAndHashCode
+public class PhoneNumber implements ValueObject, Serializable {
+    private static final long serialVersionUID = 1L;
+
+    // Basic regex for international phone numbers (e.g., +351912345678, 912345678)
+    // This can be adjusted for more specific national formats if needed.
+    private static final Pattern VALID_PHONE_PATTERN = Pattern.compile("^(\\+?\\d{1,3})?(\\s|-)?(\\d{1,14})$");
+
+    private String number;
+
+    protected PhoneNumber() {
+        // for JPA
+    }
+
+    private PhoneNumber(final String number) {
+        Preconditions.nonEmpty(number, "Phone number cannot be empty.");
+        Preconditions.matches(VALID_PHONE_PATTERN, number, "Invalid phone number format. Example: +351912345678 or 912345678.");
+        this.number = number;
+    }
+
+    public static PhoneNumber valueOf(final String number) {
+        if (number == null || number.trim().isEmpty()) {
+            return null; // Or throw IllegalArgumentException if phone number is mandatory
+        }
+        return new PhoneNumber(number);
+    }
+
+    @Override
+    public String toString() {
+        return this.number;
+    }
+
+    public String number() {
+        return this.number;
+    }
+}

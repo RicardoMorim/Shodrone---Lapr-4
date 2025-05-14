@@ -19,11 +19,11 @@ public class BackofficeUsersBootstrapper extends UsersBootstrapperBase implement
 
     @Override
     public boolean execute() {
-        // Register users for each specific role *except* admin and poweruser as they are being created in the MasterUsersBootstrapper
-        registerCrmManager("crmmanager", TestDataConstants.PASSWORD1, "CRM", "Manager", "crm.manager@shodrone.org");
-        registerCrmCollaborator("crmcollab", TestDataConstants.PASSWORD1, "CRM", "Collaborator", "crm.collab@shodrone.org");
-        registerShowDesigner("showdesigner", TestDataConstants.PASSWORD1, "Show", "Designer", "show.designer@shodrone.org");
-        registerDroneTech("dronetech", TestDataConstants.PASSWORD1, "Drone", "Technician", "drone.tech@shodrone.org");
+        // Register users for each specific role except admin and poweruser as they are being created in the MasterUsersBootstrapper
+        registerCrmManager("crmmanager", TestDataConstants.PASSWORD1, "CRM", "Manager", "crm.manager@shodrone.com");
+        registerCrmCollaborator("crmcollab", TestDataConstants.PASSWORD1, "CRM", "Collaborator", "crm.collab@shodrone.com");
+        registerShowDesigner("showdesigner", TestDataConstants.PASSWORD1, "Show", "Designer", "show.designer@shodrone.com");
+        registerDroneTech("dronetech", TestDataConstants.PASSWORD1, "Drone", "Technician", "drone.tech@shodrone.com");
 
         return true;
     }

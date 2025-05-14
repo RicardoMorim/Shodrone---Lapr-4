@@ -1,4 +1,4 @@
-package eapli.backoffice.shodrone.app.backoffice.console.presentation.cafeteriauser;
+package eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser;
 
 import eapli.framework.visitor.Visitor;
 import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;

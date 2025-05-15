@@ -3,7 +3,7 @@ package eapli.shodrone.infrastructure.bootstrapers.demo;
 import eapli.framework.actions.Action;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
-import eapli.shodrone.customer.application.RegisterCustomerController; // Ensure this path is correct
+import eapli.shodrone.customer.application.RegisterCustomerController;
 import eapli.shodrone.customer.application.RegisterCustomerControllerFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

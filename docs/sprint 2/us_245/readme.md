@@ -36,7 +36,7 @@ Test: Verify constraints (uniqueness, case insensitivity) and correct persistenc
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us245.svg "Domain Model")
+![Domain Model](3.analysis/svg/domain-model-expert-us245.svg "Domain Model")
 
 ## 4. Design
 

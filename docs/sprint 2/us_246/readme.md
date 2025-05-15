@@ -38,7 +38,7 @@ Test: Create tests for successful updates, duplicate names, and missing categori
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us246.svg "Domain Model")
+![Domain Model](3.analysis/svg/domain-model-expert-us246.svg "Domain Model")
 
 ## 4. Design
 

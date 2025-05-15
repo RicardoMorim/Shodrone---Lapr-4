@@ -38,7 +38,7 @@ Test: Verify activation, inactivation, and error handling for non‑existent IDs
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us248.svg "Domain Model")
+![Domain Model](3.analysis/svg/domain-model-expert-us248.svg "Domain Model")
 
 ## 4. Design
 

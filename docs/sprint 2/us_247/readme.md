@@ -38,7 +38,7 @@ Test:  Verify correct listing order, inclusion of active/inactive status, and em
 
 ## 3. Analysis
 
-![Domain Model](../us_247/3.analysis/svg/domain-model-us247.svg "Domain Model")
+![Domain Model](../us_247/3.analysis/svg/domain-model-expert-us247.svg "Domain Model")
 
 ## 4. Design
 

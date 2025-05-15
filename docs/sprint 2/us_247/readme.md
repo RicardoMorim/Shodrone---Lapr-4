@@ -38,17 +38,17 @@ Test:  Verify correct listing order, inclusion of active/inactive status, and em
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us247.svg "Domain Model")
+![Domain Model](../us_247/3.analysis/svg/domain-model-us247.svg "Domain Model")
 
 ## 4. Design
 
 ### 4.1. Realization
 
-![Class Diagram](4.design/svg/class-diagram-us247.svg "Class Diagram")
+![Class Diagram](../us_247/4.design/svg/class-diagram-us247.svg "Class Diagram")
 
 ### 4.3. Applied Patterns
 
-- 
+-
 
 ### 4.4. Acceptance Tests
 
@@ -97,7 +97,7 @@ Test:  Verify correct listing order, inclusion of active/inactive status, and em
 
 ## 6. Integration/Demonstration
 
-- 
+-
 
 ## 7. Observations
 

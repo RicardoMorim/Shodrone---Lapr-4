@@ -28,3 +28,21 @@ No dependencies
 ## 3. Analysis
 
 This task enables the creation of a show request.
+
+**Show Request Aggregate**
+
+![Domain Model](docs/sprint 2/us_230/domain model excerpt/domain model.png)
+
+**System Sequence Diagram**
+
+![System Sequence Diagram](docs/sprint 2/us_230/ssd/ssd.png)
+
+## 4. Design
+
+**Class Diagram**
+
+![Class Diagram](docs/sprint 2/us_230/class diagram/class diagram.png)
+
+**Sequence Diagram**
+
+![Sequence Diagram](docs/sprint 2/us_230/sd/sd.png)

@@ -11,6 +11,7 @@ import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
 
 /**
  * @author Paulo Gandra de Sousa
@@ -18,17 +19,22 @@ import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 /* package */ class AddShodroneUserOnSignupAcceptedController {
 
 	private final UserRepository repo = PersistenceContext.repositories().users();
-	private final ShodroneUserRepository ShodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
+	private final ShodroneUserRepository shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
 
 	public ShodroneUser addShodroneUser(final NewUserRegisteredFromSignupEvent event) {
 		final Optional<SystemUser> newUser = findUser(event);
-		return newUser.map(u -> createShodroneUser(event, u)).orElseThrow(IllegalStateException::new);
+		final PhoneNumber phoneNumber = event.phoneNumber();
+
+		return newUser.map(u -> createShodroneUser(u, phoneNumber))
+				.orElseThrow(() -> new IllegalStateException("SystemUser not found for event: " + event.username()));
 	}
 
-	private ShodroneUser createShodroneUser(final NewUserRegisteredFromSignupEvent event, SystemUser u) {
-		final var shodroneUser = new ShodroneUserBuilder().withMecanographicNumber(event.mecanographicNumber())
-				.withSystemUser(u).build();
-		return ShodroneUserRepository.save(shodroneUser);
+	private ShodroneUser createShodroneUser(SystemUser u, PhoneNumber phoneNumber) {
+		final ShodroneUserBuilder shodroneUserBuilder = new ShodroneUserBuilder();
+		shodroneUserBuilder.withSystemUser(u)
+				.withPhoneNumber(phoneNumber); // Set the phone number
+		// MecanographicNumber is no longer used here
+		return shodroneUserRepository.save(shodroneUserBuilder.build());
 	}
 
 	@SuppressWarnings("squid:S1488")

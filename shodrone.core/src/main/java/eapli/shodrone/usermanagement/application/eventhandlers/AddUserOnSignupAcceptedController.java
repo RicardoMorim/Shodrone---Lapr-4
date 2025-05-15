@@ -44,7 +44,7 @@ import eapli.shodrone.usermanagement.domain.UserBuilderHelper;
 		final SystemUser newUser = userRepository.save(userBuilder.build());
 
 		// notify interested parties
-		final DomainEvent event = new NewUserRegisteredFromSignupEvent(theSignupRequest.mecanographicNumber(),
+		final DomainEvent event = new NewUserRegisteredFromSignupEvent(theSignupRequest.phoneNumber(),
 				newUser.username());
 		dispatcher.publish(event);
 

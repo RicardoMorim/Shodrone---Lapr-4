@@ -28,9 +28,6 @@ public class CustomerRepresentative implements DomainEntity<Long> {
     @ManyToOne(optional = false) // A representative must belong to a customer
     private Customer customer;
 
-    // Add reference to SystemUser if needed, e.g.,
-    // @Column(unique=true)
-    // private Username systemUsername;
 
     protected CustomerRepresentative() {
         // for ORM

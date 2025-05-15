@@ -6,21 +6,24 @@ import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.Customer; // Import Customer
 import jakarta.persistence.*;
 import lombok.Getter; // Using Lombok Getter for brevity
+import org.eclipse.persistence.annotations.PrimaryKey;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * Represents a request for a drone show made by a customer.
  * This is the Aggregate Root for the Show Request Management context.
  */
 @Entity
-@Getter 
-public class ShowRequest implements AggregateRoot<ShowRequestCode> {
+@Getter
+public class ShowRequest implements AggregateRoot<Long> {
 
     private static final long serialVersionUID = 1L;
 
     @Version
     private Long version;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -99,19 +102,10 @@ public class ShowRequest implements AggregateRoot<ShowRequestCode> {
         this.description = description;
         this.exclusivityRequirements = exclusivityRequirements;
 
-        this.status = RequestStatus.PENDING; // Initial status
+        this.status = RequestStatus.PENDING;
         this.createdAt = LocalDateTime.now();
     }
 
-    @Override
-    public boolean equals(final Object o) {
-        return DomainEntities.areEqual(this, o);
-    }
-
-    @Override
-    public int hashCode() {
-        return DomainEntities.hashCode(this);
-    }
     @Override
     public boolean sameAs(final Object other) {
         if (!(other instanceof ShowRequest that)) {
@@ -132,8 +126,8 @@ public class ShowRequest implements AggregateRoot<ShowRequestCode> {
 
 
     @Override
-    public ShowRequestCode identity() {
-        return this.id != null ? ShowRequestCode.valueOf(this.id) : null;
+    public Long identity() {
+        return this.id != null ? this.id : null;
     }
 
 
@@ -162,8 +156,9 @@ public class ShowRequest implements AggregateRoot<ShowRequestCode> {
             throw new IllegalStateException("Cannot mark proposal created for a request not in PENDING state. Current status: " + this.status);
         }
         this.status = RequestStatus.PROPOSAL_CREATED;
-        // Consider publishing a Domain Event: ShowRequestProposalCreatedEvent
     }
+
+
 
     /**
      * Marks the request as rejected.
@@ -179,5 +174,71 @@ public class ShowRequest implements AggregateRoot<ShowRequestCode> {
         // Consider publishing a Domain Event: ShowRequestRejectedEvent
     }
 
+    @Override
+    public boolean equals(final Object o) {
+        return DomainEntities.areEqual(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, customer, place, time, requestedDroneCount, duration, description, exclusivityRequirements, status);
+    }
+
+    // Update methods for editable fields
+    public void updatePlace(Place newPlace) {
+        Preconditions.nonNull(newPlace);
+        this.place = newPlace;
+    }
+
+    public void updateTime(Time newTime) {
+        Preconditions.nonNull(newTime);
+        this.time = newTime;
+    }
+
+    public void updateRequestedDroneCount(RequestedDroneCount newCount) {
+        Preconditions.nonNull(newCount);
+        this.requestedDroneCount = newCount;
+    }
+
+    public void updateDuration(Duration newDuration) {
+        Preconditions.nonNull(newDuration);
+        this.duration = newDuration;
+    }
+
+    public void updateDescription(ShowDescription newDescription) {
+        Preconditions.nonNull(newDescription);
+        this.description = newDescription;
+    }
+
+    public void updateExclusivityRequirements(ExclusivityRequirements newExclusivity) {
+        Preconditions.nonNull(newExclusivity);
+        this.exclusivityRequirements = newExclusivity;
+    }
+
+    // Method to check if the request is editable (basic check, controller will do more)
+    // This is a simplified check. The controller will use ShowProposalRepository.
+    public boolean isEditable() {
+        return this.status == RequestStatus.PENDING;
+    }
+
+    public void updateCity(String newCity) {
+        Preconditions.nonNull(newCity);
+        this.place = Place.valueOf(this.place.street(), newCity, this.place.zipCode(), this.place.country());
+    }
+
+    public void updateStreet(String newStreet) {
+        Preconditions.nonNull(newStreet);
+        this.place = Place.valueOf(newStreet, this.place.city(), this.place.zipCode(), this.place.country());
+    }
+
+    public void updateZipCode(String newZipCode) {
+        Preconditions.nonNull(newZipCode);
+        this.place = Place.valueOf(this.place.street(), this.place.city(), newZipCode, this.place.country());
+    }
+
+    public void updateCountry(String newCountry) {
+        Preconditions.nonNull(newCountry);
+        this.place = Place.valueOf(this.place.street(), this.place.city(), this.place.zipCode(), newCountry);
+    }
 
 }

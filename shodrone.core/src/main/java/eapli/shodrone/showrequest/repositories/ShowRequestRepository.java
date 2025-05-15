@@ -10,7 +10,7 @@ import java.util.Optional;
 /**
  * Repository interface for managing ShowRequest aggregates.
  */
-public interface ShowRequestRepository extends DomainRepository<ShowRequestCode, ShowRequest> {
+public interface ShowRequestRepository extends DomainRepository<Long, ShowRequest> {
 
     /**
      * Finds a show request by its unique code.
@@ -20,7 +20,7 @@ public interface ShowRequestRepository extends DomainRepository<ShowRequestCode,
      * @return an Optional containing the ShowRequest if found, otherwise empty.
      */
     @Override
-    Optional<ShowRequest> ofIdentity(ShowRequestCode code);
+    Optional<ShowRequest> ofIdentity(Long code);
 
     /**
      * Saves a show request (either creating or updating).
@@ -47,7 +47,7 @@ public interface ShowRequestRepository extends DomainRepository<ShowRequestCode,
      * @param customerVat The VAT number of the customer.
      * @return An iterable collection of show requests for the given customer.
      */
-    Iterable<ShowRequest> findByCustomer(VATNumber customerVat);
+    Iterable<ShowRequest> findByCustomerVat(VATNumber customerVat);
 
     /**
      * Finds all show requests currently in a PENDING status.
@@ -56,4 +56,21 @@ public interface ShowRequestRepository extends DomainRepository<ShowRequestCode,
      */
     Iterable<ShowRequest> findPendingRequests();
 
+    /**
+     * Finds all show requests for a given client that are eligible for editing.
+     * A show request is eligible if it has no associated show proposals.
+     *
+     * @param customerVat the VAT number of the customer.
+     * @return an iterable of editable show requests.
+     */
+    Iterable<ShowRequest> findEditableByCustomerVat(VATNumber customerVat);
+
+
+    /**
+     * Finds all PENDING show requests for a given customer VAT.
+     *
+     * @param customerVat the customer's VAT number
+     * @return an iterable collection of PENDING show requests for that customer
+     */
+    Iterable<ShowRequest> findPendingByCustomerVat(VATNumber customerVat);
 }

@@ -1,0 +1,23 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "CRM Collaborator" as User
+participant "System" as System
+
+autonumber
+
+activate User
+User -> System: Initiates show request registration
+activate System
+    System --> User: Requests request data (customer, location, date/time, etc.)
+deactivate System
+
+User -> System: Provides customer VAT, location details, date/time, drone count,\nduration, show description and exclusivity requirements
+activate System
+    System --> User: Confirms request registration with "PENDING" status
+deactivate System
+deactivate User
+
+@enduml

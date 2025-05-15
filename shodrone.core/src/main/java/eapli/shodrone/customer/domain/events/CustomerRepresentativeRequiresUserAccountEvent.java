@@ -19,7 +19,7 @@ import java.util.Set;
 public class CustomerRepresentativeRequiresUserAccountEvent extends DomainEventBase implements DomainEvent {
 
     private final Username username;
-    private final String password; // Store hashed or raw depending on UserManagementService needs
+    private final String password;
     private final RepresentativeName name;
     private final RepresentativeEmail email;
     private final Set<Role> roles;
@@ -38,7 +38,7 @@ public class CustomerRepresentativeRequiresUserAccountEvent extends DomainEventB
             final RepresentativeEmail email, final Set<Role> roles) {
         super(); // Or pass relevant aggregate ID if needed
         this.username = username;
-        this.password = password; // Be careful with storing raw passwords, even temporarily
+        this.password = password;
         this.name = name;
         this.email = email;
         this.roles = roles;

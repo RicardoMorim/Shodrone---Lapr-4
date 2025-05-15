@@ -6,8 +6,8 @@ import eapli.shodrone.Application;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.showrequest.domain.RequestStatus;
 import eapli.shodrone.showrequest.domain.ShowRequest;
-import eapli.shodrone.showrequest.domain.ShowRequestCode;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
+import jakarta.persistence.TypedQuery;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +17,7 @@ import java.util.Optional;
  * JPA implementation of the ShowRequestRepository interface.
  */
 public class JpaShowRequestRepository
-        extends JpaAutoTxRepository<ShowRequest, ShowRequestCode, ShowRequestCode>
+        extends JpaAutoTxRepository<ShowRequest, Long, Long>
         implements ShowRequestRepository {
 
     /**
@@ -26,7 +26,7 @@ public class JpaShowRequestRepository
      * @param autoTx The transactional context.
      */
     public JpaShowRequestRepository(final TransactionalContext autoTx) {
-        super(autoTx, "id"); // "id" is the name of the primary key property in ShowRequest
+        super(autoTx, "id");
     }
 
     /**
@@ -35,18 +35,15 @@ public class JpaShowRequestRepository
      * @param puname The name of the persistence unit.
      */
     public JpaShowRequestRepository(final String puname) {
-        super(puname, Application.settings().extendedPersistenceProperties(), "code");
+        super(puname, Application.settings().extendedPersistenceProperties(), "id");
     }
 
-    /**
-     * Finds a show request by its unique code.
-     * (Implementation provided by JpaAutoTxRepository via ofIdentity)
-     */
     @Override
-    public Optional<ShowRequest> ofIdentity(ShowRequestCode code) {
-        return super.ofIdentity(code);
+    public Optional<ShowRequest> ofIdentity(Long code) {
+        final Map<String, Object> params = new HashMap<>();
+        params.put("idParam", code);
+        return matchOne("e.id=:idParam", params);
     }
-
 
     /**
      * Finds all show requests associated with a specific customer.
@@ -55,11 +52,24 @@ public class JpaShowRequestRepository
      * @return An iterable collection of show requests for the given customer.
      */
     @Override
-    public Iterable<ShowRequest> findByCustomer(VATNumber customerVat) {
-        final Map<String, Object> params = new HashMap<>();
-        params.put("vat", customerVat);
-        return match("e.customer.vatNumber=:vat", params); // Assumes Customer has a vatNumber field
+    public Iterable<ShowRequest> findByCustomerVat(VATNumber customerVat) {
+        final TypedQuery<ShowRequest> query = entityManager().createQuery(
+                "SELECT sr FROM ShowRequest sr WHERE sr.customer.vatNumber = :vatNumberParam", ShowRequest.class);
+        query.setParameter("vatNumberParam", customerVat);
+        return query.getResultList();
+
     }
+
+    @Override
+    public Iterable<ShowRequest> findEditableByCustomerVat(VATNumber customerVat) {
+        final TypedQuery<ShowRequest> query = entityManager().createQuery(
+                "SELECT sr FROM ShowRequest sr WHERE sr.customer.vatNumber = :customerVat " +
+                        "AND NOT EXISTS (SELECT sp FROM ShowProposal sp WHERE sp.originatingRequest = sr)", // Corrected to use the Java field name
+                ShowRequest.class);
+        query.setParameter("customerVat", customerVat);
+        return query.getResultList();
+    }
+
 
     /**
      * Finds all show requests currently in a PENDING status.
@@ -68,10 +78,12 @@ public class JpaShowRequestRepository
      */
     @Override
     public Iterable<ShowRequest> findPendingRequests() {
-        final Map<String, Object> params = new HashMap<>();
-        params.put("status", RequestStatus.PENDING);
-        return match("e.status=:status", params);
+        final TypedQuery<ShowRequest> query = entityManager().createQuery(
+                "SELECT sr FROM ShowRequest sr WHERE sr.status = eapli.shodrone.showrequest.domain.RequestStatus.PENDING", ShowRequest.class);
+
+        return query.getResultList();
     }
+
 
     /**
      * Saves a show request (either creating or updating).
@@ -84,5 +96,15 @@ public class JpaShowRequestRepository
     public ShowRequest save(ShowRequest entity) {
         // Delegate the actual saving logic to the superclass
         return super.save(entity);
+    }
+
+    @Override
+    public Iterable<ShowRequest> findPendingByCustomerVat(VATNumber customerVat) {
+        final TypedQuery<ShowRequest> query = entityManager().createQuery(
+                "SELECT sr FROM ShowRequest sr WHERE sr.customer.vatNumber = :customerVat AND sr.status = :status",
+                ShowRequest.class);
+        query.setParameter("customerVat", customerVat);
+        query.setParameter("status", RequestStatus.PENDING);
+        return query.getResultList();
     }
 }

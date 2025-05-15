@@ -18,17 +18,17 @@ import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 /* package */ class AddShodroneUserOnSignupAcceptedController {
 
 	private final UserRepository repo = PersistenceContext.repositories().users();
-	private final ShodroneUserRepository cafeteriaUserRepository = PersistenceContext.repositories().shodroneUsers();
+	private final ShodroneUserRepository ShodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
 
-	public ShodroneUser addCafeteriaUser(final NewUserRegisteredFromSignupEvent event) {
+	public ShodroneUser addShodroneUser(final NewUserRegisteredFromSignupEvent event) {
 		final Optional<SystemUser> newUser = findUser(event);
-		return newUser.map(u -> createCafeteriaUser(event, u)).orElseThrow(IllegalStateException::new);
+		return newUser.map(u -> createShodroneUser(event, u)).orElseThrow(IllegalStateException::new);
 	}
 
-	private ShodroneUser createCafeteriaUser(final NewUserRegisteredFromSignupEvent event, SystemUser u) {
-		final var cafeteriaUser = new ShodroneUserBuilder().withMecanographicNumber(event.mecanographicNumber())
+	private ShodroneUser createShodroneUser(final NewUserRegisteredFromSignupEvent event, SystemUser u) {
+		final var shodroneUser = new ShodroneUserBuilder().withMecanographicNumber(event.mecanographicNumber())
 				.withSystemUser(u).build();
-		return cafeteriaUserRepository.save(cafeteriaUser);
+		return ShodroneUserRepository.save(shodroneUser);
 	}
 
 	@SuppressWarnings("squid:S1488")

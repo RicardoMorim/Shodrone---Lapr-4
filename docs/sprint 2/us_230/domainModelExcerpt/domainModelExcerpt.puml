@@ -1,0 +1,41 @@
+@startuml
+
+package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
+    class ShowRequest <<Entity>> <<Root>> {
+    }
+
+    enum RequestStatus <<Enum>> {
+      PENDING
+      SUBMITTED
+      CANCELLED
+    }
+
+    class Place <<ValueObject>> {
+    }
+
+    class Time <<ValueObject>> {
+    }
+
+    class RequestedDroneCount <<ValueObject>> {
+    }
+
+    class Duration <<ValueObject>> {
+    }
+
+    class ShowDescription <<ValueObject>> {
+
+    }
+
+    class ExclusivityRequirements <<ValueObject>> {
+    }
+
+    ShowRequest --> "1" RequestStatus
+    ShowRequest --> "1" Place
+    ShowRequest --> "1" Time
+    ShowRequest --> "1" RequestedDroneCount
+    ShowRequest --> "1" Duration
+    ShowRequest --> "1" ShowDescription
+    ShowRequest --> "1" ExclusivityRequirements
+}
+
+@enduml

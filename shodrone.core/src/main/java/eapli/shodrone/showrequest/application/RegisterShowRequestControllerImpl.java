@@ -50,7 +50,7 @@ public class RegisterShowRequestControllerImpl implements RegisterShowRequestCon
     ) throws IllegalArgumentException, IntegrityViolationException, ConcurrencyException, IllegalStateException {
 
         // 1. Authorization
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN, ShodroneRoles.CRM_MANAGER);
         LOGGER.debug("User authorized for registering show request.");
 
         // If not using auto-tx repos, begin transaction: txCtx.beginTransaction();

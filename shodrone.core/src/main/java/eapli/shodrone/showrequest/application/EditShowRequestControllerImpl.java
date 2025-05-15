@@ -8,6 +8,11 @@ import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
+import eapli.shodrone.figure.domain.DTO.FigureDTO;
+import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
+import eapli.shodrone.figure.domain.Figure;
+import eapli.shodrone.figure.domain.FigureCode;
+import eapli.shodrone.figure.repositories.FigureRepository;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showrequest.domain.*;
@@ -18,7 +23,7 @@ import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.*;
 
 @UseCaseController
 public class EditShowRequestControllerImpl implements EditShowRequestController {
@@ -31,6 +36,11 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
     private final ShowProposalRepository showProposalRepo = PersistenceContext.repositories().showProposals(txCtx);
     private final CustomerRepositoryInterface customerRepo = PersistenceContext.repositories().customers(txCtx);
     private final ShowRequestDTOMapper mapper = new ShowRequestDTOMapper();
+
+
+    private final FigureRepository figureRepository = PersistenceContext.repositories().figures();
+    private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
+
 
     @Override
     public Iterable<ShowRequestDTO> listEditableShowRequestsByClient(String customerVatStr) {
@@ -45,7 +55,6 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
         if (!customerRepo.containsOfIdentity(vat)) {
             throw new IllegalArgumentException("Customer with VAT " + customerVatStr + " not found.");
         }
-        // Use the transactional repo here as it's part of a flow that might lead to an update
         return mapper.toDTOList(showRequestRepo.findEditableByCustomerVat(vat));
     }
 
@@ -98,6 +107,23 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
             updateDTO.getNewShowDescription().ifPresent(val -> request.updateDescription(ShowDescription.valueOf(val)));
             updateDTO.getNewExclusivityRequirements().ifPresent(val -> request.updateExclusivityRequirements(ExclusivityRequirements.valueOf(val)));
 
+
+            Optional<Set<FigureCode>> figuresOpt = updateDTO.getNewSelectedCatalogueFigures();
+            // If figuresOpt is empty, it means the figures part of DTO was not set,
+            // implying no change to figures was intended via this DTO field.
+            // If an empty set is passed, it means "remove all figures".
+            // so we clear all the figures and add the new ones if any only if figuresOpt is present.
+            if (figuresOpt.isPresent()) {
+                request.clearSelectedCatalogueFigures(); // Clear existing figures
+                Set<FigureCode> finalFigures = figuresOpt.get();
+                if (finalFigures != null) {
+                    for (FigureCode fc : finalFigures) {
+                        request.addCatalogueFigure(fc); // Add new figures
+                    }
+                }
+            }
+
+
             ShowRequest savedRequest = showRequestRepo.save(request);
             txCtx.commit();
             return savedRequest;
@@ -128,5 +154,19 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
         ShowRequest request = optRequest.get();
 
         return mapper.toDTO(request);
+    }
+
+    @Override
+    public Iterable<FigureDTO> getFiguresByCodes(Set<FigureCode> figureCodes) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
+        if (figureCodes == null || figureCodes.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Figure> figures = new ArrayList<>();
+        for (FigureCode code : figureCodes) {
+            // Assuming FigureRepository has ofIdentity method
+            figureRepository.ofIdentity(code).ifPresent(figures::add);
+        }
+        return figureDTOMapper.toDTOList(figures);
     }
 }

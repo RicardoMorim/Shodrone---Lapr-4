@@ -4,12 +4,16 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.Customer; // Import Customer
+import eapli.shodrone.figure.domain.FigureCode;
 import jakarta.persistence.*;
 import lombok.Getter; // Using Lombok Getter for brevity
 import org.eclipse.persistence.annotations.PrimaryKey;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Represents a request for a drone show made by a customer.
@@ -29,7 +33,6 @@ public class ShowRequest implements AggregateRoot<Long> {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "show_request_id") // Explicit column name for the generated ID
     private Long id; // Simple Long ID for JPA auto-generation
-
 
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false) // Many requests can belong to one customer
@@ -62,6 +65,11 @@ public class ShowRequest implements AggregateRoot<Long> {
     @Column(nullable = false, updatable = false) // Should not be updated after creation
     private LocalDateTime createdAt;
 
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "SHOWREQUEST_FIGURES", joinColumns = @JoinColumn(name = "showrequest_id"))
+    @Column(name = "figure_code")
+    private Set<FigureCode> selectedCatalogueFigures = new HashSet<>();
+
     // Constructor for JPA
     protected ShowRequest() {
     }
@@ -69,12 +77,12 @@ public class ShowRequest implements AggregateRoot<Long> {
     /**
      * Creates a new ShowRequest.
      *
-     * @param customer The customer making the request.
-     * @param place The requested location.
-     * @param time The requested time.
-     * @param requestedDroneCount The number of drones requested.
-     * @param duration The requested duration.
-     * @param description The description of the show.
+     * @param customer                The customer making the request.
+     * @param place                   The requested location.
+     * @param time                    The requested time.
+     * @param requestedDroneCount     The number of drones requested.
+     * @param duration                The requested duration.
+     * @param description             The description of the show.
      * @param exclusivityRequirements Any exclusivity requirements.
      */
     public ShowRequest(
@@ -84,7 +92,7 @@ public class ShowRequest implements AggregateRoot<Long> {
             final RequestedDroneCount requestedDroneCount,
             final Duration duration,
             final ShowDescription description,
-            final ExclusivityRequirements exclusivityRequirements) {
+            final ExclusivityRequirements exclusivityRequirements, Set<FigureCode> selectedFigures) {
 
         Preconditions.nonNull(customer, "Customer cannot be null");
         Preconditions.nonNull(place, "Place cannot be null");
@@ -93,7 +101,7 @@ public class ShowRequest implements AggregateRoot<Long> {
         Preconditions.nonNull(duration, "Duration cannot be null");
         Preconditions.nonNull(description, "Description cannot be null");
         Preconditions.nonNull(exclusivityRequirements, "Exclusivity requirements cannot be null (can be empty)");
-        
+
         this.customer = customer;
         this.place = place;
         this.time = time;
@@ -104,6 +112,13 @@ public class ShowRequest implements AggregateRoot<Long> {
 
         this.status = RequestStatus.PENDING;
         this.createdAt = LocalDateTime.now();
+        this.selectedCatalogueFigures = selectedFigures != null ? selectedFigures : new HashSet<>();
+    }
+
+    public ShowRequest(final Customer customer, final Place place, final Time time,
+                       final RequestedDroneCount requestedDroneCount, final Duration duration,
+                       final ShowDescription showDescription, final ExclusivityRequirements exclusivityRequirements) {
+        this(customer, place, time, requestedDroneCount, duration, showDescription, exclusivityRequirements, new HashSet<>());
     }
 
     @Override
@@ -142,7 +157,6 @@ public class ShowRequest implements AggregateRoot<Long> {
             throw new IllegalStateException("Cannot cancel a show request that is not PENDING. Current status: " + this.status);
         }
         this.status = RequestStatus.CANCELLED;
-        // Consider publishing a Domain Event: ShowRequestCancelledEvent
     }
 
     /**
@@ -158,7 +172,33 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.status = RequestStatus.PROPOSAL_CREATED;
     }
 
+    public boolean addCatalogueFigure(FigureCode figureCode) {
+        Preconditions.nonNull(figureCode);
+        if (this.status != RequestStatus.PENDING) {
+            // Or allow modification if in DRAFT proposal state, depending on exact workflow
+            throw new IllegalStateException("Cannot add figures to a show request that is not in PENDING status.");
+        }
+        return this.selectedCatalogueFigures.add(figureCode);
+    }
 
+    public boolean removeCatalogueFigure(FigureCode figureCode) {
+        Preconditions.nonNull(figureCode);
+        if (this.status != RequestStatus.PENDING) {
+            throw new IllegalStateException("Cannot remove figures from a show request that is not in PENDING status.");
+        }
+        return this.selectedCatalogueFigures.remove(figureCode);
+    }
+
+    public Set<FigureCode> getSelectedCatalogueFigures() {
+        return Collections.unmodifiableSet(this.selectedCatalogueFigures);
+    }
+
+    public void clearSelectedCatalogueFigures() {
+        if (this.status != RequestStatus.PENDING) {
+            throw new IllegalStateException("Cannot clear figures from a show request that is not in PENDING status.");
+        }
+        this.selectedCatalogueFigures.clear();
+    }
 
     /**
      * Marks the request as rejected.

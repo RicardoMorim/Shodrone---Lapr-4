@@ -3,6 +3,7 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.DeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.SelectFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser.AcceptRefuseSignupRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
@@ -137,7 +138,7 @@ public class MainMenu extends AbstractUI {
 
     // Method to build the Customers Menu
     private Menu buildCustomersMenu() {
-        final Menu menu = new Menu("Customers & Show Requests >"); // Renamed for clarity
+        final Menu menu = new Menu("Customers, Requests & Figures >"); // Updated menu title
 
         menu.addItem(REGISTER_CUSTOMER_OPTION, "Register Customer", new RegisterCustomerAction());
         menu.addItem(REGISTER_SHOW_REQUEST_OPTION, "Register Show Request", new RegisterShowRequestAction());
@@ -146,8 +147,10 @@ public class MainMenu extends AbstractUI {
             menu.addItem(LIST_SHOW_REQUESTS_BY_CLIENT_OPTION, "List Show Requests by Client", new ListShowRequestsByClientAction());
         }
 
-        menu.addItem(EDIT_SHOW_REQUEST_OPTION, "Edit Show Request", new EditShowRequestAction()); // Added Edit Show Request
+        menu.addItem(EDIT_SHOW_REQUEST_OPTION, "Edit Show Request", new EditShowRequestAction());
         menu.addItem(ACCEPT_SHOW_REQUEST_FOR_PROPOSAL_OPTION, "Accept Show Request for Proposal", new AcceptShowRequestAction());
+
+
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
         return menu;

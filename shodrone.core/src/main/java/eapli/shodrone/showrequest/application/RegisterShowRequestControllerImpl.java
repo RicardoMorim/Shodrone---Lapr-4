@@ -3,11 +3,13 @@ package eapli.shodrone.showrequest.application;
 import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
+import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.shodrone.customer.domain.Customer;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
+import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showrequest.domain.*;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
@@ -17,6 +19,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 /**
  * Implementation of the controller for the "Register Show Request" use case.
@@ -31,8 +34,7 @@ public class RegisterShowRequestControllerImpl implements RegisterShowRequestCon
     // Using auto-transaction repositories for simplicity in this example
     private final CustomerRepositoryInterface customerRepo = PersistenceContext.repositories().customers();
     private final ShowRequestRepository showRequestRepo = PersistenceContext.repositories().showRequests();
-    // If not using auto-tx repos, inject TransactionalContext:
-    // private final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
+    private final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
 
 
     @Override
@@ -46,14 +48,15 @@ public class RegisterShowRequestControllerImpl implements RegisterShowRequestCon
             final int requestedDroneCount,
             final int durationMinutes,
             final String showDescription,
-            final String exclusivityRequirements
+            final String exclusivityRequirements,
+            final Set<FigureCode> selectedCatalogueFigures
     ) throws IllegalArgumentException, IntegrityViolationException, ConcurrencyException, IllegalStateException {
 
         // 1. Authorization
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN, ShodroneRoles.CRM_MANAGER);
         LOGGER.debug("User authorized for registering show request.");
 
-        // If not using auto-tx repos, begin transaction: txCtx.beginTransaction();
+        txCtx.beginTransaction();
 
         try {
             // 2. Find Customer
@@ -72,26 +75,25 @@ public class RegisterShowRequestControllerImpl implements RegisterShowRequestCon
             LOGGER.debug("Value objects created successfully.");
 
             // 4. Create Aggregate
-            final ShowRequest newRequest = new ShowRequest(customer, place, time, count, duration, description, exclusivity);
+            final ShowRequest newRequest = new ShowRequest(customer, place, time, count, duration, description, exclusivity, selectedCatalogueFigures);
             LOGGER.debug("ShowRequest aggregate created with PENDING status.");
 
             // 5. Persistence
             final ShowRequest savedRequest = showRequestRepo.save(newRequest);
             LOGGER.info("ShowRequest saved successfully with code: {}", savedRequest.identity());
 
-            // If not using auto-tx repos, commit transaction: txCtx.commit();
+            txCtx.commit();
 
             return savedRequest;
 
-        } catch (final IllegalArgumentException | IntegrityViolationException | ConcurrencyException | IllegalStateException e) {
-            // If not using auto-tx repos, rollback transaction: txCtx.rollback();
+        } catch (final IllegalArgumentException | IntegrityViolationException | ConcurrencyException |
+                       IllegalStateException e) {
             LOGGER.error("Error registering show request: {}", e.getMessage(), e);
-            throw e; // Re-throw the specific exception for the UI to handle
+            txCtx.rollback();
+            throw e;
         } catch (final Exception e) {
-            // Catch any other unexpected exceptions
-            // If not using auto-tx repos, rollback transaction: txCtx.rollback();
             LOGGER.error("Unexpected error during show request registration.", e);
-            // Wrap in a more generic application exception or rethrow as IllegalStateException
+            txCtx.rollback();
             throw new IllegalStateException("An unexpected error occurred during registration.", e);
         }
     }

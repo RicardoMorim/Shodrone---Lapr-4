@@ -10,7 +10,7 @@ import java.util.Optional;
 /**
  * Repository interface for managing ShowRequest aggregates.
  */
-public interface ShowRequestRepository extends DomainRepository<ShowRequestCode, ShowRequest> {
+public interface ShowRequestRepository extends DomainRepository<Long, ShowRequest> {
 
     /**
      * Finds a show request by its unique code.
@@ -20,7 +20,7 @@ public interface ShowRequestRepository extends DomainRepository<ShowRequestCode,
      * @return an Optional containing the ShowRequest if found, otherwise empty.
      */
     @Override
-    Optional<ShowRequest> ofIdentity(ShowRequestCode code);
+    Optional<ShowRequest> ofIdentity(Long code);
 
     /**
      * Saves a show request (either creating or updating).
@@ -47,7 +47,7 @@ public interface ShowRequestRepository extends DomainRepository<ShowRequestCode,
      * @param customerVat The VAT number of the customer.
      * @return An iterable collection of show requests for the given customer.
      */
-    Iterable<ShowRequest> findByCustomer(VATNumber customerVat);
+    Iterable<ShowRequest> findByCustomerVat(VATNumber customerVat);
 
     /**
      * Finds all show requests currently in a PENDING status.

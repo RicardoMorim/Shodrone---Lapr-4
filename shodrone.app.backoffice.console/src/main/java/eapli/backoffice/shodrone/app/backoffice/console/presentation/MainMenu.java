@@ -1,26 +1,29 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation;
 
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserUI;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.DeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser.AcceptRefuseSignupRequestAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction; // Import the new action
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.RegisterShowRequestAction;
 import eapli.framework.actions.Actions;
 import eapli.framework.actions.menu.Menu;
 import eapli.framework.actions.menu.MenuItem;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.ExitWithMessageAction;
+import eapli.framework.presentation.console.ShowMessageAction;
 import eapli.framework.presentation.console.menu.HorizontalMenuRenderer;
 import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
-import eapli.framework.presentation.console.AbstractUI;
+import eapli.shodrone.Application;
+import eapli.shodrone.app.common.console.ShodroneBaseApplication;
 import eapli.shodrone.app.common.console.presentation.authz.MyUserMenu;
 import eapli.shodrone.app.common.console.presentation.customer.RegisterCustomerAction;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
-import eapli.shodrone.Application;
 
 public class MainMenu extends AbstractUI {
 
@@ -43,11 +46,11 @@ public class MainMenu extends AbstractUI {
     // CUSTOMERS MENU
     private static final int CUSTOMERS_OPTION = 3; // Assign a number
     private static final int REGISTER_CUSTOMER_OPTION = 1; // Option within Customers menu
-    private static final int REGISTER_SHOW_REQUEST_OPTION = 2; // New option for Show Request
+    private static final int REGISTER_SHOW_REQUEST_OPTION = 2;
+    private static final int LIST_SHOW_REQUESTS_BY_CLIENT_OPTION = 3; // New option
 
 
     private static final String SEPARATOR_LABEL = "--------------";
-
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
 
@@ -57,6 +60,9 @@ public class MainMenu extends AbstractUI {
         return doShow();
     }
 
+    /**
+     * @return true if the user selected the exit option
+     */
     @Override
     public boolean doShow() {
         final Menu menu = buildMainMenu();
@@ -69,11 +75,6 @@ public class MainMenu extends AbstractUI {
         return renderer.render();
     }
 
-    @Override
-    public String headline() {
-        return authz.session().map(s -> "SHODRONE [ @" + s.authenticatedUser().identity() + " ]")
-                .orElse("SHODRONE [ ==Anonymous== ]");
-    }
 
     private Menu buildMainMenu() {
         final Menu mainMenu = new Menu();
@@ -81,32 +82,21 @@ public class MainMenu extends AbstractUI {
         final Menu myUserMenu = new MyUserMenu();
         mainMenu.addSubMenu(MY_USER_OPTION, myUserMenu);
 
-        if (!Application.settings().isMenuLayoutHorizontal()) {
-            mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
-        }
-
-        // User management options for POWER_USER or ADMIN
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN)) {
             final Menu usersMenu = buildUsersMenu();
             mainMenu.addSubMenu(USERS_OPTION, usersMenu);
-        }
-
-        // Customer and Show Request management for CRM_COLLABORATOR or ADMIN
-        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN)) {
+            final Menu customersMenu = buildCustomersMenu(); // Build customers menu
+            mainMenu.addSubMenu(CUSTOMERS_OPTION, customersMenu); // Add customers menu
+            final Menu settingsMenu = buildAdminSettingsMenu();
+            mainMenu.addSubMenu(SETTINGS_OPTION, settingsMenu);
+        } else if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.CRM_COLLABORATOR)) {
+            // If not ADMIN/POWER_USER, but CRM role, still show Customers Menu
             final Menu customersMenu = buildCustomersMenu();
             mainMenu.addSubMenu(CUSTOMERS_OPTION, customersMenu);
         }
 
-        // Settings menu for POWER_USER or ADMIN (should come after Customers if both are present)
-        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN)) {
-            final Menu settingsMenu = buildAdminSettingsMenu();
-            mainMenu.addSubMenu(SETTINGS_OPTION, settingsMenu);
-        }
 
-
-        if (!Application.settings().isMenuLayoutHorizontal()) {
-            mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
-        }
+        mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
 
         mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Bye, Bye"));
 
@@ -115,28 +105,45 @@ public class MainMenu extends AbstractUI {
 
     private Menu buildAdminSettingsMenu() {
         final Menu menu = new Menu("Settings >");
-        // Add settings options here if any
+
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
+
         return menu;
     }
 
     private Menu buildUsersMenu() {
         final Menu menu = new Menu("Users >");
-        menu.addItem(ADD_USER_OPTION, "Add User", new AddUserUI()::show);
-        menu.addItem(LIST_USERS_OPTION, "List all Users", new ListUsersAction());
+
+        menu.addItem(ADD_USER_OPTION, "Add User", new AddUserAction());
+        menu.addItem(LIST_USERS_OPTION, "List Users", new ListUsersAction());
         menu.addItem(DEACTIVATE_USER_OPTION, "Deactivate User", new DeactivateUserAction());
         menu.addItem(ACCEPT_REFUSE_SIGNUP_REQUEST_OPTION, "Accept/Refuse Signup Request",
                 new AcceptRefuseSignupRequestAction());
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
+
         return menu;
     }
 
+    // Method to build the Customers Menu
     private Menu buildCustomersMenu() {
-        final Menu menu = new Menu("Customers >");
-        menu.addItem(REGISTER_CUSTOMER_OPTION, "Register Customer", new RegisterCustomerAction());
-        menu.addItem(REGISTER_SHOW_REQUEST_OPTION, "Register Show Request", new RegisterShowRequestAction());
-        // Add other customer-related actions here later
+        final Menu menu = new Menu("Customers & Show Requests >"); // Renamed for clarity
+
+        // Only add options if the user has the required roles
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN, ShodroneRoles.POWER_USER)) {
+            menu.addItem(REGISTER_CUSTOMER_OPTION, "Register New Customer", new RegisterCustomerAction());
+            menu.addItem(REGISTER_SHOW_REQUEST_OPTION, "Register New Show Request", new RegisterShowRequestAction());
+            menu.addItem(LIST_SHOW_REQUESTS_BY_CLIENT_OPTION, "List Show Requests by Client", new ListShowRequestsByClientAction()); // Add new menu item
+        } else {
+            // Optionally, add a message or fewer options if roles are more granularly checked here
+            menu.addItem(MenuItem.separator(" (No permissions for some actions) "));
+        }
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
         return menu;
+    }
+
+
+    @Override
+    public String headline() {
+        return "Shodrone Backoffice";
     }
 }

@@ -1,0 +1,137 @@
+@startuml
+package presentation {
+    class RegisterShowRequestUI {
+        - LOGGER: Logger
+        - DATETIME_FORMATTER: DateTimeFormatter
+        - theController: RegisterShowRequestController
+        + doShow(): boolean
+        + headline(): String
+    }
+
+    class RegisterShowRequestAction {
+        + execute(): boolean
+    }
+}
+
+package application {
+    interface RegisterShowRequestController {
+        + registerShowRequest(customerVat: String, placeStreet: String, placeCity: String, placeZipCode: String, placeCountry: String, showDateTime: LocalDateTime, requestedDroneCount: int, durationMinutes: int, showDescription: String, exclusivityRequirements: String): ShowRequest
+    }
+
+    class RegisterShowRequestControllerImpl {
+        - showRequestRepository: ShowRequestRepository
+        - customerRepository: CustomerRepository
+        + registerShowRequest(...): ShowRequest
+        - validateCustomerIsActive(customer: Customer): void
+        - validateShowDateTime(dateTime: LocalDateTime): void
+        - validateDroneCount(count: int): void
+        - validateDuration(minutes: int): void
+    }
+}
+
+package domain {
+    package model {
+        class ShowRequest {
+            @Id
+            @GeneratedValue(strategy = GenerationType.IDENTITY)
+            - id: Long
+            - status: RequestStatus
+            - customer: Customer
+            - place: Place
+            - time: LocalDateTime
+            - requestedDroneCount: int
+            - duration: int
+            - description: String
+            - exclusivityRequirements: String
+            - creationDate: LocalDateTime
+            - createdBy: String
+            + ShowRequest(customer, place, time, droneCount, duration, description, exclusivity)
+        }
+
+        class Address {
+            - street: String
+            - city: String
+            - zipCode: String
+            - country: String
+            + Address(street, city, zipCode, country)
+        }
+
+        enum RequestStatus {
+            PENDING
+            SUBMITTED
+            CANCELLED
+        }
+
+        class Customer {
+            - id: Long
+            - vatNumber: String
+            - name: String
+            - status: CustomerStatus
+            + isActive(): boolean
+        }
+    }
+
+    package repositories {
+        interface ShowRequestRepository {
+            + save(ShowRequest): ShowRequest
+            + findById(Long): Optional<ShowRequest>
+            + findAll(): Iterable<ShowRequest>
+        }
+
+        interface CustomerRepository {
+            + findByVAT(String): Customer
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaShowRequestRepository {
+                + save(ShowRequest): ShowRequest
+                + findById(Long): Optional<ShowRequest>
+                + findAll(): Iterable<ShowRequest>
+            }
+
+            class JpaCustomerRepository {
+                + findByVAT(String): Customer
+            }
+
+            class JpaRepositoryFactory {
+                + showRequests(): ShowRequestRepository
+                + customers(): CustomerRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + showRequests(): ShowRequestRepository
+        + customers(): CustomerRepository
+    }
+}
+
+RegisterShowRequestAction --> RegisterShowRequestUI: creates
+RegisterShowRequestUI --> RegisterShowRequestController: uses
+
+RegisterShowRequestController <|.. RegisterShowRequestControllerImpl
+RegisterShowRequestControllerImpl --> ShowRequestRepository: uses
+RegisterShowRequestControllerImpl --> CustomerRepository: uses
+
+RegisterShowRequestControllerImpl ...> PersistenceContext: uses
+RegisterShowRequestControllerImpl ...> RepositoryFactory: uses
+
+ShowRequest --> RequestStatus: has
+ShowRequest --> Address: has place
+ShowRequest --> Customer: references
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaShowRequestRepository ..|> ShowRequestRepository
+JpaCustomerRepository ..|> CustomerRepository
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+@enduml

@@ -29,7 +29,12 @@ public class ListShowRequestsController {
      * @throws eapli.framework.infrastructure.authz.application.exceptions.UnauthorizedException if the user is not authorized.
      */
     public Iterable<ShowRequest> listShowRequestsByClient(String customerVatString) {
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
+
+        try{
+            authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
+        }catch (Exception e){
+            throw new IllegalArgumentException("User not authorized to list show requests.");
+        }
 
         if (customerVatString == null || customerVatString.trim().isEmpty()) {
             throw new IllegalArgumentException("Customer VAT number cannot be empty.");

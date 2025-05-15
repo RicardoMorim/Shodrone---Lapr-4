@@ -30,6 +30,10 @@
         <class>eapli.shodrone.showrequest.domain.ShowDescription</class>
         <class>eapli.shodrone.showrequest.domain.ExclusivityRequirements</class>
 
+        <!-- Show Proposal -->
+        <class>eapli.shodrone.showProposal.domain.ShowProposal</class>
+        <class>eapli.shodrone.showProposal.domain.ExclusivityContract</class>
+
         <properties>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/C:/db/lapr/db"/>
             <!--

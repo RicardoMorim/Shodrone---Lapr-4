@@ -1,0 +1,27 @@
+@startuml
+class Figure {
+    +code: FigureCode
+    +description: String
+    +type: FigureType
+    +dslCode: String
+    +isActive: boolean
+    +exclusiveForCustomer: Customer
+    +isPublic(): boolean
+    +activate(): void
+    +deactivate(): void
+    +assignToCustomer(Customer): void
+    +makePublic(): void
+}
+
+class FigureCatalogue {
+    +listActivePublicFigures(): List<Figure>
+}
+
+class Customer {
+    +vatNumber: VATNumber
+    +name: String
+}
+
+FigureCatalogue --> Figure : contains
+Figure --> Customer : exclusiveFor
+@enduml

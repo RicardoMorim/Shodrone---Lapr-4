@@ -1,0 +1,56 @@
+@startuml
+class Figure {
+    +code: FigureCode
+    +description: String
+    +type: FigureType
+    +dslCode: String
+    +isActive: boolean
+    +exclusiveForCustomer: Customer
+    +isPublic(): boolean
+    +activate(): void
+    +deactivate(): void
+    +assignToCustomer(Customer): void
+    +makePublic(): void
+    +changeDescription(String): void
+    +changeDslCode(String): void
+}
+
+class FigureCatalogue {
+    +listActivePublicFigures(): List<Figure>
+}
+
+class Customer {
+    +vatNumber: VATNumber
+    +name: String
+}
+
+class FigureRepository {
+    +findActivePublicFigures(): Iterable<Figure>
+    +findActiveFiguresByCustomerVat(VATNumber): Iterable<Figure>
+}
+
+class ListActivePublicFiguresController {
+    +listActivePublicFigures(): Iterable<FigureDTO>
+    +listFiguresForProposal(Optional<String>): Iterable<FigureDTO>
+}
+
+class FigureDTO {
+    +code: FigureCode
+    +description: String
+    +type: FigureType
+    +isActive: boolean
+    +exclusiveForCustomer: String
+}
+
+class FigureDTOMapper {
+    +toDTO(Figure): FigureDTO
+    +toDTOList(Iterable<Figure>): List<FigureDTO>
+}
+
+FigureCatalogue --> Figure : contains
+Figure --> Customer : exclusiveFor
+ListActivePublicFiguresController --> FigureRepository : uses
+ListActivePublicFiguresController --> FigureDTOMapper : uses
+FigureDTOMapper --> FigureDTO : creates
+FigureRepository --> Figure : manages
+@enduml

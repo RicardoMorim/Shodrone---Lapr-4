@@ -1,0 +1,13 @@
+@startuml
+actor CRMCollaborator as User
+participant "ListActivePublicFiguresController" as Controller
+participant "FigureRepository" as Repository
+participant "FigureDTOMapper" as Mapper
+
+User -> Controller: listActivePublicFigures()
+Controller -> Repository: findActivePublicFigures()
+Repository --> Controller: Iterable<Figure>
+Controller -> Mapper: toDTOList(Iterable<Figure>)
+Mapper --> Controller: List<FigureDTO>
+Controller --> User: Iterable<FigureDTO>
+@enduml

@@ -3,71 +3,21 @@ skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 
+actor "CRM Collaborator" as User
+participant "System" as System
+
 autonumber
 
-actor "CRM Collaborator" as collaborator
-participant "RegisterShowRequestUI" as UI <<presentation>>
-participant "RegisterShowRequestController" as CTRL <<application>>
-participant "PersistenceContext" as PS <<persistence>>
-participant "RepositoryFactory" as RF <<factory>>
-database "ShowRequestRepository" as SR <<repository>>
-database "CustomerRepository" as CR <<repository>>
-participant "ShowRequest" as SHOW <<domain>>
+activate User
+User -> System: Initiates show request registration
+activate System
+    System --> User: Requests request data (customer, location, date/time, etc.)
+deactivate System
 
-activate collaborator
+User -> System: Provides customer VAT, location details, date/time, drone count,\nduration, show description and exclusivity requirements
+activate System
+    System --> User: Confirms request registration with "PENDING" status
+deactivate System
+deactivate User
 
-    collaborator -> UI: Asks to register a show request
-    activate UI
-
-        UI -> CTRL**: create()
-        activate CTRL
-
-            CTRL -> PS: repositories()
-            activate PS
-
-                PS -> RF**: create()
-                PS --> CTRL: factory
-            deactivate PS
-
-            CTRL -> RF: showRequests()
-            activate RF
-                RF --> CTRL: showRequestRepository
-            deactivate RF
-
-            CTRL -> RF: customers()
-            activate RF
-                RF --> CTRL: customerRepository
-            deactivate RF
-
-        UI --> collaborator: Requests customer VAT, place details,\nshow date/time, drone count, duration,\ndescription and exclusivity requirements
-    deactivate UI
-
-    collaborator -> UI: Provides all requested information
-    activate UI
-
-        UI -> CTRL: registerShowRequest(customerVat, placeStreet, placeCity, placeZipCode,\nplaceCountry, showDateTime, requestedDroneCount,\ndurationMinutes, showDescription, exclusivityRequirements)
-
-
-            CTRL -> CR: findByVAT(customerVat)
-            activate CR
-                CR --> CTRL: customer
-            deactivate CR
-
-            CTRL -> CTRL: validateCustomer
-
-            CTRL -> CTRL: validateShowData
-
-            CTRL -> SHOW**: create(customer, address, showDateTime, requestedDroneCount,\ndurationMinutes, showDescription, exclusivityRequirements)
-
-            CTRL -> SR: save(showRequest)
-            activate SR
-                SR --> CTRL: savedShowRequest
-            deactivate SR
-
-            CTRL --> UI: showRequest
-
-        UI --> collaborator: Shows success message
-    deactivate UI
-
-deactivate collaborator
 @enduml

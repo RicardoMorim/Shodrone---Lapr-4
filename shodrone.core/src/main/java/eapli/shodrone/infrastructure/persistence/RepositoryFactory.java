@@ -10,6 +10,7 @@ import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInte
 
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
+import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 
 /**
@@ -123,5 +124,21 @@ public interface RepositoryFactory {
 	EventConsumptionRepository eventConsumption();
 
 	EventRecordRepository eventRecord();
+
+
+	/**
+	 * Repository for ShowProposals.
+	 *
+	 * @param autoTx the transactional context to enroll
+	 * @return ShowProposalRepository instance
+	 */
+	ShowProposalRepository showProposals(TransactionalContext autoTx);
+
+	/**
+	 * Repository for ShowProposals (auto-transaction mode).
+	 *
+	 * @return ShowProposalRepository instance
+	 */
+	ShowProposalRepository showProposals();
 
 }

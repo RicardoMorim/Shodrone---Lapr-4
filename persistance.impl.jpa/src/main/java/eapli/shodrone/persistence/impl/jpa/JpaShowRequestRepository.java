@@ -4,6 +4,7 @@ import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
 import eapli.shodrone.customer.domain.VATNumber;
+import eapli.shodrone.showrequest.domain.RequestStatus;
 import eapli.shodrone.showrequest.domain.ShowRequest;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 import jakarta.persistence.TypedQuery;
@@ -25,7 +26,7 @@ public class JpaShowRequestRepository
      * @param autoTx The transactional context.
      */
     public JpaShowRequestRepository(final TransactionalContext autoTx) {
-        super(autoTx, "show_request_id");
+        super(autoTx, "id");
     }
 
     /**
@@ -34,14 +35,14 @@ public class JpaShowRequestRepository
      * @param puname The name of the persistence unit.
      */
     public JpaShowRequestRepository(final String puname) {
-        super(puname, Application.settings().extendedPersistenceProperties(), "code");
+        super(puname, Application.settings().extendedPersistenceProperties(), "id");
     }
 
     @Override
     public Optional<ShowRequest> ofIdentity(Long code) {
         final Map<String, Object> params = new HashMap<>();
-        params.put("codeParam", code);
-        return matchOne("e.show_request_id=:codeParam", params);
+        params.put("idParam", code);
+        return matchOne("e.id=:idParam", params);
     }
 
     /**
@@ -55,6 +56,17 @@ public class JpaShowRequestRepository
         final TypedQuery<ShowRequest> query = entityManager().createQuery(
                 "SELECT sr FROM ShowRequest sr WHERE sr.customer.vatNumber = :vatNumberParam", ShowRequest.class);
         query.setParameter("vatNumberParam", customerVat);
+        return query.getResultList();
+
+    }
+
+    @Override
+    public Iterable<ShowRequest> findEditableByCustomerVat(VATNumber customerVat) {
+        final TypedQuery<ShowRequest> query = entityManager().createQuery(
+                "SELECT sr FROM ShowRequest sr WHERE sr.customer.vatNumber = :customerVat " +
+                        "AND NOT EXISTS (SELECT sp FROM ShowProposal sp WHERE sp.originatingRequest = sr)", // Corrected to use the Java field name
+                ShowRequest.class);
+        query.setParameter("customerVat", customerVat);
         return query.getResultList();
     }
 
@@ -84,5 +96,15 @@ public class JpaShowRequestRepository
     public ShowRequest save(ShowRequest entity) {
         // Delegate the actual saving logic to the superclass
         return super.save(entity);
+    }
+
+    @Override
+    public Iterable<ShowRequest> findPendingByCustomerVat(VATNumber customerVat) {
+        final TypedQuery<ShowRequest> query = entityManager().createQuery(
+                "SELECT sr FROM ShowRequest sr WHERE sr.customer.vatNumber = :customerVat AND sr.status = :status",
+                ShowRequest.class);
+        query.setParameter("customerVat", customerVat);
+        query.setParameter("status", RequestStatus.PENDING);
+        return query.getResultList();
     }
 }

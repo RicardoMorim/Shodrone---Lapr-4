@@ -1,8 +1,10 @@
-// filepath: c:\Users\Ricar\Desktop\sem4pi-2024-2025-sem4pi_2024_2025_g02\shodrone.bootstrappers\src\main\java\eapli\shodrone\infrastructure\bootstrapers\ShodroneBootstrapper.java
 package eapli.shodrone.infrastructure.bootstrapers;
 
 import eapli.shodrone.infrastructure.bootstrapers.demo.ShodroneDemoBootstrapper;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
+import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import eapli.shodrone.usermanagement.domain.UserBuilderHelper;
 import org.apache.logging.log4j.LogManager;
@@ -20,8 +22,10 @@ import eapli.framework.validations.Invariants;
 
 import java.util.Set; // Import Set
 
+import static eapli.shodrone.infrastructure.bootstrapers.TestDataConstants.POWERUSER_PHONE;
+
 /**
- * eCafeteria Bootstrapping data. This class bootstraps Master/reference data of
+ * Shodrone Bootstrapping data. This class bootstraps Master/reference data of
  * the application.
  *
  */
@@ -42,10 +46,9 @@ public class ShodroneBootstrapper implements Action {
         // declare bootstrap actions
         final Action[] actions = { new MasterUsersBootstrapper(), new ShodroneDemoBootstrapper()};
 
-        registerPowerUser(userRepository); // Register poweruser first
-        authenticateForBootstrapping(); // Authenticate as poweruser
+        registerPowerUser(userRepository, PersistenceContext.repositories().shodroneUsers());
+        authenticateForBootstrapping();
 
-        // execute all bootstrapping
         var ret = true;
         for (final Action boot : actions) {
             System.out.println("Bootstrapping " + nameOfEntity(boot) + "...");
@@ -59,27 +62,35 @@ public class ShodroneBootstrapper implements Action {
      * circumvent authorizations in the Application Layer.
      * Give ADMIN role for bootstrapping subsequent data.
      */
-    public static boolean registerPowerUser(final UserRepository userRepository) {
+    public static boolean registerPowerUser(final UserRepository userRepository, final ShodroneUserRepository shodroneUserRepository) { // Added shodroneUserRepository
         final var userBuilder = UserBuilderHelper.builder();
         userBuilder.withUsername(POWERUSER).withPassword(POWERUSER_PWD).withName("joe", "power")
-                .withEmail("joe.power@shodrone.com")
-                // Give both POWER_USER and ADMIN roles
+                .withEmail(TestDataConstants.POWERUSER_EMAIL)
                 .withRoles(Set.of(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN));
-        final var newUser = userBuilder.build();
+        final var newSystemUser = userBuilder.build();
 
         try {
-            final var poweruser = userRepository.save(newUser);
-            assert poweruser != null;
-            LOGGER.info("Registered power user with ADMIN role for bootstrapping.");
+            final var powerSystemUser = userRepository.save(newSystemUser);
+            assert powerSystemUser != null;
+            LOGGER.info("Registered power user (SystemUser) with ADMIN role for bootstrapping.");
+
+            final ShodroneUserBuilder shodroneUserBuilder = new ShodroneUserBuilder();
+            shodroneUserBuilder.withSystemUser(powerSystemUser)
+                    .withPhoneNumber(PhoneNumber.valueOf(POWERUSER_PHONE));
+            shodroneUserRepository.save(shodroneUserBuilder.build());
+            LOGGER.info("Registered ShodroneUser for power user.");
+
             return true;
         } catch (ConcurrencyException | IntegrityViolationException e) {
-            // ignoring exception. assuming it is just a primary key violation
-            // due to the tentative of inserting a duplicated user
-            LOGGER.warn("Assuming power user {} already exists (activate trace log for details)", newUser.username());
+            LOGGER.warn("Assuming power user {} already exists (activate trace log for details)", newSystemUser.username());
             LOGGER.trace("Assuming existing power user record", e);
-            return false; // Indicate it might already exist
+            return false;
+        } catch (final Exception e) {
+            LOGGER.error("Failed to create ShodroneUser for power user {}: {}", newSystemUser.username(), e.getMessage());
+            return false;
         }
     }
+
 
     /**
      * authenticate a super user to be able to register new users

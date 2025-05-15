@@ -5,6 +5,7 @@ import eapli.shodrone.showrequest.domain.Place;
 import lombok.Getter;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Getter
@@ -87,5 +88,16 @@ public class ShowRequestDTO {
 
     public Set<FigureCode> selectedCatalogueFigures() {
         return selectedCatalogueFigures != null ? selectedCatalogueFigures : new HashSet<>();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof ShowRequestDTO that)) return false;
+        return requestedDroneCount == that.requestedDroneCount && durationMinutes == that.durationMinutes && Objects.equals(id, that.id) && Objects.equals(customerVat, that.customerVat) && Objects.equals(place, that.place) && Objects.equals(showDateTime, that.showDateTime) && Objects.equals(showDescription, that.showDescription) && Objects.equals(exclusivityRequirements, that.exclusivityRequirements) && Objects.equals(status, that.status) && Objects.equals(selectedCatalogueFigures, that.selectedCatalogueFigures);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, customerVat, place, showDateTime, requestedDroneCount, durationMinutes, showDescription, exclusivityRequirements, status, selectedCatalogueFigures);
     }
 }

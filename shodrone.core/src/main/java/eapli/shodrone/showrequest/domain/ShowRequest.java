@@ -132,11 +132,18 @@ public class ShowRequest implements AggregateRoot<Long> {
         if (this.id != null && that.id != null) { // If both have been persisted
             return this.id.equals(that.id);
         }
-        // Fallback for new, unpersisted entities (though less reliable)
-        return this.customer.equals(that.customer) &&
-                this.time.equals(that.time) &&
-                this.place.equals(that.place) &&
-                this.createdAt.equals(that.createdAt);
+
+
+        if (this.id == null && that.id == null) {
+            return this.customer.equals(that.customer) &&
+                    this.time.equals(that.time) &&
+                    this.place.equals(that.place) &&
+                    this.createdAt.equals(that.createdAt) &&
+                    this.description.equals(that.description) &&
+                    this.exclusivityRequirements.equals(that.exclusivityRequirements);
+        }
+
+        return false; // one of them has id the other doesnt, so they are different
     }
 
 
@@ -211,12 +218,19 @@ public class ShowRequest implements AggregateRoot<Long> {
             throw new IllegalStateException("Cannot reject a request not in PENDING state. Current status: " + this.status);
         }
         this.status = RequestStatus.REJECTED;
-        // Consider publishing a Domain Event: ShowRequestRejectedEvent
     }
 
     @Override
     public boolean equals(final Object o) {
-        return DomainEntities.areEqual(this, o);
+        if (o == this) {
+            return true;
+        }
+
+        if (!(o instanceof ShowRequest that)) {
+            return false;
+        }
+
+        return this.sameAs(o);
     }
 
     @Override

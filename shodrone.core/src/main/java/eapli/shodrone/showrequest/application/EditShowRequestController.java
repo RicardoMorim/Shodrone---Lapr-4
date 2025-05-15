@@ -43,4 +43,12 @@ public interface EditShowRequestController {
     ShowRequest updateShowRequest(Long showRequestId, ShowRequestUpdateDTO updateDTO);
 
     Iterable<FigureDTO> getFiguresByCodes(Set<FigureCode> figureCodes);
+
+    /**
+     * Retrieves the set of selected figure codes for a given show request.
+     *
+     * @param showRequestId the ID of the show request.
+     * @return A set of FigureCode objects.
+     */
+    Set<FigureCode> getSelectedFiguresForShowRequest(Long showRequestId);
 }

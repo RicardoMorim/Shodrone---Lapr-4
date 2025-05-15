@@ -1,7 +1,6 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest;
 
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.FigureDTOPrinter;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.util.DTOPrinter;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.util.FigureDTOPrinter;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.util.ShowRequestDTOPrinter;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
@@ -123,7 +122,7 @@ public class EditShowRequestUI extends AbstractUI {
         String newDroneCountStr = Console.readLine(String.format("New Requested Drone Count (current: %d):", selectedRequestDTO.requestedDroneCount()));
         if (!newDroneCountStr.trim().isEmpty()) {
             try {
-                updateDTO.newRequestedDroneCount(Integer.parseInt(newDroneCountStr));
+                updateDTO.newRequestedDroneCount(Integer.valueOf(newDroneCountStr));
             } catch (NumberFormatException e) {
                 System.out.println("Invalid number for drone count. Keeping current value.");
             }
@@ -132,7 +131,7 @@ public class EditShowRequestUI extends AbstractUI {
         String newDurationStr = Console.readLine(String.format("New Duration in minutes (current: %d):", selectedRequestDTO.durationMinutes()));
         if (!newDurationStr.trim().isEmpty()) {
             try {
-                updateDTO.newDurationMinutes(Integer.parseInt(newDurationStr));
+                updateDTO.newDurationMinutes(Integer.valueOf(newDurationStr));
             } catch (NumberFormatException e) {
                 System.out.println("Invalid number for duration. Keeping current value.");
             }
@@ -160,7 +159,7 @@ public class EditShowRequestUI extends AbstractUI {
         if (figuresWereModifiedInSession) {
             updateDTO.newSelectedCatalogueFigures(localSelectedFigures);
         }
-        // If figuresWereModifiedInSession is false, updateDTO.getNewSelectedCatalogueFigures() will be empty,
+        // If figuresWereModifiedInSession is false, updateDTO.getNewSelectedCatalogueFigures() will be empty (Optional.empty()),
         // so the controller won't attempt to update figures unless explicitly set.
 
 
@@ -180,10 +179,11 @@ public class EditShowRequestUI extends AbstractUI {
             ShowRequest updatedRequest = this.theController.updateShowRequest(selectedRequestDTO.id(), updateDTO);
             System.out.println("\nShow Request updated successfully!");
             System.out.println("Updated Details:");
-            System.out.println("  Street: " + selectedRequestDTO.location().street());
-            System.out.println("  City: " + selectedRequestDTO.location().city());
-            System.out.println("  Zip Code: " + selectedRequestDTO.location().zipCode());
-            System.out.println("  Country: " + selectedRequestDTO.location().country());
+            // Display details from the 'updatedRequest' object
+            System.out.println("  Street: " + updatedRequest.getPlace().street());
+            System.out.println("  City: " + updatedRequest.getPlace().city());
+            System.out.println("  Zip Code: " + updatedRequest.getPlace().zipCode());
+            System.out.println("  Country: " + updatedRequest.getPlace().country());
             System.out.println("  Date/Time: " + updatedRequest.getTime().dateTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             System.out.println("  Drone Count: " + updatedRequest.getRequestedDroneCount().value());
             System.out.println("  Duration (min): " + updatedRequest.getDuration().minutes());
@@ -216,7 +216,7 @@ public class EditShowRequestUI extends AbstractUI {
                 FigureDTOPrinter.printHeader();
                 for (FigureDTO dto : currentFigureDTOs) {
                     new FigureDTOPrinter().visit(dto);
-                    System.out.println(); 
+                    System.out.println();
                 }
             }
             System.out.println("-------------------------------------------------");

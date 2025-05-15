@@ -11,11 +11,13 @@ import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
 import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 /**
@@ -35,7 +37,7 @@ public class AcceptRefuseSignupRequestControllerTxImpl implements AcceptRefuseSi
     private final UserManagementService userService = AuthzRegistry.userService();
 
     private final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
-    private final ShodroneUserRepository cafeteriaUserRepository = PersistenceContext.repositories()
+    private final ShodroneUserRepository shodroneUserRepository = PersistenceContext.repositories()
             .shodroneUsers(txCtx);
     private final SignupRequestRepository signupRequestsRepository = PersistenceContext.repositories()
             .signupRequests(txCtx);
@@ -45,17 +47,20 @@ public class AcceptRefuseSignupRequestControllerTxImpl implements AcceptRefuseSi
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
 
         if (theSignupRequest == null) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Signup request cannot be null.");
+        }
+        if (theSignupRequest.isAccepted() || theSignupRequest.isRefused()) {
+            throw new IllegalStateException("Signup request has already been processed.");
         }
 
-        // explicitly begin a transaction
         txCtx.beginTransaction();
 
-        final SystemUser newUser = createSystemUserForCafeteriaUser(theSignupRequest);
-        createCafeteriaUser(theSignupRequest, newUser);
+        final SystemUser newUser = createSystemUserForShodroneUser(theSignupRequest);
+        final PhoneNumber phoneNumber = theSignupRequest.phoneNumber();
+
+        createShodroneUser(newUser, phoneNumber);
         theSignupRequest = acceptTheSignupRequest(theSignupRequest);
 
-        // explicitly commit the transaction
         txCtx.commit();
 
         return theSignupRequest;
@@ -66,29 +71,23 @@ public class AcceptRefuseSignupRequestControllerTxImpl implements AcceptRefuseSi
         return signupRequestsRepository.save(theSignupRequest);
     }
 
-    private void createCafeteriaUser(final SignupRequest theSignupRequest, final SystemUser newUser) {
-        final var shodroneUserBuilder = new ShodroneUserBuilder();
-        shodroneUserBuilder.withMecanographicNumber(theSignupRequest.mecanographicNumber()).withSystemUser(newUser);
-        cafeteriaUserRepository.save(shodroneUserBuilder.build());
+    private void createShodroneUser(final SystemUser newUser, final PhoneNumber phoneNumber) {
+        final ShodroneUserBuilder shodroneUserBuilder = new ShodroneUserBuilder();
+        shodroneUserBuilder.withSystemUser(newUser)
+                .withPhoneNumber(phoneNumber);
+        shodroneUserRepository.save(shodroneUserBuilder.build());
     }
 
-    //
-    // add system user
-    //
-    private SystemUser createSystemUserForCafeteriaUser(final SignupRequest theSignupRequest) {
+    private SystemUser createSystemUserForShodroneUser(final SignupRequest theSignupRequest) {
         final Set<Role> roles = new HashSet<>();
         roles.add(ShodroneRoles.Customer);
-        return userService.registerUser(theSignupRequest.username(), theSignupRequest.password(),
+
+        Username systemUserUsername = Username.valueOf(theSignupRequest.username().toString());
+
+        return userService.registerUser(systemUserUsername, theSignupRequest.password(),
                 theSignupRequest.name(), theSignupRequest.email(), roles);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see eapli.ecafeteria.cafeteriausermanagement.application.
-     * AcceptRefuseSignupRequestController#refuseSignupRequest(eapli.ecafeteria.
-     * cafeteriausermanagement.domain.SignupRequest)
-     */
     @Override
     public SignupRequest refuseSignupRequest(SignupRequest theSignupRequest) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
@@ -109,12 +108,7 @@ public class AcceptRefuseSignupRequestControllerTxImpl implements AcceptRefuseSi
         return theSignupRequest;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see eapli.ecafeteria.cafeteriausermanagement.application.
-     * AcceptRefuseSignupRequestController#listPendingSignupRequests()
-     */
+
     @Override
     public Iterable<SignupRequest> listPendingSignupRequests() {
         return signupRequestsRepository.pendingSignupRequests();

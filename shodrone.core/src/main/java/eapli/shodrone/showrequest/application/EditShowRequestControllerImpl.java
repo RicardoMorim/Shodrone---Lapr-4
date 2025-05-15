@@ -28,19 +28,42 @@ import java.util.*;
 @UseCaseController
 public class EditShowRequestControllerImpl implements EditShowRequestController {
 
-    private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
-
     private final ShowRequestRepository showRequestRepoView = PersistenceContext.repositories().showRequests();
-    private final ShowRequestRepository showRequestRepo = PersistenceContext.repositories().showRequests(txCtx);
-    private final ShowProposalRepository showProposalRepo = PersistenceContext.repositories().showProposals(txCtx);
-    private final CustomerRepositoryInterface customerRepo = PersistenceContext.repositories().customers(txCtx);
+
+    private AuthorizationService authz;
+    private ShowRequestRepository showRequestRepo;
+    private ShowProposalRepository showProposalRepo;
+    private CustomerRepositoryInterface customerRepo;
+    private FigureRepository figureRepository;
+
     private final ShowRequestDTOMapper mapper = new ShowRequestDTOMapper();
-
-
-    private final FigureRepository figureRepository = PersistenceContext.repositories().figures();
     private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
 
+    /**
+     * Default constructor for normal application use.
+     */
+    public EditShowRequestControllerImpl() {
+        ShowRequestRepository showRequestRepo = PersistenceContext.repositories().showRequests(txCtx);
+        ShowProposalRepository showProposalRepo = PersistenceContext.repositories().showProposals(txCtx);
+        CustomerRepositoryInterface customerRepo = PersistenceContext.repositories().customers(txCtx);
+        FigureRepository figureRepository = PersistenceContext.repositories().figures();
+        AuthorizationService authz = AuthzRegistry.authorizationService();
+    }
+
+    EditShowRequestControllerImpl(
+            CustomerRepositoryInterface customerRepository,
+            ShowRequestRepository showRequestRepository,
+            ShowProposalRepository showProposalRepository,
+            FigureRepository figureRepository,
+            AuthorizationService authzService
+    ) {
+        this.customerRepo = customerRepository;
+        this.showRequestRepo = showRequestRepository;
+        this.showProposalRepo = showProposalRepository;
+        this.figureRepository = figureRepository;
+        this.authz = authzService;
+    }
 
     @Override
     public Iterable<ShowRequestDTO> listEditableShowRequestsByClient(String customerVatStr) {
@@ -71,21 +94,22 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
         }
 
         txCtx.beginTransaction();
+        boolean committed = false; // Flag to track if commit was successful
         try {
             Optional<ShowRequest> optRequest = showRequestRepo.ofIdentity(showRequestId);
             if (optRequest.isEmpty()) {
-                txCtx.rollback();
+                // Removed txCtx.rollback(); from here
                 throw new IllegalArgumentException("Show Request with ID " + showRequestId + " not found.");
             }
 
             ShowRequest request = optRequest.get();
 
             if (request.getStatus() != RequestStatus.PENDING) {
-                txCtx.rollback();
+                // Removed txCtx.rollback(); from here
                 throw new IllegalStateException("Show Request is not in PENDING status and cannot be edited.");
             }
             if (showProposalRepo.existsByShowRequestIdentity(request.identity())) {
-                txCtx.rollback();
+                // Removed txCtx.rollback(); from here
                 throw new IllegalStateException("Show Request cannot be edited as it already has associated proposals.");
             }
 
@@ -96,44 +120,56 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
                 updateDTO.getNewCountry().ifPresent(request::updateCountry);
             }
 
+            // Validate and update show date/time
+            final LocalDateTime[] newShowDateTimeHolder = {null}; // Holder for effective new date/time
             updateDTO.getNewShowDateTime().ifPresent(val -> {
                 if (val.isBefore(LocalDateTime.now().plusHours(24))) {
+                    // Removed txCtx.rollback(); but the exception will be caught and finally will rollback
                     throw new IllegalArgumentException("Show date and time must be at least 24 hours in the future.");
                 }
-                request.updateTime(Time.valueOf(val));
+                newShowDateTimeHolder[0] = val; // Store for update after all validations pass
             });
+            if (newShowDateTimeHolder[0] != null) {
+                request.updateTime(Time.valueOf(newShowDateTimeHolder[0]));
+            }
+
+
             updateDTO.getNewRequestedDroneCount().ifPresent(val -> request.updateRequestedDroneCount(RequestedDroneCount.valueOf(val)));
             updateDTO.getNewDurationMinutes().ifPresent(val -> request.updateDuration(Duration.valueOf(val)));
             updateDTO.getNewShowDescription().ifPresent(val -> request.updateDescription(ShowDescription.valueOf(val)));
             updateDTO.getNewExclusivityRequirements().ifPresent(val -> request.updateExclusivityRequirements(ExclusivityRequirements.valueOf(val)));
 
-
             Optional<Set<FigureCode>> figuresOpt = updateDTO.getNewSelectedCatalogueFigures();
-            // If figuresOpt is empty, it means the figures part of DTO was not set,
-            // implying no change to figures was intended via this DTO field.
-            // If an empty set is passed, it means "remove all figures".
-            // so we clear all the figures and add the new ones if any only if figuresOpt is present.
             if (figuresOpt.isPresent()) {
-                request.clearSelectedCatalogueFigures(); // Clear existing figures
+                request.clearSelectedCatalogueFigures();
                 Set<FigureCode> finalFigures = figuresOpt.get();
+                // if just for readability, as it wil always be true, even tough it's an optional
                 if (finalFigures != null) {
                     for (FigureCode fc : finalFigures) {
-                        request.addCatalogueFigure(fc); // Add new figures
+                        request.addCatalogueFigure(fc);
                     }
                 }
             }
 
-
             ShowRequest savedRequest = showRequestRepo.save(request);
-            txCtx.commit();
+            txCtx.commit(); // Commit only on full success
+            committed = true; // Mark as committed
             return savedRequest;
 
-        } catch (IllegalArgumentException | IllegalStateException | ConcurrencyException | IntegrityViolationException e) {
-            txCtx.rollback();
-            throw e;
+        } catch (IllegalArgumentException | IllegalStateException | ConcurrencyException |
+                 IntegrityViolationException e) {
+            // These are "expected" application exceptions.
+            // The transaction will be rolled back by the finally block if not committed.
+            throw e; // Rethrow the original exception
         } catch (Exception e) {
-            txCtx.rollback();
+            // This catches other unexpected runtime exceptions.
+            // The transaction will be rolled back by the finally block if not committed.
+            // Consider logging the original exception e here
             throw new RuntimeException("An unexpected error occurred while updating show request.", e);
+        } finally {
+            if (!committed && txCtx.isActive()) {
+                txCtx.rollback();
+            }
         }
     }
 
@@ -168,5 +204,21 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
             figureRepository.ofIdentity(code).ifPresent(figures::add);
         }
         return figureDTOMapper.toDTOList(figures);
+    }
+
+    @Override
+    public Set<FigureCode> getSelectedFiguresForShowRequest(Long showRequestId) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
+        if (showRequestId == null) {
+            throw new IllegalArgumentException("Show Request ID cannot be null.");
+        }
+
+        Optional<ShowRequest> optRequest = showRequestRepoView.ofIdentity(showRequestId);
+        if (optRequest.isEmpty()) {
+            // Or return empty set if preferred for "not found"
+            throw new IllegalArgumentException("Show Request with ID " + showRequestId + " not found.");
+        }
+
+        return optRequest.get().getSelectedCatalogueFigures();
     }
 }

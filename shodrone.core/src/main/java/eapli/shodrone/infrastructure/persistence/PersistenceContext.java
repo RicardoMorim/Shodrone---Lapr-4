@@ -1,6 +1,7 @@
 package eapli.shodrone.infrastructure.persistence;
 
 import eapli.shodrone.Application;
+
 import java.lang.reflect.InvocationTargetException;
 
 import org.apache.logging.log4j.LogManager;
@@ -16,31 +17,36 @@ import eapli.framework.util.Utility;
  */
 @Utility
 public final class PersistenceContext {
-	private static final Logger LOGGER = LogManager.getLogger(PersistenceContext.class);
-	private static RepositoryFactory theFactory;
+    private static final Logger LOGGER = LogManager.getLogger(PersistenceContext.class);
+    private static RepositoryFactory theFactory;
 
-	private PersistenceContext() {
-		// ensure utility
-	}
+    private PersistenceContext() {
+        // ensure utility
+    }
 
-	/**
-	 * Returns the abstract repository factory configured in the application
-	 * settings
-	 *
-	 * @return the repository factory
-	 */
-	public static RepositoryFactory repositories() {
-		if (theFactory == null) {
-			final String factoryClassName = Application.settings().repositoryFactory();
-			try {
-				theFactory = (RepositoryFactory) Class.forName(factoryClassName).getDeclaredConstructor().newInstance();
-			} catch (ClassNotFoundException | IllegalAccessException | InstantiationException | IllegalArgumentException
-					| InvocationTargetException | NoSuchMethodException | SecurityException ex) {
-				LOGGER.error("Unable to dynamically load the Repository Factory", ex);
-				throw new IllegalStateException(
-						"Unable to dynamically load the Repository Factory: " + factoryClassName, ex);
-			}
-		}
-		return theFactory;
-	}
+    /**
+     * Returns the abstract repository factory configured in the application
+     * settings
+     *
+     * @return the repository factory
+     */
+    public static RepositoryFactory repositories() {
+        if (theFactory == null) {
+            final String factoryClassName = Application.settings().repositoryFactory();
+            try {
+                theFactory = (RepositoryFactory) Class.forName(factoryClassName).getDeclaredConstructor().newInstance();
+            } catch (ClassNotFoundException | IllegalAccessException | InstantiationException | IllegalArgumentException
+                     | InvocationTargetException | NoSuchMethodException | SecurityException ex) {
+                LOGGER.error("Unable to dynamically load the Repository Factory", ex);
+                throw new IllegalStateException(
+                        "Unable to dynamically load the Repository Factory: " + factoryClassName, ex);
+            }
+        }
+        return theFactory;
+    }
+
+    public static void setRepositoryFactory(RepositoryFactory factory) {
+        theFactory = factory;
+        LOGGER.debug("Repository factory set to {}", factory.getClass().getName());
+    }
 }

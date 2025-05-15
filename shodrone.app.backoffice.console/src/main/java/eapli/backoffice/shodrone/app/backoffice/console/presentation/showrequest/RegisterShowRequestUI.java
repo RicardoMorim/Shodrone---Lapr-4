@@ -1,7 +1,7 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest;
 
 
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.FigureDTOPrinter;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.util.FigureDTOPrinter;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.io.util.Console;
@@ -70,7 +70,7 @@ public class RegisterShowRequestUI extends AbstractUI {
             Iterable<FigureDTO> availableFiguresDTO;
             try {
                 // Use the customerVatStr entered earlier for fetching client-specific figures
-                availableFiguresDTO = this.listFiguresController.listFiguresForProposal(Optional.of(customerVatStr));
+                availableFiguresDTO = this.listFiguresController.listFiguresForProposal(Optional.of(customerVat));
             } catch (IllegalArgumentException e) {
                 System.out.println("Error fetching figures: " + e.getMessage());
                 LOGGER.warn("Error listing figures for proposal during show request registration: {}", e.getMessage());

@@ -25,6 +25,6 @@ public class NewUserRegisteredFromSignupWatchDog implements EventHandler {
         final NewUserRegisteredFromSignupEvent event = (NewUserRegisteredFromSignupEvent) domainevent;
 
 		final var controller = new AddShodroneUserOnSignupAcceptedController();
-		controller.addCafeteriaUser(event);
+		controller.addShodroneUser(event);
 	}
 }

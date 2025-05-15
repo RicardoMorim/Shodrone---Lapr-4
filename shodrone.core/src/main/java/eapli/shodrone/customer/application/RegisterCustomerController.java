@@ -2,6 +2,7 @@ package eapli.shodrone.customer.application;
 
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
+import eapli.framework.infrastructure.authz.domain.model.Password;
 import eapli.shodrone.customer.domain.Customer;
 
 /**

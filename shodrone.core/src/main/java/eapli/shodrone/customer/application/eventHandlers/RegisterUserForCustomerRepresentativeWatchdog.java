@@ -26,10 +26,9 @@ public class RegisterUserForCustomerRepresentativeWatchdog implements EventHandl
         if (domainEvent instanceof CustomerRepresentativeRequiresUserAccountEvent event) {
             LOGGER.debug("Received CustomerRepresentativeRequiresUserAccountEvent for username: {}", event.username());
             try {
-                // Pass the raw password string directly from the event
                 userSvc.registerNewUser(
                         event.username().toString(),
-                        event.password(), // Pass the raw String
+                        event.password(),
                         event.name().firstName(),
                         event.name().lastName(),
                         event.email().toString(),

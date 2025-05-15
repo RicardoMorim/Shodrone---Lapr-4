@@ -5,18 +5,19 @@ import eapli.framework.domain.events.DomainEvent;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
-import eapli.framework.infrastructure.authz.domain.model.Role;
-import eapli.framework.infrastructure.authz.domain.model.Username;
+import eapli.framework.infrastructure.authz.domain.model.*;
 import eapli.framework.infrastructure.pubsub.EventPublisher;
 import eapli.shodrone.customer.domain.*;
 import eapli.shodrone.customer.domain.events.CustomerRepresentativeRequiresUserAccountEvent;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
+import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -38,7 +39,7 @@ public class RegisterCustomerControllerEventfulImpl implements RegisterCustomerC
             final String customerVat, final String customerStreet, final String customerCity,
             final String customerZipCode, final String customerCountry,
             final String repFirstName, final String repLastName, final String repEmail, final String repPosition,
-            final String repUsername, final String repPassword) // repPassword is the raw string
+            final String repUsername, final String repPassword)
             throws IllegalArgumentException, IllegalStateException, IntegrityViolationException, ConcurrencyException {
 
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
@@ -66,14 +67,19 @@ public class RegisterCustomerControllerEventfulImpl implements RegisterCustomerC
 
             // 6. Prepare data for the event
             final Username usernameVO = Username.valueOf(repUsername);
-            // NO password validation/encoding here
             final Set<Role> roles = new HashSet<>();
             roles.add(ShodroneRoles.Customer);
 
-            // 7. Create and Publish the Event with the RAW password string
-            final DomainEvent event = new CustomerRepresentativeRequiresUserAccountEvent(
-                    usernameVO, repPassword, repName, repEmailVO, roles); // Pass raw repPassword
+            // 7. Create and publish the event with the RAW password
+            final CustomerRepresentativeRequiresUserAccountEvent event = new CustomerRepresentativeRequiresUserAccountEvent(
+                    usernameVO,
+                    repPassword,
+                    repName,
+                    repEmailVO,
+                    roles);
+
             dispatcher.publish(event);
+
             LOGGER.info("Published CustomerRepresentativeRequiresUserAccountEvent for user {}", repUsername);
 
             return savedCustomer;

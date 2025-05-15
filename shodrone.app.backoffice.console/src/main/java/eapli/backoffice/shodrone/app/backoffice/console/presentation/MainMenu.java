@@ -4,6 +4,8 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUs
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.DeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser.AcceptRefuseSignupRequestAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction; // Import the new action
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.RegisterShowRequestAction;
 import eapli.framework.actions.Actions;
@@ -13,13 +15,11 @@ import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.ExitWithMessageAction;
-import eapli.framework.presentation.console.ShowMessageAction;
 import eapli.framework.presentation.console.menu.HorizontalMenuRenderer;
 import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import eapli.shodrone.Application;
-import eapli.shodrone.app.common.console.ShodroneBaseApplication;
 import eapli.shodrone.app.common.console.presentation.authz.MyUserMenu;
 import eapli.shodrone.app.common.console.presentation.customer.RegisterCustomerAction;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
@@ -40,14 +40,15 @@ public class MainMenu extends AbstractUI {
     // MAIN MENU
     private static final int MY_USER_OPTION = 1;
     private static final int USERS_OPTION = 2;
+    private static final int CUSTOMERS_OPTION = 3;
     private static final int SETTINGS_OPTION = 4;
 
-
-    // CUSTOMERS MENU
-    private static final int CUSTOMERS_OPTION = 3; // Assign a number
-    private static final int REGISTER_CUSTOMER_OPTION = 1; // Option within Customers menu
+    // CUSTOMERS AND SHOW REQUESTS
+    private static final int REGISTER_CUSTOMER_OPTION = 1;
     private static final int REGISTER_SHOW_REQUEST_OPTION = 2;
-    private static final int LIST_SHOW_REQUESTS_BY_CLIENT_OPTION = 3; // New option
+    private static final int LIST_SHOW_REQUESTS_BY_CLIENT_OPTION = 3;
+    private static final int EDIT_SHOW_REQUEST_OPTION = 4;
+    private static final int ACCEPT_SHOW_REQUEST_FOR_PROPOSAL_OPTION = 5;
 
 
     private static final String SEPARATOR_LABEL = "--------------";
@@ -82,17 +83,27 @@ public class MainMenu extends AbstractUI {
         final Menu myUserMenu = new MyUserMenu();
         mainMenu.addSubMenu(MY_USER_OPTION, myUserMenu);
 
+        if (!Application.settings().isMenuLayoutHorizontal()) {
+            mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
+        }
+
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN)) {
             final Menu usersMenu = buildUsersMenu();
             mainMenu.addSubMenu(USERS_OPTION, usersMenu);
-            final Menu customersMenu = buildCustomersMenu(); // Build customers menu
-            mainMenu.addSubMenu(CUSTOMERS_OPTION, customersMenu); // Add customers menu
+            // Settings menu for admin/power users
             final Menu settingsMenu = buildAdminSettingsMenu();
             mainMenu.addSubMenu(SETTINGS_OPTION, settingsMenu);
-        } else if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.CRM_COLLABORATOR)) {
-            // If not ADMIN/POWER_USER, but CRM role, still show Customers Menu
+        }
+
+        // Show Customers menu for CRM_COLLABORATOR, CRM_MANAGER, and ADMIN
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
             final Menu customersMenu = buildCustomersMenu();
             mainMenu.addSubMenu(CUSTOMERS_OPTION, customersMenu);
+        }
+
+
+        if (!Application.settings().isMenuLayoutHorizontal()) {
+            mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
         }
 
 
@@ -128,15 +139,16 @@ public class MainMenu extends AbstractUI {
     private Menu buildCustomersMenu() {
         final Menu menu = new Menu("Customers & Show Requests >"); // Renamed for clarity
 
-        // Only add options if the user has the required roles
-        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN, ShodroneRoles.POWER_USER)) {
-            menu.addItem(REGISTER_CUSTOMER_OPTION, "Register New Customer", new RegisterCustomerAction());
-            menu.addItem(REGISTER_SHOW_REQUEST_OPTION, "Register New Show Request", new RegisterShowRequestAction());
-            menu.addItem(LIST_SHOW_REQUESTS_BY_CLIENT_OPTION, "List Show Requests by Client", new ListShowRequestsByClientAction()); // Add new menu item
-        } else {
-            // Optionally, add a message or fewer options if roles are more granularly checked here
-            menu.addItem(MenuItem.separator(" (No permissions for some actions) "));
+        menu.addItem(REGISTER_CUSTOMER_OPTION, "Register Customer", new RegisterCustomerAction());
+        menu.addItem(REGISTER_SHOW_REQUEST_OPTION, "Register Show Request", new RegisterShowRequestAction());
+
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)){
+            menu.addItem(LIST_SHOW_REQUESTS_BY_CLIENT_OPTION, "List Show Requests by Client", new ListShowRequestsByClientAction());
         }
+
+        menu.addItem(EDIT_SHOW_REQUEST_OPTION, "Edit Show Request", new EditShowRequestAction()); // Added Edit Show Request
+        menu.addItem(ACCEPT_SHOW_REQUEST_FOR_PROPOSAL_OPTION, "Accept Show Request for Proposal", new AcceptShowRequestAction());
+
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
         return menu;
     }

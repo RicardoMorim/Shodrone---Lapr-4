@@ -6,8 +6,14 @@ import eapli.shodrone.Application;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
+import eapli.shodrone.figure.domain.FigureStatus;
 import eapli.shodrone.figure.repositories.FigureRepository;
 import jakarta.persistence.TypedQuery;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * JPA implementation of the FigureRepository.
@@ -31,25 +37,67 @@ class JpaFigureRepository
      */
     @Override
     public Iterable<Figure> findActivePublicFigures() {
-        // JPQL query:
-        // "SELECT f FROM Figure f WHERE f.isActive = true AND f.exclusiveForCustomer IS NULL"
-        // Ensure 'isActive' and 'exclusiveForCustomer' match the field names in your Figure entity.
         final TypedQuery<Figure> query = entityManager().createQuery(
-                "SELECT f FROM Figure f WHERE f.isActive = :activeStatus AND f.exclusiveForCustomer IS NULL",
+                "SELECT f FROM Figure f WHERE f.status = :statusValue AND f.exclusiveCustomer IS NULL",
                 Figure.class);
-        query.setParameter("activeStatus", true);
+        query.setParameter("statusValue", FigureStatus.ACTIVE); // Compare with the ENUM value
         return query.getResultList();
     }
 
     @Override
     public Iterable<Figure> findActiveFiguresByCustomerVat(VATNumber customerVat) {
-        // Assumes Customer entity has a 'vatNumber' field that is of type VATNumber or can be compared.
-        // If Customer's ID is VATNumber and the field is named 'vatNumber':
         final TypedQuery<Figure> query = entityManager().createQuery(
-                "SELECT f FROM Figure f WHERE f.isActive = :activeStatus AND f.exclusiveForCustomer.vatNumber = :customerVat",
+                "SELECT f FROM Figure f WHERE f.status = :statusValue AND f.exclusiveCustomer.id = :customerVatParam",
                 Figure.class);
-        query.setParameter("activeStatus", true);
-        query.setParameter("customerVat", customerVat);
+        query.setParameter("statusValue", FigureStatus.ACTIVE);
+        query.setParameter("customerVatParam", customerVat);
         return query.getResultList();
+    }
+
+
+
+    @Override
+    public Iterable<Figure> findByCriteria(String normalizedCategory, List<String> normalizedKeywords) {
+        final StringBuilder jpql = new StringBuilder("SELECT f FROM Figure f WHERE 1=1");
+        final Map<String, Object> params = new HashMap<>();
+
+        boolean hasCategory = normalizedCategory != null && !normalizedCategory.trim().isEmpty();
+        boolean hasKeywords = normalizedKeywords != null && !normalizedKeywords.isEmpty();
+
+        if (hasCategory) {
+            jpql.append(" AND f.searchableCategory = :category");
+            params.put("category", normalizedCategory);
+        }
+
+        if (hasKeywords) {
+            for (int i = 0; i < normalizedKeywords.size(); i++) {
+                String keywordParamName = "keyword" + i;
+                jpql.append(" AND f.searchableKeywordsAsText LIKE :").append(keywordParamName);
+                params.put(keywordParamName, "%" + normalizedKeywords.get(i) + "%");
+            }
+        }
+
+        // If no criteria were added beyond "1=1", it means the user might have entered
+        // empty strings or only whitespace for both, which the controller should ideally prevent.
+        // However, as a safeguard, if only "1=1" is present, it would fetch all.
+        // The controller's check for empty criteria is the primary guard.
+
+        final TypedQuery<Figure> query = entityManager().createQuery(jpql.toString(), Figure.class);
+        params.forEach(query::setParameter);
+
+        return query.getResultList();
+    }
+
+    @Override
+    public List<String> findAllDistinctNormalizedCategories() {
+        final TypedQuery<String> query = entityManager().createQuery(
+                "SELECT DISTINCT f.searchableCategory FROM Figure f WHERE f.searchableCategory IS NOT NULL AND f.searchableCategory <> '' ORDER BY f.searchableCategory ASC",
+                String.class);
+        return query.getResultList();
+    }
+
+    @Override
+    public Optional<Figure> findByCode(FigureCode code) {
+        return this.findById(code);
     }
 }

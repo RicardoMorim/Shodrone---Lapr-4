@@ -2,136 +2,232 @@ package eapli.shodrone.figure.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.validations.Preconditions;
-import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.Customer; // Assuming this is the Customer entity
+import eapli.shodrone.infraestructure.util.search.SearchNormalizer;
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser; // Assuming this for the designer
 import jakarta.persistence.*;
-import lombok.Getter;
 
-import java.io.Serial;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
-@Table(name = "FIGURE")
 public class Figure implements AggregateRoot<FigureCode> {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
-
     @EmbeddedId
-    private FigureCode code;
+    private FigureCode code; // "a figure has a code"
 
-    @Getter
-    @Column(nullable = false)
-    private String description;
+    @Embedded // Value Object for description
+    @AttributeOverride(name = "descriptionValue", column = @Column(name = "description", length = 2048))
+    private Description description; // "a description"
 
-    @Getter
+    @Embedded
+    @AttributeOverride(name = "code", column = @Column(name = "dsl_code", columnDefinition = "TEXT"))
+    private DSLCode dslCode;
+
+    @Embedded // Value Object for DSL Version
+    @AttributeOverride(name = "version", column = @Column(name = "dsl_version"))
+    private DSLVersion dslVersion; // "a version", "DSL version"
+
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private FigureType type;
+    private FigureType type; // From existing model
 
-    @Getter
-    @Lob // For potentially long DSL code
-    @Column(nullable = false)
-    private String dslCode;
+    @Embedded // Value Object for Category
+    @AttributeOverride(name = "categoryValue", column = @Column(name = "category"))
+    private Category category;
 
-    @Column(nullable = false)
-    private boolean isActive; // Default to true in constructor
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "Figure_Keywords", joinColumns = @JoinColumn(name = "figure_code"))
+    @AttributeOverride(name = "keywordValue", column = @Column(name = "keyword", nullable = false))
+    private Set<Keyword> keywords;
 
-    @Getter
-    @ManyToOne(fetch = FetchType.LAZY, optional = true) // optional = true means it can be null (public)
-    @JoinColumn(name = "exclusive_customer_vat") // Name of the foreign key column
-    private Customer exclusiveForCustomer;
+    @Enumerated(EnumType.STRING)
+    private FigureStatus status; // Replaces isActive boolean
+
+    @ManyToOne(fetch = FetchType.LAZY) // "The figure designer should also be stored"
+    @JoinColumn(name = "designer_username") // FK to ShodroneUser's username (PK)
+    private ShodroneUser designer;
+
+    @ManyToOne(fetch = FetchType.LAZY) // "if it is an exclusive one, the client"
+    @JoinColumn(name = "exclusive_customer_vat") // FK to Customer's VAT (PK)
+    private Customer exclusiveCustomer; // Null if public
+
+    // Fields for search optimization ONLY TO BE USED FOR SEARCH
+    @Column(name = "searchable_category")
+    private String searchableCategory;
+
+    @Lob
+    @Column(name = "searchable_keywords_text")
+    private String searchableKeywordsAsText;
 
     protected Figure() {
         // for JPA
     }
 
-    public Figure(final FigureCode code, final String description, final FigureType type, final String dslCode) {
-        Preconditions.noneNull(code, description, type, dslCode);
-        Preconditions.ensure(!description.isBlank(), "Figure description cannot be blank.");
-        Preconditions.ensure(!dslCode.isBlank(), "Figure DSL code cannot be blank.");
+    public Figure(final FigureCode code, final Description description, final DSLCode dslCode, final DSLVersion dslVersion,
+                  final FigureType type, final Category category, final Set<Keyword> keywords,
+                  final ShodroneUser designer, final Customer exclusiveCustomer /* can be null for public figures */) {
+        Preconditions.noneNull(code, description, dslCode, dslVersion, type, category, keywords, designer);
+        // exclusiveCustomer can be null
+        Preconditions.nonEmpty(keywords, "Figure must have at least one keyword.");
 
         this.code = code;
         this.description = description;
-        this.type = type;
         this.dslCode = dslCode;
-        this.isActive = true; // New figures are active by default
-        this.exclusiveForCustomer = null; // New figures are public by default
+        this.dslVersion = dslVersion;
+        this.type = type;
+        this.category = category;
+        this.keywords = new HashSet<>(keywords); // Defensive copy
+        this.status = FigureStatus.ACTIVE; // Default to active on creation, or pass as param
+        this.designer = designer;
+        this.exclusiveCustomer = exclusiveCustomer;
+
+        updateSearchableFields();
     }
 
-    // --- Business Methods ---
-
-    public boolean isActive() {
-        return this.isActive;
+    private void updateSearchableFields() {
+        if (this.category != null) {
+            this.searchableCategory = SearchNormalizer.normalizeForSearch(this.category.toString()); // Or category.getValue()
+        }
+        if (this.keywords != null && !this.keywords.isEmpty()) {
+            this.searchableKeywordsAsText = this.keywords.stream()
+                    .map(kw -> SearchNormalizer.normalizeForSearch(kw.toString())) // Or kw.getValue()
+                    .collect(Collectors.joining(" "));
+        } else {
+            this.searchableKeywordsAsText = "";
+        }
     }
 
-    public boolean isPublic() {
-        return this.exclusiveForCustomer == null;
-    }
-
-    public void activate() {
-        this.isActive = true;
-    }
-
-    public void deactivate() {
-        this.isActive = false;
-    }
-
-    public void assignToCustomer(Customer customer) {
-        Preconditions.nonNull(customer, "Customer cannot be null for exclusivity assignment.");
-        this.exclusiveForCustomer = customer;
-    }
-
-    public void makePublic() {
-        this.exclusiveForCustomer = null;
-    }
-
-    public void changeDescription(String newDescription) {
-        Preconditions.ensure(newDescription != null && !newDescription.isBlank(), "New description cannot be null or blank.");
-        this.description = newDescription;
-    }
-
-    public void changeDslCode(String newDslCode) {
-        Preconditions.ensure(newDslCode != null && !newDslCode.isBlank(), "New DSL code cannot be null or blank.");
-        this.dslCode = newDslCode;
-    }
-
-
-    // --- AggregateRoot Implementation ---
     @Override
     public FigureCode identity() {
         return this.code;
     }
 
-    @Override
-    public boolean sameAs(Object other) {
-        if (!(other instanceof Figure that)) {
-            return false;
-        }
-        return this.identity().equals(that.identity());
+    public FigureCode code() {
+        return identity();
     }
 
-    // --- Equals and HashCode ---
+    public Description description() {
+        return this.description;
+    }
+
+    public DSLCode dslCode() {
+        return this.dslCode;
+    }
+
+    public DSLVersion dslVersion() {
+        return this.dslVersion;
+    }
+
+    public FigureType type() {
+        return this.type;
+    }
+
+    public Category category() {
+        return this.category;
+    }
+
+    public Set<Keyword> keywords() {
+        return new HashSet<>(this.keywords); // Return a copy
+    }
+
+    public FigureStatus status() {
+        return this.status;
+    }
+
+    public ShodroneUser designer() {
+        return this.designer;
+    }
+
+    public Customer exclusiveCustomer() {
+        return this.exclusiveCustomer;
+    }
+
+    public boolean isPublic() {
+        return this.exclusiveCustomer == null;
+    }
+
+    public boolean isActive() {
+        return this.status == FigureStatus.ACTIVE;
+    }
+
+    // --- Mutators ---
+    public void changeDescription(Description newDescription) {
+        Preconditions.nonNull(newDescription);
+        this.description = newDescription;
+    }
+
+    public void changeCategory(Category newCategory) {
+        Preconditions.nonNull(newCategory);
+        this.category = newCategory;
+        updateSearchableFields();
+    }
+
+    public void updateKeywords(Set<Keyword> newKeywords) {
+        Preconditions.nonNull(newKeywords);
+        Preconditions.nonEmpty(newKeywords, "Figure must have at least one keyword.");
+        this.keywords = new HashSet<>(newKeywords);
+        updateSearchableFields();
+    }
+
+    public void updateDSL(DSLCode newDslCode, DSLVersion newDslVersion) {
+        Preconditions.noneNull(newDslCode, newDslVersion);
+        this.dslCode = newDslCode;
+        this.dslVersion = newDslVersion;
+        // Note: If DSL version change implies a new "conceptual version" of the figure,
+        // this might lead to creating a new Figure entity with a new FigureCode,
+        // rather than mutating this one. This depends on how "different versions of the figure can be in use"
+        // is interpreted at the aggregate level. The current model treats each Figure entity as one version.
+    }
+
+    public void activate() {
+        this.status = FigureStatus.ACTIVE;
+    }
+
+    public void deactivate() {
+        this.status = FigureStatus.INACTIVE;
+    }
+
+    public void makePublic() {
+        this.exclusiveCustomer = null;
+    }
+
+    public void makeExclusiveTo(Customer customer) {
+        Preconditions.nonNull(customer);
+        this.exclusiveCustomer = customer;
+    }
+
+    public void changeDesigner(ShodroneUser newDesigner) {
+        Preconditions.nonNull(newDesigner);
+        this.designer = newDesigner;
+    }
+
+
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Figure figure = (Figure) o;
-        return Objects.equals(code, figure.code);
+    public boolean sameAs(Object other) {
+        if (!(other instanceof Figure)) {
+            return false;
+        }
+        final Figure that = (Figure) other;
+        if (this == that) {
+            return true;
+        }
+        return identity().equals(that.identity()); // For aggregates, identity equality is usually sufficient
+        // If full state comparison is needed, add other fields:
+        // && this.description.equals(that.description) &&
+        //    this.dslCode.equals(that.dslCode) &&
+        //    this.dslVersion.equals(that.dslVersion) &&
+        //    this.type == that.type &&
+        //    this.category.equals(that.category) &&
+        //    this.keywords.equals(that.keywords) &&
+        //    this.status == that.status &&
+        //    this.designer.equals(that.designer) && // Requires SystemUser/ShodroneUser to have proper equals
+        //    Objects.equals(this.exclusiveCustomer, that.exclusiveCustomer);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(code);
-    }
-
-    @Override
-    public String toString() {
-        return "Figure{" +
-                "code=" + code +
-                ", description='" + description + '\'' +
-                ", type=" + type +
-                ", isActive=" + isActive +
-                ", exclusiveForCustomer=" + (exclusiveForCustomer != null ? exclusiveForCustomer.identity() : "Public") +
-                '}';
+        return Objects.hash(code); // Based on identity
     }
 }

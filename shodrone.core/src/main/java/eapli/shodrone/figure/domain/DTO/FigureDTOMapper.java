@@ -13,10 +13,17 @@ public class FigureDTOMapper  {
         }
         return new FigureDTO(
                 entity.identity(),
-                entity.getDescription(),
-                entity.getType(),
+                entity.description(),
+                entity.type(),
                 entity.isActive(),
-                entity.isPublic()
+                entity.isPublic(),
+                entity.keywords(),
+                entity.category(),
+                entity.dslCode(),
+                entity.dslVersion(),
+                entity.designer(),
+                entity.exclusiveCustomer(),
+                entity.status()
         );
     }
 

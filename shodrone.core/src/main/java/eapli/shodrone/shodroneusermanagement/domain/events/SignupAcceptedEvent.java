@@ -8,6 +8,7 @@ import eapli.framework.infrastructure.authz.domain.model.Password;
 import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.shodrone.shodroneusermanagement.domain.MecanographicNumber;
 import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
 
 /**
  * This is the event that is published when a {@link SignupRequest} is
@@ -51,8 +52,8 @@ public class SignupAcceptedEvent extends DomainEventBase {
         return theSignupRequest.email();
     }
 
-    public MecanographicNumber mecanographicNumber() {
-        return theSignupRequest.mecanographicNumber();
+    public PhoneNumber phoneNumber() {
+        return theSignupRequest.phoneNumber();
     }
 
     @Override

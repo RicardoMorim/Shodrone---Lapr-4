@@ -56,4 +56,21 @@ public interface ShowRequestRepository extends DomainRepository<Long, ShowReques
      */
     Iterable<ShowRequest> findPendingRequests();
 
+    /**
+     * Finds all show requests for a given client that are eligible for editing.
+     * A show request is eligible if it has no associated show proposals.
+     *
+     * @param customerVat the VAT number of the customer.
+     * @return an iterable of editable show requests.
+     */
+    Iterable<ShowRequest> findEditableByCustomerVat(VATNumber customerVat);
+
+
+    /**
+     * Finds all PENDING show requests for a given customer VAT.
+     *
+     * @param customerVat the customer's VAT number
+     * @return an iterable collection of PENDING show requests for that customer
+     */
+    Iterable<ShowRequest> findPendingByCustomerVat(VATNumber customerVat);
 }

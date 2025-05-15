@@ -16,7 +16,7 @@ public class Place implements ValueObject {
 
     private String street;
     private String city;
-    private String zipCode; // Consider specific format validation if needed
+    private String zipCode;
     private String country;
 
     protected Place() {
@@ -50,4 +50,11 @@ public class Place implements ValueObject {
     public String city() { return city; }
     public String zipCode() { return zipCode; }
     public String country() { return country; }
+
+
+
+    @Override
+    public Place clone() {
+        return new Place(this.street, this.city, this.zipCode, this.country);
+    }
 }

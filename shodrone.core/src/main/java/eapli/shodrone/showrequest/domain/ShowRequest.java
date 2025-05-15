@@ -6,6 +6,7 @@ import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.Customer; // Import Customer
 import jakarta.persistence.*;
 import lombok.Getter; // Using Lombok Getter for brevity
+import org.eclipse.persistence.annotations.PrimaryKey;
 
 import java.time.LocalDateTime;
 
@@ -14,13 +15,14 @@ import java.time.LocalDateTime;
  * This is the Aggregate Root for the Show Request Management context.
  */
 @Entity
-@Getter 
-public class ShowRequest implements AggregateRoot<ShowRequestCode> {
+@Getter
+public class ShowRequest implements AggregateRoot<Long> {
 
     private static final long serialVersionUID = 1L;
 
     @Version
     private Long version;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -132,8 +134,8 @@ public class ShowRequest implements AggregateRoot<ShowRequestCode> {
 
 
     @Override
-    public ShowRequestCode identity() {
-        return this.id != null ? ShowRequestCode.valueOf(this.id) : null;
+    public Long identity() {
+        return this.id != null ? this.id : null;
     }
 
 

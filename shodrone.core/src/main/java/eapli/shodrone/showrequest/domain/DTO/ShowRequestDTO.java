@@ -1,0 +1,82 @@
+package eapli.shodrone.showrequest.domain.DTO;
+
+import eapli.shodrone.showrequest.domain.Place;
+import lombok.Getter;
+import java.time.LocalDateTime;
+
+@Getter
+public class ShowRequestDTO {
+    private final Long id;
+    private final String customerVat;
+    private final Place place;
+    private final LocalDateTime showDateTime;
+    private final int requestedDroneCount;
+    private final int durationMinutes;
+    private final String showDescription;
+    private final String exclusivityRequirements;
+    private final String status;
+
+    public ShowRequestDTO(Long id, String customerVat, Place place, LocalDateTime showDateTime,
+                          int requestedDroneCount, int durationMinutes, String showDescription,
+                          String exclusivityRequirements, String status) {
+        this.id = id;
+        this.customerVat = customerVat;
+        this.place = place;
+        this.showDateTime = showDateTime;
+        this.requestedDroneCount = requestedDroneCount;
+        this.durationMinutes = durationMinutes;
+        this.showDescription = showDescription;
+        this.exclusivityRequirements = exclusivityRequirements;
+        this.status = status;
+
+    }
+
+    @Override
+    public String toString() {
+        // Updated toString to include customerVat and city
+        return String.format("ID: %d, VAT: %s, City: %s, Date: %s, Desc: %s, Drones: %d, Status: %s",
+                id,
+                customerVat,
+                (place != null && place.city() != null ? place.city() : "N/A"), // Added city from Place
+                showDateTime.toLocalDate(),
+                showDescription.length() > 20 ? showDescription.substring(0, 17) + "..." : showDescription,
+                requestedDroneCount,
+                status);
+    }
+
+    public Long id() {
+        return id;
+    }
+
+    public String customerVat() {
+        return customerVat;
+    }
+
+    public Place location() {
+        return place;
+    }
+
+    public LocalDateTime showDateTime() {
+        return showDateTime;
+    }
+
+    public int requestedDroneCount() {
+        return requestedDroneCount;
+    }
+
+    public int durationMinutes() {
+        return durationMinutes;
+    }
+
+    public String showDescription() {
+        return showDescription;
+    }
+
+    public String exclusivityRequirements() {
+        return exclusivityRequirements;
+    }
+
+    public String status() {
+        return status;
+    }
+}

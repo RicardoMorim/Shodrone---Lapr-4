@@ -17,9 +17,11 @@
         <!-- Users-->
         <class>eapli.shodrone.shodroneusermanagement.domain.ShodroneUser</class>
         <class>eapli.shodrone.shodroneusermanagement.domain.SignupRequest</class>
+
         <!-- Customers -->
         <class>eapli.shodrone.customer.domain.Customer</class>
         <class>eapli.shodrone.customer.domain.CustomerRepresentative</class>
+
         <!-- Show Request -->
         <class>eapli.shodrone.showrequest.domain.ShowRequest</class>
         <class>eapli.shodrone.showrequest.domain.ShowRequestCode</class>
@@ -33,6 +35,11 @@
         <!-- Show Proposal -->
         <class>eapli.shodrone.showProposal.domain.ShowProposal</class>
         <class>eapli.shodrone.showProposal.domain.ExclusivityContract</class>
+
+        <!-- Figure -->
+        <class>eapli.shodrone.figure.domain.Figure</class>
+        <class>eapli.shodrone.figure.domain.FigureCode</class>
+
 
         <properties>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/C:/db/lapr/db"/>

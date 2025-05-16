@@ -13,7 +13,6 @@ import jakarta.persistence.TypedQuery;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * JPA implementation of the FigureRepository.
@@ -94,10 +93,5 @@ class JpaFigureRepository
                 "SELECT DISTINCT f.searchableCategory FROM Figure f WHERE f.searchableCategory IS NOT NULL AND f.searchableCategory <> '' ORDER BY f.searchableCategory ASC",
                 String.class);
         return query.getResultList();
-    }
-
-    @Override
-    public Optional<Figure> findByCode(FigureCode code) {
-        return this.findById(code);
     }
 }

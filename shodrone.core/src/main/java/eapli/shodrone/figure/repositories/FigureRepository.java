@@ -6,7 +6,6 @@ import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Repository interface for {@link Figure} entities.
@@ -25,12 +24,4 @@ public interface FigureRepository extends DomainRepository<FigureCode, Figure> {
     Iterable<Figure> findByCriteria(String normalizedCategory, List<String> normalizedKeywords);
 
     List<String> findAllDistinctNormalizedCategories();
-
-    /**
-     * Finds a figure by its unique code.
-     *
-     * @param code The FigureCode to search for.
-     * @return An Optional containing the Figure if found, otherwise empty.
-     */
-    Optional<Figure> findByCode(FigureCode code);
 }

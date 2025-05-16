@@ -1,4 +1,4 @@
-# US230 Show request
+# US-230 Show request
 
 ## 1. Context
 As a CRM Collaborator, I want to register (create) a show request.

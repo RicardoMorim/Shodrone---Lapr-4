@@ -13,6 +13,7 @@ import jakarta.persistence.TypedQuery;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * JPA implementation of the FigureRepository.
@@ -76,11 +77,9 @@ class JpaFigureRepository
             }
         }
 
-        // If no criteria were added beyond "1=1", it means the user might have entered
-        // empty strings or only whitespace for both, which the controller should ideally prevent.
-        // However, as a safeguard, if only "1=1" is present, it would fetch all.
-        // The controller's check for empty criteria is the primary guard.
 
+        jpql.append(" AND f.status = :statusActive");
+        params.put("statusActive", FigureStatus.ACTIVE);
         final TypedQuery<Figure> query = entityManager().createQuery(jpql.toString(), Figure.class);
         params.forEach(query::setParameter);
 
@@ -92,6 +91,19 @@ class JpaFigureRepository
         final TypedQuery<String> query = entityManager().createQuery(
                 "SELECT DISTINCT f.searchableCategory FROM Figure f WHERE f.searchableCategory IS NOT NULL AND f.searchableCategory <> '' ORDER BY f.searchableCategory ASC",
                 String.class);
+        return query.getResultList();
+    }
+
+    @Override
+    public Optional<Figure> findByCode(FigureCode code) {
+        return this.findById(code);
+    }
+
+    @Override
+    public Iterable<Figure> findAllActive() {
+        final TypedQuery<Figure> query = entityManager().createQuery(
+                "SELECT f FROM Figure f WHERE f.status = :status ORDER BY f.code.code ASC", Figure.class); // Added ORDER BY for consistent listing
+        query.setParameter("status", FigureStatus.ACTIVE);
         return query.getResultList();
     }
 }

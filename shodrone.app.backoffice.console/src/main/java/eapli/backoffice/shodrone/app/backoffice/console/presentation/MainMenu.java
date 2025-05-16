@@ -4,8 +4,10 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUs
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.DeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.AddFigureAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.DecommissionFigureAction; // Importar a nova ação
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.SearchFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.AddFigureCategoryAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.EditFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser.AcceptRefuseSignupRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
@@ -56,6 +58,7 @@ public class MainMenu extends AbstractUI {
     private static final int ADD_FIGURE_OPTION = 7;
     private static final int DECOMMISSION_FIGURE_OPTION = 8;
     private static final int ADD_FIGURE_CATEGORY_OPTION = 9;
+    private static final int EDIT_FIGURE_CATEGORY_OPTION = 10;
 
     private static final String SEPARATOR_LABEL = "--------------";
 
@@ -174,6 +177,7 @@ public class MainMenu extends AbstractUI {
             // Consider adding a separator if it makes sense visually
             // menu.addItem(MenuItem.separator(SEPARATOR_LABEL));
             menu.addItem(ADD_FIGURE_CATEGORY_OPTION, "Add Figure Category", new AddFigureCategoryAction());
+            menu.addItem(EDIT_FIGURE_CATEGORY_OPTION, "Edit Figure Category", new EditFigureCategoryAction());
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS); // Add Exit option at the end of this submenu

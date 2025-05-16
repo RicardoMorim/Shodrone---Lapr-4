@@ -2,6 +2,7 @@ package eapli.shodrone.figure.application;
 
 
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
+import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
 import java.util.List;
 
@@ -17,5 +18,5 @@ public interface SearchFiguresController {
      */
     Iterable<FigureDTO> searchFigures(String categoryQuery, String keywordsQuery);
 
-    List<String> listAvailableCategories();
+    Iterable<FigureCategoryDTO> listAvailableFigureCategories();
 }

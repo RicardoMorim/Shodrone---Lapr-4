@@ -9,6 +9,7 @@ import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
 
 import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
@@ -156,5 +157,20 @@ public interface RepositoryFactory {
 	 * @return FigureRepository instance
 	 */
 	FigureRepository figures();
+
+	/**
+	 * Repository for Figure Categories.
+	 *
+	 * @param autoTx the transactional context to enroll
+	 * @return FigureCategoryRepository instance
+	 */
+	FigureCategoryRepository figureCategories(TransactionalContext autoTx);
+
+	/**
+	 * Repository for Figure Categories (auto-transaction mode).
+	 *
+	 * @return FigureCategoryRepository instance
+	 */
+	FigureCategoryRepository figureCategories();
 
 }

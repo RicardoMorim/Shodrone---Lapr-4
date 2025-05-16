@@ -7,6 +7,10 @@ import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
 import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figurecategory.domain.FigureCategory;
+import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
+import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTOMapper;
+import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.infraestructure.util.search.SearchNormalizer;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
@@ -23,6 +27,7 @@ public class SearchFiguresControllerImpl implements SearchFiguresController {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final FigureRepository figureRepository = PersistenceContext.repositories().figures();
+    private final FigureCategoryRepository categoriaRepository = PersistenceContext.repositories().figureCategories();
     private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
 
     public SearchFiguresControllerImpl() {
@@ -62,9 +67,11 @@ public class SearchFiguresControllerImpl implements SearchFiguresController {
      * @return A list of distinct normalized category names.
      */
     @Override
-    public List<String> listAvailableCategories() {
+    public Iterable<FigureCategoryDTO> listAvailableFigureCategories() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
 
-        return figureRepository.findAllDistinctNormalizedCategories();
+        Iterable<FigureCategory> categories = categoriaRepository.findAllActive();
+        FigureCategoryDTOMapper mapper = new FigureCategoryDTOMapper();
+        return mapper.toDTOList(categories);
     }
 }

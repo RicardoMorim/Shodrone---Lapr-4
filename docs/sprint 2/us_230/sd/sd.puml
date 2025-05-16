@@ -46,16 +46,13 @@ activate collaborator
     activate UI
 
         UI -> CTRL: registerShowRequest(customerVat, placeStreet, placeCity, placeZipCode,\nplaceCountry, showDateTime, requestedDroneCount,\ndurationMinutes, showDescription, exclusivityRequirements)
-
+            activate CTRL
+            CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf
 
             CTRL -> CR: findByVAT(customerVat)
             activate CR
                 CR --> CTRL: customer
             deactivate CR
-
-            CTRL -> CTRL: validateCustomer
-
-            CTRL -> CTRL: validateShowData
 
             CTRL -> SHOW**: create(customer, address, showDateTime, requestedDroneCount,\ndurationMinutes, showDescription, exclusivityRequirements)
 
@@ -66,6 +63,7 @@ activate collaborator
 
             CTRL --> UI: showRequest
 
+        deactivate CTRL
         UI --> collaborator: Shows success message
     deactivate UI
 

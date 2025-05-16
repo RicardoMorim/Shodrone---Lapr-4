@@ -34,7 +34,6 @@ package domain {
         class ShowRequest {
             @Id
             @GeneratedValue(strategy = GenerationType.IDENTITY)
-            - id: Long
             - status: RequestStatus
             - customer: Customer
             - place: Place
@@ -44,11 +43,15 @@ package domain {
             - description: String
             - exclusivityRequirements: String
             - creationDate: LocalDateTime
-            - createdBy: String
             + ShowRequest(customer, place, time, droneCount, duration, description, exclusivity)
         }
 
-        class Address {
+        class Duration {
+            - minutes: int
+            + Duration(minutes: int)
+        }
+
+        class Place {
             - street: String
             - city: String
             - zipCode: String
@@ -62,6 +65,11 @@ package domain {
             CANCELLED
         }
 
+        class RequestedDroneCount{
+            - count: int
+            + RequestedDroneCount(count: int)
+        }
+
         class Customer {
             - id: Long
             - vatNumber: String
@@ -69,6 +77,22 @@ package domain {
             - status: CustomerStatus
             + isActive(): boolean
         }
+
+        class Duration {
+            - minutes: int
+            + Duration(minutes: int)
+        }
+
+        class ShowDescription {
+            - description: String
+            + ShowDescription(description: String)
+        }
+
+        class ExclusivityRequirements {
+            - requirements: String
+            + ExclusivityRequirements(requirements: String)
+        }
+
     }
 
     package repositories {
@@ -125,12 +149,19 @@ RegisterShowRequestControllerImpl ...> PersistenceContext: uses
 RegisterShowRequestControllerImpl ...> RepositoryFactory: uses
 
 ShowRequest --> RequestStatus: has
-ShowRequest --> Address: has place
+ShowRequest --> Place: has place
 ShowRequest --> Customer: references
+ShowRequest --> Duration: has duration
+ShowRequest --> RequestedDroneCount: has requested drone count
+ShowRequest --> ShowDescription: has description
+ShowRequest --> ExclusivityRequirements: has exclusivity requirements
+
 
 JpaRepositoryFactory ..|> RepositoryFactory
 JpaShowRequestRepository ..|> ShowRequestRepository
 JpaCustomerRepository ..|> CustomerRepository
+JpaShowRequestRepository ..|> JpaRepositoryFactory
+JpaCustomerRepository ..|> JpaRepositoryFactory
 
 PersistenceContext --> "1" RepositoryFactory: theFactory
 

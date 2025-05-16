@@ -79,7 +79,6 @@ public class RegisterShowRequestControllerImpl implements RegisterShowRequestCon
             final ShowRequest savedRequest = showRequestRepo.save(newRequest);
             LOGGER.info("ShowRequest saved successfully with code: {}", savedRequest.identity());
 
-            // If not using auto-tx repos, commit transaction: txCtx.commit();
 
             return savedRequest;
 

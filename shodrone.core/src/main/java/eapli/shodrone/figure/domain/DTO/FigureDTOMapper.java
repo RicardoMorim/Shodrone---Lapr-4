@@ -1,16 +1,28 @@
 package eapli.shodrone.figure.domain.DTO;
 
 import eapli.shodrone.figure.domain.Figure;
+import eapli.shodrone.figurecategory.domain.FigureCategory;
+import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
+import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTOMapper;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class FigureDTOMapper  {
 
+    private final FigureCategoryDTOMapper categoryMapper = new FigureCategoryDTOMapper();
+
     public FigureDTO toDTO(final Figure entity) {
         if (entity == null) {
             return null; // Or throw an IllegalArgumentException, depending on desired behavior
         }
+
+        FigureCategory figureCategoryEntity = entity.figureCategory();
+        FigureCategoryDTO categoryDetailsDTO = null;
+        if (figureCategoryEntity != null) {
+            categoryDetailsDTO = categoryMapper.toDTO(figureCategoryEntity);
+        }
+
         return new FigureDTO(
                 entity.identity(),
                 entity.description(),
@@ -18,7 +30,7 @@ public class FigureDTOMapper  {
                 entity.isActive(),
                 entity.isPublic(),
                 entity.keywords(),
-                entity.category(),
+                categoryDetailsDTO,
                 entity.dslCode(),
                 entity.dslVersion(),
                 entity.designer(),

@@ -3,6 +3,7 @@ package eapli.shodrone.figure.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.Customer; // Assuming this is the Customer entity
+import eapli.shodrone.figurecategory.domain.FigureCategory;
 import eapli.shodrone.infraestructure.util.search.SearchNormalizer;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser; // Assuming this for the designer
 import jakarta.persistence.*;
@@ -33,9 +34,9 @@ public class Figure implements AggregateRoot<FigureCode> {
     @Enumerated(EnumType.STRING)
     private FigureType type; // From existing model
 
-    @Embedded // Value Object for Category
-    @AttributeOverride(name = "categoryValue", column = @Column(name = "category"))
-    private Category category;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "figurecategory_code")
+    private FigureCategory figureCategory;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "Figure_Keywords", joinColumns = @JoinColumn(name = "figure_code"))
@@ -65,19 +66,17 @@ public class Figure implements AggregateRoot<FigureCode> {
         // for JPA
     }
 
-    public Figure(final FigureCode code, final Description description, final DSLCode dslCode, final DSLVersion dslVersion,
-                  final FigureType type, final Category category, final Set<Keyword> keywords,
-                  final ShodroneUser designer, final Customer exclusiveCustomer /* can be null for public figures */) {
-        Preconditions.noneNull(code, description, dslCode, dslVersion, type, category, keywords, designer);
-        // exclusiveCustomer can be null
-        Preconditions.nonEmpty(keywords, "Figure must have at least one keyword.");
+    public Figure(FigureCode code, Description description, DSLCode dslCode, DSLVersion dslVersion,
+                  FigureType type, FigureCategory figureCategoryAggregate, Set<Keyword> keywords,
+                  ShodroneUser designer, Customer exclusiveCustomer) {
+        Preconditions.noneNull(code, description, dslCode, dslVersion, type, figureCategoryAggregate, designer);
 
         this.code = code;
         this.description = description;
         this.dslCode = dslCode;
         this.dslVersion = dslVersion;
         this.type = type;
-        this.category = category;
+        this.figureCategory = figureCategoryAggregate;
         this.keywords = new HashSet<>(keywords); // Defensive copy
         this.status = FigureStatus.ACTIVE; // Default to active on creation, or pass as param
         this.designer = designer;
@@ -87,8 +86,10 @@ public class Figure implements AggregateRoot<FigureCode> {
     }
 
     private void updateSearchableFields() {
-        if (this.category != null) {
-            this.searchableCategory = SearchNormalizer.normalizeForSearch(this.category.toString()); // Or category.getValue()
+        if (this.figureCategory != null && this.figureCategory.name() != null) {
+            this.searchableCategory = SearchNormalizer.normalizeForSearch(this.figureCategory.name().toString()); // Or category.getValue()
+        }else{
+            this.searchableCategory = null;
         }
         if (this.keywords != null && !this.keywords.isEmpty()) {
             this.searchableKeywordsAsText = this.keywords.stream()
@@ -124,10 +125,9 @@ public class Figure implements AggregateRoot<FigureCode> {
         return this.type;
     }
 
-    public Category category() {
-        return this.category;
+    public FigureCategory figureCategory() {
+        return figureCategory;
     }
-
     public Set<Keyword> keywords() {
         return new HashSet<>(this.keywords); // Return a copy
     }
@@ -152,15 +152,26 @@ public class Figure implements AggregateRoot<FigureCode> {
         return this.status == FigureStatus.ACTIVE;
     }
 
-    // --- Mutators ---
+    /**
+     * Decommissions the figure by setting its status to INACTIVE.
+     *
+     * @throws IllegalStateException if the figure is already inactive.
+     */
+    public void decommission() {
+        if (this.status == FigureStatus.INACTIVE) {
+            throw new IllegalStateException("Figure " + this.code + " is already decommissioned.");
+        }
+        this.status = FigureStatus.INACTIVE;
+    }
+
     public void changeDescription(Description newDescription) {
         Preconditions.nonNull(newDescription);
         this.description = newDescription;
     }
 
-    public void changeCategory(Category newCategory) {
+    public void changeCategory(FigureCategory newCategory) {
         Preconditions.nonNull(newCategory);
-        this.category = newCategory;
+        this.figureCategory = newCategory;
         updateSearchableFields();
     }
 
@@ -213,17 +224,7 @@ public class Figure implements AggregateRoot<FigureCode> {
         if (this == that) {
             return true;
         }
-        return identity().equals(that.identity()); // For aggregates, identity equality is usually sufficient
-        // If full state comparison is needed, add other fields:
-        // && this.description.equals(that.description) &&
-        //    this.dslCode.equals(that.dslCode) &&
-        //    this.dslVersion.equals(that.dslVersion) &&
-        //    this.type == that.type &&
-        //    this.category.equals(that.category) &&
-        //    this.keywords.equals(that.keywords) &&
-        //    this.status == that.status &&
-        //    this.designer.equals(that.designer) && // Requires SystemUser/ShodroneUser to have proper equals
-        //    Objects.equals(this.exclusiveCustomer, that.exclusiveCustomer);
+        return identity().equals(that.identity());
     }
 
     @Override

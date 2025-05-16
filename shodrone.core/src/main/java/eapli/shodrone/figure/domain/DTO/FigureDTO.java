@@ -3,6 +3,7 @@ package eapli.shodrone.figure.domain.DTO;
 import eapli.framework.representations.dto.DTO;
 import eapli.shodrone.customer.domain.Customer;
 import eapli.shodrone.figure.domain.*;
+import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 
 import java.util.HashMap;
@@ -10,7 +11,6 @@ import java.util.Objects;
 import java.util.Set;
 
 @DTO
-@SuppressWarnings("squid:S1067") // Suppress "Expressions should not be too complex" for the constructor if many fields
 public class FigureDTO {
 
     public final FigureCode code;
@@ -18,7 +18,7 @@ public class FigureDTO {
     public final FigureType type;
     public final boolean isActive;
     public final boolean isPublic;
-    public final Category category;
+    public final FigureCategoryDTO category;
     public final Set<Keyword> keywords;
     public final DSLCode dslCode;
     public final DSLVersion dslVersion;
@@ -37,7 +37,7 @@ public class FigureDTO {
      * @param isPublic    Whether the figure is public (not exclusive to a customer).
      */
     public FigureDTO(final FigureCode code, final Description description, final FigureType type, final boolean isActive, final boolean isPublic,
-                     final Set<Keyword> keywords, final Category category, DSLCode dslCode, DSLVersion dslVersion, ShodroneUser designer, Customer exclusiveCustomer, FigureStatus status) {
+                     final Set<Keyword> keywords, final FigureCategoryDTO category, DSLCode dslCode, DSLVersion dslVersion, ShodroneUser designer, Customer exclusiveCustomer, FigureStatus status) {
         this.code = code;
         this.description = description;
         this.type = type;

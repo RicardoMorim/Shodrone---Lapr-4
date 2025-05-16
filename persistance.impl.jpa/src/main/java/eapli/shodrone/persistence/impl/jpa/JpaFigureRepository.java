@@ -77,9 +77,9 @@ class JpaFigureRepository
             }
         }
 
-
         jpql.append(" AND f.status = :statusActive");
         params.put("statusActive", FigureStatus.ACTIVE);
+
         final TypedQuery<Figure> query = entityManager().createQuery(jpql.toString(), Figure.class);
         params.forEach(query::setParameter);
 

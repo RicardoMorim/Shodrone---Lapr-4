@@ -3,7 +3,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.DeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.AddFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.SearchFiguresAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.AddFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser.AcceptRefuseSignupRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
@@ -51,6 +53,9 @@ public class MainMenu extends AbstractUI {
     private static final int EDIT_SHOW_REQUEST_OPTION = 4;
     private static final int ACCEPT_SHOW_REQUEST_FOR_PROPOSAL_OPTION = 5;
     private static final int SEARCH_FIGURES_OPTION = 6;
+    private static final int ADD_FIGURE_OPTION = 7;
+    private static final int DECOMMISSION_FIGURE_OPTION = 8;
+    private static final int ADD_FIGURE_CATEGORY_OPTION = 9;
 
     private static final String SEPARATOR_LABEL = "--------------";
 
@@ -139,21 +144,40 @@ public class MainMenu extends AbstractUI {
     // Method to build the Customers Menu
     private Menu buildCustomersMenu() {
         final Menu menu = new Menu("Customers, Requests & Figures >"); // Updated menu title
-
-        menu.addItem(REGISTER_CUSTOMER_OPTION, "Register Customer", new RegisterCustomerAction());
-        menu.addItem(REGISTER_SHOW_REQUEST_OPTION, "Register Show Request", new RegisterShowRequestAction());
-
-        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)){
-            menu.addItem(LIST_SHOW_REQUESTS_BY_CLIENT_OPTION, "List Show Requests by Client", new ListShowRequestsByClientAction());
+        boolean crmOptionsAdded = false;
+        // Options for CRM roles (and Admin)
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
+            menu.addItem(REGISTER_CUSTOMER_OPTION, "Register Customer", new RegisterCustomerAction());
+            menu.addItem(REGISTER_SHOW_REQUEST_OPTION, "Register Show Request", new RegisterShowRequestAction());
+            if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) { // CRM Manager specific
+                menu.addItem(LIST_SHOW_REQUESTS_BY_CLIENT_OPTION, "List Show Requests by Client", new ListShowRequestsByClientAction());
+            }
+            menu.addItem(EDIT_SHOW_REQUEST_OPTION, "Edit Show Request", new EditShowRequestAction());
+            menu.addItem(ACCEPT_SHOW_REQUEST_FOR_PROPOSAL_OPTION, "Accept Show Request for Proposal", new AcceptShowRequestAction());
+            menu.addItem(SEARCH_FIGURES_OPTION, "Search Figure Catalogue", new SearchFiguresAction());
+            // Option for CRM Manager & Admin to Decommission Figure
+            if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
+                menu.addItem(DECOMMISSION_FIGURE_OPTION, "Decommission Figure", new DecommissionFigureAction());
+            }
+            crmOptionsAdded = true;
         }
 
-        menu.addItem(EDIT_SHOW_REQUEST_OPTION, "Edit Show Request", new EditShowRequestAction());
-        menu.addItem(ACCEPT_SHOW_REQUEST_FOR_PROPOSAL_OPTION, "Accept Show Request for Proposal", new AcceptShowRequestAction());
+        // Options for SHOW_DESIGNER (and Admin) - kept separate for clarity if logic diverges further
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN)) {
+            if (crmOptionsAdded) { // Add separator only if CRM options were actually added and Show Designer options are next
+                menu.addItem(MenuItem.separator(SEPARATOR_LABEL));
+            }
+            menu.addItem(ADD_FIGURE_OPTION, "Add New Figure", new AddFigureAction());
+        }
 
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN)) {
+            // Consider adding a separator if it makes sense visually
+            // menu.addItem(MenuItem.separator(SEPARATOR_LABEL));
+            menu.addItem(ADD_FIGURE_CATEGORY_OPTION, "Add Figure Category", new AddFigureCategoryAction());
+        }
 
+        menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS); // Add Exit option at the end of this submenu
 
-        menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
-        menu.addItem(SEARCH_FIGURES_OPTION, "Search Figure Catalogue", new SearchFiguresAction());
         return menu;
     }
 

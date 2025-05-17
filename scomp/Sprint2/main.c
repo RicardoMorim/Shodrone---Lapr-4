@@ -35,6 +35,7 @@ int main(int argc, char *argv[])
     }
 
     int num_drones = max_drone_id + 1;
+    pid_t child_pids[num_drones];
     bool *collision_flags = calloc(num_drones, sizeof(bool));
     if (!collision_flags)
     {
@@ -98,7 +99,7 @@ int main(int argc, char *argv[])
         }
         if (pid == 0)
         {
-            // ———— CHILD i ————
+            // — child closes unused FDs —
             // Close everything except:
             //    parent_to_child_pipes[i][0] (read)
             //    child_to_parent_pipes[i][1] (write)
@@ -123,17 +124,26 @@ int main(int argc, char *argv[])
                 child_to_parent_pipes[i][1]);
             // NOTREACHED
         }
+        // only the parent reaches here: record PID
+        child_pids[i] = pid;
     }
 
     printf("%d drone processes created. Starting simulation…\n", num_drones);
 
+    // 3) Allocate a time‐indexed history of DroneReport
+    DroneReport **pos_history =
+        malloc((max_time + 1) * sizeof(DroneReport *));
+    for (int t = 0; t <= max_time; ++t) {
+        pos_history[t] =
+            calloc(num_drones, sizeof(DroneReport));
+    }
+
     DroneReport current_drone_reports[num_drones];
 
-    for (int t = 0; t <= max_time; ++t)
-    {
+    for (int t = 0; t <= max_time; ++t) {
         printf("\n--- Time Step: %d ---\n", t);
-        int active_drones_this_step = 0;
 
+        // 3.1) parent → write positions
         for (int id = 0; id < num_drones; ++id)
         {
             if (drone_schedule[t][id].is_valid)
@@ -148,41 +158,42 @@ int main(int argc, char *argv[])
             }
         }
 
-        for (int id = 0; id < num_drones; ++id)
-        {
+        // 3.2) first and only read of each child’s reply
+        for (int id = 0; id < num_drones; ++id) {
             current_drone_reports[id].is_active = 0;
-            if (drone_schedule[t][id].is_valid)
-            {
-                ssize_t bytes_read = read(child_to_parent_pipes[id][0], &current_drone_reports[id], sizeof(DroneReport));
-                if (bytes_read > 0)
-                {
-                    if (current_drone_reports[id].is_active)
-                    {
-                        printf("Drone %d at (%.2f, %.2f, %.2f)\n",
-                               current_drone_reports[id].drone_id,
-                               current_drone_reports[id].pos.x,
-                               current_drone_reports[id].pos.y,
-                               current_drone_reports[id].pos.z);
-                        active_drones_this_step++;
-                    }
-                }
-                else if (bytes_read < 0 && errno != EAGAIN && errno != EINTR)
-                {
-                    perror("Parent: Error reading from child pipe");
-                }
-                else if (bytes_read == 0 && t < max_time)
-                {
-                    printf("Parent: Pipe from drone %d closed unexpectedly at time %d.\n", id, t);
-                }
+            if (drone_schedule[t][id].is_valid) {
+                ssize_t n = read(child_to_parent_pipes[id][0],
+                                 &current_drone_reports[id],
+                                 sizeof(DroneReport));
+                if (n < 0 && errno!=EAGAIN && errno!=EINTR)
+                    perror("Parent: read");
             }
         }
 
+        // store into history
+        for (int id = 0; id < num_drones; ++id) {
+            pos_history[t][id] = current_drone_reports[id];
+        }
+
+        int active_drones_this_step = 0;
+        for (int id = 0; id < num_drones; ++id) {
+            if (drone_schedule[t][id].is_valid &&
+                current_drone_reports[id].is_active) {
+                printf("Drone %d at (%.2f, %.2f, %.2f)\n",
+                       id,
+                       current_drone_reports[id].pos.x,
+                       current_drone_reports[id].pos.y,
+                       current_drone_reports[id].pos.z);
+                active_drones_this_step++;
+            }
+        }
         if (active_drones_this_step == 0 && t < max_time)
         {
             // This might be normal if no drones are scheduled for this time step
             printf("No drones reported active at time step %d.\n", t);
         }
 
+        // collision checks…
         for (int i = 0; i < num_drones; ++i)
         {
             if (!current_drone_reports[i].is_active)
@@ -207,6 +218,15 @@ int main(int argc, char *argv[])
         }
     }
 
+    // 4) Tear down: signal EOF to children, then wait for them
+    for (int id = 0; id < num_drones; ++id) {
+        close(parent_to_child_pipes[id][1]);
+    }
+    for (int i = 0; i < num_drones; ++i) {
+        int status;
+        waitpid(child_pids[i], &status, 0);
+    }
+
     printf("\n--- Simulation Summary ---\n");
     for (int i = 0; i < num_drones; ++i)
     {
@@ -225,6 +245,9 @@ int main(int argc, char *argv[])
         free(drone_schedule[t]);
     }
     free(drone_schedule);
+    for (int t = 0; t <= max_time; ++t)
+        free(pos_history[t]);
+    free(pos_history);
     printf("Simulation complete. Exiting.\n");
     return 0;
 }

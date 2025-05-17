@@ -1,0 +1,47 @@
+@startuml
+
+package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
+    class Figure <<Entity>> <<Root>> {
+    }
+
+    class FigureCategory <<ValueObject>> {
+    }
+
+    class Keyword <<ValueObject>> {
+    }
+
+    enum FigureType <<Enum>> {
+        STATIC
+        DYNAMIC
+    }
+
+    enum FigureStatus <<Enum>> {
+        ACTIVE
+        INACTIVE
+    }
+
+    class DSLCode <<ValueObject>> {
+    }
+
+    class DSLVersion <<ValueObject>> {
+    }
+
+    class Description <<ValueObject>> {
+    }
+
+    class FigureCode <<ValueObject>> {
+    }
+
+    Figure "1" --> "1" FigureCategory
+    Figure "1" --> "1..*" Keyword
+    Figure "1" --> "1" DSLCode
+    Figure "1" --> "1" DSLVersion
+    Figure "1" --> "1" FigureType
+    Figure "1" --> "1" FigureStatus
+    Figure "1" --> "1" Description
+    Figure "1" --> "1" FigureCode
+    Figure "0..1" --> "1" Customer : "exclusive for"
+    Figure "1" --> "1" ShodroneUser : "designed by"
+}
+
+@enduml

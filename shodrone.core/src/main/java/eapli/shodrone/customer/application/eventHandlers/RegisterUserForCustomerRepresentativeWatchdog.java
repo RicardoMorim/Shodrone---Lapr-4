@@ -3,11 +3,13 @@ package eapli.shodrone.customer.application.eventHandlers;
 import eapli.framework.domain.events.DomainEvent;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
+import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 
 import eapli.framework.infrastructure.pubsub.EventHandler;
 import eapli.shodrone.customer.domain.events.CustomerRepresentativeRequiresUserAccountEvent;
+import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,8 +26,10 @@ public class RegisterUserForCustomerRepresentativeWatchdog implements EventHandl
     @Override
     public void onEvent(final DomainEvent domainEvent) {
         if (domainEvent instanceof CustomerRepresentativeRequiresUserAccountEvent event) {
+            final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
             LOGGER.debug("Received CustomerRepresentativeRequiresUserAccountEvent for username: {}", event.username());
             try {
+                txCtx.beginTransaction();
                 userSvc.registerNewUser(
                         event.username().toString(),
                         event.password(),
@@ -35,12 +39,15 @@ public class RegisterUserForCustomerRepresentativeWatchdog implements EventHandl
                         event.roles()
                 );
                 LOGGER.info("Successfully created SystemUser {} triggered by event.", event.username());
-
+                txCtx.commit();
             } catch (final IntegrityViolationException e) {
+                if (txCtx.isActive()) txCtx.rollback();
                 LOGGER.error("Error creating user {}: Username or email might already exist.", event.username(), e);
             } catch (final ConcurrencyException e) {
+                if (txCtx.isActive()) txCtx.rollback();
                 LOGGER.error("Concurrency error while creating user {}.", event.username(), e);
             } catch (final Exception e) {
+                if (txCtx.isActive()) txCtx.rollback();
                 // Catch specific exceptions from registerNewUser if possible (e.g., IllegalArgumentException for invalid password)
                 LOGGER.error("Failed to create SystemUser {} based on event.", event.username(), e);
             }

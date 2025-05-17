@@ -62,6 +62,7 @@ public class MainMenu extends AbstractUI {
     private static final int ADD_FIGURE_CATEGORY_OPTION = 9;
     private static final int EDIT_FIGURE_CATEGORY_OPTION = 10;
     private static final int LIST_ALL_FIGURE_CATEGORY_OPTION = 11;
+    private static final int CHANGE_FIGURE_CATEGORY_STATUS_OPTION = 12;
 
     private static final String SEPARATOR_LABEL = "--------------";
 
@@ -182,6 +183,7 @@ public class MainMenu extends AbstractUI {
             menu.addItem(ADD_FIGURE_CATEGORY_OPTION, "Add Figure Category", new AddFigureCategoryAction());
             menu.addItem(EDIT_FIGURE_CATEGORY_OPTION, "Edit Figure Category", new EditFigureCategoryAction());
             menu.addItem(LIST_ALL_FIGURE_CATEGORY_OPTION, "List All Figure Categories", new ListAllFigureCategoryAction());
+            menu.addItem(CHANGE_FIGURE_CATEGORY_STATUS_OPTION, "Change Figure Category Status", new ChangeFigureCategoryStatusUI()::show);
 
 
 

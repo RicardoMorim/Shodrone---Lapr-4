@@ -1,55 +1,65 @@
 @startuml
 skinparam monochrome true
-skinparam packageStyle rect
-skinparam defaultFontName FG Virgil
+skinparam packageStyle rectangle
 skinparam shadowing false
 
-actor "Show Designer" as Actor
-participant AddFigureCategoryUI as UI <<presentation>>
-participant FigureCategoryController as Controller <<application>>
-participant FigureCategory as Domain <<domain>>
-participant PersistenceContext as Persistence <<persistence>>
-participant RepositoryFactory as Factory <<factory>>
-database FigureCategoryRepository as Repository <<repository>>
+autonumber
 
-Actor --> UI: Add Figure Category
-activate UI
-    UI -> Controller: addFigureCategory(code, name, description)
-    activate Controller
-        Controller -> Persistence: repositories()
-        activate Persistence
-            Persistence -> Factory: create
-            Persistence -> Controller: factory
-        deactivate Persistence
+actor "Show Designer" as SD
+participant "AddFigureCategoryUI" as UI <<presentation>>
+participant "FigureCategoryControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureCategoryRepository" as CR <<repository>>
+participant "FigureCategory" as FC <<domain>>
 
-        Controller -> Factory: figureCategories()
-        activate Factory
-            Factory -> Repository: create
-            Factory -> Controller: figureCategoryRepository
-        deactivate Factory
+activate SD
 
-        Controller -> Repository: findByName(name)
-        alt Category already exists (case-insensitive)
-            Repository --> Controller: Optional<FigureCategory>
-            Controller --> UI: Error: Name already exists
-        else Category does not exist
-            Repository --> Controller: Optional.empty
-            Controller -> Repository: findByCode(code)
-            alt Code already exists
-                Repository --> Controller: Optional<FigureCategory>
-                Controller --> UI: Error: Code already exists
-            else Code does not exist
-                Repository --> Controller: Optional.empty
-                Controller -> Domain: new FigureCategory(code, name, description)
-                activate Domain
-                    Domain --> Controller: figureCategory
-                deactivate Domain
-                Controller -> Repository: save(figureCategory)
-                Repository --> Controller: figureCategory
-                Controller --> UI: Category created successfully
+    SD -> UI: Selects "Add Figure Category"
+    activate UI
+
+        UI -> SD: Requests code, name, description
+        SD -> UI: Provides code, name, description
+
+        UI -> CTRL: addFigureCategory(code, name, description)
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: figureCategories()
+            activate RF
+                RF --> CTRL: figureCategoryRepository
+            deactivate RF
+
+            CTRL -> CR: findByName(name)
+            alt Category name exists (case-insensitive)
+                CR --> CTRL: Optional<FigureCategory>
+                CTRL --> UI: Error: Name already exists
+            else Category name does not exist
+                CR --> CTRL: Optional.empty
+                CTRL -> CR: findByCode(code)
+                alt Category code exists
+                    CR --> CTRL: Optional<FigureCategory>
+                    CTRL --> UI: Error: Code already exists
+                else Category code does not exist
+                    CR --> CTRL: Optional.empty
+                    CTRL -> FC: new FigureCategory(code, name, description)
+                    activate FC
+                        FC --> CTRL: figureCategory
+                    deactivate FC
+                    CTRL -> CR: save(figureCategory)
+                    activate CR
+                        CR --> CTRL: figureCategory
+                    deactivate CR
+                    CTRL --> UI: Success (FigureCategoryDTO)
+                end
             end
-        end
-    deactivate Controller
-UI --> Actor: Show result (success/error)
-deactivate UI
+        deactivate CTRL
+
+        UI -> SD: Shows result (success/error)
+    deactivate UI
 @enduml

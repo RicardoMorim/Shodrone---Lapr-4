@@ -26,7 +26,7 @@ As a CRM Collaborator, I want to edit a show request of a client. Only show requ
 
 ## 3. Analysis
 
-[domain-model]()
+![domain-model](3.analysis/domainModelExcerpt.png)
 
 ## 4. Design
 
@@ -34,11 +34,11 @@ As a CRM Collaborator, I want to edit a show request of a client. Only show requ
 
 ### Sequence Diagram
 
-[sequence-diagram]()
+![sequence-diagram](4.design/sequence-diagram-us236.png)
 
 ### 4.2. Class Diagram
 
-[class-diagram]()
+![class-diagram](4.design/class-diagram-us235.png)
 
 ## 5. Implementation
 

@@ -13,9 +13,7 @@ participant "RepositoryFactory" as RF <<factory>>
 database "FigureRepository" as FR <<repository>>
 database "FigureCategoryRepository" as FCR <<repository>>
 participant "FigureDTOMapper" as Mapper <<mappers>>
-participant "FigureDTO" as DTO <<dto>>
-participant "FigureCategoryDTOMapper" as CatMapper <<mappers>>
-participant "FigureCategoryDTO" as CatDTO <<dto>>
+
 
 activate User
 

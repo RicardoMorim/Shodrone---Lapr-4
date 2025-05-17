@@ -105,6 +105,93 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
     }
 
 
+    @Override
+    public FigureCategoryDTO activateFigureCategory(String categoryCodeStr)
+            throws IllegalArgumentException, NoSuchElementException, IllegalStateException, ConcurrencyException {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
+        LOGGER.info("Attempting to activate figure category with code: {}", categoryCodeStr);
+
+        final CategoryCode code;
+        try {
+            code = CategoryCode.valueOf(categoryCodeStr);
+        } catch (final IllegalArgumentException e) {
+            LOGGER.warn("Invalid category code format for activation: {}", categoryCodeStr, e);
+            throw e;
+        }
+
+        final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
+        FigureCategory updatedCategory;
+        try {
+            txCtx.beginTransaction();
+            final FigureCategoryRepository repoInTx = PersistenceContext.repositories().figureCategories(txCtx);
+
+            final Optional<FigureCategory> optCategory = repoInTx.findByCode(code);
+            if (optCategory.isEmpty()) {
+                LOGGER.warn("Figure category with code {} not found for activation.", code);
+                throw new NoSuchElementException("Figure category with code " + code + " not found.");
+            }
+
+            final FigureCategory category = optCategory.get();
+            category.activate(); // Domain logic for activation + IllegalStateException if already active
+            updatedCategory = repoInTx.save(category);
+
+            txCtx.commit();
+            LOGGER.info("Successfully activated figure category with code: {}", code);
+        } catch (final IllegalStateException | NoSuchElementException | ConcurrencyException e) {
+            LOGGER.warn("Failed to activate figure category {}: {}", code, e.getMessage());
+            if (txCtx.isActive()) txCtx.rollback();
+            throw e; // Re-throw specific exceptions
+        } catch (final Exception e) { // Catch other runtime exceptions during transaction
+            LOGGER.error("Unexpected error activating figure category {}: {}", code, e.getMessage(), e);
+            if (txCtx.isActive()) txCtx.rollback();
+            throw new TransactionException("An unexpected error occurred while activating the figure category: " + code, e);
+        }
+        return dtoMapper.toDTO(updatedCategory);
+    }
+
+    @Override
+    public FigureCategoryDTO deactivateFigureCategory(String categoryCodeStr)
+            throws IllegalArgumentException, NoSuchElementException, IllegalStateException, ConcurrencyException {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
+        LOGGER.info("Attempting to deactivate figure category with code: {}", categoryCodeStr);
+
+        final CategoryCode code;
+        try {
+            code = CategoryCode.valueOf(categoryCodeStr);
+        } catch (final IllegalArgumentException e) {
+            LOGGER.warn("Invalid category code format for deactivation: {}", categoryCodeStr, e);
+            throw e;
+        }
+
+        final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
+        FigureCategory updatedCategory;
+        try {
+            txCtx.beginTransaction();
+            final FigureCategoryRepository repoInTx = PersistenceContext.repositories().figureCategories(txCtx);
+
+            final Optional<FigureCategory> optCategory = repoInTx.findByCode(code);
+            if (optCategory.isEmpty()) {
+                LOGGER.warn("Figure category with code {} not found for deactivation.", code);
+                throw new NoSuchElementException("Figure category with code " + code + " not found.");
+            }
+
+            final FigureCategory category = optCategory.get();
+            category.deactivate(); // Domain logic for deactivation + IllegalStateException if already inactive
+            updatedCategory = repoInTx.save(category);
+
+            txCtx.commit();
+            LOGGER.info("Successfully deactivated figure category with code: {}", code);
+        } catch (final IllegalStateException | NoSuchElementException | ConcurrencyException e) {
+            LOGGER.warn("Failed to deactivate figure category {}: {}", code, e.getMessage());
+            if (txCtx.isActive()) txCtx.rollback();
+            throw e; // Re-throw specific exceptions
+        } catch (final Exception e) { // Catch other runtime exceptions during transaction
+            LOGGER.error("Unexpected error deactivating figure category {}: {}", code, e.getMessage(), e);
+            if (txCtx.isActive()) txCtx.rollback();
+            throw new TransactionException("An unexpected error occurred while deactivating the figure category: " + code, e);
+        }
+        return dtoMapper.toDTO(updatedCategory);
+    }
 
 
 }

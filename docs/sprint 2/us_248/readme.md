@@ -48,7 +48,35 @@ Test: Verify activation, inactivation, and error handling for non‑existent IDs
 
 ### 4.3. Applied Patterns
 
-- 
+#### GRASP Patterns
+
+- **Information Expert**: The `FigureCategory` class manages its own data and enforces business rules for activation/inactivation and state transitions.
+- **Controller**: The `FigureCategoryController` mediates between the UI and the domain, coordinating the activation/inactivation logic.
+- **Low Coupling**: The use of the `FigureCategoryRepository` interface differentiate domain logic from persistence.
+- **High Cohesion**: Each class has a focused responsibility: domain, DTO, controller, UI, repository.
+- **Polymorphism**: The use of interfaces (e.g., `FigureCategoryRepository`) allows for different implementations (e.g., JPA, in-memory) to be used interchangeably.
+- **Pure Fabrication**: The `FigureCategoryDTO` and its mapper are created to facilitate data transfer between the UI and the domain model, ensuring that the domain model remains clean and focused on business logic.
+- **Protected Variations**: The repository interface allows for different implementations to be used without affecting the rest of the system, providing flexibility in how data is stored and retrieved.
+- **Indirection**: The use of a repository factory and context abstracts the creation of repositories and transaction management, allowing for easier testing and maintenance.
+- **Creator**: The `FigureCategory` class is responsible for creating its own instances, ensuring that the necessary properties are set correctly.
+
+#### GoF Patterns
+
+- **Factory Method**: Repository factories (e.g., JpaRepositoryFactory) provides methods to create repository instances, allowing for different implementations to be used without affecting the rest of the system.
+- **Adapter**: The `FigureCategoryDTO` and its mapper act as an adapter between the domain model and the UI, allowing for easy conversion between different representations of the data.
+
+#### Architecture & Other Patterns
+
+- **Layered Architecture**: Clear separation between UI, application, domain, and persistence layers.
+- **Model-View-Controller (MVC)**: DTOs and UI are separated from domain logic, the FigureCategoryController acts as the controller, handling user input and updating the view.
+- **Exception Abstraction**: Persistence exceptions are converted to user-friendly messages in the UI.
+
+#### Persistence Patterns
+
+- **Representing Objects as Tables**: The `FigureCategory` class is mapped to a database table, allowing for easy persistence and retrieval of category data.
+- **Object Identifier**: The `FigureCategory` class has a unique identifier (ID) to represent each category in the database (`CategoryCode`).
+- **DataBase Mapper**: The `JpaFigureCategoryRepository` acts as a mapper between the domain model and the database, handling the conversion between objects and database records.
+
 
 ### 4.4. Acceptance Tests
 
@@ -92,16 +120,53 @@ Test: Verify activation, inactivation, and error handling for non‑existent IDs
 
 ## 5. Implementation
 
--
+Main components:
 
+- FigureCategory
+ - The core domain entity that stores category data (code, name, description, status, creation and status change dates) and enforces business rules for activation/inactivation, including state transition validation.
+
+- FigureCategoryRepository
+ - Responsible for persisting, searching by name or code, and listing categories. Implements methods to fetch all categories or only active ones. Uses JPA for persistence.
+
+- ChangeFigureCategoryStatusUI
+ - Console interface for the Show Designer to select a category and choose to activate or inactivate it, displaying success or error messages.
+
+- FigureCategoryController
+ - Coordinates the activation/inactivation logic, validating permissions, business rules, and interacting with the repository via factory/transactional context.
+
+- FigureCategoryDTO & Mapper
+ - Simple objects and helper to convert domain entities into display data (including formatting dates and status).
+
+Persistence setup:
+
+- JpaFigureCategoryRepository
+ - JPA implementation of the repository, with methods for searching by name/code and filtered listing by status.
+
+- Repository Factory & Context
+ - Abstracts repository creation and transaction management.
 
 ## 6. Integration/Demonstration
 
-- 
+Integration Points:
+
+- The UI form (ChangeFigureCategoryStatusUI) presents the existing categories and allows the Show Designer to select one and activate/inactivate it.
+- The controller (FigureCategoryController) validates permissions, business rules (e.g., cannot activate an already active category), and interacts with the repository via factory/transactional context.
+- The repository (FigureCategoryRepository via JpaFigureCategoryRepository) persists the status change and it is immediately reflected in listings.
+- Listing categories (e.g., via a menu option) shows the updated status after each operation.
+
+
+Demonstration Instructions:
+
+- Start the application and, in the menu, select the option to activate/inactivate a figure category.
+- Choose a category from the presented list.
+- Select the desired action (activate or inactivate).
+- Confirm that the status change is performed successfully (success message in the UI).
+- Try to activate an already active category or inactivate an already inactive one and verify that an error message is displayed.
+- Try to change the status of a non-existent category and confirm that the error is handled correctly.
 
 ## 7. Observations
 
--
+- N/A
 
 
 

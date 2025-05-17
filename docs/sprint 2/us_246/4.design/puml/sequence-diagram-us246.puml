@@ -1,57 +1,81 @@
 @startuml
 skinparam monochrome true
-skinparam packageStyle rect
-skinparam defaultFontName FG Virgil
+skinparam packageStyle rectangle
 skinparam shadowing false
 
-actor "Show Designer" as Actor
-participant EditFigureCategoryUI as UI <<presentation>>
-participant EditFigureCategoryController as Controller <<application>>
-participant FigureCategory as Domain <<domain>>
-participant PersistenceContext as Persistence <<persistence>>
-participant RepositoryFactory as Factory <<factory>>
-database FigureCategoryRepository as Repository <<repository>>
+autonumber
 
-Actor --> UI: Edit Figure Category
-activate UI
-    UI -> Controller: listAllFigureCategories()
-    Controller --> UI: List<FigureCategoryDTO>
-    UI --> Actor: Show list of categories
-    Actor --> UI: Select category
+actor "Show Designer" as SD
+participant "EditFigureCategoryUI" as UI <<presentation>>
+participant "EditFigureCategoryControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureCategoryRepository" as CR <<repository>>
+participant "FigureCategory" as FC <<domain>>
 
-    UI --> Actor: Show current name/description
-    Actor --> UI: Enter new name/description
+activate SD
 
-    UI -> Controller: editFigureCategory(code, newName, newDescription)
-    activate Controller
-        Controller -> Persistence: repositories()
-        activate Persistence
-            Persistence -> Factory: create
-            Persistence -> Controller: factory
-        deactivate Persistence
+    SD -> UI: Requests to edit a figure category
+    activate UI
 
-        Controller -> Factory: figureCategories()
-        activate Factory
-            Factory -> Repository: create
-            Factory -> Controller: figureCategoryRepository
-        deactivate Factory
+        UI -> CTRL: listAllFigureCategories()
+        activate CTRL
 
-        Controller -> Repository: findByCode(code)
-        Repository --> Controller: FigureCategory
+            CTRL -> PC: repositories()
+            activate PC
 
-        Controller -> Repository: findByName(newName)
-        alt Name already exists (case-insensitive and not same code)
-            Repository --> Controller: Optional<FigureCategory>
-            Controller --> UI: Error: Name already exists
-        else Name is unique
-            Repository --> Controller: Optional.empty
-            Controller -> Domain: rename(newName)
-            Controller -> Domain: updateDescription(newDescription)
-            Controller -> Repository: save(figureCategory)
-            Repository --> Controller: updated FigureCategory
-            Controller --> UI: Category updated successfully
-        end
-    deactivate Controller
-UI --> Actor: Show result (success/error)
-deactivate UI
+                PC -> RF: figureCategories()
+                PC --> CTRL: FigureCategoryRepository
+            deactivate PC
+
+            CTRL -> CR: findAll()
+            activate CR
+
+                CR --> CTRL: allCategories
+            deactivate CR
+
+            CTRL --> UI: allCategories
+        deactivate CTRL
+
+        UI --> SD: Displays selectable list of categories
+    deactivate UI
+
+    SD -> UI: Selects category and provides new name/description
+    activate UI
+
+        UI -> CTRL: editFigureCategory(code, newName, newDescription)
+        activate CTRL
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: figureCategories(transactionalContext)
+                PC --> CTRL: FigureCategoryRepository (transactional)
+            deactivate PC
+
+            CTRL -> CR: findByCode(code)
+            activate CR
+
+                CR --> CTRL: FigureCategory
+            deactivate CR
+
+            CTRL -> CR: findByName(newName)
+            activate CR
+
+                CR --> CTRL: Optional<FigureCategory>
+            deactivate CR
+
+            alt Name is unique
+                CTRL -> FC: rename(newName)
+                CTRL -> FC: updateDescription(newDescription)
+                CTRL -> CR: save(figureCategory)
+                CR --> CTRL: updatedCategory
+                CTRL --> UI: updatedCategoryDTO
+            else Name is duplicate
+                CTRL --> UI: IntegrityViolationException
+            end
+        deactivate CTRL
+
+        UI --> SD: Shows success or error message
+    deactivate UI
 @enduml

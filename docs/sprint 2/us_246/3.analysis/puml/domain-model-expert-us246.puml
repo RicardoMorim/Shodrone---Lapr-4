@@ -1,3 +1,53 @@
 @startuml
 
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+skinparam groupInheritance 2
+
+' ======= Figure Category Aggregate =======
+package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
+
+    class FigureCategory <<Entity>> <<Root>> {
+    }
+    class CategoryCode <<ValueObject>> {
+    }
+    class CategoryName <<ValueObject>> {
+    }
+    class CategoryDescription <<ValueObject>> {
+    }
+    class CategoryStatus <<ValueObject>> {
+    }
+    class CreationTimestamp <<ValueObject>> {
+    }
+    class StatusAlterationTimestamp <<ValueObject>> {
+    }
+
+    FigureCategory "1" --> "1" CategoryCode
+    FigureCategory "1" --> "1" CategoryName
+    FigureCategory "1" --> "1" CategoryDescription
+    FigureCategory "1" --> "1" CategoryStatus
+    FigureCategory "1" --> "1" CreationTimestamp
+    FigureCategory "1" --> "1" StatusAlterationTimestamp
+}
+
 @enduml

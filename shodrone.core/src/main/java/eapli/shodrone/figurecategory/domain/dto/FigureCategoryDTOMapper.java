@@ -22,6 +22,8 @@ public class FigureCategoryDTOMapper {
         );
     }
 
+
+
     /**
      * Converts an iterable of FigureCategory domain objects to a list of FigureCategoryDTOs.
      *

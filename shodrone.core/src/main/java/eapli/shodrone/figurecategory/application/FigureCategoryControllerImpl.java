@@ -12,13 +12,17 @@ import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTOMapper;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
+import org.apache.logging.log4j.Logger;
+import org.eclipse.persistence.exceptions.TransactionException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @UseCaseController
 public class FigureCategoryControllerImpl implements FigureCategoryController {
-
+    private final Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger(FigureCategoryControllerImpl.class);
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final FigureCategoryDTOMapper dtoMapper = new FigureCategoryDTOMapper();
     private final FigureCategoryRepository figureCategoryRepository = PersistenceContext.repositories().figureCategories();
@@ -84,4 +88,23 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
         activeCategories.forEach(category -> dtoList.add(dtoMapper.toDTO(category)));
         return dtoList;
     }
+
+    @Override
+    public Iterable<FigureCategoryDTO> listAllFigureCategories() {
+        LOGGER.info("Listing all figure categories.");
+        // Authorization: Show Designers and CRM Collaborators can list all.
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
+
+        // Assuming figureCategoryRepository.findAll() retrieves all categories regardless of status.
+        // If figureCategoryRepository is JpaAutoTxRepository, findAll() should work without an active transaction for reads.
+        Iterable<FigureCategory> allCategories = this.figureCategoryRepository.findAll();
+
+        List<FigureCategoryDTO> dtoList = dtoMapper.toDTOList(allCategories);
+        LOGGER.info("Found {} figure categories in total.", dtoList.size());
+        return dtoList;
+    }
+
+
+
+
 }

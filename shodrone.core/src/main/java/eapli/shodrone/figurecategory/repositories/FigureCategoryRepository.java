@@ -24,4 +24,7 @@ public interface FigureCategoryRepository extends DomainRepository<CategoryCode,
     Optional<FigureCategory> findByCode(CategoryCode code);
 
     Iterable<FigureCategory> findAllActive();
+
+
+
 }

@@ -4,8 +4,8 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <errno.h>
-#include <stdbool.h> // For collision flags
-
+#include <stdbool.h>
+#include <signal.h>
 #include "simulation_defs.h"
 #include "csv_parser.h"
 #include "drone_logic.h"
@@ -14,6 +14,7 @@
 int main(int argc, char *argv[])
 {
     char csv_filename[MAX_FILENAME_LEN] = "drones.csv";
+    signal(SIGPIPE, SIG_IGN);
 
     if (argc > 1)
     {
@@ -36,10 +37,10 @@ int main(int argc, char *argv[])
 
     int num_drones = max_drone_id + 1;
     pid_t child_pids[num_drones];
-    bool *collision_flags = calloc(num_drones, sizeof(bool));
-    if (!collision_flags)
-    {
-        perror("Failed to allocate collision flags array");
+    bool *warning_flags      = calloc(num_drones, sizeof(bool));
+    bool *hard_collision_flags = calloc(num_drones, sizeof(bool));
+    if (!warning_flags || !hard_collision_flags) {
+        perror("Failed to allocate collision flag arrays");
         return 1;
     }
     printf("Simulation parameters: Max Drone ID = %d, Max Time = %d, Num Drones = %d\n",
@@ -125,22 +126,32 @@ int main(int argc, char *argv[])
             // NOTREACHED
         }
         // only the parent reaches here: record PID
+        // PARENT: close the two fds it doesn't use
+        close(parent_to_child_pipes[i][0]); // parent never reads on P→C
+        close(child_to_parent_pipes[i][1]); // parent never writes on C→P
         child_pids[i] = pid;
     }
 
     printf("%d drone processes created. Starting simulation…\n", num_drones);
+    int collision_count = 0;
+    bool abort_simulation = false;
+    int abort_time = -1;
 
     // 3) Allocate a time‐indexed history of DroneReport
     DroneReport **pos_history =
         malloc((max_time + 1) * sizeof(DroneReport *));
-    for (int t = 0; t <= max_time; ++t) {
+    for (int t = 0; t <= max_time; ++t)
+    {
         pos_history[t] =
             calloc(num_drones, sizeof(DroneReport));
     }
 
     DroneReport current_drone_reports[num_drones];
 
-    for (int t = 0; t <= max_time; ++t) {
+    for (int t = 0; t <= max_time; ++t)
+    {
+        if (abort_simulation)
+            break;
         printf("\n--- Time Step: %d ---\n", t);
 
         // 3.1) parent → write positions
@@ -159,26 +170,31 @@ int main(int argc, char *argv[])
         }
 
         // 3.2) first and only read of each child’s reply
-        for (int id = 0; id < num_drones; ++id) {
+        for (int id = 0; id < num_drones; ++id)
+        {
             current_drone_reports[id].is_active = 0;
-            if (drone_schedule[t][id].is_valid) {
+            if (drone_schedule[t][id].is_valid)
+            {
                 ssize_t n = read(child_to_parent_pipes[id][0],
                                  &current_drone_reports[id],
                                  sizeof(DroneReport));
-                if (n < 0 && errno!=EAGAIN && errno!=EINTR)
+                if (n < 0 && errno != EAGAIN && errno != EINTR)
                     perror("Parent: read");
             }
         }
 
         // store into history
-        for (int id = 0; id < num_drones; ++id) {
+        for (int id = 0; id < num_drones; ++id)
+        {
             pos_history[t][id] = current_drone_reports[id];
         }
 
         int active_drones_this_step = 0;
-        for (int id = 0; id < num_drones; ++id) {
+        for (int id = 0; id < num_drones; ++id)
+        {
             if (drone_schedule[t][id].is_valid &&
-                current_drone_reports[id].is_active) {
+                current_drone_reports[id].is_active)
+            {
                 printf("Drone %d at (%.2f, %.2f, %.2f)\n",
                        id,
                        current_drone_reports[id].pos.x,
@@ -203,43 +219,89 @@ int main(int argc, char *argv[])
                 if (!current_drone_reports[j].is_active)
                     continue;
 
-                double dist = calculate_distance(current_drone_reports[i].pos, current_drone_reports[j].pos);
+                double dist = calculate_distance(
+                    current_drone_reports[i].pos,
+                    current_drone_reports[j].pos);
                 if (dist < COLLISION_THRESHOLD)
                 {
-                    printf(
-                        "COLLISION WARNING: Drone %d and Drone %d are too close (distance: %.2f) at time %d!\n",
-                        current_drone_reports[i].drone_id,
-                        current_drone_reports[j].drone_id,
-                        dist, t);
-                    collision_flags[current_drone_reports[i].drone_id] = true;
-                    collision_flags[current_drone_reports[j].drone_id] = true;
+                    // detect exact‐match vs warning
+                    bool is_hard = (current_drone_reports[i].pos.x == current_drone_reports[j].pos.x &&
+                                    current_drone_reports[i].pos.y == current_drone_reports[j].pos.y &&
+                                    current_drone_reports[i].pos.z == current_drone_reports[j].pos.z);
+                    if (is_hard)
+                    {
+                        printf(
+                            "HARD COLLISION: Drone %d and Drone %d collided exactly at time %d!\n",
+                            i, j, t);
+                        kill(child_pids[i], SIGUSR1);
+                        kill(child_pids[j], SIGUSR1);
+                         hard_collision_flags[i] = hard_collision_flags[j] = true;
+                    }
+                    else
+                    {
+                        printf(
+                            "COLLISION WARNING: Drone %d and Drone %d are too close (distance: %.2f) at time %d!\n",
+                            i, j, dist, t);
+                            warning_flags[i] = warning_flags[j] = true;
+                    }
+
+                    // increment and maybe abort entire simulation
+                    collision_count++;
+                    if (collision_count >= MAX_COLLISIONS_BEFORE_ABORT)
+                    {
+                        printf("Maximum collisions reached (%d). Aborting simulation early.\n", collision_count);
+                        abort_time = t;
+                        for (int k = 0; k < num_drones; ++k)
+                            kill(child_pids[k], SIGUSR1);
+                        abort_simulation = true;
+                        break;
+                    }
+
+                    // on hard collision, stop those two drones now
+                    if (is_hard)
+                    {
+                        // close write‐end to signal EOF in child
+                        close(parent_to_child_pipes[i][1]);
+                        close(parent_to_child_pipes[j][1]);
+                    }
                 }
+                if (abort_simulation)
+                    break;
             }
+            if (abort_simulation)
+                break;
         }
     }
 
     // 4) Tear down: signal EOF to children, then wait for them
-    for (int id = 0; id < num_drones; ++id) {
+    for (int id = 0; id < num_drones; ++id)
+    {
         close(parent_to_child_pipes[id][1]);
     }
-    for (int i = 0; i < num_drones; ++i) {
+    for (int i = 0; i < num_drones; ++i)
+    {
         int status;
         waitpid(child_pids[i], &status, 0);
     }
 
-    printf("\n--- Simulation Summary ---\n");
-    for (int i = 0; i < num_drones; ++i)
-    {
-        if (collision_flags[i])
-        {
-            printf("Drone %d experienced a collision during the simulation.\n", i);
+    if (abort_simulation)
+        printf("\n--- Simulation Aborted Early at time %d ---\n", abort_time);
+    else
+        printf("\n--- Simulation Summary ---\n");
+
+    for (int i = 0; i < num_drones; ++i) {
+        if (hard_collision_flags[i]) {
+            printf("Drone %d collided during the simulation.\n", i);
         }
-        else
-        {
-            printf("Drone %d completed the simulation without collisions.\n", i);
+        else if (warning_flags[i]) {
+            printf("Drone %d had a proximity warning during the simulation.\n", i);
+        }
+        else {
+            printf("Drone %d completed without warnings or collisions.\n", i);
         }
     }
-    free(collision_flags);
+    free(warning_flags);
+    free(hard_collision_flags);
     for (int t = 0; t <= max_time; ++t)
     {
         free(drone_schedule[t]);

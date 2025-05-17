@@ -2,18 +2,31 @@
 #include <stdio.h>  
 #include <stdlib.h> 
 #include <signal.h> 
+#include <string.h> // For memset
 #include <errno.h>  
 
 // Define the global flag and handler here as they are specific to drone_logic
 volatile sig_atomic_t terminate_child_flag = 0;
+// Current drone ID for signal handler
+static int this_drone_id;
 
 void sigusr1_handler(int sig) {
-    (void)sig; // Unused parameter
+    (void)sig;
+    // Notify collision detected in child
+    printf("Drone %d: collision detected!\n", this_drone_id);
     terminate_child_flag = 1;
 }
 
 void child_process_routine(int drone_id, int pipe_to_child_read_fd, int pipe_to_parent_write_fd) {
-    signal(SIGUSR1, sigusr1_handler);
+    // Store drone_id for handler
+    this_drone_id = drone_id;
+    // Install SIGUSR1 handler and block other signals during handling
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = sigusr1_handler;
+    sigfillset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGUSR1, &sa, NULL);
 
     Point3D current_pos;
     DroneReport report;

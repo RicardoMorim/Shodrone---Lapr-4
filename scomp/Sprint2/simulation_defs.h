@@ -5,6 +5,7 @@
 
 #define MAX_LINE_LENGTH 256
 #define COLLISION_THRESHOLD 1.0 // Threshold for collision detection
+#define MAX_COLLISIONS_BEFORE_ABORT 3 // Maximum collisions before aborting simulation
 #define MAX_FILENAME_LEN 1024
 
 // Structure to hold 3D coordinates

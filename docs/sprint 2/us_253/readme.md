@@ -29,17 +29,6 @@ As a Drone Tech, I want to specify in the system the programming language for a 
 - Implement a service layer to manage the association between drone models and programming languages.
 - Create a user interface component to specify and update the programming language for a drone model.
 
-### 4.3. Applied Patterns
-
-- **Repository Pattern**: To handle database operations for drone models and programming languages.
-- **MVC Pattern**: To separate concerns between the UI, business logic, and data access.
-
-### 4.4. Acceptance Tests
-
-- Verify that a programming language can be associated with a drone model.
-- Verify that multiple drone models can share the same programming language.
-- Verify that validation ensures all drone models used in figures/shows have a specified programming language.
-
 ## 5. Implementation
 
 - Implement the frontend component to specify and update the programming language for a drone model.
@@ -52,5 +41,4 @@ As a Drone Tech, I want to specify in the system the programming language for a 
 
 ## 7. Observations
 
-- The implementation must ensure scalability to handle a large number of drone models and programming languages.
-- Proper error handling should be implemented for cases where invalid associations are made.
+- N/A

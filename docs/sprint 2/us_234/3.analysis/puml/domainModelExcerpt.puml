@@ -1,0 +1,41 @@
+@startuml
+
+package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
+    class Figure <<Entity>> <<Root>> {
+
+    }
+
+    class FigureCategory <<ValueObject>> {
+
+    }
+
+    class Keyword <<ValueObject>> {
+
+    }
+
+    enum FigureType <<Enum>> {
+        STATIC
+        DYNAMIC
+    }
+
+    enum FigureStatus <<Enum>> {
+        ACTIVE
+        INACTIVE
+        DECOMMISSIONED
+    }
+
+    class Description <<ValueObject>> {
+    }
+
+    class FigureCode <<ValueObject>> {
+    }
+
+    Figure "1" --> "1" FigureCategory
+    Figure "1" --> "1..*" Keyword
+    Figure "1" --> "1" FigureType
+    Figure "1" --> "1" FigureStatus
+    Figure "1" --> "1" Description
+    Figure "1" --> "1" FigureCode
+}
+
+@enduml

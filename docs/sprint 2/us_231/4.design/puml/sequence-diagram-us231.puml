@@ -12,7 +12,6 @@ participant "PersistenceContext" as PS <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
 database "FigureRepository" as FR <<repository>>
 participant "FigureDTOMapper" as Mapper <<mappers>>
-participant "FigureDTO" as DTO <<dto>>
 
 activate User
 

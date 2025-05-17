@@ -30,19 +30,6 @@ As a PO, I want a high-level neutral language to describe figures to be specifie
 - Create a validation mechanism to ensure the DSL code is compatible with the drone models used.
 - Develop tools to test and simulate figures and full shows based on the DSL.
 
-### 4.3. Applied Patterns
-
-- **Interpreter Pattern**: To parse and interpret the DSL code.
-- **Builder Pattern**: To construct figures and shows from the DSL description.
-- **Versioning Strategy**: To manage DSL versions and support migration.
-
-### 4.4. Acceptance Tests
-
-- Verify that the DSL supports the description of figures using geometric figures or 3D bitmaps.
-- Verify that the DSL supports movements such as rotation and translation.
-- Verify that the DSL code is validated for compatibility with drone models.
-- Verify that the DSL versioning mechanism works as expected.
-
 ## 5. Implementation
 
 - Develop tools for testing and simulating figures and shows based on the DSL.
@@ -53,5 +40,4 @@ As a PO, I want a high-level neutral language to describe figures to be specifie
 
 ## 7. Observations
 
-- The DSL must be designed to allow future extensions, such as additional movements or features.
-- Proper error handling must be implemented for invalid DSL code or unsupported features.
+- N/A

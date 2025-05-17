@@ -1,3 +1,76 @@
 @startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
 
+autonumber
+
+actor "Show Designer" as User
+participant "AddFigureUI" as UI <<presentation>>
+participant "AddFigureController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureRepository" as FR <<repository>>
+database "FigureCategoryRepository" as FCR <<repository>>
+database "CustomerRepository" as CR <<repository>>
+participant "FigureDTOMapper" as Mapper <<mappers>>
+
+
+activate User
+
+    User -> UI: Requests to add a new figure
+    activate UI
+
+        UI -> CTRL: addFigure(code, description, categoryCodeStr, keywords, dslCode, dslVersion, figureType, isPublic, exclusiveToCustomerVat)
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: figureCategories()
+            activate RF
+                RF --> CTRL: figureCategoryRepository
+            deactivate RF
+
+            CTRL -> FCR: findByCode(categoryCodeStr)
+            activate FCR
+                FCR --> CTRL: FigureCategory
+            deactivate FCR
+
+            CTRL -> RF: customers()
+            activate RF
+                RF --> CTRL: customerRepository
+            deactivate RF
+
+            CTRL -> CR: findByVatNumber(exclusiveToCustomerVat)
+            activate CR
+                CR --> CTRL: Customer
+            deactivate CR
+
+            CTRL -> RF: figures()
+            activate RF
+                RF --> CTRL: figureRepository
+            deactivate RF
+
+            CTRL -> FR: save(Figure)
+            activate FR
+                FR --> CTRL: void
+            deactivate FR
+
+            CTRL -> Mapper: toDTO(Figure)
+            activate Mapper
+                Mapper --> CTRL: FigureDTO
+            deactivate Mapper
+
+        CTRL --> UI: FigureDTO
+    deactivate CTRL
+
+    UI --> User: Displays success message
+deactivate UI
+
+deactivate User
 @enduml

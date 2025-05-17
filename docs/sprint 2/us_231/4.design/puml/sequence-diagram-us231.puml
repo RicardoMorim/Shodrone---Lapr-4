@@ -1,13 +1,54 @@
 @startuml
-actor CRMCollaborator as User
-participant "ListActivePublicFiguresController" as Controller
-participant "FigureRepository" as Repository
-participant "FigureDTOMapper" as Mapper
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
 
-User -> Controller: listActivePublicFigures()
-Controller -> Repository: findActivePublicFigures()
-Repository --> Controller: Iterable<Figure>
-Controller -> Mapper: toDTOList(Iterable<Figure>)
-Mapper --> Controller: List<FigureDTO>
-Controller --> User: Iterable<FigureDTO>
+autonumber
+
+actor "CRM Collaborator" as User
+participant "ListActivePublicFiguresUI" as UI <<presentation>>
+participant "ListActivePublicFiguresController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureRepository" as FR <<repository>>
+participant "FigureDTOMapper" as Mapper <<mappers>>
+participant "FigureDTO" as DTO <<dto>>
+
+activate User
+
+    User -> UI: Requests to list active public figures
+    activate UI
+
+        UI -> CTRL: listActivePublicFigures()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: figures()
+            activate RF
+                RF --> CTRL: figureRepository
+            deactivate RF
+
+            CTRL -> FR: findActivePublicFigures()
+            activate FR
+                FR --> CTRL: Iterable<Figure>
+            deactivate FR
+
+            CTRL -> Mapper: toDTOList(Iterable<Figure>)
+            activate Mapper
+                Mapper --> CTRL: List<FigureDTO>
+            deactivate Mapper
+
+        CTRL --> UI: List<FigureDTO>
+    deactivate CTRL
+
+    UI --> User: Displays active public figures
+deactivate UI
+
+deactivate User
 @enduml

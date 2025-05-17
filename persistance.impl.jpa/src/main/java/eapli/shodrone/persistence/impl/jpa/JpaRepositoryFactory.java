@@ -13,6 +13,8 @@ import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
+import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
@@ -63,22 +65,22 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 
 	@Override
     public CustomerRepositoryInterface customers(final TransactionalContext autoTx) {
-        return new CustomerRepository(autoTx);
+        return new JpaCustomerRepository(autoTx);
     }
 
     @Override
     public CustomerRepositoryInterface customers() {
-        return new CustomerRepository(Application.settings().persistenceUnitName());
+        return new JpaCustomerRepository(Application.settings().persistenceUnitName());
     }
 
     @Override
     public CustomerRepresentativeRepositoryInterface customerRepresentatives(final TransactionalContext autoTx) {
-         return new CustomerRepresentativeRepository(autoTx);
+         return new JpaCustomerRepresentativeRepository(autoTx);
     }
 
     @Override
     public CustomerRepresentativeRepositoryInterface customerRepresentatives() {
-        return new CustomerRepresentativeRepository(Application.settings().persistenceUnitName());
+        return new JpaCustomerRepresentativeRepository(Application.settings().persistenceUnitName());
     }
 
 	@Override
@@ -119,5 +121,26 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public ShowProposalRepository showProposals() {
 		return new JpaShowProposalRepository(Application.settings().persistenceUnitName());
+	}
+
+	// Add new methods for FigureRepository
+	@Override
+	public FigureRepository figures(final TransactionalContext autoTx) {
+		return new JpaFigureRepository(autoTx);
+	}
+
+	@Override
+	public FigureRepository figures() {
+		return new JpaFigureRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public FigureCategoryRepository figureCategories(final TransactionalContext autoTx) {
+		return new JpaFigureCategoryRepository(autoTx);
+	}
+
+	@Override
+	public FigureCategoryRepository figureCategories() {
+		return new JpaFigureCategoryRepository(Application.settings().persistenceUnitName());
 	}
 }

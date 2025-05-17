@@ -1,7 +1,9 @@
 package eapli.shodrone.showrequest.domain.DTO;
 
+import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.domain.ShowRequest;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -21,7 +23,8 @@ public class ShowRequestDTOMapper {
                 showRequest.getDuration().minutes(),
                 showRequest.getDescription().value(),
                 showRequest.getExclusivityRequirements().value(),
-                showRequest.getStatus().toString()
+                showRequest.getStatus().toString(),
+                new HashSet<>(showRequest.getSelectedCatalogueFigures())
         );
     }
 

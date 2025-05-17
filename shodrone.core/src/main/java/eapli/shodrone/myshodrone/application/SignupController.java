@@ -26,7 +26,7 @@ public class SignupController {
                 new PlainTextEncoder());
 
         signupRequestBuilder.withUsername(username).withPassword(password).withName(firstName, lastName)
-                .withEmail(email).createdOn(createdOn).withMecanographicNumber(mecanographicNumber);
+                .withEmail(email).createdOn(createdOn).withPhoneNumber(mecanographicNumber);
 
         final SignupRequest newSignupRequest = signupRequestBuilder.build();
         return this.signupRequestRepository.save(newSignupRequest);

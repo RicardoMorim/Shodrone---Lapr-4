@@ -34,20 +34,33 @@ public class AcceptShowRequestControllerImpl implements AcceptShowRequestControl
         return mapper.toDTOList(showRequestRepo.findPendingRequests());
     }
 
+    /**
+     * Validates a show request, marks it for proposal creation.
+     * This implementation uses a transactional context.
+     *
+     * @param showRequestId The ID of the ShowRequest to accept.
+     * @param contract      The exclusivity contract details for the proposal (used by event handler, not directly here).
+     * @throws IllegalArgumentException if inputs are invalid, request not found/not pending, etc.
+     * @throws IllegalStateException    if the request is not in a valid state or a proposal already exists.
+     * @throws ConcurrencyException     if a data concurrency issue occurs.
+     * @throws IntegrityViolationException if a data integrity issue occurs.
+     */
     @Override
-    public ShowProposal acceptShowRequestAndCreateProposal(Long showRequestId, String initialExclusivityContractDetails)
+    public void initiateProposalCreationForShowRequest(Long showRequestId, ExclusivityContract contract)
             throws IllegalArgumentException, IllegalStateException, ConcurrencyException, IntegrityViolationException {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
 
         if (showRequestId == null) {
             throw new IllegalArgumentException("Show Request ID cannot be null.");
         }
-        if (initialExclusivityContractDetails == null || initialExclusivityContractDetails.trim().isEmpty()) {
-            throw new IllegalArgumentException("Initial exclusivity contract details cannot be empty.");
+        // Although 'contract' is not directly used to create the proposal in *this* method
+        // (as per the event-driven version's logic which this adapts),
+        // it's kept for signature consistency and potential future use or validation.
+        if (contract == null) {
+            throw new IllegalArgumentException("Exclusivity Contract cannot be null.");
         }
 
         txCtx.beginTransaction();
-
         try {
             Optional<ShowRequest> optRequest = showRequestRepo.ofIdentity(showRequestId);
             if (optRequest.isEmpty()) {
@@ -56,35 +69,46 @@ public class AcceptShowRequestControllerImpl implements AcceptShowRequestControl
             }
 
             ShowRequest request = optRequest.get();
+            // Crucial Check 1: Must be PENDING
             if (request.getStatus() != RequestStatus.PENDING) {
                 txCtx.rollback(); // Rollback before throwing
-                throw new IllegalStateException("Show Request with ID " + showRequestId + " is not in PENDING status.");
+                throw new IllegalStateException("Show Request with ID " + showRequestId + " is not in PENDING status. Current status: " + request.getStatus());
             }
 
-            // Check if a proposal already exists for this request (double-check, though status should prevent)
+            // Crucial Check 2: No existing proposal
+            // This check might need to be adapted if the proposal creation is now synchronous within this method
+            // or if it's still handled by a separate process/event listener.
+            // For now, keeping it as per the original logic.
             if (showProposalRepo.existsByShowRequestIdentity(request.identity())) {
-                txCtx.rollback();
+                txCtx.rollback(); // Rollback before throwing
                 throw new IllegalStateException("A proposal already exists for Show Request ID " + showRequestId + ".");
             }
 
             request.markAsProposalCreated();
             showRequestRepo.save(request);
 
-            ExclusivityContract contract = ExclusivityContract.valueOf(initialExclusivityContractDetails);
-            ShowProposal newProposal = new ShowProposal(request, contract);
-            newProposal = showProposalRepo.save(newProposal);
-
             txCtx.commit();
-            return newProposal;
-
-        } catch (IllegalArgumentException | IllegalStateException | ConcurrencyException | IntegrityViolationException e) {
+        } catch (final ConcurrencyException | IntegrityViolationException e) {
             txCtx.rollback();
+            // Log or handle more specifically if needed
+            throw e; // Re-throw to allow UI to handle
+        } catch (final IllegalArgumentException | IllegalStateException e) {
+            // Rollback was already called for these specific exceptions if they originated within the try block
+            // If they are thrown by authz or input validation before txCtx.beginTransaction(), no rollback is needed.
+            if (txCtx.isActive()) { // Check if transaction was active before re-throwing
+                txCtx.rollback();
+            }
             throw e;
-        } catch (Exception e) {
-            txCtx.rollback();
-            throw new RuntimeException("An unexpected error occurred while accepting show request.", e);
+        } catch (final Exception e) { // Catch any other unexpected exception
+            if (txCtx.isActive()) {
+                txCtx.rollback();
+            }
+            // Wrap in a runtime exception or handle as appropriate
+            throw new RuntimeException("An unexpected error occurred during proposal initiation.", e);
         }
     }
+
+
 
     public Iterable<ShowRequestDTO> listPendingShowRequestsByClient(String customerVatStr) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
@@ -99,57 +123,5 @@ public class AcceptShowRequestControllerImpl implements AcceptShowRequestControl
     }
 
 
-    @Override
-    public ShowProposal acceptShowRequestAndCreateProposal(Long showRequestId, ExclusivityContract contract)
-            throws IllegalArgumentException, IllegalStateException, ConcurrencyException, IntegrityViolationException {
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
 
-        if (showRequestId == null) {
-            throw new IllegalArgumentException("Show Request ID cannot be null.");
-        }
-        if (contract == null) {
-            throw new IllegalArgumentException("Exclusivity Contract cannot be null.");
-        }
-
-        txCtx.beginTransaction();
-        try {
-            Optional<ShowRequest> optRequest = showRequestRepo.ofIdentity(showRequestId);
-            if (optRequest.isEmpty()) {
-                txCtx.rollback();
-                throw new IllegalArgumentException("Show Request with ID " + showRequestId + " not found.");
-            }
-
-            ShowRequest request = optRequest.get();
-            if (request.getStatus() != RequestStatus.PENDING) {
-                txCtx.rollback();
-                throw new IllegalStateException("Show Request with ID " + showRequestId + " is not in PENDING status. Current status: " + request.getStatus());
-            }
-
-            // Check if a proposal already exists for this request
-            if (showProposalRepo.existsByShowRequestIdentity(request.identity())) {
-                txCtx.rollback();
-                throw new IllegalStateException("A proposal already exists for Show Request ID " + showRequestId + ".");
-            }
-
-            request.markAsProposalCreated();
-            ShowRequest updatedRequest = showRequestRepo.save(request);
-
-            ShowProposal newProposal = new ShowProposal(updatedRequest, contract);
-            ShowProposal savedProposal = showProposalRepo.save(newProposal);
-
-            txCtx.commit();
-            return savedProposal;
-
-        } catch (IllegalArgumentException | IllegalStateException | ConcurrencyException | IntegrityViolationException e) {
-            if (txCtx.isActive()) {
-                txCtx.rollback();
-            }
-            throw e;
-        } catch (Exception e) {
-            if (txCtx.isActive()) {
-                txCtx.rollback();
-            }
-            throw new RuntimeException("An unexpected error occurred while accepting show request for proposal.", e);
-        }
-    }
 }

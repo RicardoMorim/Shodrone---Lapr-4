@@ -1,7 +1,6 @@
 package eapli.shodrone.app.common.console;
 
 
-import eapli.shodrone.infrastructure.bootstrapers.MasterUsersBootstrapper;
 import eapli.shodrone.infrastructure.bootstrapers.ShodroneBootstrapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

@@ -13,19 +13,24 @@ public class MasterUsersBootstrapper extends UsersBootstrapperBase implements Ac
 
     @Override
     public boolean execute() {
-        registerAdmin("admin", TestDataConstants.PASSWORD1, "Jane", "Doe Admin",
-                "jane.admin@shodrone.com");
+        // Register Admin user - this is a "normal user"
+        registerAdmin(TestDataConstants.ADMIN_USERNAME,
+                TestDataConstants.PASSWORD1,
+                "Jane", "Doe Admin",
+                TestDataConstants.ADMIN_EMAIL,
+                TestDataConstants.ADMIN_PHONE);
         return true;
     }
 
     /**
-     *
+     * Registers the main administrator user.
+     * This user will have both a SystemUser and a ShodroneUser.
      */
     private void registerAdmin(final String username, final String password, final String firstName,
-                               final String lastName, final String email) {
+                               final String lastName, final String email, final String phoneNumberStr) { // Added phoneNumberStr
         final Set<Role> roles = new HashSet<>();
         roles.add(ShodroneRoles.ADMIN);
-
-        registerUser(username, password, firstName, lastName, email, roles);
+        // Call the registerUser method from UsersBootstrapperBase that handles ShodroneUser creation
+        registerUser(username, password, firstName, lastName, email, roles, phoneNumberStr);
     }
 }

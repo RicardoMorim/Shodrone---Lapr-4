@@ -1,11 +1,14 @@
 package eapli.shodrone.showrequest.application;
 
 
+import eapli.shodrone.figure.domain.DTO.FigureDTO;
+import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestUpdateDTO;
 import eapli.shodrone.showrequest.domain.ShowRequest;
 
 import java.util.Optional;
+import java.util.Set;
 
 public interface EditShowRequestController {
     /**
@@ -38,4 +41,14 @@ public interface EditShowRequestController {
      * @throws eapli.framework.domain.repositories.IntegrityViolationException if an integrity violation occurs.
      */
     ShowRequest updateShowRequest(Long showRequestId, ShowRequestUpdateDTO updateDTO);
+
+    Iterable<FigureDTO> getFiguresByCodes(Set<FigureCode> figureCodes);
+
+    /**
+     * Retrieves the set of selected figure codes for a given show request.
+     *
+     * @param showRequestId the ID of the show request.
+     * @return A set of FigureCode objects.
+     */
+    Set<FigureCode> getSelectedFiguresForShowRequest(Long showRequestId);
 }

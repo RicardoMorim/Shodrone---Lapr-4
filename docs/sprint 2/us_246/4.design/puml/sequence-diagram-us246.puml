@@ -1,3 +1,57 @@
 @startuml
+skinparam monochrome true
+skinparam packageStyle rect
+skinparam defaultFontName FG Virgil
+skinparam shadowing false
 
+actor "Show Designer" as Actor
+participant EditFigureCategoryUI as UI <<presentation>>
+participant EditFigureCategoryController as Controller <<application>>
+participant FigureCategory as Domain <<domain>>
+participant PersistenceContext as Persistence <<persistence>>
+participant RepositoryFactory as Factory <<factory>>
+database FigureCategoryRepository as Repository <<repository>>
+
+Actor --> UI: Edit Figure Category
+activate UI
+    UI -> Controller: listAllFigureCategories()
+    Controller --> UI: List<FigureCategoryDTO>
+    UI --> Actor: Show list of categories
+    Actor --> UI: Select category
+
+    UI --> Actor: Show current name/description
+    Actor --> UI: Enter new name/description
+
+    UI -> Controller: editFigureCategory(code, newName, newDescription)
+    activate Controller
+        Controller -> Persistence: repositories()
+        activate Persistence
+            Persistence -> Factory: create
+            Persistence -> Controller: factory
+        deactivate Persistence
+
+        Controller -> Factory: figureCategories()
+        activate Factory
+            Factory -> Repository: create
+            Factory -> Controller: figureCategoryRepository
+        deactivate Factory
+
+        Controller -> Repository: findByCode(code)
+        Repository --> Controller: FigureCategory
+
+        Controller -> Repository: findByName(newName)
+        alt Name already exists (case-insensitive and not same code)
+            Repository --> Controller: Optional<FigureCategory>
+            Controller --> UI: Error: Name already exists
+        else Name is unique
+            Repository --> Controller: Optional.empty
+            Controller -> Domain: rename(newName)
+            Controller -> Domain: updateDescription(newDescription)
+            Controller -> Repository: save(figureCategory)
+            Repository --> Controller: updated FigureCategory
+            Controller --> UI: Category updated successfully
+        end
+    deactivate Controller
+UI --> Actor: Show result (success/error)
+deactivate UI
 @enduml

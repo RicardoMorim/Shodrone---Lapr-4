@@ -1,12 +1,15 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest;
 
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.util.DTOPrinter;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.util.FigureDTOPrinter;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.util.ShowRequestDTOPrinter;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
+import eapli.shodrone.figure.application.ListActivePublicFiguresController;
+import eapli.shodrone.figure.domain.DTO.FigureDTO;
+import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.application.EditShowRequestController;
 import eapli.shodrone.showrequest.application.EditShowRequestControllerImpl;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
@@ -18,10 +21,14 @@ import org.apache.logging.log4j.Logger;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 public class EditShowRequestUI extends AbstractUI {
     private static final Logger LOGGER = LogManager.getLogger(EditShowRequestUI.class);
     private final EditShowRequestController theController = new EditShowRequestControllerImpl();
+    private final ListActivePublicFiguresController listFiguresController = new ListActivePublicFiguresController(); // For adding figures
 
     protected boolean doShow() {
         final String customerVat = Console.readLine("Enter Customer VAT number:");
@@ -115,7 +122,7 @@ public class EditShowRequestUI extends AbstractUI {
         String newDroneCountStr = Console.readLine(String.format("New Requested Drone Count (current: %d):", selectedRequestDTO.requestedDroneCount()));
         if (!newDroneCountStr.trim().isEmpty()) {
             try {
-                updateDTO.newRequestedDroneCount(Integer.parseInt(newDroneCountStr));
+                updateDTO.newRequestedDroneCount(Integer.valueOf(newDroneCountStr));
             } catch (NumberFormatException e) {
                 System.out.println("Invalid number for drone count. Keeping current value.");
             }
@@ -124,7 +131,7 @@ public class EditShowRequestUI extends AbstractUI {
         String newDurationStr = Console.readLine(String.format("New Duration in minutes (current: %d):", selectedRequestDTO.durationMinutes()));
         if (!newDurationStr.trim().isEmpty()) {
             try {
-                updateDTO.newDurationMinutes(Integer.parseInt(newDurationStr));
+                updateDTO.newDurationMinutes(Integer.valueOf(newDurationStr));
             } catch (NumberFormatException e) {
                 System.out.println("Invalid number for duration. Keeping current value.");
             }
@@ -140,13 +147,30 @@ public class EditShowRequestUI extends AbstractUI {
             updateDTO.newExclusivityRequirements(newExclusivityStr);
         }
 
+        Set<FigureCode> initialFigures = selectedRequestDTO.selectedCatalogueFigures();
+        Set<FigureCode> localSelectedFigures = new HashSet<>(initialFigures); // Start with a copy of initial figures
+        boolean figuresWereModifiedInSession = false;
+
+        if (Console.readBoolean("\nDo you want to modify the selected figures for this request? (y/N)")) {
+            manageFiguresLocally(localSelectedFigures, selectedRequestDTO.customerVat());
+            figuresWereModifiedInSession = !initialFigures.equals(localSelectedFigures);
+        }
+
+        if (figuresWereModifiedInSession) {
+            updateDTO.newSelectedCatalogueFigures(localSelectedFigures);
+        }
+        // If figuresWereModifiedInSession is false, updateDTO.getNewSelectedCatalogueFigures() will be empty (Optional.empty()),
+        // so the controller won't attempt to update figures unless explicitly set.
+
+
+
         // Check if any update was actually made
         if (!updateDTO.isPlaceBeingUpdated() &&
                 updateDTO.getNewShowDateTime().isEmpty() &&
                 updateDTO.getNewRequestedDroneCount().isEmpty() &&
                 updateDTO.getNewDurationMinutes().isEmpty() &&
                 updateDTO.getNewShowDescription().isEmpty() &&
-                updateDTO.getNewExclusivityRequirements().isEmpty()) {
+                updateDTO.getNewExclusivityRequirements().isEmpty() && figuresWereModifiedInSession) {
             System.out.println("No changes were made.");
             return false;
         }
@@ -155,10 +179,11 @@ public class EditShowRequestUI extends AbstractUI {
             ShowRequest updatedRequest = this.theController.updateShowRequest(selectedRequestDTO.id(), updateDTO);
             System.out.println("\nShow Request updated successfully!");
             System.out.println("Updated Details:");
-            System.out.println("  Street: " + selectedRequestDTO.location().street());
-            System.out.println("  City: " + selectedRequestDTO.location().city());
-            System.out.println("  Zip Code: " + selectedRequestDTO.location().zipCode());
-            System.out.println("  Country: " + selectedRequestDTO.location().country());
+            // Display details from the 'updatedRequest' object
+            System.out.println("  Street: " + updatedRequest.getPlace().street());
+            System.out.println("  City: " + updatedRequest.getPlace().city());
+            System.out.println("  Zip Code: " + updatedRequest.getPlace().zipCode());
+            System.out.println("  Country: " + updatedRequest.getPlace().country());
             System.out.println("  Date/Time: " + updatedRequest.getTime().dateTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             System.out.println("  Drone Count: " + updatedRequest.getRequestedDroneCount().value());
             System.out.println("  Duration (min): " + updatedRequest.getDuration().minutes());
@@ -176,6 +201,126 @@ public class EditShowRequestUI extends AbstractUI {
             LOGGER.error("Unexpected error in EditShowRequestUI.", e);
         }
         return false;
+    }
+
+    private void manageFiguresLocally(Set<FigureCode> localSelectedFigures, String customerVat) {
+        boolean keepManagingFigures = true;
+        while (keepManagingFigures) {
+            System.out.println("\n--- Figure Management (Current Edit Session) ---");
+            System.out.println("Currently selected figures:");
+            if (localSelectedFigures.isEmpty()) {
+                System.out.println("No figures currently selected.");
+            } else {
+
+                Iterable<FigureDTO> currentFigureDTOs = this.theController.getFiguresByCodes(localSelectedFigures);
+                FigureDTOPrinter.printHeader();
+                for (FigureDTO dto : currentFigureDTOs) {
+                    new FigureDTOPrinter().visit(dto);
+                    System.out.println();
+                }
+            }
+            System.out.println("-------------------------------------------------");
+
+            System.out.println("1. Add Figure(s) from Catalogue to this selection");
+            System.out.println("2. Remove Figure(s) from this selection");
+            System.out.println("0. Done with Figure Management for this session");
+            int choice = Console.readOption(1, 2, 0);
+
+            switch (choice) {
+                case 1:
+                    addFiguresToLocalSet(localSelectedFigures, customerVat);
+                    break;
+                case 2:
+                    removeFiguresFromLocalSet(localSelectedFigures);
+                    break;
+                case 0:
+                    keepManagingFigures = false;
+                    break;
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    private void addFiguresToLocalSet(Set<FigureCode> localSelectedFigures, String customerVat) {
+        System.out.println("\n--- Add Figures to Current Selection ---");
+        Iterable<FigureDTO> availableForAddingDTO;
+        try {
+            availableForAddingDTO = this.listFiguresController.listFiguresForProposal(Optional.ofNullable(customerVat));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error fetching figures from catalogue: " + e.getMessage());
+            return;
+        }
+
+        List<FigureDTO> figuresToDisplayForAdding = StreamSupport.stream(availableForAddingDTO.spliterator(), false)
+                .filter(dto -> !localSelectedFigures.contains(dto.code)) // Filter out already in local set
+                .collect(Collectors.toList());
+
+        if (figuresToDisplayForAdding.isEmpty()) {
+            System.out.println("No new figures available in the catalogue to add (or all available are already in your current selection).");
+            return;
+        }
+
+        boolean keepAdding = true;
+        while (keepAdding && !figuresToDisplayForAdding.isEmpty()) {
+            // FigureDTOPrinter.printHeader(); // Assuming this exists and is appropriate
+            final SelectWidget<FigureDTO> figureSelector = new SelectWidget<>("Select figure to ADD (or 0 to stop adding):", figuresToDisplayForAdding, new FigureDTOPrinter() );
+            figureSelector.show();
+            FigureDTO figureToAddDTO = figureSelector.selectedElement();
+
+            if (figureToAddDTO != null) {
+                if (localSelectedFigures.add(figureToAddDTO.code)) {
+                    System.out.println("Figure '" + figureToAddDTO.code + "' added to current selection.");
+                }
+                figuresToDisplayForAdding = figuresToDisplayForAdding.stream()
+                        .filter(dto -> !dto.code.equals(figureToAddDTO.code))
+                        .collect(Collectors.toList());
+                if (figuresToDisplayForAdding.isEmpty()) {
+                    System.out.println("No more new figures to add from the current catalogue list.");
+                    keepAdding = false;
+                } else {
+                    keepAdding = Console.readBoolean("Add another figure to selection? (y/N)");
+                }
+            } else {
+                keepAdding = false;
+            }
+        }
+        System.out.println("Finished adding figures to current selection.");
+    }
+
+    private void removeFiguresFromLocalSet(Set<FigureCode> localSelectedFigures) {
+        System.out.println("\n--- Remove Figures from Current Selection ---");
+        if (localSelectedFigures.isEmpty()) {
+            System.out.println("No figures currently in selection to remove.");
+            return;
+        }
+
+        List<FigureCode> figuresAvailableForRemoval = new ArrayList<>(localSelectedFigures); // Modifiable copy for selection by index
+
+        boolean keepRemoving = true;
+        while (keepRemoving && !figuresAvailableForRemoval.isEmpty()) {
+            System.out.println("Figures in current selection (codes):");
+            for(int i=0; i < figuresAvailableForRemoval.size(); i++) {
+                System.out.printf("%d. %s%n", i + 1, figuresAvailableForRemoval.get(i).toString());
+            }
+            System.out.println("0. Stop removing");
+
+            int selection = Console.readInteger("Enter number of figure to remove (or 0 to stop):");
+            if (selection == 0) {
+                keepRemoving = false;
+            } else if (selection > 0 && selection <= figuresAvailableForRemoval.size()) {
+                FigureCode codeToRemove = figuresAvailableForRemoval.remove(selection - 1);
+                localSelectedFigures.remove(codeToRemove);
+                System.out.println("Figure '" + codeToRemove + "' removed from current selection.");
+                if (figuresAvailableForRemoval.isEmpty()) {
+                    System.out.println("No more figures in current selection to remove.");
+                    keepRemoving = false;
+                }
+            } else {
+                System.out.println("Invalid selection.");
+            }
+        }
+        System.out.println("Finished removing figures from current selection.");
     }
 
     @Override

@@ -7,10 +7,7 @@ import eapli.shodrone.Application;
 import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 
-/**
- *
- * @author Jorge Santos ajs@isep.ipp.pt 02/04/2016
- */
+
 class JpaSignupRequestRepository extends JpaAutoTxRepository<SignupRequest, Username, Username>
         implements SignupRequestRepository {
 
@@ -25,6 +22,6 @@ class JpaSignupRequestRepository extends JpaAutoTxRepository<SignupRequest, User
     @Override
     public Iterable<SignupRequest> pendingSignupRequests() {
         return match(
-                "e.approvalStatus=eapli.ecafeteria.cafeteriausermanagement.domain.ApprovalStatus.PENDING");
+                "e.approvalStatus=eapli.shodrone.showProposal.domain;ApprovalStatus.PENDING");
     }
 }

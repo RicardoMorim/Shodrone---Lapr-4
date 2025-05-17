@@ -1,18 +1,25 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest;
 
 
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.util.FigureDTOPrinter;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
+import eapli.framework.presentation.console.SelectWidget;
+import eapli.shodrone.figure.application.ListActivePublicFiguresController;
+import eapli.shodrone.figure.domain.DTO.FigureDTO;
+import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.application.RegisterShowRequestController;
 import eapli.shodrone.showrequest.application.RegisterShowRequestControllerImpl;
+import eapli.shodrone.showrequest.domain.ShowRequest;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.*;
 
 /**
  * User Interface for the "Register Show Request" use case.
@@ -22,9 +29,8 @@ public class RegisterShowRequestUI extends AbstractUI {
     private static final Logger LOGGER = LogManager.getLogger(RegisterShowRequestUI.class);
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    // TODO: Instantiate the controller using a factory or direct instantiation
-    //       Replace 'null' with the actual factory call, e.g., RegisterShowRequestControllerFactory.build();
     private final RegisterShowRequestController theController = new RegisterShowRequestControllerImpl();
+    private final ListActivePublicFiguresController listFiguresController = new ListActivePublicFiguresController();
 
     @Override
     protected boolean doShow() {
@@ -54,19 +60,75 @@ public class RegisterShowRequestUI extends AbstractUI {
         final String showDescription = Console.readLine("Show Description:");
         final String exclusivityRequirements = Console.readLine("Exclusivity Requirements (leave blank if none):");
 
+
+        Set<FigureCode> selectedCatalogueFigures = new HashSet<>();
+        boolean addFigures = Console.readBoolean("Do you want to add figures from the catalogue to this request? (y/N)");
+
+
+        if (addFigures) {
+            System.out.println("\n--- Select Figures from Catalogue ---");
+            Iterable<FigureDTO> availableFiguresDTO;
+            try {
+                // Use the customerVatStr entered earlier for fetching client-specific figures
+                availableFiguresDTO = this.listFiguresController.listFiguresForProposal(Optional.of(customerVat));
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error fetching figures: " + e.getMessage());
+                LOGGER.warn("Error listing figures for proposal during show request registration: {}", e.getMessage());
+                return false;
+            }
+
+            if (!availableFiguresDTO.iterator().hasNext()) {
+                System.out.println("No figures available for selection (public or for this client).");
+            } else {
+                List<FigureDTO> figureList = new ArrayList<>();
+                availableFiguresDTO.forEach(figureList::add);
+                FigureDTOPrinter.printHeader(); // Print header for the figure list
+
+                boolean keepAddingFigures = true;
+                while (keepAddingFigures && !figureList.isEmpty()) {
+                    final SelectWidget<FigureDTO> selector = new SelectWidget<>("Available Figures (select one, or 0 to stop):", figureList, new FigureDTOPrinter());
+                    selector.show();
+                    FigureDTO selectedFigureDTO = selector.selectedElement();
+
+                    if (selectedFigureDTO != null) {
+                        if (selectedCatalogueFigures.add(selectedFigureDTO.code)) {
+                            System.out.println("Figure '" + selectedFigureDTO.code + "' added.");
+                            figureList.remove(selectedFigureDTO); // avoid duplicate selection
+                        } else {
+                            System.out.println("Figure '" + selectedFigureDTO.code + "' was already added.");
+                        }
+                    } else {
+                        // User selected option 0 (exit/stop)
+                        keepAddingFigures = false;
+                        System.out.println("Finished adding figures.");
+                    }
+
+                    if (keepAddingFigures && !figureList.isEmpty()) {
+                        keepAddingFigures = Console.readBoolean("Add another figure? (y/N)");
+                    } else if (figureList.isEmpty() && selectedFigureDTO != null) {
+                        System.out.println("No more figures available to add from the current list.");
+                        keepAddingFigures = false;
+                    }
+                }
+            }
+        }
+
+
         // --- Call Controller and Handle Outcome ---
         try {
-            theController.registerShowRequest(
+            ShowRequest show = theController.registerShowRequest(
                     customerVat,
                     placeStreet, placeCity, placeZipCode, placeCountry,
                     showDateTime,
                     requestedDroneCount,
                     durationMinutes,
                     showDescription,
-                    exclusivityRequirements
+                    exclusivityRequirements,
+                    selectedCatalogueFigures
             );
 
             System.out.println("\nSUCCESS: Show Request registered successfully with PENDING status!");
+            System.out.println("Show Request ID: " + show.identity().toString());
 
         } catch (final IllegalArgumentException e) {
             System.out.println("\nERROR: Invalid data provided - " + e.getMessage());

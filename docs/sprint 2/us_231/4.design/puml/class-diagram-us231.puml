@@ -1,0 +1,108 @@
+@startuml
+
+package presentation {
+    class ListActivePublicFiguresUI {
+    }
+}
+
+package application {
+    interface ListActivePublicFiguresController {
+        + listActivePublicFigures(): Iterable<FigureDTO>
+        + listFiguresForProposal(Optional<String>): Iterable<FigureDTO>
+    }
+
+    class ListActivePublicFiguresControllerImpl {
+        - figureRepository: FigureRepository
+        - figureDTOMapper: FigureDTOMapper
+        + listActivePublicFigures(): Iterable<FigureDTO>
+        + listFiguresForProposal(Optional<String>): Iterable<FigureDTO>
+    }
+}
+
+package domain {
+    package model {
+        class Figure {
+            - code: FigureCode
+            - description: String
+            - type: FigureType
+            - dslCode: String
+            - isActive: boolean
+            - exclusiveForCustomer: Customer
+            + isPublic(): boolean
+            + activate(): void
+            + deactivate(): void
+            + assignToCustomer(Customer): void
+            + makePublic(): void
+            + changeDescription(String): void
+            + changeDslCode(String): void
+        }
+
+        class Customer {
+            - vatNumber: VATNumber
+            - name: String
+        }
+
+
+        enum FigureType {
+            STATIC
+            DYNAMIC
+        }
+    }
+
+    package repositories {
+        interface FigureRepository {
+            + findActivePublicFigures(): Iterable<Figure>
+            + findActiveFiguresByCustomerVat(VATNumber): Iterable<Figure>
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaFigureRepository {
+                + findActivePublicFigures(): Iterable<Figure>
+                + findActiveFiguresByCustomerVat(VATNumber): Iterable<Figure>
+            }
+
+            class JpaRepositoryFactory {
+                + figures(): FigureRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + figures(): FigureRepository
+    }
+}
+
+package mappers {
+    class FigureDTOMapper {
+        + toDTO(Figure): FigureDTO
+        + toDTOList(Iterable<Figure>): List<FigureDTO>
+    }
+}
+
+
+ListActivePublicFiguresUI --> ListActivePublicFiguresController
+
+ListActivePublicFiguresController <|.. ListActivePublicFiguresControllerImpl
+ListActivePublicFiguresControllerImpl --> FigureRepository: uses
+ListActivePublicFiguresControllerImpl --> FigureDTOMapper: uses
+
+ListActivePublicFiguresControllerImpl ...> PersistenceContext: uses
+ListActivePublicFiguresControllerImpl ...> RepositoryFactory: uses
+
+Figure --> FigureType: has
+Figure --> Customer: references
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaFigureRepository ..|> FigureRepository
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+@enduml

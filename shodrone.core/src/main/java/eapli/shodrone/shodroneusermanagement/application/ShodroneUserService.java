@@ -24,11 +24,6 @@ public class ShodroneUserService {
     private final ShodroneUserRepository repo = PersistenceContext.repositories().shodroneUsers();
 
 
-    public Optional<ShodroneUser> findShodroneUserByMecNumber(final String mecNumber) {
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
-        return repo.ofIdentity(MecanographicNumber.valueOf(mecNumber));
-    }
-
     public Optional<ShodroneUser> findCafeteriaUserByUsername(final Username user) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
         return repo.findByUsername(user);

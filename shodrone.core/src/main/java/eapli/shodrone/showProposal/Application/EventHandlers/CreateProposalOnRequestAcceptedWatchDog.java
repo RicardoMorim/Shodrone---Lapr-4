@@ -27,7 +27,7 @@ public class CreateProposalOnRequestAcceptedWatchDog implements EventHandler {
     public void onEvent(final DomainEvent domainEvent) {
         Preconditions.ensure(domainEvent instanceof ShowRequestAcceptedForProposalEvent,
                 "Unknown event type received by CreateProposalOnRequestAcceptedWatchDog. Expected ShowRequestAcceptedForProposalEvent.");
-        
+
         final ShowRequestAcceptedForProposalEvent event = (ShowRequestAcceptedForProposalEvent) domainEvent;
         LOGGER.info("Handling ShowRequestAcceptedForProposalEvent for ShowRequest ID: {}", event.showRequestId());
 

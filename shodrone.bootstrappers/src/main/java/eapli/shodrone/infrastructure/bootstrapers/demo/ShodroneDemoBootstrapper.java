@@ -22,16 +22,16 @@ public class ShodroneDemoBootstrapper implements Action {
 
     @Override
     public boolean execute() {
-        // declare bootstrap actions
+        authenticateForBootstrapping();
         final Action[] actions = {
                 new BackofficeUsersBootstrapper(),
                 new ShodroneUserBootstrapper(),
-                new CustomerBootstrapper()
+                new CustomerBootstrapper(),
+                new FigureCategoryBootstrapper(),
+                new FigureBootstrapper(),
+                new ShowRequestBootstrapper(),
+                new ShowProposalBootstrapper()
         };
-
-        authenticateForBootstrapping();
-
-        // execute all bootstrapping
         boolean ret = true;
         for (final Action boot : actions) {
             System.out.println("Bootstrapping " + nameOfEntity(boot) + "...");

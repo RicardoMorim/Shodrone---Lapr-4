@@ -1,12 +1,13 @@
 package eapli.shodrone.showrequest.domain.DTO;
 
+import eapli.shodrone.figure.domain.FigureCode;
 import lombok.Getter;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.Set;
 
 @Getter
 public class ShowRequestUpdateDTO {
-    private Optional<String> newPlaceDescription = Optional.empty();
     private Optional<LocalDateTime> newShowDateTime = Optional.empty();
     private Optional<Integer> newRequestedDroneCount = Optional.empty();
     private Optional<Integer> newDurationMinutes = Optional.empty();
@@ -16,10 +17,8 @@ public class ShowRequestUpdateDTO {
     private Optional<String> newCity = Optional.empty();
     private Optional<String> newZipCode = Optional.empty();
     private Optional<String> newCountry = Optional.empty();
+    private Optional<Set<FigureCode>> newSelectedCatalogueFigures = Optional.empty();
 
-    public void newPlaceDescription(String newPlaceDescription) {
-        this.newPlaceDescription = Optional.ofNullable(newPlaceDescription);
-    }
 
     public void newShowDateTime(LocalDateTime newShowDateTime) {
         this.newShowDateTime = Optional.ofNullable(newShowDateTime);
@@ -59,5 +58,10 @@ public class ShowRequestUpdateDTO {
 
     public boolean isPlaceBeingUpdated() {
         return newStreet.isPresent() || newCity.isPresent() || newZipCode.isPresent() || newCountry.isPresent();
+    }
+
+
+    public void newSelectedCatalogueFigures(Set<FigureCode> newSelectedCatalogueFigures) {
+        this.newSelectedCatalogueFigures = Optional.ofNullable(newSelectedCatalogueFigures);
     }
 }

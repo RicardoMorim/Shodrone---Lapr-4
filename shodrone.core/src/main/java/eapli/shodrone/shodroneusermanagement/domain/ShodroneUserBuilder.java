@@ -15,7 +15,6 @@ import eapli.shodrone.usermanagement.domain.PhoneNumber;
 public class ShodroneUserBuilder implements DomainFactory<ShodroneUser> {
 
 	private SystemUser systemUser;
-	private MecanographicNumber mecanographicNumber;
 	private PhoneNumber phoneNumber;
 
 	public ShodroneUserBuilder withSystemUser(final SystemUser systemUser) {
@@ -23,15 +22,6 @@ public class ShodroneUserBuilder implements DomainFactory<ShodroneUser> {
 		return this;
 	}
 
-	public ShodroneUserBuilder withMecanographicNumber(final MecanographicNumber mecanographicNumber) {
-		this.mecanographicNumber = mecanographicNumber;
-		return this;
-	}
-
-	public ShodroneUserBuilder withMecanographicNumber(final String mecanographicNumber) {
-		this.mecanographicNumber = new MecanographicNumber(mecanographicNumber);
-		return this;
-	}
 
 	public ShodroneUserBuilder withPhoneNumber(final PhoneNumber phoneNumber) {
 		this.phoneNumber = phoneNumber;
@@ -46,6 +36,6 @@ public class ShodroneUserBuilder implements DomainFactory<ShodroneUser> {
 	@Override
 	public ShodroneUser build() {
 		// The ShodroneUser constructor will handle Preconditions.noneNull for systemUser and mecanographicNumber
-		return new ShodroneUser(this.systemUser, this.mecanographicNumber, this.phoneNumber);
+		return new ShodroneUser(this.systemUser, this.phoneNumber);
 	}
 }

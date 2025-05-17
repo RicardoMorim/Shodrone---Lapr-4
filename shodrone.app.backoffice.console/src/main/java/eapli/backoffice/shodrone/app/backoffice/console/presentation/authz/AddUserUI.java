@@ -28,13 +28,13 @@ public class AddUserUI extends AbstractUI {
 
     @Override
     protected boolean doShow() {
-        // FIXME avoid duplication with SignUpUI. reuse UserDataWidget from
         // UtenteApp
-        final String username = Console.readLine("Username");
-        final String password = Console.readLine("Password");
-        final String firstName = Console.readLine("First Name");
-        final String lastName = Console.readLine("Last Name");
-        final String email = Console.readLine("E-Mail");
+        final String username = Console.readLine("Username (this will be the login ID):");
+        final String password = Console.readLine("Password:");
+        final String firstName = Console.readLine("First Name:");
+        final String lastName = Console.readLine("Last Name:");
+        final String email = Console.readLine("E-Mail (e.g., user@shodrone.com):");
+        final String phoneNumber = Console.readLine("Phone Number (e.g., +351912345678):");
 
         final Set<Role> roleTypes = new HashSet<>();
         boolean show;
@@ -43,16 +43,20 @@ public class AddUserUI extends AbstractUI {
         } while (!show);
 
         try {
-            this.theController.addUser(username, password, firstName, lastName, email, roleTypes);
-        } catch (@SuppressWarnings("unused") final IntegrityViolationException e) {
-            System.out.println("That username is already in use.");
+            this.theController.addUser(username, password, firstName, lastName, email, roleTypes, phoneNumber);
+            System.out.println("User added successfully (SystemUser and ShodroneUser).");
+        } catch (final IntegrityViolationException e) {
+            System.out.println("That username or email is already in use, or another integrity issue occurred.");
+        } catch (final IllegalArgumentException e) {
+            System.out.println("Error: Invalid data provided. " + e.getMessage());
+        } catch (final RuntimeException e) { // Catch the wrapper from controller if ShodroneUser fails
+            System.out.println("Error during user creation: " + e.getMessage());
         }
 
         return false;
     }
 
     private boolean showRoles(final Set<Role> roleTypes) {
-        // TODO we could also use the "widget" classes from the framework...
         final Menu rolesMenu = buildRolesMenu(roleTypes);
         final MenuRenderer renderer = new VerticalMenuRenderer(rolesMenu, MenuItemRenderer.DEFAULT);
         return renderer.render();

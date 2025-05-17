@@ -1,30 +1,8 @@
-/*
- * Copyright (c) 2013-2024 the original author or authors.
- *
- * MIT License
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
 package eapli.shodrone.shodroneusermanagement.domain;
 
 import java.util.Calendar;
 
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import eapli.framework.domain.model.DomainFactory;
@@ -54,7 +32,7 @@ public class SignupRequestBuilder implements DomainFactory<SignupRequest> {
 	private String firstName;
 	private String lastName;
 	private String email;
-	private String mecanographicNumber;
+	private String phoneNumber;
 	private Calendar createdOn;
 
 	public SignupRequestBuilder(final PasswordPolicy policy, final PasswordEncoder encoder) {
@@ -67,7 +45,7 @@ public class SignupRequestBuilder implements DomainFactory<SignupRequest> {
 		withUsername(username);
 		withPassword(rawPassword);
 		withEmail(email);
-		withMecanographicNumber(number);
+		withPhoneNumber(number);
 		return this;
 	}
 
@@ -92,8 +70,8 @@ public class SignupRequestBuilder implements DomainFactory<SignupRequest> {
 		return this;
 	}
 
-	public SignupRequestBuilder withMecanographicNumber(final String mecanographicNumber) {
-		this.mecanographicNumber = mecanographicNumber;
+	public SignupRequestBuilder withPhoneNumber(final String mecanographicNumber) {
+		this.phoneNumber = mecanographicNumber;
 		return this;
 	}
 
@@ -110,6 +88,6 @@ public class SignupRequestBuilder implements DomainFactory<SignupRequest> {
 			createdOn = CurrentTimeCalendars.now();
 		}
 		return new SignupRequest(Username.valueOf(username), password, Name.valueOf(firstName, lastName),
-				EmailAddress.valueOf(email), MecanographicNumber.valueOf(mecanographicNumber), createdOn);
+				EmailAddress.valueOf(email), PhoneNumber.valueOf(phoneNumber), createdOn);
 	}
 }

@@ -3,16 +3,17 @@ package eapli.shodrone.shodroneusermanagement.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.framework.validations.Preconditions;
 import eapli.shodrone.usermanagement.domain.PhoneNumber;
 import jakarta.persistence.*;
 
 /**
- * A Cafeteria User.
+ * A Shodrone User.
  * <p>
- * This class represents cafeteria users. It follows a DDD approach where User
- * is the root entity of the Cafeteria User Aggregate and all of its properties
- * are instances of value objects. A Cafeteria User references a
+ * This class represents shodrone users. It follows a DDD approach where User
+ * is the root entity of the shodrone User Aggregate and all of its properties
+ * are instances of value objects. A shodrone User references a
  * {@link SystemUser SystemUser}
  * <p>
  * This approach may seem a little more complex than just having String or
@@ -21,19 +22,20 @@ import jakarta.persistence.*;
  *
  */
 @Entity
-public class ShodroneUser implements AggregateRoot<MecanographicNumber> {
+public class ShodroneUser implements AggregateRoot<Username> {
 
     private static final long serialVersionUID = 1L;
 
     @Version
     private Long version;
 
-    @EmbeddedId
-    private MecanographicNumber mecanographicNumber; // This will use a column named "number" by default from MecanographicNumber.number
+    @Id
+    private Username username;
 
     /**
      * cascade = CascadeType.NONE as the systemUser is part of another aggregate
      */
+    @MapsId
     @OneToOne(optional = false)
     private SystemUser systemUser;
 
@@ -47,13 +49,13 @@ public class ShodroneUser implements AggregateRoot<MecanographicNumber> {
 
     /**
      * @param user
-     * @param mecanographicNumber
+     * @param phoneNumber
      */
-    public ShodroneUser(final SystemUser user, final MecanographicNumber mecanographicNumber, final PhoneNumber phoneNumber) {
-        Preconditions.noneNull(mecanographicNumber, user);
+    public ShodroneUser(final SystemUser user, final PhoneNumber phoneNumber) {
+        Preconditions.noneNull(user, phoneNumber);
 
         this.systemUser = user;
-        this.mecanographicNumber = mecanographicNumber;
+        this.username = user.username();
         this.phoneNumber = phoneNumber;
     }
 
@@ -78,15 +80,49 @@ public class ShodroneUser implements AggregateRoot<MecanographicNumber> {
 
     @Override
     public boolean sameAs(final Object other) {
-        return DomainEntities.areEqual(this, other);
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof ShodroneUser)) {
+            return false;
+        }
+        final ShodroneUser that = (ShodroneUser) other;
+
+        return this.username.equals(that.username)
+                && this.phoneNumber.equals(that.phoneNumber);
     }
 
-    public MecanographicNumber mecanographicNumber() {
-        return identity();
-    }
 
+    /**
+     * Domain entities are naturally ordered by their identity.
+     *
+     * @param other
+     */
     @Override
-    public MecanographicNumber identity() {
-        return this.mecanographicNumber;
+    public int compareTo(Username other) {
+        return AggregateRoot.super.compareTo(other);
+    }
+
+    /**
+     * Returns the primary <b>business</b> id of the entity.
+     *
+     * <p>
+     * This method is marked as a getter for Jackson serialization
+     *
+     * @return the primary <b>business</b> id of the entity
+     */
+    @Override
+    public Username identity() {
+        return this.username;
+    }
+    /**
+     * Checks if the object has a certain business identity.
+     *
+     * @param id the identity to compare
+     * @return {@code true} if the object has that identity
+     */
+    @Override
+    public boolean hasIdentity(Username id) {
+        return AggregateRoot.super.hasIdentity(id);
     }
 }

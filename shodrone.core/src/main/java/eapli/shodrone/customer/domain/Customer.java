@@ -80,12 +80,19 @@ public class Customer implements AggregateRoot<VATNumber> {
     }
 
     public boolean addRepresentative(final CustomerRepresentative representative) {
-        // Ensure the representative belongs to this customer
-        if (representative == null || !representative.sameAs(this)) {
-            throw new IllegalArgumentException("Representative must belong to this customer.");
+        Preconditions.nonNull(representative, "Representative cannot be null.");
+        // Ensure the representative is meant for this customer
+        if (!this.equals(representative.getCustomer())) {
+            new IllegalArgumentException("Representative must belong to this customer.");
+        }
+        boolean emailExists = this.representatives.stream()
+                .anyMatch(rep -> rep.email().equals(representative.email()) && !rep.equals(representative));
+        if (emailExists) {
+            throw new IllegalArgumentException("A representative with this email already exists for this customer.");
         }
         return this.representatives.add(representative);
     }
+
 
     public boolean removeRepresentative(final CustomerRepresentative representative) {
         if (representative == null || !representative.sameAs(this)) {

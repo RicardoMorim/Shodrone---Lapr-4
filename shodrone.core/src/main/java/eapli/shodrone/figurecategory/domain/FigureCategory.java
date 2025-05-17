@@ -1,0 +1,156 @@
+package eapli.shodrone.figurecategory.domain;
+
+import eapli.framework.domain.model.AggregateRoot;
+import eapli.framework.domain.model.DomainEntities;
+import eapli.framework.validations.Preconditions;
+import eapli.framework.time.util.CurrentTimeCalendars;
+import jakarta.persistence.*;
+
+import java.util.Calendar;
+import java.util.Objects;
+
+@Entity
+public class FigureCategory implements AggregateRoot<CategoryCode> {
+    private static final long serialVersionUID = 1L;
+
+    @Version
+    private Long version;
+
+    @EmbeddedId
+    private CategoryCode code;
+
+    @Embedded
+    @Column(unique = true, nullable = false) // DB level unique constraint on name.value
+    private CategoryName name;
+
+    @Embedded
+    private CategoryDescription description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CategoryStatus status;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(nullable = false, updatable = false)
+    private CreationTimestamp creationDate;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(nullable = false)
+    private StatusAlterationTimestamp statusAlterationDate;
+
+    protected FigureCategory() { /* for ORM */ }
+
+    public FigureCategory(CategoryCode code, CategoryName name, CategoryDescription description) {
+        Preconditions.noneNull(code, name, "Category Name cannot be null for FigureCategory");
+        // Description can be null/empty based on its VO's rules
+
+        this.code = code;
+        this.name = name;
+        this.description = description;
+        this.status = CategoryStatus.ACTIVE; // Default status
+        this.creationDate = CreationTimestamp.fromCalendar(CurrentTimeCalendars.now());
+        this.statusAlterationDate =  StatusAlterationTimestamp.fromCalendar(this.creationDate.asCalendar());
+    }
+
+    @Override
+    public CategoryCode identity() {
+        return this.code;
+    }
+
+    public CategoryName name() {
+        return this.name;
+    }
+
+    public CategoryDescription description() {
+        return this.description;
+    }
+
+    public CategoryStatus status() {
+        return this.status;
+    }
+
+    public CreationTimestamp creationDate() {
+        return this.creationDate;
+    }
+
+    public StatusAlterationTimestamp statusAlterationDate() {
+        return this.statusAlterationDate;
+    }
+
+    public void activate() {
+        if (this.status == CategoryStatus.ACTIVE) {
+            throw new IllegalStateException("Category is already active.");
+        }
+        this.status = CategoryStatus.ACTIVE;
+        this.statusAlterationDate = StatusAlterationTimestamp.fromCalendar(CurrentTimeCalendars.now());
+    }
+
+
+    public void deactivate() {
+        if (this.status == CategoryStatus.INACTIVE) {
+            throw new IllegalStateException("Category is already inactive.");
+        }
+        this.status = CategoryStatus.INACTIVE;
+        this.statusAlterationDate = StatusAlterationTimestamp.fromCalendar(CurrentTimeCalendars.now());
+    }
+
+
+    public void rename(final CategoryName newName) {
+        Preconditions.nonNull(newName, "New category name cannot be null.");
+         if (this.status == CategoryStatus.INACTIVE) {
+             throw new IllegalStateException("An inactive category cannot be renamed.");
+         }
+
+        if (!this.name.equals(newName)) {
+            this.name = newName;
+        }
+    }
+
+    /**
+     * Updates the description of the figure category.
+     *
+     * @param newDescription The new description for the category.
+     *                       The CategoryDescription VO should handle if null/empty is valid.
+     */
+    public void updateDescription(final CategoryDescription newDescription) {
+         if (this.status == CategoryStatus.INACTIVE) {
+             throw new IllegalStateException("The description of an inactive category cannot be updated.");
+         }
+
+        if (!Objects.equals(this.description, newDescription)) {
+            this.description = newDescription;
+        }
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        return DomainEntities.areEqual(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return DomainEntities.hashCode(this);
+    }
+
+    @Override
+    public boolean sameAs(Object other) {
+        if (!(other instanceof FigureCategory)) {
+            return false;
+        }
+        final FigureCategory that = (FigureCategory) other;
+        if (this == that) {
+            return true;
+        }
+        // For an aggregate, identity is often the primary check for sameness.
+        // Including mutable fields like name, description, status in sameAs means
+        // that an entity is not the "same" as its previous state after an edit.
+        // This might be intended or not, depending on the specific use case of sameAs().
+        // A simpler version could be: return identity().equals(that.identity());
+        return identity().equals(that.identity()) &&
+                name.equals(that.name()) &&
+                Objects.equals(description, that.description()) && // Use Objects.equals for nullable description
+                status.equals(that.status());
+    }
+
+}

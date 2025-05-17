@@ -12,21 +12,7 @@ import eapli.framework.actions.Action;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 
-/**
- * Bootstrapper that demonstrates how a Cafeteria User can be added to the
- * system.
- * <p>
- * If application property {@code UseEventfulControllers} is set to
- * {@code false}, than the {@link AcceptRefuseSignupRequestController} uses an
- * fully transactional (eventless) controller
- * {@link AcceptRefuseSignupRequestControllerTxImpl}.
- * <p>
- * If application property {@code UseEventfulControllers} is set to
- * {@code true}, than the {@link AcceptRefuseSignupRequestController} uses an
- * eventful controller {@link AcceptRefuseSignupRequestControllerEventfulImpl}.
- *
- * @author Paulo Sousa
- */
+
 public class ShodroneUserBootstrapper implements Action {
 	private static final Logger LOGGER = LogManager.getLogger(ShodroneUserBootstrapper.class);
 
@@ -38,33 +24,33 @@ public class ShodroneUserBootstrapper implements Action {
 		// signup a couple of users and accept them so they can be used imediately in
 		// the User app
 		signupAndApprove(TestDataConstants.USER_TEST1, TestDataConstants.PASSWORD1, "John", "Smith", "john@smith.com",
-				TestDataConstants.USER_TEST1);
+				TestDataConstants.DEFAULT_PHONE);
 		signupAndApprove(TestDataConstants.USER_TEST2, TestDataConstants.PASSWORD1, "Mary", "Smith", "mary@smith.com",
-				TestDataConstants.USER_TEST2);
+				TestDataConstants.DEFAULT_PHONE);
 		// make a bunch of signups but leave them for approval so the backoffice user
 		// will aprove them
-		signup("isep111", TestDataConstants.PASSWORD1, "John", "Smith One", "john1@smith.com", "isep111");
-		signup("isep222", TestDataConstants.PASSWORD1, "Mary", "Smith Two", "mary2@smith.com", "isep222");
-		signup("isep333", TestDataConstants.PASSWORD1, "Mary", "Smith Three", "mary3@smith.com", "isep333");
+		signup("isep111", TestDataConstants.PASSWORD1, "John", "Smith One", "john1@smith.com", "+351912345678");
+		signup("isep222", TestDataConstants.PASSWORD1, "Mary", "Smith Two", "mary2@smith.com", "+351912341234");
+		signup("isep333", TestDataConstants.PASSWORD1, "Mary", "Smith Three", "mary3@smith.com", "+351923429876");
 
 		return true;
 	}
 
 	private SignupRequest signup(final String username, final String password, final String firstName,
-								 final String lastName, final String email, final String mecanographicNumber) {
-		return doSignupAndApprove(username, password, firstName, lastName, email, mecanographicNumber, false);
+								 final String lastName, final String email, final String phone) {
+		return doSignupAndApprove(username, password, firstName, lastName, email, phone, false);
 	}
 
 	private SignupRequest signupAndApprove(final String username, final String password, final String firstName,
-			final String lastName, final String email, final String mecanographicNumber) {
-		return doSignupAndApprove(username, password, firstName, lastName, email, mecanographicNumber, true);
+			final String lastName, final String email, final String phone) {
+		return doSignupAndApprove(username, password, firstName, lastName, email, phone, true);
 	}
 
 	private SignupRequest doSignupAndApprove(final String username, final String password, final String firstName,
-			final String lastName, final String email, final String mecanographicNumber, boolean approve) {
+			final String lastName, final String email, final String phone, boolean approve) {
 		SignupRequest request = null;
 		try {
-			request = signupController.signup(username, password, firstName, lastName, email, mecanographicNumber);
+			request = signupController.signup(username, password, firstName, lastName, email, phone);
 			if (approve) {
 				acceptController.acceptSignupRequest(request);
 			}

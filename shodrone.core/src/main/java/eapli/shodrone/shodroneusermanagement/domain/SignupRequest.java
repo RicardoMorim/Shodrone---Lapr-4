@@ -2,6 +2,7 @@ package eapli.shodrone.shodroneusermanagement.domain;
 
 import java.util.Calendar;
 
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -27,8 +28,6 @@ import eapli.framework.validations.Preconditions;
  * objects. This approach may seem a little more complex than just having String
  * or native type attributes but provides for real semantic of the domain and
  * follows the Single Responsibility Pattern.
- *
- * @author Jorge Santos ajs@isep.ipp.pt
  */
 @Entity
 public class SignupRequest implements AggregateRoot<Username> {
@@ -47,7 +46,7 @@ public class SignupRequest implements AggregateRoot<Username> {
 
     private EmailAddress email;
 
-    private MecanographicNumber mecanographicNumber;
+    private PhoneNumber phoneNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -60,16 +59,16 @@ public class SignupRequest implements AggregateRoot<Username> {
     /* package */ SignupRequest(final Username username,
             final Password password, final Name name,
             final EmailAddress email,
-            final MecanographicNumber mecanographicNumber,
+            final PhoneNumber phoneNumber,
             final Calendar createdOn) {
         Preconditions
-                .noneNull(username, password, name, email, mecanographicNumber);
+                .noneNull(username, password, name, email, phoneNumber);
 
         this.username = username;
         this.password = password;
         this.name = name;
         this.email = email;
-        this.mecanographicNumber = mecanographicNumber;
+        this.phoneNumber = phoneNumber;
         // by default
         approvalStatus = ApprovalStatus.PENDING;
         this.createdOn = createdOn;
@@ -110,11 +109,11 @@ public class SignupRequest implements AggregateRoot<Username> {
 
         return username.equals(that.username) && password.equals(that.password)
                 && name.equals(that.name) && email.equals(that.email)
-                && mecanographicNumber.equals(that.mecanographicNumber);
+                && phoneNumber.equals(that.phoneNumber);
     }
 
-    public MecanographicNumber mecanographicNumber() {
-        return mecanographicNumber;
+    public PhoneNumber phoneNumber() {
+        return phoneNumber;
     }
 
     @Override

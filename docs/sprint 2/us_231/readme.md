@@ -4,6 +4,16 @@
 
 As a CRM Collaborator, I want to list all active public figures in the catalogue so that I can select them during the design of a show request proposal.
 
+### 1.1 List of issues
+
+Analysis: Understand the requirements and implications of enabling/disabling users
+
+Design: Create the necessary domain models, controllers, and UI components
+
+Implement: Develop the functionality according to the architectural patterns
+
+Test: Ensure proper functioning of the disable/enable capabilities
+
 ## 2. Requirements
 
 **Acceptance Criteria:**
@@ -18,30 +28,63 @@ As a CRM Collaborator, I want to list all active public figures in the catalogue
 
 ## 3. Analysis
 
-- The system must query the database to retrieve all active public figures.
-- Ensure that only active figures are displayed in the list.
+[domain-model]()
 
 ## 4. Design
 
 ### 4.1. Realization
 
-- Implement a service layer to fetch active public figures from the database.
+[class-diagram]()
 
-### 4.3. Applied Patterns
+### 4.2. Applied Patterns
 
-- **Repository Pattern**: To handle database queries for public figures.
-- **MVC Pattern**: To separate concerns between the UI, business logic, and data access.
+- **MVC (Model-View-Controller)**: The design will follow the MVC pattern to separate concerns between the data model, user interface, and control logic.
+- **Repository Pattern**: A repository will be used to abstract the data access layer, allowing for easier testing and maintenance.
+- **Service Layer**: A service layer will be implemented to handle business logic and interactions with the repository.
+- **DTO (Data Transfer Object)**: DTOs will be used to transfer data between the service layer and the controller, ensuring a clean separation of concerns.
 
-### 4.4. Acceptance Tests
+### 4.3. Acceptance Tests
 
-- Verify that the list displays only active public figures.
-- Verify that filtering by name and category works as expected.
-- Verify that the search functionality returns accurate results.
+*Test 1:*
+
+*Refers to Acceptance Criteria:* US212.
+...
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+    }
+
+*Test 2:*
+
+*Refers to Acceptance Criteria:* US212.
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+        ...
+    }
+
+*Test 3:*
+
+*Refers to Acceptance Criteria:* US212.
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+        ...
+    }
+
+
+*Test 4:*
+
+*Refers to Acceptance Criteria:* US212.
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+        ...
+    }
 
 ## 5. Implementation
 
-- Implement the frontend component to display the list.
-- Ensure proper integration with the CRM system.
+
 
 ## 6. Integration/Demonstration
 
@@ -49,5 +92,4 @@ As a CRM Collaborator, I want to list all active public figures in the catalogue
 
 ## 7. Observations
 
-- The implementation must ensure scalability to handle a large number of public figures.
-- Proper error handling should be implemented for cases where no active figures are found.
+- N/A

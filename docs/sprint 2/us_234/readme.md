@@ -4,6 +4,13 @@
 
 As a CRM Manager, I want to decommission a figure from the catalogue so that it will not be used anymore.
 
+### 1.1 List of issues
+
+- Analysis: Understand the requirements and implications of decommissioning figures.
+- Design: Create the necessary domain models, controllers, and UI components for decommissioning figures.
+- Implement: Develop the functionality according to the architectural patterns.
+- Test: Ensure proper functioning of the decommissioning functionality, including validation of required fields.
+
 ## 2. Requirements
 
 **Acceptance Criteria:**
@@ -19,31 +26,63 @@ As a CRM Manager, I want to decommission a figure from the catalogue so that it 
 
 ## 3. Analysis
 
-- The system must provide a mechanism to update the status of a figure to "decommissioned."
-- Ensure that decommissioned figures are excluded from all public and operational views.
+[domain-model]()
 
 ## 4. Design
 
 ### 4.1. Realization
 
-- Implement a service layer to handle the decommissioning of figures.
-- Create a user interface component to trigger the decommissioning action.
+[class-diagram]()
 
-### 4.3. Applied Patterns
+### 4.2. Applied Patterns
 
 - **Repository Pattern**: To handle database updates for figure statuses.
 - **MVC Pattern**: To separate concerns between the UI, business logic, and data access.
+- **Service Layer**: To encapsulate business logic for decommissioning figures.
+- **DTO (Data Transfer Object)**: To transfer data between the service layer and the controller.
 
 ### 4.4. Acceptance Tests
 
-- Verify that a figure can be marked as decommissioned.
-- Verify that decommissioned figures are not displayed in the public catalogue or available for selection.
-- Verify that the decommissioning action is logged correctly.
+*Test 1:*
+
+*Refers to Acceptance Criteria:* US212.
+...
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+    }
+
+*Test 2:*
+
+*Refers to Acceptance Criteria:* US212.
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+        ...
+    }
+
+*Test 3:*
+
+*Refers to Acceptance Criteria:* US212.
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+        ...
+    }
+
+
+*Test 4:*
+
+*Refers to Acceptance Criteria:* US212.
+
+    @Test(expected = IllegalArgumentException.class)
+    public void ensureXxxxYyyy() {
+        ...
+    }
 
 ## 5. Implementation
 
-- Implement the frontend component to trigger the decommissioning action.
-- Ensure proper integration with the CRM system to exclude decommissioned figures.
+
 
 ## 6. Integration/Demonstration
 
@@ -52,5 +91,4 @@ As a CRM Manager, I want to decommission a figure from the catalogue so that it 
 
 ## 7. Observations
 
-- The implementation must ensure scalability to handle a large number of figures.
-- Proper error handling should be implemented for cases where the decommissioning action fails.
+- N/A

@@ -26,13 +26,13 @@ As a Show Designer, I want to add a figure to the public catalogue. Figures are 
 
 ## 3. Analysis
 
-[domain-model]()
+[domain-model](3.analysis/domainModelExcerpt.png)
 
 ## 4. Design
 
 ### 4.1. Realization
 
-[class-diagram]()
+[class-diagram](4.design/class-diagram-us233.png)
 
 ### 4.2. Applied Patterns
 

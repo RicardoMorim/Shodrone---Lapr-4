@@ -1,0 +1,150 @@
+@startuml
+package presentation {
+    class ListShowRequestsUI {
+    }
+}
+
+package application {
+    interface ListShowRequestsController {
+        + listShowRequestsByClient(customerVat: String): Iterable<ShowRequest>
+    }
+
+    class ListShowRequestsControllerImpl {
+        - showRequestRepository: ShowRequestRepository
+        - customerRepository: CustomerRepository
+        + listShowRequestsByClient(customerVat: String): Iterable<ShowRequest>
+        - validateCustomerExists(customer: Customer): void
+    }
+}
+
+package domain {
+    package model {
+        class ShowRequest {
+            @Id
+            @GeneratedValue(strategy = GenerationType.IDENTITY)
+            - status: RequestStatus
+            - customer: Customer
+            - place: Place
+            - time: LocalDateTime
+            - requestedDroneCount: int
+            - duration: int
+            - description: String
+            - exclusivityRequirements: String
+            - creationDate: LocalDateTime
+            + ShowRequest(customer, place, time, droneCount, duration, description, exclusivity)
+        }
+
+        class Duration {
+            - minutes: int
+            + Duration(minutes: int)
+        }
+
+        class Place {
+            - street: String
+            - city: String
+            - zipCode: String
+            - country: String
+            + Address(street, city, zipCode, country)
+        }
+
+        enum RequestStatus {
+            PENDING
+            SUBMITTED
+            CANCELLED
+        }
+
+        class RequestedDroneCount{
+            - count: int
+            + RequestedDroneCount(count: int)
+        }
+
+        class Customer {
+            - id: Long
+            - vatNumber: String
+            - name: String
+            - status: CustomerStatus
+            + isActive(): boolean
+        }
+
+        class Duration {
+            - minutes: int
+            + Duration(minutes: int)
+        }
+
+        class ShowDescription {
+            - description: String
+            + ShowDescription(description: String)
+        }
+
+        class ExclusivityRequirements {
+            - requirements: String
+            + ExclusivityRequirements(requirements: String)
+        }
+
+    }
+
+    package repositories {
+        interface ShowRequestRepository {
+            + findByClient(customerVat: String): Iterable<ShowRequest>
+        }
+
+        interface CustomerRepository {
+            + findByVAT(String): Customer
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaShowRequestRepository {
+                + findByClient(customerVat: String): Iterable<ShowRequest>
+            }
+
+            class JpaCustomerRepository {
+                + findByVAT(String): Customer
+            }
+
+            class JpaRepositoryFactory {
+                + showRequests(): ShowRequestRepository
+                + customers(): CustomerRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + showRequests(): ShowRequestRepository
+        + customers(): CustomerRepository
+    }
+}
+
+ListShowRequestsUI --> ListShowRequestsController
+
+ListShowRequestsController <|.. ListShowRequestsControllerImpl
+ListShowRequestsControllerImpl --> ShowRequestRepository: uses
+ListShowRequestsControllerImpl --> CustomerRepository: uses
+
+ListShowRequestsControllerImpl ...> PersistenceContext: uses
+ListShowRequestsControllerImpl ...> RepositoryFactory: uses
+
+ShowRequest --> RequestStatus: has
+ShowRequest --> Place: has place
+ShowRequest --> Customer: references
+ShowRequest --> Duration: has duration
+ShowRequest --> RequestedDroneCount: has requested drone count
+ShowRequest --> ShowDescription: has description
+ShowRequest --> ExclusivityRequirements: has exclusivity requirements
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaShowRequestRepository ..|> ShowRequestRepository
+JpaCustomerRepository ..|> CustomerRepository
+JpaShowRequestRepository ..|> JpaRepositoryFactory
+JpaCustomerRepository ..|> JpaRepositoryFactory
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+@enduml

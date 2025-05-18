@@ -1,0 +1,67 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as collaborator
+participant "ListShowRequestsUI" as UI <<presentation>>
+participant "ListShowRequestsController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowRequestRepository" as SR <<repository>>
+database "CustomerRepository" as CR <<repository>>
+
+activate collaborator
+
+    collaborator -> UI: Requests to list show requests of a client
+    activate UI
+
+        UI -> CTRL**: create()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF**: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: showRequests()
+            activate RF
+                RF --> CTRL: showRequestRepository
+            deactivate RF
+
+            CTRL -> RF: customers()
+            activate RF
+                RF --> CTRL: customerRepository
+            deactivate RF
+
+        UI --> collaborator: Requests client VAT
+    deactivate UI
+
+    collaborator -> UI: Provides client VAT
+    activate UI
+
+        UI -> CTRL: listShowRequestsByClient(clientVat)
+            activate CTRL
+
+            CTRL -> CR: findByVAT(clientVat)
+            activate CR
+                CR --> CTRL: client
+            deactivate CR
+
+            CTRL -> SR: findByClient(client.id)
+            activate SR
+                SR --> CTRL: showRequests
+            deactivate SR
+
+            CTRL --> UI: showRequests
+
+        deactivate CTRL
+        UI --> collaborator: Displays list of show requests
+    deactivate UI
+
+deactivate collaborator
+@enduml

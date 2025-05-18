@@ -1,66 +1,77 @@
 grammar figure;
 
+// Regras do Parser
 start: script EOF;
 
 script: version declaration+ commands;
 
 version: 'DSL' 'version' VERSION';';
 
-declaration: TYPE VARNAME (( '=' valueExpr)|constructor)? ';';
+declaration: TYPE VARNAME (('=' value) | constructor)? ';';
 
-valueExpr
+value
     : NUMBER
     | STRING
-    | POSITION
+    | position
     | VARNAME
     | mathExpr
+    | BOOLEAN
     ;
 
-mathExpr: (NUMBER|WORD) (('+'|'-'|'*'|'/'|'%') (NUMBER|WORD))+;
+position: '(' NUMBER ',' NUMBER ',' NUMBER ')';
 
-constructor: '('args')';
-args: arg (',' arg )*;
+mathExpr
+    : mathTerm (('+'|'-') mathTerm)*
+    ;
+
+mathTerm
+    : mathFactor (('*'|'/'|'%') mathFactor)*
+    ;
+
+mathFactor
+    : NUMBER
+    | VARNAME
+    | CONST
+    | '(' mathExpr ')'
+    ;
+
+constructor: '(' args ')';
+args: arg (',' arg)*;
 
 arg
     : VARNAME
-    |POSITION
-    |STRING
-    |NUMBER
-    |mathExpr
+    | position
+    | STRING
+    | NUMBER
+    | mathExpr
+    | COLOR
+    | BOOLEAN
     ;
 
-commands: (command|separation)*;
-command: ((objFunctionCall | dslfunction)';');
+commands: (command | block)*;
 
-objFunctionCall: VARNAME '.' callExpr;
-dslfunction: callExpr;
-callExpr:FUNC_NAME ('('args')')?;
+command: ((objFunctionCall | dslFunction) ';');
 
+objFunctionCall: VARNAME '.' functionCall;
+dslFunction: functionCall;
 
-separation: GROUP commands E_GROUP
-| BEFORE commands E_BEFORE
-| AFTER commands E_AFTER
-;
+functionCall: FNAME ('(' args ')')?;
 
+block
+    : 'before' commands 'endbefore'
+    | 'group' commands 'endgroup'
+    | 'after' commands 'endafter'
+    ;
 
-
-LETTER: [a-zA-Z] ;
-WORD: [a-zA-Z]+ ;
-POSITION: '('NUMBER ( ',' NUMBER){2}')' ;
-STRING : '"' ( ~["] )* '"' ;
-BOOLEAN: (('t'|'T')('r'|'R')('u'|'U')('e'|'E')) | (('f'|'F')('a'|'A')('l'|'L')('s'|'S')('e'|'E'));
-NUMBER: '-'? [0-9]+ ('.' [0-9]+)?;
-WS: [ \t\r\n]+ -> skip;
-
+// Regras do Lexer
 TYPE: 'DroneType'|'Position'|'Velocity'|'Distance'|'Line'|'Rectangle'|'Circle'|'Circumference';
-FUNC_NAME: 'lightsOn'|'lightsOff'|'move'|'rotate'|'pause'|'movePos';
-GROUP: 'group';
-E_GROUP: 'endgroup';
-BEFORE: 'before';
-E_BEFORE: 'endbefore';
-AFTER: 'after';
-E_AFTER: 'endafter';
-
-VARNAME: ([a-z](NUMBER|LETTER)*);
-
-VERSION: [0-9]+ ('.'[0-9]+)*;
+FNAME: 'lightsOn'|'lightsOff'|'move'|'rotate'|'pause'|'movePos';
+CONST: 'PI';
+COLOR: 'RED' | 'GREEN' | 'YELLOW' | 'BLUE' | 'WHITE' | 'BLACK' | 'GRAY' |
+       'ORANGE' | 'PURPLE' | 'PINK' | 'BROWN' | 'CYAN' | 'MAGENTA';
+VARNAME: [a-z][a-zA-Z0-9_]*;
+STRING: '"' (~["])* '"';
+NUMBER: '-'? [0-9]+ ('.' [0-9]+)?;
+BOOLEAN: ('TRUE'|'true') | ('FALSE'|'false');
+VERSION: [0-9]+ ('.' [0-9]+)*;
+WS: [ \t\r\n]+ -> skip;

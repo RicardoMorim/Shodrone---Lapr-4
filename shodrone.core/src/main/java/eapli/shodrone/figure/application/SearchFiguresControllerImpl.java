@@ -39,15 +39,8 @@ public class SearchFiguresControllerImpl implements SearchFiguresController {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
 
         final String normalizedCategory = SearchNormalizer.normalizeForSearch(categoryQuery);
-        List<String> normalizedKeywords = Collections.emptyList();
+        List<String> normalizedKeywords = SearchNormalizer.getKeywordsFromQuery(keywordsQuery);
 
-        if (keywordsQuery != null && !keywordsQuery.trim().isEmpty()) {
-            normalizedKeywords = Arrays.stream(keywordsQuery.split(","))
-                    .map(String::trim)
-                    .map(SearchNormalizer::normalizeForSearch)
-                    .filter(kw -> kw != null && !kw.isEmpty())
-                    .collect(Collectors.toList());
-        }
 
         if ((normalizedCategory == null || normalizedCategory.isEmpty()) && normalizedKeywords.isEmpty()) {
             throw new IllegalArgumentException("At least one search criterion (category or keyword) must be provided.");

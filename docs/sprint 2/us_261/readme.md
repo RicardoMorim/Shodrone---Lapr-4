@@ -75,7 +75,7 @@ The simulation must be initiated by a user action, triggering the main process t
 
 ### 4.3. Applied Patterns
 
-- 
+- N/A
 
 ### 4.4. Acceptance Tests
 

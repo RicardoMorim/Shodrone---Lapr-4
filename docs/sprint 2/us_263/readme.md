@@ -16,8 +16,9 @@ As a simulation system, I want to continuously monitor drone positions for overl
 
 **Dependencies/References:**
 
-- Requires a mechanism to track drone positions in real-time.
-- Integration with the drone control system to send and handle signals.
+- Relies on US262 for capturing and processing drone movements.
+- Relies on US264 for synchronizing drone execution with a time step.
+- Supports US265 for generating simulation reports.
 
 ## 3. Analysis
 
@@ -30,40 +31,48 @@ As a simulation system, I want to continuously monitor drone positions for overl
 
 ### 4.1. Realization
 
-- Implement a real-time monitoring system to track drone positions.
-- Use a signal-based notification system to inform drones of collisions.
-- Ensure drones block other signals while handling `SIGUSR1`.
-- Implement a logging mechanism to record collision events.
-- Define a termination mechanism to stop the simulation when the collision threshold is exceeded.
+*Main Process:*
 
-### 4.3. Applied Patterns
+- Continuously monitors the 3D time-indexed matrix (from US262) for overlapping positions.
+- Logs collision events and sends `SIGUSR1` signals to the involved drones.
+- Tracks the number of collisions and terminates the simulation early if the threshold is exceeded.
 
-- **Observer Pattern**: To monitor drone positions and detect collisions.
-- **Signal Handling**: To notify drones of collisions and handle termination signals.
-- **Threshold Mechanism**: To manage early termination of the simulation.
+*Drone Process:*
 
-### 4.4. Acceptance Tests
+- Receives `SIGUSR1` signals and blocks other signals while handling the collision.
+- Notifies the system user with a message upon handling the signal.
 
-- Verify that the system detects collisions when two or more drones occupy the same position.
-- Verify that collision events are logged correctly.
-- Verify that drones receive and handle `SIGUSR1` signals without interference from other signals.
-- Verify that the system terminates early when the collision threshold is exceeded.
+*Collision Detection Mechanism:*
+
+- Uses the 3D time-indexed matrix to identify overlapping positions.
+- Implements a logging mechanism to record collision events.
+- Sends termination signals to all drones if the collision threshold is exceeded.
+
+### 4.2. Acceptance Tests
+
+
 
 ## 5. Implementation
 
-- Develop a real-time monitoring system for drone positions.
-- Implement signal-based collision notification and handling.
-- Ensure proper logging of collision events.
-- Implement a mechanism to terminate the simulation when the collision threshold is reached.
+- **Language:** C
+- **Mechanisms used:** `fork()`, `pipe()`, `select()`, signal handling, custom data structures.
+
+**Artifacts:**
+
+- `collision_monitor.c`: Handles real-time monitoring of drone positions and collision detection.
+- `drone_signal_handler.c`: Implements signal handling for drones to process collision notifications.
 
 ## 6. Integration/Demonstration
 
-- Demonstrate the detection of collisions and the notification of drones via signals.
-- Showcase the logging of collision events.
-- Demonstrate the early termination of the simulation when the collision threshold is exceeded.
+- This module integrates directly with US262’s simulation system.
+
+- The test program should include:
+
+  - A shell script (`run_collision_detection.sh`) to compile and run the collision detection system.
+  - Sample drone movement scripts as input.
+
+- Demonstration includes running the simulation, observing real-time collision detection, and verifying signal-based notifications and logging.
 
 ## 7. Observations
 
-- The system must be designed to handle a large number of drones efficiently.
-- Proper error handling must be implemented for cases where signal delivery or collision detection fails.
-- The system should be scalable to support future enhancements, such as additional collision detection criteria or integration with other simulation components.
+- N/A

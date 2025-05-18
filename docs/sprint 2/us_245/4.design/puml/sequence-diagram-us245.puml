@@ -25,7 +25,7 @@ activate SD
         activate CTRL
 
             group Ensure user has correct role
-                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner, CRMCollaborator, Admin)
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
             end group
 
             CTRL -> PS: repositories()

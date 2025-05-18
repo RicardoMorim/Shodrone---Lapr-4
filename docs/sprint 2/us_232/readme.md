@@ -26,13 +26,13 @@ As a CRM Collaborator, I want to search the figure catalogue by category and/or 
 
 ## 3. Analysis
 
-[domain-model]()
+[domain-model](3.analysis/domainModelExcerpt.png)
 
 ## 4. Design
 
 ### 4.1. Realization
 
-[class-diagram]()
+[class-diagram](4.design/class-diagram-us232.png)
 
 ### 4.2. Applied Patterns
 

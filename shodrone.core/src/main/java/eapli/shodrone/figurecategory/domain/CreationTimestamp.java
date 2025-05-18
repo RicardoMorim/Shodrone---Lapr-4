@@ -23,9 +23,7 @@ public class CreationTimestamp implements ValueObject, Comparable<CreationTimest
     /**
      * Instantiates a new Creation timestamp.
      */
-    protected CreationTimestamp() {
-        // for JPA
-    }
+    protected CreationTimestamp() {/* for JPA */}
 
     private CreationTimestamp(final Calendar timestamp) {
         Objects.requireNonNull(timestamp, "timestamp cannot be null");

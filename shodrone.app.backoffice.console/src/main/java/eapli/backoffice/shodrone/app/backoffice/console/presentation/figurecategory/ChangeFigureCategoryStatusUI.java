@@ -106,7 +106,7 @@ public class ChangeFigureCategoryStatusUI extends AbstractUI {
             System.err.println("\nError: The data was modified by another user. Please try again. " + e.getMessage());
         } catch (Exception e) {
             System.err.println("\nAn unexpected error occurred: " + e.getMessage());
-            // e.printStackTrace(); // For debugging
+
         }
 
         Console.readLine("\nPress Enter to continue...");

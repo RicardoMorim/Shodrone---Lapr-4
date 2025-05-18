@@ -80,7 +80,6 @@ public class EditFigureCategoryUI extends AbstractUI {
             System.err.println("\nError: This category was modified by another user. Please try again.");
         } catch (Exception e) {
             System.err.println("\nAn unexpected error occurred: " + e.getMessage());
-            // For debugging: e.printStackTrace();
         }
 
         Console.readLine("\nPress Enter to continue...");

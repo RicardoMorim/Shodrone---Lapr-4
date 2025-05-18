@@ -191,11 +191,7 @@ public class FigureCategory implements AggregateRoot<CategoryCode> {
         if (this == that) {
             return true;
         }
-        // For an aggregate, identity is often the primary check for sameness.
-        // Including mutable fields like name, figureDescription, status in sameAs means
-        // that an entity is not the "same" as its previous state after an edit.
-        // This might be intended or not, depending on the specific use case of sameAs().
-        // A simpler version could be: return identity().equals(that.identity());
+
         return identity().equals(that.identity()) &&
                 name.equals(that.name()) &&
                 Objects.equals(description, that.description()) && // Use Objects.equals for nullable figureDescription

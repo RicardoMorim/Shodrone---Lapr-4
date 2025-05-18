@@ -26,9 +26,7 @@ public class StatusAlterationTimestamp implements ValueObject, Comparable<Status
     /**
      * Instantiates a new Status alteration timestamp.
      */
-    protected StatusAlterationTimestamp() {
-        // for JPA
-    }
+    protected StatusAlterationTimestamp() {/* for JPA */}
 
     /**
      * Instantiates a new Status alteration timestamp.

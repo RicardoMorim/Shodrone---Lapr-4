@@ -44,7 +44,7 @@ public class EditFigureCategoryControllerImpl implements EditFigureCategoryContr
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
 
         if (categoryCodeStr == null || newNameStr == null || newDescriptionStr == null) {
-            throw new IllegalArgumentException("Code, name and description must be provided.");
+            throw new IllegalArgumentException("Code, name and figureDescription must be provided.");
         }
 
         final CategoryCode code = CategoryCode.valueOf(categoryCodeStr);

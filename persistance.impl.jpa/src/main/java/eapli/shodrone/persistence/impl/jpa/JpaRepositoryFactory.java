@@ -13,7 +13,7 @@ import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
-import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
@@ -123,15 +123,15 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 		return new JpaShowProposalRepository(Application.settings().persistenceUnitName());
 	}
 
-	// Add new methods for FigureRepository
+	// Add new methods for FigureLibrary
 	@Override
-	public FigureRepository figures(final TransactionalContext autoTx) {
-		return new JpaFigureRepository(autoTx);
+	public FigureLibrary figures(final TransactionalContext autoTx) {
+		return new JpaFigureLibrary(autoTx);
 	}
 
 	@Override
-	public FigureRepository figures() {
-		return new JpaFigureRepository(Application.settings().persistenceUnitName());
+	public FigureLibrary figures() {
+		return new JpaFigureLibrary(Application.settings().persistenceUnitName());
 	}
 
 	@Override

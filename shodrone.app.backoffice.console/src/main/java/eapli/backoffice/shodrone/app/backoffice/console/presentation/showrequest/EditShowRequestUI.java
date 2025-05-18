@@ -71,7 +71,7 @@ public class EditShowRequestUI extends AbstractUI {
         System.out.println("  Date/Time: " + selectedRequestDTO.showDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         System.out.println("  Drone Count: " + selectedRequestDTO.requestedDroneCount());
         System.out.println("  Duration (min): " + selectedRequestDTO.durationMinutes());
-        System.out.println("  Description: " + selectedRequestDTO.showDescription());
+        System.out.println("  FigureDescription: " + selectedRequestDTO.showDescription());
         System.out.println("  Exclusivity: " + selectedRequestDTO.exclusivityRequirements());
         System.out.println("\nEnter new values or leave blank to keep current value.");
 
@@ -137,7 +137,7 @@ public class EditShowRequestUI extends AbstractUI {
             }
         }
 
-        String newDescriptionStr = Console.readLine(String.format("New Show Description (current: %s):", selectedRequestDTO.showDescription()));
+        String newDescriptionStr = Console.readLine(String.format("New Show FigureDescription (current: %s):", selectedRequestDTO.showDescription()));
         if (!newDescriptionStr.trim().isEmpty()) {
             updateDTO.newShowDescription(newDescriptionStr);
         }
@@ -187,7 +187,7 @@ public class EditShowRequestUI extends AbstractUI {
             System.out.println("  Date/Time: " + updatedRequest.getTime().dateTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             System.out.println("  Drone Count: " + updatedRequest.getRequestedDroneCount().value());
             System.out.println("  Duration (min): " + updatedRequest.getDuration().minutes());
-            System.out.println("  Description: " + updatedRequest.getDescription().value());
+            System.out.println("  FigureDescription: " + updatedRequest.getDescription().value());
             System.out.println("  Exclusivity: " + updatedRequest.getExclusivityRequirements().value());
 
         } catch (final IllegalArgumentException | IllegalStateException e) {

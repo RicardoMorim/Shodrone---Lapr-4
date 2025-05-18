@@ -11,7 +11,7 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 
 @UseCaseController
-public class DeactivateUserController {
+public class ActivateDeactivateUserController {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final UserManagementService userSvc = AuthzRegistry.userService();
@@ -22,9 +22,33 @@ public class DeactivateUserController {
         return userSvc.activeUsers();
     }
 
+    public Iterable<SystemUser> allUsers() {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        return userSvc.allUsers();
+    }
+
     public SystemUser deactivateUser(final SystemUser user) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
 
         return userSvc.deactivateUser(user);
+    }
+
+    public SystemUser activateUser(final SystemUser user) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        return userSvc.activateUser(user);
+    }
+
+    public Iterable<SystemUser> deactivatedUsers() {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        return userSvc.deactivatedUsers();
+    }
+
+    public Iterable<SystemUser> activatedUsers() {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.POWER_USER, ShodroneRoles.ADMIN);
+
+        return userSvc.activeUsers();
     }
 }

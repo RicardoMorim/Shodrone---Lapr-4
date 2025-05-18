@@ -52,9 +52,9 @@ public class ListShowRequestsByClientUI extends AbstractListUI<ShowRequest> {
     @Override
     protected String listHeader() {
         // New header format to match the printer's column widths:
-        // Request ID (13) | Date & Time (18) | Description (25) | Status (10) | Drones (8)
+        // Request ID (13) | Date & Time (18) | FigureDescription (25) | Status (10) | Drones (8)
         return String.format("%-13s | %-18s | %-25s | %-10s | %-8s",
-                "Request ID", "Date & Time", "Description", "Status", "Drones");
+                "Request ID", "Date & Time", "FigureDescription", "Status", "Drones");
     }
 
     @Override

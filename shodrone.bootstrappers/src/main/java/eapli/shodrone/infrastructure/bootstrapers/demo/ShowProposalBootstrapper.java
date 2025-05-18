@@ -24,7 +24,9 @@ public class ShowProposalBootstrapper implements Action {
             for (ShowRequest req : rqRepo.findAll()) {
                 if (req.identity() != null && req.isEditable()) {
                     ShowProposal p = new ShowProposal(req, ExclusivityContract.valueOf("Standard contract"));
+                    req.markAsProposalCreated();
                     ppRepo.save(p);
+
                 }
             }
             LOGGER.info("Bootstrapped ShowProposals (one per pending request)");

@@ -22,7 +22,7 @@ public interface EditFigureCategoryController {
      *
      * @param categoryCodeStr   the unique code of the category to edit
      * @param newNameStr        the new name (non‐empty, must be unique)
-     * @param newDescriptionStr the new description (may be empty)
+     * @param newDescriptionStr the new figureDescription (may be empty)
      * @return the updated FigureCategoryDTO
      * @throws IllegalArgumentException  if inputs are invalid or category not found
      * @throws IntegrityViolationException if newName duplicates another category

@@ -11,7 +11,7 @@ import java.util.Set;
 public class FigureBuilder implements DomainFactory<Figure> {
 
     private FigureCode code;
-    private Description description;
+    private FigureDescription figureDescription;
     private DSLCode dslCode;
     private DSLVersion dslVersion;
     private FigureType type;
@@ -31,12 +31,12 @@ public class FigureBuilder implements DomainFactory<Figure> {
     }
 
     public FigureBuilder withDescription(String descriptionStr) {
-        this.description = Description.valueOf(descriptionStr);
+        this.figureDescription = FigureDescription.valueOf(descriptionStr);
         return this;
     }
 
-    public FigureBuilder withDescription(Description description) {
-        this.description = description;
+    public FigureBuilder withDescription(FigureDescription figureDescription) {
+        this.figureDescription = figureDescription;
         return this;
     }
 
@@ -107,7 +107,7 @@ public class FigureBuilder implements DomainFactory<Figure> {
         // and calling updateSearchableFields()
         return new Figure(
                 this.code,
-                this.description,
+                this.figureDescription,
                 this.dslCode,
                 this.dslVersion,
                 this.type,

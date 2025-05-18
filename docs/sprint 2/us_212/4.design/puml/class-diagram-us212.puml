@@ -1,0 +1,115 @@
+@startuml
+package presentation {
+    class UserManagementUI {
+    }
+}
+
+package user {
+
+    package domain {
+
+        class UserId {
+            - id: String
+        }
+
+        class Username {
+            - name: String
+        }
+
+        class Email {
+            - email: String
+        }
+
+        enum UserStatus {
+            ENABLED
+            DISABLED
+        }
+
+        class User {
+            - id: UserId
+            - username: Username
+            - email: Email
+            - status: UserStatus
+
+            + User(UserId, Username, Email)
+            + enable()
+            + disable()
+        }
+
+        package repositories {
+            interface UserRepository {
+                + save(User): User
+                + findById(UserId): Optional<User>
+                + findAll(): Iterable<User>
+            }
+        }
+    }
+
+    package domain.dto {
+        class UserDTO {
+            + id: String
+            + username: String
+            + email: String
+            + status: String
+        }
+
+        class UserDTOMapper {
+            + toDTO(User): UserDTO
+            + toDTOList(Iterable<User>): List<UserDTO>
+        }
+    }
+}
+
+package application {
+    class UserManagementControllerImpl {
+        + listAllUsers(): Iterable<UserDTO>
+        + changeUserStatus(String, boolean): UserDTO
+    }
+
+    interface UserManagementController {
+        + listAllUsers(): Iterable<UserDTO>
+        + changeUserStatus(String, boolean): UserDTO
+    }
+
+    UserManagementControllerImpl ..|> UserManagementController
+}
+
+package persistence {
+
+    package jpa {
+        class JpaUserRepository {
+            + save(User): User
+        }
+
+        class JpaRepositoryFactory {
+            + users(): JpaUserRepository
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + users(): UserRepository
+    }
+}
+
+UserManagementUI --> UserManagementControllerImpl
+UserManagementControllerImpl ...> PersistenceContext
+UserManagementControllerImpl ...> RepositoryFactory
+UserManagementControllerImpl --> UserRepository
+
+UserRepository <|.. JpaUserRepository
+
+PersistenceContext --> RepositoryFactory
+
+JpaRepositoryFactory ..> JpaUserRepository
+
+User --> UserId
+User --> Username
+User --> Email
+User --> UserStatus
+
+UserDTOMapper --> UserDTO
+@enduml

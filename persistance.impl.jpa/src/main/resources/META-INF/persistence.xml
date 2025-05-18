@@ -39,7 +39,7 @@
         <!-- Figure -->
         <class>eapli.shodrone.figure.domain.Figure</class>
         <class>eapli.shodrone.figure.domain.FigureCode</class>
-        <class>eapli.shodrone.figure.domain.Description</class>
+        <class>eapli.shodrone.figure.domain.FigureDescription</class>
         <class>eapli.shodrone.figure.domain.Keyword</class>
         <class>eapli.shodrone.figure.domain.DSLCode</class>
         <class>eapli.shodrone.figure.domain.DSLVersion</class>

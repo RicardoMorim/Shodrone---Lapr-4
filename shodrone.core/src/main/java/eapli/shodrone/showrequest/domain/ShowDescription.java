@@ -8,7 +8,7 @@ import jakarta.persistence.Lob;
 import lombok.EqualsAndHashCode;
 
 /**
- * Represents the textual description of the requested show.
+ * Represents the textual figureDescription of the requested show.
  */
 @Embeddable
 @EqualsAndHashCode
@@ -23,15 +23,15 @@ public class ShowDescription implements ValueObject {
     }
 
     private ShowDescription(final String description) {
-        Preconditions.ensure(!StringPredicates.isNullOrEmpty(description), "Show description cannot be empty");
+        Preconditions.ensure(!StringPredicates.isNullOrEmpty(description), "Show figureDescription cannot be empty");
         // Optional: Add length validation if needed
-        // Preconditions.ensure(description.length() <= MAX_DESCRIPTION_LENGTH, "Description exceeds maximum length");
+        // Preconditions.ensure(figureDescription.length() <= MAX_DESCRIPTION_LENGTH, "FigureDescription exceeds maximum length");
         this.description = description;
     }
 
     public static ShowDescription valueOf(final String description) {
         if (StringPredicates.isNullOrWhiteSpace(description)) {
-            throw new IllegalArgumentException("Show description cannot be null or empty");
+            throw new IllegalArgumentException("Show figureDescription cannot be null or empty");
         }
 
         return new ShowDescription(description);

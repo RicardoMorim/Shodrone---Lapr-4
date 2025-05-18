@@ -18,7 +18,7 @@ public class AddFigureCategoryUI extends AbstractUI {
         System.out.println("-----------------------");
         final String code = Console.readLine("Category Code (e.g., FCAT-001):");
         final String name = Console.readLine("Category Name (e.g., Animals):");
-        final String description = Console.readLine("Description (optional):");
+        final String description = Console.readLine("FigureDescription (optional):");
 
         try {
             FigureCategoryDTO newCategory = controller.addFigureCategory(code, name, description);

@@ -87,7 +87,7 @@ public class ChangeFigureCategoryStatusUI extends AbstractUI {
             if (updatedCategory != null) {
                 // Using the DTO printer for a consistent display format
                 FigureCategoryDTOPrinter printer = new FigureCategoryDTOPrinter();
-                printer.visit(updatedCategory); // This will print code, name, and description
+                printer.visit(updatedCategory); // This will print code, name, and figureDescription
                 // Additionally print status and last altered date as the standard printer might not include them
                 System.out.printf("Status: %s%n", updatedCategory.status.equals(CategoryStatus.ACTIVE.toString()) ? "ACTIVE" : "INACTIVE");
                 System.out.printf("Last Altered: %s%n", updatedCategory.statusAlterationDate != null ? updatedCategory.statusAlterationDate : "N/A");

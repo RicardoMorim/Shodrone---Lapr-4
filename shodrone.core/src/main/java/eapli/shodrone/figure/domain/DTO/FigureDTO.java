@@ -6,7 +6,6 @@ import eapli.shodrone.figure.domain.*;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 
-import java.util.HashMap;
 import java.util.Objects;
 import java.util.Set;
 
@@ -14,7 +13,7 @@ import java.util.Set;
 public class FigureDTO {
 
     public final FigureCode code;
-    public final Description description;
+    public final FigureDescription figureDescription;
     public final FigureType type;
     public final boolean isActive;
     public final boolean isPublic;
@@ -31,15 +30,15 @@ public class FigureDTO {
      * Constructor for FigureDTO.
      *
      * @param code        The code of the figure.
-     * @param description The description of the figure.
+     * @param figureDescription The figureDescription of the figure.
      * @param type        The type of the figure.
      * @param isActive    Whether the figure is active.
      * @param isPublic    Whether the figure is public (not exclusive to a customer).
      */
-    public FigureDTO(final FigureCode code, final Description description, final FigureType type, final boolean isActive, final boolean isPublic,
+    public FigureDTO(final FigureCode code, final FigureDescription figureDescription, final FigureType type, final boolean isActive, final boolean isPublic,
                      final Set<Keyword> keywords, final FigureCategoryDTO category, DSLCode dslCode, DSLVersion dslVersion, ShodroneUser designer, Customer exclusiveCustomer, FigureStatus status) {
         this.code = code;
-        this.description = description;
+        this.figureDescription = figureDescription;
         this.type = type;
         this.isActive = isActive;
         this.isPublic = isPublic;
@@ -57,7 +56,7 @@ public class FigureDTO {
     public String toString() {
         // A simple toString for basic representation, the DTOPrinter will handle detailed console formatting.
         return String.format("Code: %s, Desc: %s, Type: %s, Active: %s, Public: %s, Keywords: %s, Category: %s",
-                code, description, type, isActive, isPublic, keywords, category);
+                code, figureDescription, type, isActive, isPublic, keywords, category);
     }
 
     @Override
@@ -71,7 +70,7 @@ public class FigureDTO {
         return isActive == that.isActive &&
                 isPublic == that.isPublic &&
                 Objects.equals(code, that.code) &&
-                Objects.equals(description, that.description) &&
+                Objects.equals(figureDescription, that.figureDescription) &&
                 Objects.equals(type, that.type) &&
                 Objects.equals(keywords, that.keywords) &&
                 Objects.equals(category, that.category) &&
@@ -85,6 +84,6 @@ public class FigureDTO {
 
     @Override
     public int hashCode() {
-        return Objects.hash(code, description, type, isActive, isPublic, keywords, category, dslCode, dslVersion, designer, exclusiveCustomer, status);
+        return Objects.hash(code, figureDescription, type, isActive, isPublic, keywords, category, dslCode, dslVersion, designer, exclusiveCustomer, status);
     }
 }

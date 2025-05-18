@@ -11,7 +11,7 @@ import java.util.Optional;
 /**
  * Repository interface for {@link Figure} entities.
  */
-public interface FigureRepository extends DomainRepository<FigureCode, Figure> {
+public interface FigureLibrary extends DomainRepository<FigureCode, Figure> {
 
     /**
      * Finds all figures that are currently active and are not exclusive to any customer (i.e., public).

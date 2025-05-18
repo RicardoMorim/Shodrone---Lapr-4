@@ -7,9 +7,17 @@
 int get_simulation_parameters(const char *filename, int *max_drone_id, int *max_time, int *num_data_entries)
 {
     FILE *file = fopen(filename, "r");
+
     if (!file)
     {
-        perror("Error opening CSV file for parameter reading");
+        char filepath[MAX_LINE_LENGTH];
+        snprintf(filepath, sizeof(filepath), "files/%s", filename);
+        file = fopen(filepath, "r");
+    }
+
+    if (!file)
+    {
+        perror("Error opening CSV file");
         return 0;
     }
 
@@ -18,14 +26,7 @@ int get_simulation_parameters(const char *filename, int *max_drone_id, int *max_
     *max_time = -1;
     *num_data_entries = 0;
 
-    // Skip first line (comment)
-    if (fgets(line, sizeof(line), file) == NULL)
-    {
-        fclose(file);
-        fprintf(stderr, "Error reading or empty CSV file (comment line).\n");
-        return 0;
-    }
-    // Skip second line (header)
+    // Skip only the header line
     if (fgets(line, sizeof(line), file) == NULL)
     {
         fclose(file);
@@ -63,7 +64,16 @@ int get_simulation_parameters(const char *filename, int *max_drone_id, int *max_
 // Function to parse the CSV file and populate the schedule
 int parse_csv_to_schedule(const char *filename, DroneData **schedule, int max_drone_id, int max_time_val)
 {
+
     FILE *file = fopen(filename, "r");
+
+    if (!file)
+    {
+        char filepath[MAX_LINE_LENGTH];
+        snprintf(filepath, sizeof(filepath), "files/%s", filename);
+        file = fopen(filepath, "r");
+    }
+    
     if (!file)
     {
         perror("Error opening CSV file for parsing");

@@ -8,7 +8,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
 
-import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
@@ -147,16 +147,16 @@ public interface RepositoryFactory {
 	 * Repository for Figures.
 	 *
 	 * @param autoTx the transactional context to enroll
-	 * @return FigureRepository instance
+	 * @return FigureLibrary instance
 	 */
-	FigureRepository figures(TransactionalContext autoTx);
+	FigureLibrary figures(TransactionalContext autoTx);
 
 	/**
 	 * Repository for Figures (auto-transaction mode).
 	 *
-	 * @return FigureRepository instance
+	 * @return FigureLibrary instance
 	 */
-	FigureRepository figures();
+	FigureLibrary figures();
 
 	/**
 	 * Repository for Figure Categories.

@@ -24,7 +24,7 @@ public interface RegisterShowRequestController {
      * @param showDateTime            The requested date and time for the show.
      * @param requestedDroneCount     The number of drones requested.
      * @param durationMinutes         The requested duration of the show in minutes.
-     * @param showDescription         A textual description of the desired show.
+     * @param showDescription         A textual figureDescription of the desired show.
      * @param exclusivityRequirements Any specific exclusivity requirements.
      * @return The newly created and persisted ShowRequest aggregate.
      * @throws IllegalArgumentException    if any input data is invalid (e.g., customer not found,

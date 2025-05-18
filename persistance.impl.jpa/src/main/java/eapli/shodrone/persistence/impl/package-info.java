@@ -99,7 +99,7 @@
  *           class DishType
  *           {
  *           String acronym;
- *           String description;
+ *           String figureDescription;
  *           boolean active;
  *           }
  *

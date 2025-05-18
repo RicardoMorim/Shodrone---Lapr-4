@@ -7,7 +7,7 @@ import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
 import eapli.shodrone.figure.domain.Figure;
-import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
@@ -17,7 +17,7 @@ import java.util.*;
 public class ListActivePublicFiguresControllerImpl implements ListActivePublicFiguresController {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
-    private final FigureRepository figureRepository = PersistenceContext.repositories().figures();
+    private final FigureLibrary figureLibrary = PersistenceContext.repositories().figures();
     private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
 
     /**
@@ -28,7 +28,7 @@ public class ListActivePublicFiguresControllerImpl implements ListActivePublicFi
     public Iterable<FigureDTO> listActivePublicFigures() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER );
 
-        final Iterable<Figure> activePublicFigures = this.figureRepository.findActivePublicFigures();
+        final Iterable<Figure> activePublicFigures = this.figureLibrary.findActivePublicFigures();
         return this.figureDTOMapper.toDTOList(activePublicFigures);
     }
 
@@ -47,7 +47,7 @@ public class ListActivePublicFiguresControllerImpl implements ListActivePublicFi
         Set<FigureDTO> combinedFigures = new LinkedHashSet<>();
 
         // 1. Add all active public figures
-        Iterable<Figure> publicFigures = this.figureRepository.findActivePublicFigures();
+        Iterable<Figure> publicFigures = this.figureLibrary.findActivePublicFigures();
         for (Figure fig : publicFigures) {
             combinedFigures.add(this.figureDTOMapper.toDTO(fig));
         }
@@ -60,7 +60,7 @@ public class ListActivePublicFiguresControllerImpl implements ListActivePublicFi
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("Invalid Customer VAT number format provided: " + customerVatStrOpt.get(), e);
             }
-            Iterable<Figure> customerExclusiveFigures = this.figureRepository.findActiveFiguresByCustomerVat(customerVat);
+            Iterable<Figure> customerExclusiveFigures = this.figureLibrary.findActiveFiguresByCustomerVat(customerVat);
             for (Figure fig : customerExclusiveFigures) {
                 combinedFigures.add(this.figureDTOMapper.toDTO(fig));
             }

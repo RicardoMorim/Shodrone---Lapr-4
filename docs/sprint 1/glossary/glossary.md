@@ -45,7 +45,7 @@
 | *Serial Number*                      | A value object that represents the unique identifier assigned to a drone.                                                                         |
 | *Show*                               | Sequential composition of figures with associated scheduling and proposal details.                                                                |
 | *Show Creation and Management*       | An entity representing a show, defined as a sequential composition of figures with associated scheduling and proposal details.                    |
-| *Show Description*                   | A value object containing a description of the show or proposal sequence, including catalogued figures and/or custom requests.                    |
+| *Show Description*                   | A value object containing a figureDescription of the show or proposal sequence, including catalogued figures and/or custom requests.                    |
 | *Show Location*                      | Defines where the drone show happens, including address, coordinates, and airspace details.                                                       |
 | *Show Proposal*                      | A root entity representing a formal offer to perform a show, including time, number of drones, and exclusivity terms.                             |
 | *Show Proposal Document*             | A value object encapsulating the details of a proposed show, including formatted content and a video preview link.                                |
@@ -53,7 +53,7 @@
 | *Show Request*                       | A root entity representing a customer's formal request for a drone show.                                                                          |
 | *Show Request Approval Process*      | A workflow that validates, approves, or rejects show requests based on predefined criteria.                                                       |
 | *Show Request Management*            | The business logic and processes related to handling customer requests for shows.                                                                 |
-| *Show Request Submission*            | A formal request entity capturing customer details, location, schedule, tentative drone count, duration, and a comprehensive description.         |
+| *Show Request Submission*            | A formal request entity capturing customer details, location, schedule, tentative drone count, duration, and a comprehensive figureDescription.         |
 | *Show Time*                          | A value object that defines the proposed or scheduled date and time of a show.                                                                    |
 | *Time*                               | A value object representing the specific date and time requested for a show.                                                                      |
 | *VAT Number*                         | A value object containing the customer's tax identification number (VAT).                                                                         |

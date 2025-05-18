@@ -3,7 +3,7 @@
 
 #include "simulation_defs.h"
 #include <stdbool.h>
-#include <sys/types.h> // For pid_t
+#include <sys/types.h> 
 
 void run_time_steps(
     int max_time,
@@ -18,9 +18,9 @@ void run_time_steps(
     EventRecord **events_ptr, // Pointer to pointer for realloc
     int *events_count_ptr,
     int *events_capacity_ptr,
-    int *collision_count_ptr, // Counts hard collisions for abort
+    int *collision_count_ptr,
     bool *abort_simulation_ptr,
     int *abort_time_ptr
 );
 
-#endif // SIMULATION_LOOP_H
+#endif 

@@ -8,7 +8,7 @@ import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
 import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
-import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
@@ -20,7 +20,7 @@ import java.util.stream.StreamSupport;
 public class DecommissionFigureControllerImpl implements DecommissionFigureController {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
-    private final FigureRepository figureRepository = PersistenceContext.repositories().figures();
+    private final FigureLibrary figureLibrary = PersistenceContext.repositories().figures();
     private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
 
     public DecommissionFigureControllerImpl() {
@@ -31,7 +31,7 @@ public class DecommissionFigureControllerImpl implements DecommissionFigureContr
     public Iterable<FigureDTO> listActiveFigures() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN);
 
-        final Iterable<Figure> activeFigures = this.figureRepository.findAllActive();
+        final Iterable<Figure> activeFigures = this.figureLibrary.findAllActive();
         return StreamSupport.stream(activeFigures.spliterator(), false)
                 .map(figureDTOMapper::toDTO)
                 .collect(Collectors.toList());
@@ -46,12 +46,12 @@ public class DecommissionFigureControllerImpl implements DecommissionFigureContr
             throw new IllegalArgumentException("Figure code cannot be null.");
         }
 
-        Figure figureToDecommission = figureRepository.findByCode(figureCode)
+        Figure figureToDecommission = figureLibrary.findByCode(figureCode)
                 .orElseThrow(() -> new NoSuchElementException("Figure with code " + figureCode + " not found."));
 
         figureToDecommission.decommission(); // This might throw IllegalStateException
 
-        Figure updatedFigure = figureRepository.save(figureToDecommission); // This might throw ConcurrencyException
+        Figure updatedFigure = figureLibrary.save(figureToDecommission); // This might throw ConcurrencyException
 
         return figureDTOMapper.toDTO(updatedFigure);
     }

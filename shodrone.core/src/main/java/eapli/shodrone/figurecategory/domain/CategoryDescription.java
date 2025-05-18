@@ -14,7 +14,7 @@ public class CategoryDescription implements ValueObject {
 
     private CategoryDescription(String description) {
         if (description != null && description.length() > 255) { // Example validation
-            throw new IllegalArgumentException("Category Description must be less than 255 characters.");
+            throw new IllegalArgumentException("Category FigureDescription must be less than 255 characters.");
         }
         this.description = description; // Allow null or empty if optional
     }

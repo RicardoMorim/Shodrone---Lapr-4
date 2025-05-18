@@ -45,9 +45,6 @@ import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.infrastructure.authz.domain.model.Username;
 
-/**
- * @author Paulo Gandra de Sousa
- */
 public class UsersBootstrapperBase {
     private static final Logger LOGGER = LogManager.getLogger(UsersBootstrapperBase.class);
 

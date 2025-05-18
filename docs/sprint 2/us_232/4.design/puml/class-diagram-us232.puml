@@ -64,6 +64,19 @@ package domain {
         class DSLVersion {
             - value: String
         }
+
+    }
+
+    package mappers {
+        class FigureDTOMapper {
+            + toDTO(Figure): FigureDTO
+            + toDTOList(Iterable\<Figure\>): List\<FigureDTO\>
+        }
+
+        class FigureCategoryDTOMapper {
+            + toDTO(FigureCategory): FigureCategoryDTO
+            + toDTOList(Iterable\<FigureCategory\>): List\<FigureCategoryDTO\>
+        }
     }
 
     package repositories {
@@ -107,17 +120,7 @@ package persistence {
     }
 }
 
-package mappers {
-    class FigureDTOMapper {
-        + toDTO(Figure): FigureDTO
-        + toDTOList(Iterable\<Figure\>): List\<FigureDTO\>
-    }
 
-    class FigureCategoryDTOMapper {
-        + toDTO(FigureCategory): FigureCategoryDTO
-        + toDTOList(Iterable\<FigureCategory\>): List\<FigureCategoryDTO\>
-    }
-}
 
 
 

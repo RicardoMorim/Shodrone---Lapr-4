@@ -20,6 +20,11 @@ package application {
 }
 
 package domain {
+    package mappers {
+        class FigureDTOMapper {
+            + toDTO(Figure): FigureDTO
+        }
+    }
     package model {
         class Figure {
             - code: FigureCode
@@ -107,11 +112,7 @@ package persistence {
     }
 }
 
-package mappers {
-    class FigureDTOMapper {
-        + toDTO(Figure): FigureDTO
-    }
-}
+
 
 AddFigureUI --> AddFigureController: uses
 

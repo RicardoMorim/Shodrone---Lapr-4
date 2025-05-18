@@ -28,13 +28,13 @@ Test: Ensure proper functioning of the disable/enable capabilities
 
 ## 3. Analysis
 
-[domain-model]()
+[domain-model](3.analysis/domainModelExcerpt.png)
 
 ## 4. Design
 
 ### 4.1. Realization
 
-[class-diagram]()
+[class-diagram](4.design/class-diagram-us231.png)
 
 ### 4.2. Applied Patterns
 

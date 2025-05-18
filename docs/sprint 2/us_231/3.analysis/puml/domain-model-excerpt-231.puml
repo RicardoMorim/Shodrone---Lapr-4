@@ -40,8 +40,9 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     Figure "1" --> "1" FigureStatus
     Figure "1" --> "1" Description
     Figure "1" --> "1" FigureCode
-    Figure "0..1" --> "1" Customer : "exclusive for"
-    Figure "1" --> "1" ShodroneUser : "designed by"
 }
+
+Figure "0..1" --> "0..1" Customer : "exclusive for"
+Figure "1" --> "1" ShodroneUser : "designed by"
 
 @enduml

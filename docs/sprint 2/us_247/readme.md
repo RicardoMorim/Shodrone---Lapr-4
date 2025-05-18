@@ -79,43 +79,7 @@ Test:  Verify correct listing order, inclusion of active/inactive status, and em
 
 ### 4.4. Acceptance Tests
 
-*Test 1:* Verifies that all categories are returned with correct names and status.
-
-*Refers to Acceptance Criteria:* US247.1
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-*Test 2:* Verifies that the list is sorted alphabetically by category name.
-
-*Refers to Acceptance Criteria:* US247.2
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-*Test 3:* Verifies that both active and inactive categories appear in the list.
-
-*Refers to Acceptance Criteria:* US247.3
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-
-*Test 4:* Verifies that an empty list is returned when no categories exist.
-
-*Refers to Acceptance Criteria:* US247.4
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
+- N/A
 
 ## 5. Implementation
 

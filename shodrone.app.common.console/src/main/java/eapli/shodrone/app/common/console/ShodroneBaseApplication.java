@@ -91,16 +91,6 @@ public abstract class ShodroneBaseApplication {
     }
 
     protected void configurePubSub() {
-        // TODO use a factory/registry to obtain the pub/sub engine
-        /*
-         * SimplePersistentPubSub.configure(PersistenceContext.repositories().
-         * eventRecord(), PersistenceContext.repositories().eventConsumption(),
-         * Application.settings().getProperty("eapli.framework.pubsub.instanceKey"),
-         * Integer.valueOf(Application.settings().getProperty(
-         * "eapli.framework.pubsub.poolInterval") ));
-         * PubSubRegistry.configure(SimplePersistentPubSub.dispatcher(),
-         * SimplePersistentPubSub.publisher());
-         */
         PubSubRegistry.configure(InProcessPubSub.dispatcher(), InProcessPubSub.publisher());
     }
 

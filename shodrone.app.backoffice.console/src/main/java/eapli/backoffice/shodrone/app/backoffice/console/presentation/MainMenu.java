@@ -5,6 +5,7 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.Deact
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.AddFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.DecommissionFigureAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.ListAllActiveFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.SearchFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.AddFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeFigureCategoryStatusUI;
@@ -59,6 +60,7 @@ public class MainMenu extends AbstractUI {
     private static final int SEARCH_FIGURES_OPTION = 6;
     private static final int ADD_FIGURE_OPTION = 7;
     private static final int DECOMMISSION_FIGURE_OPTION = 8;
+    private static final int LIST_ALL_ACTIVE_FIGURES_OPTION = 9;
     private static final int ADD_FIGURE_CATEGORY_OPTION = 9;
     private static final int EDIT_FIGURE_CATEGORY_OPTION = 10;
     private static final int LIST_ALL_FIGURE_CATEGORY_OPTION = 11;
@@ -166,6 +168,8 @@ public class MainMenu extends AbstractUI {
             if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
                 menu.addItem(DECOMMISSION_FIGURE_OPTION, "Decommission Figure", new DecommissionFigureAction());
             }
+
+            menu.addItem(LIST_ALL_ACTIVE_FIGURES_OPTION, "List All Active Figures", new ListAllActiveFiguresAction());
             crmOptionsAdded = true;
         }
 

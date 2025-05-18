@@ -7,7 +7,7 @@ import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
-import eapli.shodrone.figure.application.ListActivePublicFiguresController;
+import eapli.shodrone.figure.application.ListActivePublicFiguresControllerImpl;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.application.RegisterShowRequestController;
@@ -30,7 +30,7 @@ public class RegisterShowRequestUI extends AbstractUI {
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final RegisterShowRequestController theController = new RegisterShowRequestControllerImpl();
-    private final ListActivePublicFiguresController listFiguresController = new ListActivePublicFiguresController();
+    private final ListActivePublicFiguresControllerImpl listFiguresController = new ListActivePublicFiguresControllerImpl();
 
     @Override
     protected boolean doShow() {

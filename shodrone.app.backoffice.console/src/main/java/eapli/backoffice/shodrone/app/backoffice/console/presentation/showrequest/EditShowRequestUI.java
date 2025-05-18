@@ -7,7 +7,7 @@ import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
-import eapli.shodrone.figure.application.ListActivePublicFiguresController;
+import eapli.shodrone.figure.application.ListActivePublicFiguresControllerImpl;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.application.EditShowRequestController;
@@ -28,7 +28,7 @@ import java.util.stream.StreamSupport;
 public class EditShowRequestUI extends AbstractUI {
     private static final Logger LOGGER = LogManager.getLogger(EditShowRequestUI.class);
     private final EditShowRequestController theController = new EditShowRequestControllerImpl();
-    private final ListActivePublicFiguresController listFiguresController = new ListActivePublicFiguresController(); // For adding figures
+    private final ListActivePublicFiguresControllerImpl listFiguresController = new ListActivePublicFiguresControllerImpl(); // For adding figures
 
     protected boolean doShow() {
         final String customerVat = Console.readLine("Enter Customer VAT number:");

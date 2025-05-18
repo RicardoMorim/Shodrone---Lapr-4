@@ -19,9 +19,9 @@ public class Figure implements AggregateRoot<FigureCode> {
     @EmbeddedId
     private FigureCode code; // "a figure has a code"
 
-    @Embedded // Value Object for description
-    @AttributeOverride(name = "descriptionValue", column = @Column(name = "description", length = 2048))
-    private Description description; // "a description"
+    @Embedded // Value Object for figureDescription
+    @AttributeOverride(name = "descriptionValue", column = @Column(name = "figureDescription", length = 2048))
+    private FigureDescription figureDescription; // "a figureDescription"
 
     @Embedded
     @AttributeOverride(name = "code", column = @Column(name = "dsl_code", columnDefinition = "TEXT"))
@@ -66,13 +66,13 @@ public class Figure implements AggregateRoot<FigureCode> {
         // for JPA
     }
 
-    public Figure(FigureCode code, Description description, DSLCode dslCode, DSLVersion dslVersion,
+    public Figure(FigureCode code, FigureDescription figureDescription, DSLCode dslCode, DSLVersion dslVersion,
                   FigureType type, FigureCategory figureCategoryAggregate, Set<Keyword> keywords,
                   ShodroneUser designer, Customer exclusiveCustomer) {
-        Preconditions.noneNull(code, description, dslCode, dslVersion, type, figureCategoryAggregate, designer, keywords);
+        Preconditions.noneNull(code, figureDescription, dslCode, dslVersion, type, figureCategoryAggregate, designer, keywords);
 
         this.code = code;
-        this.description = description;
+        this.figureDescription = figureDescription;
         this.dslCode = dslCode;
         this.dslVersion = dslVersion;
         this.type = type;
@@ -109,8 +109,8 @@ public class Figure implements AggregateRoot<FigureCode> {
         return identity();
     }
 
-    public Description description() {
-        return this.description;
+    public FigureDescription description() {
+        return this.figureDescription;
     }
 
     public DSLCode dslCode() {
@@ -164,9 +164,9 @@ public class Figure implements AggregateRoot<FigureCode> {
         this.status = FigureStatus.INACTIVE;
     }
 
-    public void changeDescription(Description newDescription) {
-        Preconditions.nonNull(newDescription);
-        this.description = newDescription;
+    public void changeDescription(FigureDescription newFigureDescription) {
+        Preconditions.nonNull(newFigureDescription);
+        this.figureDescription = newFigureDescription;
     }
 
     public void changeCategory(FigureCategory newCategory) {

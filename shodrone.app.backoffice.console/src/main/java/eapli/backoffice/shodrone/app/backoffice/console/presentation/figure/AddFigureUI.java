@@ -35,7 +35,7 @@ public class AddFigureUI extends AbstractUI {
 
         try {
             final String code = Console.readLine("Figure Code:");
-            final String description = Console.readLine("Description:");
+            final String description = Console.readLine("FigureDescription:");
 
             // Select Figure Category
             System.out.println("\nAvailable Figure Categories (Active):");

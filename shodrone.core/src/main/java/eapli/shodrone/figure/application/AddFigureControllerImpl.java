@@ -13,7 +13,7 @@ import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.figure.domain.*;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
-import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.domain.CategoryCode;
 import eapli.shodrone.figurecategory.domain.FigureCategory;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
@@ -69,7 +69,7 @@ public class AddFigureControllerImpl implements AddFigureController {
             // Get ALL repositories that will be used for DB operations WITHIN the transaction
             ShodroneUserRepository shodroneUserRepoInTx = PersistenceContext.repositories().shodroneUsers(txCtx);
             CustomerRepositoryInterface customerRepoInTx = PersistenceContext.repositories().customers(txCtx);
-            FigureRepository figureRepoInTx = PersistenceContext.repositories().figures(txCtx);
+            FigureLibrary figureRepoInTx = PersistenceContext.repositories().figures(txCtx);
 
             LOGGER.debug("Finding ShodroneUser for username: {} (within transaction)", currentUser.username());
             designer = shodroneUserRepoInTx.findByUsername(currentUser.username())

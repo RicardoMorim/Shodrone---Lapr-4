@@ -31,7 +31,7 @@ public class ShowRequestPrinter implements Visitor<ShowRequest> {
         String descriptionDisplay = (visitee.getDescription() != null && visitee.getDescription().value() != null)
                 ? visitee.getDescription().value()
                 : "N/A";
-        // Truncate description to fit the new column width
+        // Truncate figureDescription to fit the new column width
         if (descriptionDisplay.length() > 25) {
             descriptionDisplay = descriptionDisplay.substring(0, 22) + "...";
         }
@@ -50,7 +50,7 @@ public class ShowRequestPrinter implements Visitor<ShowRequest> {
         }
 
         // New format string for aligned columns:
-        // Request ID (13) | Date & Time (18) | Description (25) | Status (10) | Drones (8)
+        // Request ID (13) | Date & Time (18) | FigureDescription (25) | Status (10) | Drones (8)
         System.out.printf("%-13s | %-18s | %-25s | %-10s | %-8s",
                 idDisplay,
                 dateTimeDisplay,

@@ -81,7 +81,6 @@ public class AddUserController {
         try {
             txCtx.beginTransaction();
 
-            // Create SystemUser. userSvc.registerNewUser uses UserRepository which should enlist in the active transaction.
             newSystemUser = userSvc.registerNewUser(String.valueOf(username), password, firstName, lastName, emailStr, roles,
                     createdOn);
 

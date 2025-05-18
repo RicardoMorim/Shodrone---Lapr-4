@@ -20,7 +20,7 @@ public class FigureDTOPrinter implements Visitor<FigureDTO> {
 
         System.out.printf("%-15s | %-30.30s | %-10s | %-10s | %-20s | %-15s | Designer: %-15s | Keywords: %s",
                 visitee.code.toString(),
-                visitee.description.toString(),
+                visitee.figureDescription.toString(),
                 visitee.category.toString(),
                 visitee.status.toString(), // Using FigureStatus
                 exclusiveTo,

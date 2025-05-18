@@ -44,7 +44,7 @@ public class FigureCategory implements AggregateRoot<CategoryCode> {
 
     public FigureCategory(CategoryCode code, CategoryName name, CategoryDescription description) {
         Preconditions.noneNull(code, name, "Category Name cannot be null for FigureCategory");
-        // Description can be null/empty based on its VO's rules
+        // FigureDescription can be null/empty based on its VO's rules
 
         this.code = code;
         this.name = name;
@@ -109,14 +109,14 @@ public class FigureCategory implements AggregateRoot<CategoryCode> {
     }
 
     /**
-     * Updates the description of the figure category.
+     * Updates the figureDescription of the figure category.
      *
-     * @param newDescription The new description for the category.
+     * @param newDescription The new figureDescription for the category.
      *                       The CategoryDescription VO should handle if null/empty is valid.
      */
     public void updateDescription(final CategoryDescription newDescription) {
          if (this.status == CategoryStatus.INACTIVE) {
-             throw new IllegalStateException("The description of an inactive category cannot be updated.");
+             throw new IllegalStateException("The figureDescription of an inactive category cannot be updated.");
          }
 
         if (!Objects.equals(this.description, newDescription)) {
@@ -145,13 +145,13 @@ public class FigureCategory implements AggregateRoot<CategoryCode> {
             return true;
         }
         // For an aggregate, identity is often the primary check for sameness.
-        // Including mutable fields like name, description, status in sameAs means
+        // Including mutable fields like name, figureDescription, status in sameAs means
         // that an entity is not the "same" as its previous state after an edit.
         // This might be intended or not, depending on the specific use case of sameAs().
         // A simpler version could be: return identity().equals(that.identity());
         return identity().equals(that.identity()) &&
                 name.equals(that.name()) &&
-                Objects.equals(description, that.description()) && // Use Objects.equals for nullable description
+                Objects.equals(description, that.description()) && // Use Objects.equals for nullable figureDescription
                 status.equals(that.status());
     }
 

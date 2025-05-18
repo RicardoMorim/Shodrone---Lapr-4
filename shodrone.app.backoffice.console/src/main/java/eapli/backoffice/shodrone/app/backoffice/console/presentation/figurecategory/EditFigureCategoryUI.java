@@ -44,20 +44,20 @@ public class EditFigureCategoryUI extends AbstractUI {
         }
 
         System.out.println("\nEditing Category: " + selectedCategory.code + " - " + selectedCategory.name);
-        System.out.println("Current Description: " + (selectedCategory.description != null ? selectedCategory.description : "N/A"));
+        System.out.println("Current FigureDescription: " + (selectedCategory.description != null ? selectedCategory.description : "N/A"));
 
         String newName = Console.readLine("Enter new name (current: " + selectedCategory.name + ", press Enter to keep):");
         if (newName.isBlank()) {
             newName = selectedCategory.name;
         }
 
-        String newDescription = Console.readLine("Enter new description (current: " +
+        String newDescription = Console.readLine("Enter new figureDescription (current: " +
                 (selectedCategory.description != null ? selectedCategory.description : "N/A") +
                 ", press Enter to keep):");
         if (newDescription.isBlank()) {
             newDescription = selectedCategory.description;
         }
-        // The controller expects non-null description, so if it was null and user presses enter, it should remain null thus we pass an empty string
+        // The controller expects non-null figureDescription, so if it was null and user presses enter, it should remain null thus we pass an empty string
         if (selectedCategory.description == null && newDescription.isBlank()) {
             newDescription = "";
         }
@@ -68,7 +68,7 @@ public class EditFigureCategoryUI extends AbstractUI {
             System.out.println("\nFigure Category updated successfully:");
             System.out.println("Code: " + updatedCategory.code);
             System.out.println("Name: " + updatedCategory.name);
-            System.out.println("Description: " + (updatedCategory.description != null ? updatedCategory.description : "N/A"));
+            System.out.println("FigureDescription: " + (updatedCategory.description != null ? updatedCategory.description : "N/A"));
         } catch (IllegalArgumentException e) {
             System.err.println("\nError: Invalid input. " + e.getMessage());
         } catch (IntegrityViolationException e) {

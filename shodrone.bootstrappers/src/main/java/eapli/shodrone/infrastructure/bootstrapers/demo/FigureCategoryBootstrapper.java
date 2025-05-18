@@ -15,7 +15,7 @@ public class FigureCategoryBootstrapper implements Action {
     @Override
     public boolean execute() {
         try {
-            // code, name, description
+            // code, name, figureDescription
             ctrl.addFigureCategory("FCAT-001", "Animals", "All animal figures");
             ctrl.addFigureCategory("FCAT-002", "Shapes",  "Geometric shapes");
             ctrl.addFigureCategory("FCAT-003", "Logos",   "Corporate logos");

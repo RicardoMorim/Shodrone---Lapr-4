@@ -12,7 +12,7 @@ import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
 import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
-import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showrequest.domain.*;
@@ -35,7 +35,7 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
     private ShowRequestRepository showRequestRepo;
     private ShowProposalRepository showProposalRepo;
     private CustomerRepositoryInterface customerRepo;
-    private FigureRepository figureRepository;
+    private FigureLibrary figureLibrary;
 
     private final ShowRequestDTOMapper mapper = new ShowRequestDTOMapper();
     private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
@@ -47,7 +47,7 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
         ShowRequestRepository showRequestRepo = PersistenceContext.repositories().showRequests(txCtx);
         ShowProposalRepository showProposalRepo = PersistenceContext.repositories().showProposals(txCtx);
         CustomerRepositoryInterface customerRepo = PersistenceContext.repositories().customers(txCtx);
-        FigureRepository figureRepository = PersistenceContext.repositories().figures();
+        FigureLibrary figureLibrary = PersistenceContext.repositories().figures();
         AuthorizationService authz = AuthzRegistry.authorizationService();
     }
 
@@ -55,13 +55,13 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
             CustomerRepositoryInterface customerRepository,
             ShowRequestRepository showRequestRepository,
             ShowProposalRepository showProposalRepository,
-            FigureRepository figureRepository,
+            FigureLibrary figureLibrary,
             AuthorizationService authzService
     ) {
         this.customerRepo = customerRepository;
         this.showRequestRepo = showRequestRepository;
         this.showProposalRepo = showProposalRepository;
-        this.figureRepository = figureRepository;
+        this.figureLibrary = figureLibrary;
         this.authz = authzService;
     }
 
@@ -200,8 +200,8 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
         }
         List<Figure> figures = new ArrayList<>();
         for (FigureCode code : figureCodes) {
-            // Assuming FigureRepository has ofIdentity method
-            figureRepository.ofIdentity(code).ifPresent(figures::add);
+            // Assuming FigureLibrary has ofIdentity method
+            figureLibrary.ofIdentity(code).ifPresent(figures::add);
         }
         return figureDTOMapper.toDTOList(figures);
     }

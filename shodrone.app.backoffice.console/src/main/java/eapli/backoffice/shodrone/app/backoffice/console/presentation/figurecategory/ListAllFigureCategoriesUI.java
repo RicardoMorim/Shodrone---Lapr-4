@@ -28,7 +28,7 @@ public class ListAllFigureCategoriesUI extends AbstractUI {
                 // Using a simple iteration and DTO's toString.
                 // For a more structured table, you might use a ListWidget or manual formatting.
                 // Example header:
-                System.out.printf("%-15s | %-30s | %-50s | %-10s%n", "Code", "Name", "Description", "Status");
+                System.out.printf("%-15s | %-30s | %-50s | %-10s%n", "Code", "Name", "FigureDescription", "Status");
                 System.out.println(new String(new char[110]).replace("\0", "-")); // Separator line
 
                 for (final FigureCategoryDTO dto : categories) {

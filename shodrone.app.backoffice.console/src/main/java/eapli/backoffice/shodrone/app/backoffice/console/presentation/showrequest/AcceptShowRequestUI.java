@@ -49,7 +49,7 @@ public class AcceptShowRequestUI extends AbstractUI {
             // Use the explicit methods from ShowRequestDTO
             System.out.println("\nYou selected Show Request ID: " + selectedRequest.id());
             System.out.println("Client: " + selectedRequest.customerVat());
-            System.out.println("Description: " + selectedRequest.showDescription());
+            System.out.println("FigureDescription: " + selectedRequest.showDescription());
 
             final String exclusivityDetails = Console.readLine("Enter initial exclusivity contract details for the proposal:");
 

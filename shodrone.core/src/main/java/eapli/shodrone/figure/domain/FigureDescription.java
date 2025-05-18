@@ -7,20 +7,20 @@ import lombok.EqualsAndHashCode;
 
 @Embeddable
 @EqualsAndHashCode
-public class Description implements ValueObject, Comparable<Description> {
+public class FigureDescription implements ValueObject, Comparable<FigureDescription> {
     private String descriptionValue;
 
-    protected Description() {
+    protected FigureDescription() {
         // For JPA
     }
 
-    public Description(final String DescriptionValue) {
+    public FigureDescription(final String DescriptionValue) {
         Preconditions.nonEmpty(DescriptionValue, "Keyword cannot be null or empty.");
         this.descriptionValue = DescriptionValue;
     }
 
-    public static Description valueOf(final String keywordValue) {
-        return new Description(keywordValue);
+    public static FigureDescription valueOf(final String keywordValue) {
+        return new FigureDescription(keywordValue);
     }
 
     public String getValue() {
@@ -33,7 +33,7 @@ public class Description implements ValueObject, Comparable<Description> {
     }
 
     @Override
-    public int compareTo(Description other) {
+    public int compareTo(FigureDescription other) {
         return this.descriptionValue.compareTo(other.descriptionValue);
     }
 }

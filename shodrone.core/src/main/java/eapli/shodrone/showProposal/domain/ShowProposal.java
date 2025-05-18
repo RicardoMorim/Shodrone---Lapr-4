@@ -43,7 +43,7 @@ public class ShowProposal implements AggregateRoot<Long> {
     private Duration duration; // Reusing Duration VO
 
     @Embedded
-    @AttributeOverride(name = "description", column = @Column(name = "proposal_show_description"))
+    @AttributeOverride(name = "figureDescription", column = @Column(name = "proposal_show_description"))
     private ShowDescription showDescription; // Reusing ShowDescription VO
 
     @Embedded

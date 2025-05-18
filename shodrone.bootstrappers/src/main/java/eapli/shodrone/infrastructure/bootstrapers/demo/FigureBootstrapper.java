@@ -40,7 +40,7 @@ public class FigureBootstrapper implements Action {
             // create & save figures
             figRepo.save(new Figure(
                     FigureCode.valueOf("FIG-001"),
-                    Description.valueOf("Lion figure"),
+                    FigureDescription.valueOf("Lion figure"),
                     DSLCode.valueOf("dsl-lion"),
                     DSLVersion.valueOf("1.0"),
                     FigureType.STATIC,
@@ -51,7 +51,7 @@ public class FigureBootstrapper implements Action {
             ));
             figRepo.save(new Figure(
                     FigureCode.valueOf("FIG-002"),
-                    Description.valueOf("Square figure"),
+                    FigureDescription.valueOf("Square figure"),
                     DSLCode.valueOf("dsl-square"),
                     DSLVersion.valueOf("1.0"),
                     FigureType.STATIC,
@@ -62,7 +62,7 @@ public class FigureBootstrapper implements Action {
             ));
             figRepo.save(new Figure(
                     FigureCode.valueOf("FIG-003"),
-                    Description.valueOf("Circle figure"),
+                    FigureDescription.valueOf("Circle figure"),
                     DSLCode.valueOf("dsl-circle"),
                     DSLVersion.valueOf("2.0"),
                     FigureType.DYNAMIC,

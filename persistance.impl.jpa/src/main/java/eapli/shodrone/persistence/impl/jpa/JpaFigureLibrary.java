@@ -7,7 +7,7 @@ import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.figure.domain.FigureStatus;
-import eapli.shodrone.figure.repositories.FigureRepository;
+import eapli.shodrone.figure.repositories.FigureLibrary;
 import jakarta.persistence.TypedQuery;
 
 import java.util.HashMap;
@@ -16,17 +16,17 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * JPA implementation of the FigureRepository.
+ * JPA implementation of the FigureLibrary.
  */
-class JpaFigureRepository
+class JpaFigureLibrary
         extends JpaAutoTxRepository<Figure, FigureCode, FigureCode>
-        implements FigureRepository {
+        implements FigureLibrary {
 
-    public JpaFigureRepository(final TransactionalContext autoTx) {
+    public JpaFigureLibrary(final TransactionalContext autoTx) {
         super(autoTx, "code"); // "code" is the field name in FigureCode used for matching
     }
 
-    public JpaFigureRepository(final String persistenceUnitName) {
+    public JpaFigureLibrary(final String persistenceUnitName) {
         super(persistenceUnitName, Application.settings().extendedPersistenceProperties(), "code");
     }
 

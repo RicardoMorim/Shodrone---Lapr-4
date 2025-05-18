@@ -10,7 +10,7 @@ public interface AddFigureController {
      * Adds a new figure to the catalogue.
      *
      * @param code                   The unique code for the figure.
-     * @param description            The description of the figure.
+     * @param description            The figureDescription of the figure.
      * @param categoryCodeStr        The category of the figure.
      * @param keywords               A set of keywords for the figure.
      * @param dslCode                The DSL code defining the figure.

@@ -82,7 +82,7 @@ public class ShowRequest implements AggregateRoot<Long> {
      * @param time                    The requested time.
      * @param requestedDroneCount     The number of drones requested.
      * @param duration                The requested duration.
-     * @param description             The description of the show.
+     * @param description             The figureDescription of the show.
      * @param exclusivityRequirements Any exclusivity requirements.
      */
     public ShowRequest(
@@ -99,7 +99,7 @@ public class ShowRequest implements AggregateRoot<Long> {
         Preconditions.nonNull(time, "Time cannot be null");
         Preconditions.nonNull(requestedDroneCount, "Requested drone count cannot be null");
         Preconditions.nonNull(duration, "Duration cannot be null");
-        Preconditions.nonNull(description, "Description cannot be null");
+        Preconditions.nonNull(description, "FigureDescription cannot be null");
         Preconditions.nonNull(exclusivityRequirements, "Exclusivity requirements cannot be null (can be empty)");
 
         this.customer = customer;

@@ -24,69 +24,54 @@ skinparam pathHoverColor blue
 skinparam svgLinkTarget _top
 skinparam groupInheritance 2
 
-' ======= Customer Management Aggregate =======
-package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
-
+' ======= Customer Aggregate =======
+package "Customer Aggregate" <<Rectangle>> #CCFFCC {
     class Customer <<Entity>> <<Root>> {
     }
-    class CustomerId <<ValueObject>> {
+
+    class VATNumber <<ValueObject>> {
     }
-    class CustomerName <<ValueObject>> {
+
+    class Address <<ValueObject>> {
     }
-    class CustomerEmail <<ValueObject>> {
-    }
-    class CustomerAddress <<ValueObject>> {
-    }
+
     enum CustomerStatus <<Enum>> {
         CREATED
-        ACTIVE
-        INACTIVE
+        REGULAR
+        VIP
+        DELETED
+        INFRINGEMENT
     }
 
-    Customer "1" --> "1" CustomerId
-    Customer "1" --> "1" CustomerName
-    Customer "1" --> "1" CustomerEmail
-    Customer "1" --> "1" CustomerAddress
-    Customer "1" --> "1" CustomerStatus
-}
-
-package "Customer Representative Aggregate" <<Rectangle>> #FFCCCC {
-
-    class CustomerRepresentative <<Entity>> <<Root>> {
+    class CustomerRepresentative <<Entity>> {
     }
-    class RepresentativeId <<ValueObject>> {
-    }
+
     class RepresentativeEmail <<ValueObject>> {
     }
+
     class RepresentativeName <<ValueObject>> {
     }
 
-    CustomerRepresentative "1" --> "1" RepresentativeId
+    class Position <<ValueObject>> {
+    }
+
+    ' Relationships within the Customer Aggregate
+    Customer "1" --> "1" VATNumber
+    Customer "1" --> "1" Address
+    Customer "1" --> "1" CustomerStatus
+    Customer "1" --> "0..*" CustomerRepresentative : "has representatives"
+
+    CustomerRepresentative "0..*" --> "1" Customer
     CustomerRepresentative "1" --> "1" RepresentativeEmail
     CustomerRepresentative "1" --> "1" RepresentativeName
-    Customer "1" --> "0..*" CustomerRepresentative : "has representatives"
+    CustomerRepresentative "1" --> "1" Position
 }
 
-package "User Management Aggregate" <<Rectangle>> #CCCCFF {
-
-    class User <<Entity>> <<Root>> {
-    }
-    class UserId <<ValueObject>> {
-    }
-    class Username <<ValueObject>> {
-    }
-    class Email <<ValueObject>> {
-    }
-    enum UserStatus <<Enum>> {
-        ENABLED
-        DISABLED
-    }
-
-    User "1" --> "1" UserId
-    User "1" --> "1" Username
-    User "1" --> "1" Email
-    User "1" --> "1" UserStatus
-    CustomerRepresentative "1" --> "1" User : "is also a"
-}
+' Relationships with other aggregates (simplified for clarity)
+note right of Customer
+  This aggregate is referenced by:
+  - ShowRequest (Customer creates requests)
+  - Figure (Figures can be exclusive to a Customer)
+end note
 
 @enduml

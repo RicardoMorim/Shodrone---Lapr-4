@@ -31,7 +31,7 @@ public class RegisterCustomerControllerTxImpl implements RegisterCustomerControl
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final UserManagementService userSvc = AuthzRegistry.userService();
-    // No need for factory here, get context directly if needed, or get repos directly
+
     private final RepositoryFactory repoFactory = PersistenceContext.repositories();
 
 
@@ -45,11 +45,11 @@ public class RegisterCustomerControllerTxImpl implements RegisterCustomerControl
 
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
 
-        // Obtain a transactional context
+
         final TransactionalContext txCtx = repoFactory.newTransactionalContext();
-        // Get repositories within the transaction
+
         final CustomerRepositoryInterface customerRepo = repoFactory.customers(txCtx);
-        // No need for representativeRepo here if using cascade
+
 
         txCtx.beginTransaction();
 
@@ -75,7 +75,7 @@ public class RegisterCustomerControllerTxImpl implements RegisterCustomerControl
             roles.add(ShodroneRoles.Customer); // Assign the specific Customer role
             final SystemUser repUser = userSvc.registerNewUser(repUsername, repPassword, repFirstName, repLastName, repEmail, roles);
             LOGGER.debug("Registered SystemUser for representative: {}", repUsername);
-            // Optionally: Link repUser.username() back to CustomerRepresentative entity if needed
+
 
             // 6. Save the Aggregate Root - Cascade will handle the representative
             customerRepo.save(newCustomer);

@@ -14,7 +14,7 @@ public class FigureDTOMapper  {
 
     public FigureDTO toDTO(final Figure entity) {
         if (entity == null) {
-            return null; // Or throw an IllegalArgumentException, depending on desired behavior
+            return null;
         }
 
         FigureCategory figureCategoryEntity = entity.figureCategory();

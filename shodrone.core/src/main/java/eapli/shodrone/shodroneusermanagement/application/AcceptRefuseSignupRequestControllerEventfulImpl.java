@@ -218,7 +218,6 @@ public class AcceptRefuseSignupRequestControllerEventfulImpl implements AcceptRe
      */
     @SuppressWarnings("squid:S1226")
     private SignupRequest markSignupRequestAsAccepted(SignupRequest theSignupRequest) {
-        // do just what is needed in the scope of this use case
         theSignupRequest.accept();
         theSignupRequest = signupRequestsRepository.save(theSignupRequest);
 

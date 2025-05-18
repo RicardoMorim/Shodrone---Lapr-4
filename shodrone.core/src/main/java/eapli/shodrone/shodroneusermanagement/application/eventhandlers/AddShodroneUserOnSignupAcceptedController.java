@@ -39,8 +39,6 @@ import eapli.shodrone.usermanagement.domain.PhoneNumber;
 
 	@SuppressWarnings("squid:S1488")
 	private Optional<SystemUser> findUser(final NewUserRegisteredFromSignupEvent event) {
-		// since we are using events, the actual user may not yet be
-		// created, so lets give it a time and wait
 		final Optional<SystemUser> newUser = Functions.retry(() -> repo.ofIdentity(event.username()), 500, 30);
 		return newUser;
 	}

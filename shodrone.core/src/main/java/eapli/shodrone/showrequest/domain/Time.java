@@ -28,8 +28,6 @@ public class Time implements ValueObject, Comparable<Time> {
 
     private Time(final LocalDateTime dateTime) {
         Preconditions.nonNull(dateTime, "Show date and time cannot be null");
-        // Optional: Add validation to ensure the time is in the future
-        // Preconditions.ensure(dateTime.isAfter(LocalDateTime.now()), "Show date and time must be in the future");
         this.showDateTime = dateTime;
     }
 

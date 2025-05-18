@@ -24,8 +24,6 @@ public class ShowDescription implements ValueObject {
 
     private ShowDescription(final String description) {
         Preconditions.ensure(!StringPredicates.isNullOrEmpty(description), "Show figureDescription cannot be empty");
-        // Optional: Add length validation if needed
-        // Preconditions.ensure(figureDescription.length() <= MAX_DESCRIPTION_LENGTH, "FigureDescription exceeds maximum length");
         this.description = description;
     }
 

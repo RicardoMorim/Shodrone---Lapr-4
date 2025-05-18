@@ -82,8 +82,6 @@ public class SignupRequestBuilder implements DomainFactory<SignupRequest> {
 
 	@Override
 	public SignupRequest build() {
-		// since the factory knows that all the parts are needed it could throw
-		// an exception. however, we will leave that to the constructor
 		if (createdOn != null) {
 			createdOn = CurrentTimeCalendars.now();
 		}

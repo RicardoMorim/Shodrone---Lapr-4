@@ -21,8 +21,6 @@ public class RequestedDroneCount implements ValueObject, Comparable<RequestedDro
 
     private RequestedDroneCount(final int count) {
         Preconditions.ensure(count > 0, "Requested drone count must be positive");
-        // Optional: Add a reasonable upper limit if necessary
-        // Preconditions.ensure(count <= MAX_DRONES, "Requested drone count exceeds maximum limit");
         this.count = count;
     }
 

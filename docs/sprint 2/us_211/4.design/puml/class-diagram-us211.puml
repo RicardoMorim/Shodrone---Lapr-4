@@ -1,0 +1,90 @@
+@startuml
+
+package presentation {
+    class AddUserUI {
+    }
+}
+
+package application {
+    class AddUserController {
+        + addUser(username, password, firstName, lastName, email, roles, phoneNumber, createdOn): SystemUser
+        + addUser(username, password, firstName, lastName, email, roles): SystemUser
+        + getRoleTypes(): Set<Role>
+    }
+}
+
+package domain {
+    class SystemUser {
+        - username: Username
+        - password: Password
+        - name: Name
+        - email: EmailAddress
+        - roles: Set<Role>
+    }
+    class ShodroneUser {
+        - systemUser: SystemUser
+        - phoneNumber: PhoneNumber
+    }
+    class Role {
+        - name: String
+    }
+    class Username {
+        - value: String
+    }
+    class Password {
+        - value: String
+    }
+    class Name {
+        - firstName: String
+        - lastName: String
+    }
+    class EmailAddress {
+        - value: String
+    }
+    class PhoneNumber {
+        - number: String
+    }
+}
+
+package builder {
+    class UserBuilder {
+        + withUsername(String): UserBuilder
+        + withPassword(String): UserBuilder
+        + withName(String, String): UserBuilder
+        + withEmail(String): UserBuilder
+        + withRoles(Set<Role>): UserBuilder
+        + build(): SystemUser
+    }
+    class ShodroneUserBuilder {
+        + withSystemUser(SystemUser): ShodroneUserBuilder
+        + withPhoneNumber(PhoneNumber): ShodroneUserBuilder
+        + build(): ShodroneUser
+    }
+}
+
+package persistence {
+    interface UserRepository {
+        + findByUsername(Username): Optional<SystemUser>
+        + save(SystemUser): SystemUser
+    }
+    interface ShodroneUserRepository {
+        + save(ShodroneUser): ShodroneUser
+    }
+}
+
+AddUserUI --> AddUserController
+AddUserController --> UserBuilder
+AddUserController --> ShodroneUserBuilder
+AddUserController --> UserRepository
+AddUserController --> ShodroneUserRepository
+UserBuilder --> SystemUser
+ShodroneUserBuilder --> ShodroneUser
+ShodroneUser --> SystemUser
+ShodroneUser --> PhoneNumber
+SystemUser --> Username
+SystemUser --> Password
+SystemUser --> Name
+SystemUser --> EmailAddress
+SystemUser --> Role
+
+@enduml

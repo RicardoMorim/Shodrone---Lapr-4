@@ -6,7 +6,7 @@ LDFLAGS=-lm
 TARGET=simulation
 
 # Source files
-SRCS = main.c csv_parser.c drone_logic.c utils.c
+SRCS = main.c csv_parser.c drone_logic.c utils.c process_manager.c simulation_loop.c reporting.c
 
 # Object files: replace .c with .o
 OBJS = $(SRCS:.c=.o)

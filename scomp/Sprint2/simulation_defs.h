@@ -1,6 +1,7 @@
 #ifndef SIMULATION_DEFS_H
 #define SIMULATION_DEFS_H
 
+#include <stdbool.h> // For bool type
 #include <signal.h> // For sig_atomic_t
 
 #define MAX_LINE_LENGTH 256
@@ -30,6 +31,14 @@ typedef struct {
 
 // Global variable for child process signal handling
 extern volatile sig_atomic_t terminate_child_flag;
+
+typedef struct {
+    int time;
+    int d1, d2;
+    Point3D pos1, pos2;
+    bool is_hard;
+} EventRecord;
+
 
 // Signal handler function declaration
 void sigusr1_handler(int sig);

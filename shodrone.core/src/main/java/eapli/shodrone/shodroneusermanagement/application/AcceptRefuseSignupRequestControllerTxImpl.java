@@ -1,9 +1,5 @@
 package eapli.shodrone.shodroneusermanagement.application;
 
-import java.util.HashSet;
-import java.util.Set;
-
-
 import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
@@ -12,13 +8,16 @@ import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.infrastructure.authz.domain.model.Username;
+import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
 import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
-import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.PhoneNumber;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * The transactional controller for the use case "accept/refuse a signup
@@ -28,7 +27,6 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
  * we shouldn't be changing all these entities here, but should instead use
  * asynchronous events. However, in this case we will take advantage of
  * TransactionalContext
- *
  */
 @UseCaseController
 public class AcceptRefuseSignupRequestControllerTxImpl implements AcceptRefuseSignupRequestController {

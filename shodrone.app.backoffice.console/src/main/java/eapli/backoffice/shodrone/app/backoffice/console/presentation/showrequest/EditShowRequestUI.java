@@ -25,6 +25,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+/**
+ * The type Edit show request ui.
+ */
 public class EditShowRequestUI extends AbstractUI {
     private static final Logger LOGGER = LogManager.getLogger(EditShowRequestUI.class);
     private final EditShowRequestController theController = new EditShowRequestControllerImpl();

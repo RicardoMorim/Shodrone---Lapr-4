@@ -8,6 +8,9 @@ import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The type List all figure categories ui.
+ */
 public class ListAllFigureCategoriesUI extends AbstractUI {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ListAllFigureCategoriesUI.class);

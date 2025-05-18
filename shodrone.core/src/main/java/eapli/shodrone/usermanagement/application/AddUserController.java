@@ -1,10 +1,6 @@
 
 package eapli.shodrone.usermanagement.application;
 
-import java.util.Calendar;
-import java.util.Set;
-
-
 import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
@@ -25,7 +21,13 @@ import eapli.shodrone.usermanagement.domain.EmailPolicy;
 import eapli.shodrone.usermanagement.domain.PhoneNumber;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
+import java.util.Calendar;
+import java.util.Set;
 
+
+/**
+ * The type Add user controller.
+ */
 @UseCaseController
 public class AddUserController {
 
@@ -34,6 +36,11 @@ public class AddUserController {
     private final EmailPolicy internalEmailPolicy = new ShodroneInternalEmailPolicy();
     private final ShodroneUserRepository shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
 
+    /**
+     * Get role types role [ ].
+     *
+     * @return the role [ ]
+     */
     public Role[] getRoleTypes() {
         return ShodroneRoles.nonUserValues();
     }
@@ -43,14 +50,14 @@ public class AddUserController {
      * Adds a SystemUser with an associated ShodroneUser (and thus a phone number).
      * Intended for users like Drone Pilots.
      *
-     * @param usernameStr the username for the SystemUser (PK)
-     * @param password    the raw password
-     * @param firstName   the user's first name
-     * @param lastName    the user's last name
+     * @param usernameStr    the username for the SystemUser (PK)
+     * @param password       the raw password
+     * @param firstName      the user's first name
+     * @param lastName       the user's last name
      * @param emailStr       the user's email address
-     * @param roles       the set of roles for the user (e.g., ShodroneRoles.Customer)
+     * @param roles          the set of roles for the user (e.g., ShodroneRoles.Customer)
      * @param phoneNumberStr the user's phone number
-     * @param createdOn   the date when the user was created
+     * @param createdOn      the date when the user was created
      * @return the created SystemUser
      */
     public SystemUser addUser(final String usernameStr, final String password, final String firstName,
@@ -114,6 +121,18 @@ public class AddUserController {
         return newSystemUser; // newSystemUser will be null if an exception occurred before assignment and was caught
     }
 
+    /**
+     * Add user system user.
+     *
+     * @param username       the username
+     * @param password       the password
+     * @param firstName      the first name
+     * @param lastName       the last name
+     * @param email          the email
+     * @param roles          the roles
+     * @param phoneNumberStr the phone number str
+     * @return the system user
+     */
     public SystemUser addUser(final String username, final String password, final String firstName,
                               final String lastName, final String email, final Set<Role> roles,
                               final String phoneNumberStr) {
@@ -124,12 +143,12 @@ public class AddUserController {
      * Adds a SystemUser without an associated ShodroneUser (and thus no phone number).
      * Intended for users like Customer Representatives. This operation is also transactional.
      *
-     * @param usernameStr  the username for the SystemUser (PK)
-     * @param password  the raw password
-     * @param firstName the user's first name
-     * @param lastName  the user's last name
-     * @param emailStr     the user's email address
-     * @param roles     the set of roles for the user (e.g., ShodroneRoles.Customer)
+     * @param usernameStr the username for the SystemUser (PK)
+     * @param password    the raw password
+     * @param firstName   the user's first name
+     * @param lastName    the user's last name
+     * @param emailStr    the user's email address
+     * @param roles       the set of roles for the user (e.g., ShodroneRoles.Customer)
      * @return the created SystemUser
      */
     public SystemUser addUser(String usernameStr, String password, String firstName, String lastName, String emailStr, Set<Role> roles) {

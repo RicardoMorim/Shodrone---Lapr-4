@@ -7,14 +7,27 @@ import eapli.shodrone.Application;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 
+/**
+ * The type Jpa shodrone user repository.
+ */
 class JpaShodroneUserRepository
         extends JpaAutoTxRepository<ShodroneUser, Username, Username>
         implements ShodroneUserRepository {
 
+    /**
+     * Instantiates a new Jpa shodrone user repository.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaShodroneUserRepository(final TransactionalContext autoTx) {
         super(autoTx, "username");
     }
 
+    /**
+     * Instantiates a new Jpa shodrone user repository.
+     *
+     * @param puname the puname
+     */
     public JpaShodroneUserRepository(final String puname) {
         super(puname, Application.settings().extendedPersistenceProperties(), "username");
     }

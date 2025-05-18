@@ -24,9 +24,21 @@
 package eapli.shodrone.shodroneusermanagement.domain;
 
 /**
+ * The enum Approval status.
  *
  * @author Jorge Santos ajs@isep.ipp.pt
  */
 public enum ApprovalStatus {
-    PENDING, ACCEPTED, REFUSED;
+    /**
+     * Pending approval status.
+     */
+    PENDING,
+    /**
+     * Accepted approval status.
+     */
+    ACCEPTED,
+    /**
+     * Refused approval status.
+     */
+    REFUSED;
 }

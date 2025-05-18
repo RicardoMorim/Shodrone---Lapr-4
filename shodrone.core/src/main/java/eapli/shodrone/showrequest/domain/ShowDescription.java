@@ -18,6 +18,9 @@ public class ShowDescription implements ValueObject {
     @Lob // Good practice for potentially long text fields
     private String description;
 
+    /**
+     * Instantiates a new Show description.
+     */
     protected ShowDescription() {
         // for JPA
     }
@@ -29,6 +32,12 @@ public class ShowDescription implements ValueObject {
         this.description = description;
     }
 
+    /**
+     * Value of show description.
+     *
+     * @param description the description
+     * @return the show description
+     */
     public static ShowDescription valueOf(final String description) {
         if (StringPredicates.isNullOrWhiteSpace(description)) {
             throw new IllegalArgumentException("Show figureDescription cannot be null or empty");
@@ -42,7 +51,12 @@ public class ShowDescription implements ValueObject {
         return description;
     }
 
-    // Getter might be useful
+    /**
+     * Value string.
+     *
+     * @return the string
+     */
+// Getter might be useful
     public String value() {
         return description;
     }

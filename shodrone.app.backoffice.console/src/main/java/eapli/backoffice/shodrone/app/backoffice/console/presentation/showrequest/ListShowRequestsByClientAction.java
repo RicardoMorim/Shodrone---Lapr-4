@@ -2,6 +2,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.showreques
 
 import eapli.framework.actions.Action;
 
+/**
+ * The type List show requests by client action.
+ */
 public class ListShowRequestsByClientAction implements Action {
 
     @Override

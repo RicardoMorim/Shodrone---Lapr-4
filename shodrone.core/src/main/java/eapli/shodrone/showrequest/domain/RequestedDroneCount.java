@@ -15,6 +15,9 @@ public class RequestedDroneCount implements ValueObject, Comparable<RequestedDro
 
     private int count;
 
+    /**
+     * Instantiates a new Requested drone count.
+     */
     protected RequestedDroneCount() {
         // for JPA
     }
@@ -26,6 +29,12 @@ public class RequestedDroneCount implements ValueObject, Comparable<RequestedDro
         this.count = count;
     }
 
+    /**
+     * Value of requested drone count.
+     *
+     * @param count the count
+     * @return the requested drone count
+     */
     public static RequestedDroneCount valueOf(final int count) {
         return new RequestedDroneCount(count);
     }
@@ -40,7 +49,12 @@ public class RequestedDroneCount implements ValueObject, Comparable<RequestedDro
         return Integer.compare(this.count, other.count);
     }
 
-    // Getter might be useful
+    /**
+     * Value int.
+     *
+     * @return the int
+     */
+// Getter might be useful
     public int value() {
         return count;
     }

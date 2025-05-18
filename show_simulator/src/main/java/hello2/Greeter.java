@@ -1,7 +1,15 @@
 package hello2;
 
+/**
+ * The type Greeter.
+ */
 public class Greeter {
-	public String sayHello() {
+    /**
+     * Say hello string.
+     *
+     * @return the string
+     */
+    public String sayHello() {
 		return "Hello world!";
 	}
 }

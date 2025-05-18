@@ -11,17 +11,20 @@ import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showProposal.Application.EventHandlers.ShowRequestAcceptedForProposalEvent;
 import eapli.shodrone.showProposal.domain.ExclusivityContract;
-import eapli.shodrone.showProposal.domain.ShowProposal;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
-import eapli.shodrone.showrequest.domain.*;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTOMapper;
+import eapli.shodrone.showrequest.domain.RequestStatus;
+import eapli.shodrone.showrequest.domain.ShowRequest;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Optional;
 
+/**
+ * The type Accept show request controller eventful.
+ */
 @UseCaseController
 @RequiredArgsConstructor
 public class AcceptShowRequestControllerEventfulImpl implements AcceptShowRequestController {

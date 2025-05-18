@@ -1,12 +1,14 @@
 package eapli.shodrone.shodroneusermanagement.domain;
 
-import jakarta.persistence.Embeddable;
-
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.strings.util.StringPredicates;
+import jakarta.persistence.Embeddable;
 import lombok.EqualsAndHashCode;
 
 
+/**
+ * The type Mecanographic number.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class MecanographicNumber implements ValueObject, Comparable<MecanographicNumber> {
@@ -15,6 +17,11 @@ public class MecanographicNumber implements ValueObject, Comparable<Mecanographi
 
     private String number;
 
+    /**
+     * Instantiates a new Mecanographic number.
+     *
+     * @param mecanographicNumber the mecanographic number
+     */
     protected MecanographicNumber(final String mecanographicNumber) {
         if (StringPredicates.isNullOrEmpty(mecanographicNumber)) {
             throw new IllegalArgumentException(
@@ -25,10 +32,19 @@ public class MecanographicNumber implements ValueObject, Comparable<Mecanographi
         this.number = mecanographicNumber;
     }
 
+    /**
+     * Instantiates a new Mecanographic number.
+     */
     protected MecanographicNumber() {
         // for ORM
     }
 
+    /**
+     * Value of mecanographic number.
+     *
+     * @param mecanographicNumber the mecanographic number
+     * @return the mecanographic number
+     */
     public static MecanographicNumber valueOf(final String mecanographicNumber) {
         return new MecanographicNumber(mecanographicNumber);
     }

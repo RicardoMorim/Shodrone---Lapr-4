@@ -1,13 +1,11 @@
 package eapli.shodrone.infrastructure.persistence;
 
+import eapli.framework.util.Utility;
 import eapli.shodrone.Application;
-
-import java.lang.reflect.InvocationTargetException;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import eapli.framework.util.Utility;
+import java.lang.reflect.InvocationTargetException;
 
 /**
  * Provides easy access to the persistence layer. Works as a factory of
@@ -45,6 +43,11 @@ public final class PersistenceContext {
         return theFactory;
     }
 
+    /**
+     * Sets repository factory.
+     *
+     * @param factory the factory
+     */
     public static void setRepositoryFactory(RepositoryFactory factory) {
         theFactory = factory;
         LOGGER.debug("Repository factory set to {}", factory.getClass().getName());

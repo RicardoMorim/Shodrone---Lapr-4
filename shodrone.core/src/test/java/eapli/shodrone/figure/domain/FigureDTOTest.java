@@ -1,7 +1,6 @@
 package eapli.shodrone.figure.domain;
 
 import eapli.shodrone.customer.domain.Customer;
-import eapli.shodrone.figure.domain.*;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
@@ -14,6 +13,9 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Figure dto test.
+ */
 class FigureDTOTest {
 
     private FigureCode code;
@@ -27,6 +29,9 @@ class FigureDTOTest {
     private Customer exclusiveCustomer;
     private FigureStatus status;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         code = FigureCode.valueOf("FIG001");
@@ -51,6 +56,9 @@ class FigureDTOTest {
         );
     }
 
+    /**
+     * Test constructor and fields public active.
+     */
     @Test
     void testConstructorAndFields_PublicActive() {
         FigureDTO dto = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
@@ -69,6 +77,9 @@ class FigureDTOTest {
         assertEquals(FigureStatus.ACTIVE, dto.status);
     }
 
+    /**
+     * Test constructor and fields exclusive inactive.
+     */
     @Test
     void testConstructorAndFields_ExclusiveInactive() {
         FigureDTO dto = new FigureDTO(code, description, type, false, false, keywords, categoryDTO, dslCode, dslVersion, designer, exclusiveCustomer, FigureStatus.INACTIVE);
@@ -87,6 +98,9 @@ class FigureDTOTest {
         assertEquals(FigureStatus.INACTIVE, dto.status);
     }
 
+    /**
+     * Test equals and hash code same values.
+     */
     @Test
     void testEqualsAndHashCode_SameValues() {
         FigureDTO dto1 = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
@@ -96,6 +110,9 @@ class FigureDTOTest {
         assertEquals(dto1.hashCode(), dto2.hashCode());
     }
 
+    /**
+     * Test equals same instance.
+     */
     @Test
     void testEquals_SameInstance() {
         FigureDTO dto1 = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
@@ -103,6 +120,9 @@ class FigureDTOTest {
     }
 
 
+    /**
+     * Test equals and hash code different values.
+     */
     @Test
     void testEqualsAndHashCode_DifferentValues() {
         FigureDTO dto1 = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
@@ -125,6 +145,9 @@ class FigureDTOTest {
         assertNotEquals(dto1, dto7);
     }
 
+    /**
+     * Test equals null and different type.
+     */
     @Test
     void testEquals_NullAndDifferentType() {
         FigureDTO dto1 = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
@@ -133,6 +156,9 @@ class FigureDTOTest {
         assertNotEquals(dto1, new Object());
     }
 
+    /**
+     * Test to string.
+     */
     @Test
     void testToString() {
         FigureDTO dto = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);

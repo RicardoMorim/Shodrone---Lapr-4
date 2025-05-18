@@ -6,8 +6,9 @@ import eapli.framework.validations.Preconditions;
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 
 /**
- * @author Paulo Gandra de Sousa
+ * The type New user registered from signup watch dog.
  *
+ * @author Paulo Gandra de Sousa
  */
 public class NewUserRegisteredFromSignupWatchDog implements EventHandler {
 

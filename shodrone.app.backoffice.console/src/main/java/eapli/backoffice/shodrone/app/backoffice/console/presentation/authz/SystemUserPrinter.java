@@ -5,9 +5,9 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.visitor.Visitor;
 
 /**
+ * The type System user printer.
  *
  * @author Paulo Gandra de Sousa
- *
  */
 @SuppressWarnings({ "squid:S106" })
 public class SystemUserPrinter implements Visitor<SystemUser> {

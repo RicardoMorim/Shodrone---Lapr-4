@@ -11,11 +11,26 @@ import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 
 import java.util.Calendar;
 
+/**
+ * The type Signup controller.
+ */
 @UseCaseController
 public class SignupController {
 
     private final SignupRequestRepository signupRequestRepository = PersistenceContext.repositories().signupRequests();
 
+    /**
+     * Signup signup request.
+     *
+     * @param username            the username
+     * @param password            the password
+     * @param firstName           the first name
+     * @param lastName            the last name
+     * @param email               the email
+     * @param mecanographicNumber the mecanographic number
+     * @param createdOn           the created on
+     * @return the signup request
+     */
     public SignupRequest signup(final String username, final String password, final String firstName,
                                 final String lastName, final String email, final String mecanographicNumber, final Calendar createdOn) {
 
@@ -32,6 +47,17 @@ public class SignupController {
         return this.signupRequestRepository.save(newSignupRequest);
     }
 
+    /**
+     * Signup signup request.
+     *
+     * @param username            the username
+     * @param password            the password
+     * @param firstName           the first name
+     * @param lastName            the last name
+     * @param email               the email
+     * @param mecanographicNumber the mecanographic number
+     * @return the signup request
+     */
     public SignupRequest signup(final String username, final String password, final String firstName,
                                 final String lastName, final String email, final String mecanographicNumber) {
 

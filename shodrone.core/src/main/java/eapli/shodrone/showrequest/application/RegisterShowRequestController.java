@@ -5,7 +5,7 @@ import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.domain.ShowRequest;
 
-import java.time.LocalDateTime; // Assuming Time VO uses LocalDateTime
+import java.time.LocalDateTime;
 import java.util.Set;
 
 /**
@@ -20,21 +20,22 @@ public interface RegisterShowRequestController {
      * customer lookup, aggregate creation, and persistence.
      * +==============================================================================+
      *
-     * @param placeCountry            Country for the show location.
-     * @param showDateTime            The requested date and time for the show.
-     * @param requestedDroneCount     The number of drones requested.
-     * @param durationMinutes         The requested duration of the show in minutes.
-     * @param showDescription         A textual figureDescription of the desired show.
-     * @param exclusivityRequirements Any specific exclusivity requirements.
+     * @param customerVat              the customer vat
+     * @param placeStreet              the place street
+     * @param placeCity                the place city
+     * @param placeZipCode             the place zip code
+     * @param placeCountry             Country for the show location.
+     * @param showDateTime             The requested date and time for the show.
+     * @param requestedDroneCount      The number of drones requested.
+     * @param durationMinutes          The requested duration of the show in minutes.
+     * @param showDescription          A textual figureDescription of the desired show.
+     * @param exclusivityRequirements  Any specific exclusivity requirements.
+     * @param selectedCatalogueFigures the selected catalogue figures
      * @return The newly created and persisted ShowRequest aggregate.
-     * @throws IllegalArgumentException    if any input data is invalid (e.g., customer not found,
-     *                                     invalid date format, negative drone count, VO validation fails).
-     * @throws IntegrityViolationException if a database constraint is violated during persistence
-     *                                     (e.g., unique key conflict, though unlikely for basic creation).
-     * @throws ConcurrencyException        if the data was modified concurrently by another operation
-     *                                     (relevant if using optimistic locking).
-     * @throws IllegalStateException       if the current user is not authorized to perform this action,
-     *                                     or if an unexpected application state error occurs.
+     * @throws IllegalArgumentException    if any input data is invalid (e.g., customer not found,                                     invalid date format, negative drone count, VO validation fails).
+     * @throws IntegrityViolationException if a database constraint is violated during persistence                                     (e.g., unique key conflict, though unlikely for basic creation).
+     * @throws ConcurrencyException        if the data was modified concurrently by another operation                                     (relevant if using optimistic locking).
+     * @throws IllegalStateException       if the current user is not authorized to perform this action,                                     or if an unexpected application state error occurs.
      */
     ShowRequest registerShowRequest(
             String customerVat,

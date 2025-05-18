@@ -7,6 +7,9 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
+/**
+ * The type Dsl version.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class DSLVersion implements ValueObject, Comparable<DSLVersion> {
@@ -15,6 +18,9 @@ public class DSLVersion implements ValueObject, Comparable<DSLVersion> {
 
     private String version;
 
+    /**
+     * Instantiates a new Dsl version.
+     */
     protected DSLVersion() {
         // for JPA
     }
@@ -25,10 +31,21 @@ public class DSLVersion implements ValueObject, Comparable<DSLVersion> {
         this.version = version;
     }
 
+    /**
+     * Value of dsl version.
+     *
+     * @param version the version
+     * @return the dsl version
+     */
     public static DSLVersion valueOf(final String version) {
         return new DSLVersion(version);
     }
 
+    /**
+     * Version string.
+     *
+     * @return the string
+     */
     public String version() {
         return this.version;
     }

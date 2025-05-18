@@ -5,7 +5,6 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 
 /**
  * Created by AJS on 08/04/2016.
- *
  */
 @SuppressWarnings("squid:S106")
 class SignupRequestPrinter implements Visitor<SignupRequest> {

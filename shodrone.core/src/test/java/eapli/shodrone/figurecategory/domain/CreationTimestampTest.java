@@ -3,20 +3,27 @@ package eapli.shodrone.figurecategory.domain;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Creation timestamp test.
+ */
 class CreationTimestampTest {
 
 
-
+    /**
+     * Creation timestamp with null instant should throw illegal argument exception.
+     */
     @Test
     void creationTimestamp_withNullInstant_shouldThrowIllegalArgumentException() {
         assertThrows(NullPointerException.class, () -> CreationTimestamp.fromCalendar(null));
     }
 
+    /**
+     * Equals same instance should return true.
+     */
     @Test
     void equals_sameInstance_shouldReturnTrue() {
         CreationTimestamp ts1 = new CreationTimestamp();
@@ -24,6 +31,9 @@ class CreationTimestampTest {
     }
 
 
+    /**
+     * Equals different value should return false.
+     */
     @Test
     void equals_differentValue_shouldReturnFalse() {
         CreationTimestamp ts1 = CreationTimestamp.now();
@@ -35,18 +45,27 @@ class CreationTimestampTest {
         assertNotEquals(ts1, ts2);
     }
 
+    /**
+     * Equals null object should return false.
+     */
     @Test
     void equals_nullObject_shouldReturnFalse() {
         CreationTimestamp ts1 = new CreationTimestamp();
         assertNotEquals(null, ts1);
     }
 
+    /**
+     * Equals different class should return false.
+     */
     @Test
     void equals_differentClass_shouldReturnFalse() {
         CreationTimestamp ts1 = new CreationTimestamp();
         assertNotEquals(Instant.now(), ts1);
     }
 
+    /**
+     * Hash code same value should be equal.
+     */
     @Test
     void hashCode_sameValue_shouldBeEqual() {
         Calendar now = Calendar.getInstance();
@@ -55,6 +74,9 @@ class CreationTimestampTest {
         assertEquals(ts1.hashCode(), ts2.hashCode());
     }
 
+    /**
+     * Hash code different value should be different.
+     */
     @Test
     void hashCode_differentValue_shouldBeDifferent() {
         CreationTimestamp ts1 = CreationTimestamp.now();

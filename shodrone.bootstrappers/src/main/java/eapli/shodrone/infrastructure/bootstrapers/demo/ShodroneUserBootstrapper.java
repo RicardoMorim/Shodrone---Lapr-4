@@ -1,5 +1,8 @@
 package eapli.shodrone.infrastructure.bootstrapers.demo;
 
+import eapli.framework.actions.Action;
+import eapli.framework.domain.repositories.ConcurrencyException;
+import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.shodrone.infrastructure.bootstrapers.TestDataConstants;
 import eapli.shodrone.myshodrone.application.SignupController;
 import eapli.shodrone.shodroneusermanagement.application.AcceptRefuseSignupFactory;
@@ -8,11 +11,10 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import eapli.framework.actions.Action;
-import eapli.framework.domain.repositories.ConcurrencyException;
-import eapli.framework.domain.repositories.IntegrityViolationException;
 
-
+/**
+ * The type Shodrone user bootstrapper.
+ */
 public class ShodroneUserBootstrapper implements Action {
 	private static final Logger LOGGER = LogManager.getLogger(ShodroneUserBootstrapper.class);
 

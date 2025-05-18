@@ -4,10 +4,12 @@ package eapli.shodrone.app.common.console.presentation.authz;
 import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
-
 import eapli.shodrone.infraestructure.authz.CredentialHandler;
 
 
+/**
+ * The type Login ui.
+ */
 @SuppressWarnings("squid:S106")
 public class LoginUI extends AbstractUI {
 
@@ -17,24 +19,48 @@ public class LoginUI extends AbstractUI {
 
 	private final CredentialHandler credentialHandler;
 
-	public LoginUI(CredentialHandler credentialHandler) {
+    /**
+     * Instantiates a new Login ui.
+     *
+     * @param credentialHandler the credential handler
+     */
+    public LoginUI(CredentialHandler credentialHandler) {
 		maxAttempts = DEFAULT_MAX_ATTEMPTS;
 		this.credentialHandler = credentialHandler;
 	}
 
-	public LoginUI(CredentialHandler credentialHandler, final Role onlyWithThis) {
+    /**
+     * Instantiates a new Login ui.
+     *
+     * @param credentialHandler the credential handler
+     * @param onlyWithThis      the only with this
+     */
+    public LoginUI(CredentialHandler credentialHandler, final Role onlyWithThis) {
 		this.onlyWithThis = onlyWithThis;
 		maxAttempts = DEFAULT_MAX_ATTEMPTS;
 		this.credentialHandler = credentialHandler;
 	}
 
-	public LoginUI(CredentialHandler credentialHandler, final Role onlyWithThis, final int maxAttempts) {
+    /**
+     * Instantiates a new Login ui.
+     *
+     * @param credentialHandler the credential handler
+     * @param onlyWithThis      the only with this
+     * @param maxAttempts       the max attempts
+     */
+    public LoginUI(CredentialHandler credentialHandler, final Role onlyWithThis, final int maxAttempts) {
 		this.onlyWithThis = onlyWithThis;
 		this.maxAttempts = maxAttempts;
 		this.credentialHandler = credentialHandler;
 	}
 
-	public LoginUI(CredentialHandler credentialHandler, final int maxAttempts) {
+    /**
+     * Instantiates a new Login ui.
+     *
+     * @param credentialHandler the credential handler
+     * @param maxAttempts       the max attempts
+     */
+    public LoginUI(CredentialHandler credentialHandler, final int maxAttempts) {
 		this.maxAttempts = maxAttempts;
 		this.credentialHandler = credentialHandler;
 	}

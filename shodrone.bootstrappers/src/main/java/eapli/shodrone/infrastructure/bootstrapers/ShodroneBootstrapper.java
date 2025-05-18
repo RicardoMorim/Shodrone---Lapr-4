@@ -1,5 +1,14 @@
 package eapli.shodrone.infrastructure.bootstrapers;
 
+import eapli.framework.actions.Action;
+import eapli.framework.domain.repositories.ConcurrencyException;
+import eapli.framework.domain.repositories.IntegrityViolationException;
+import eapli.framework.infrastructure.authz.application.AuthenticationService;
+import eapli.framework.infrastructure.authz.application.AuthorizationService;
+import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
+import eapli.framework.strings.util.Strings;
+import eapli.framework.validations.Invariants;
 import eapli.shodrone.infrastructure.bootstrapers.demo.ShodroneDemoBootstrapper;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
@@ -10,24 +19,13 @@ import eapli.shodrone.usermanagement.domain.UserBuilderHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import eapli.framework.actions.Action;
-import eapli.framework.domain.repositories.ConcurrencyException;
-import eapli.framework.domain.repositories.IntegrityViolationException;
-import eapli.framework.infrastructure.authz.application.AuthenticationService;
-import eapli.framework.infrastructure.authz.application.AuthorizationService;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
-import eapli.framework.strings.util.Strings;
-import eapli.framework.validations.Invariants;
-
-import java.util.Set; // Import Set
+import java.util.Set;
 
 import static eapli.shodrone.infrastructure.bootstrapers.TestDataConstants.POWERUSER_PHONE;
 
 /**
  * Shodrone Bootstrapping data. This class bootstraps Master/reference data of
  * the application.
- *
  */
 @SuppressWarnings("squid:S106")
 public class ShodroneBootstrapper implements Action {
@@ -61,6 +59,10 @@ public class ShodroneBootstrapper implements Action {
      * Register a power user directly in the persistence layer as we need to
      * circumvent authorizations in the Application Layer.
      * Give ADMIN role for bootstrapping subsequent data.
+     *
+     * @param userRepository         the user repository
+     * @param shodroneUserRepository the shodrone user repository
+     * @return the boolean
      */
     public static boolean registerPowerUser(final UserRepository userRepository, final ShodroneUserRepository shodroneUserRepository) { // Added shodroneUserRepository
         final var userBuilder = UserBuilderHelper.builder();
@@ -94,7 +96,6 @@ public class ShodroneBootstrapper implements Action {
 
     /**
      * authenticate a super user to be able to register new users
-     *
      */
     protected void authenticateForBootstrapping() {
         // Use the corrected password constant

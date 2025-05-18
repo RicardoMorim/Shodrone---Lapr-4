@@ -6,7 +6,6 @@ import eapli.framework.general.domain.model.EmailAddress;
 import eapli.framework.infrastructure.authz.domain.model.Name;
 import eapli.framework.infrastructure.authz.domain.model.Password;
 import eapli.framework.infrastructure.authz.domain.model.Username;
-import eapli.shodrone.shodroneusermanagement.domain.MecanographicNumber;
 import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import eapli.shodrone.usermanagement.domain.PhoneNumber;
 
@@ -32,26 +31,56 @@ public class SignupAcceptedEvent extends DomainEventBase {
 
     private final SignupRequest theSignupRequest;
 
+    /**
+     * Instantiates a new Signup accepted event.
+     *
+     * @param theSignupRequest the the signup request
+     */
     public SignupAcceptedEvent(final SignupRequest theSignupRequest) {
         this.theSignupRequest = theSignupRequest;
     }
 
+    /**
+     * Username username.
+     *
+     * @return the username
+     */
     public Username username() {
         return theSignupRequest.username();
     }
 
+    /**
+     * Password password.
+     *
+     * @return the password
+     */
     public Password password() {
         return theSignupRequest.password();
     }
 
+    /**
+     * Name name.
+     *
+     * @return the name
+     */
     public Name name() {
         return theSignupRequest.name();
     }
 
+    /**
+     * Email email address.
+     *
+     * @return the email address
+     */
     public EmailAddress email() {
         return theSignupRequest.email();
     }
 
+    /**
+     * Phone number phone number.
+     *
+     * @return the phone number
+     */
     public PhoneNumber phoneNumber() {
         return theSignupRequest.phoneNumber();
     }

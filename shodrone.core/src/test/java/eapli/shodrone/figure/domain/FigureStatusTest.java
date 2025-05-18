@@ -1,11 +1,18 @@
 package eapli.shodrone.figure.domain;
 
-import eapli.shodrone.figure.domain.FigureStatus;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The type Figure status test.
+ */
 class FigureStatusTest {
 
+    /**
+     * Test enum values.
+     */
     @Test
     void testEnumValues() {
         FigureStatus[] statuses = FigureStatus.values();
@@ -23,18 +30,27 @@ class FigureStatusTest {
         return false;
     }
 
+    /**
+     * Test value of.
+     */
     @Test
     void testValueOf() {
         assertEquals(FigureStatus.ACTIVE, FigureStatus.valueOf("ACTIVE"));
         assertEquals(FigureStatus.INACTIVE, FigureStatus.valueOf("INACTIVE"));
     }
 
+    /**
+     * Test to string.
+     */
     @Test
     void testToString() {
         assertEquals("Active", FigureStatus.ACTIVE.toString());
         assertEquals("Inactive", FigureStatus.INACTIVE.toString());
     }
 
+    /**
+     * Test get status.
+     */
     @Test
     void testGetStatus() {
         assertEquals("Active", FigureStatus.ACTIVE.getStatus());

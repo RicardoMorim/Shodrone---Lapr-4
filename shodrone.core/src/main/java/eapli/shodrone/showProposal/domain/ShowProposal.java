@@ -9,6 +9,9 @@ import lombok.Getter;
 
 import java.util.Objects;
 
+/**
+ * The type Show proposal.
+ */
 @Getter
 @Entity
 public class ShowProposal implements AggregateRoot<Long> {
@@ -49,10 +52,19 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Embedded
     private ExclusivityContract exclusivityContract;
 
+    /**
+     * Instantiates a new Show proposal.
+     */
     protected ShowProposal() {
         // for ORM
     }
 
+    /**
+     * Instantiates a new Show proposal.
+     *
+     * @param originatingRequest         the originating request
+     * @param initialExclusivityContract the initial exclusivity contract
+     */
     public ShowProposal(ShowRequest originatingRequest, ExclusivityContract initialExclusivityContract) {
         Preconditions.noneNull(originatingRequest, initialExclusivityContract);
 
@@ -100,7 +112,10 @@ public class ShowProposal implements AggregateRoot<Long> {
         return Objects.hash(id); // Simplified hashCode, consider more fields if needed for sets/maps
     }
 
-    // Methods to change proposal status, update details, etc. can be added later
+    /**
+     * Send to client.
+     */
+// Methods to change proposal status, update details, etc. can be added later
     public void sendToClient() {
         if (this.status != ProposalStatus.DRAFT) {
             throw new IllegalStateException("Proposal can only be sent if it's in DRAFT status.");

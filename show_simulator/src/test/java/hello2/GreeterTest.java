@@ -1,18 +1,21 @@
 package hello2;
 
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.junit.Assert.*;
-
 import org.junit.Test;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.junit.Assert.assertThat;
+
 /**
-	A comment
-*/
+ * A comment
+ */
 public class GreeterTest {
 	
 	private Greeter greeter = new Greeter();
 
-	@Test
+    /**
+     * Greeter says hello.
+     */
+    @Test
 	public void greeterSaysHello() {
 		assertThat(greeter.sayHello(), containsString("Hello"));
 	}

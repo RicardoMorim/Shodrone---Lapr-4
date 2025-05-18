@@ -7,6 +7,9 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
+/**
+ * The type Figure code.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class FigureCode implements ValueObject, Comparable<FigureCode> {
@@ -15,6 +18,9 @@ public class FigureCode implements ValueObject, Comparable<FigureCode> {
 
     private String code;
 
+    /**
+     * Instantiates a new Figure code.
+     */
     protected FigureCode() {
         // for JPA
     }
@@ -25,10 +31,21 @@ public class FigureCode implements ValueObject, Comparable<FigureCode> {
         this.code = code;
     }
 
+    /**
+     * Value of figure code.
+     *
+     * @param code the code
+     * @return the figure code
+     */
     public static FigureCode valueOf(final String code) {
         return new FigureCode(code);
     }
 
+    /**
+     * Code string.
+     *
+     * @return the string
+     */
     public String code() {
         return this.code;
     }

@@ -40,5 +40,11 @@ public interface CustomerRepositoryInterface extends DomainRepository<VATNumber,
      */
     Iterable<Customer> findAllActive();
 
-     Optional<Customer> findByRepresentativeEmail(RepresentativeEmail email);
+    /**
+     * Find by representative email optional.
+     *
+     * @param email the email
+     * @return the optional
+     */
+    Optional<Customer> findByRepresentativeEmail(RepresentativeEmail email);
 }

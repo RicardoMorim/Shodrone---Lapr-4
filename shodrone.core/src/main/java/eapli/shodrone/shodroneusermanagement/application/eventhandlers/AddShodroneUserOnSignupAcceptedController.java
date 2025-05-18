@@ -1,19 +1,20 @@
 package eapli.shodrone.shodroneusermanagement.application.eventhandlers;
 
-import java.util.Optional;
-
-
 import eapli.framework.functional.Functions;
 import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
+import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
-import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.PhoneNumber;
 
+import java.util.Optional;
+
 /**
+ * The type Add shodrone user on signup accepted controller.
+ *
  * @author Paulo Gandra de Sousa
  */
 /* package */ class AddShodroneUserOnSignupAcceptedController {
@@ -21,7 +22,13 @@ import eapli.shodrone.usermanagement.domain.PhoneNumber;
 	private final UserRepository repo = PersistenceContext.repositories().users();
 	private final ShodroneUserRepository shodroneUserRepository = PersistenceContext.repositories().shodroneUsers();
 
-	public ShodroneUser addShodroneUser(final NewUserRegisteredFromSignupEvent event) {
+    /**
+     * Add shodrone user shodrone user.
+     *
+     * @param event the event
+     * @return the shodrone user
+     */
+    public ShodroneUser addShodroneUser(final NewUserRegisteredFromSignupEvent event) {
 		final Optional<SystemUser> newUser = findUser(event);
 		final PhoneNumber phoneNumber = event.phoneNumber();
 

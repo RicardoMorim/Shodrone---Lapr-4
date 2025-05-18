@@ -9,11 +9,13 @@ import eapli.framework.presentation.console.SelectWidget;
 import eapli.shodrone.showProposal.Application.AcceptShowRequestController;
 import eapli.shodrone.showProposal.Application.AcceptShowRequestFactory;
 import eapli.shodrone.showProposal.domain.ExclusivityContract;
-import eapli.shodrone.showProposal.domain.ShowProposal;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * The type Accept show request ui.
+ */
 public class AcceptShowRequestUI extends AbstractUI {
     private static final Logger LOGGER = LogManager.getLogger(AcceptShowRequestUI.class);
 
@@ -28,7 +30,7 @@ public class AcceptShowRequestUI extends AbstractUI {
         }
 
         System.out.println("Listing pending show requests for customer VAT: " + customerVat);
-        // This controller method will need to be created/updated
+
         final Iterable<ShowRequestDTO> pendingRequests = this.theController.listPendingShowRequestsByClient(customerVat);
 
         if (!pendingRequests.iterator().hasNext()) {
@@ -65,13 +67,13 @@ public class AcceptShowRequestUI extends AbstractUI {
 
             } catch (final IllegalArgumentException | IllegalStateException e) {
                 System.out.println("Error: " + e.getMessage());
-                LOGGER.warn("Error accepting show request: {}", e.getMessage(), e);
+                LOGGER.warn("Error accepting show request: {}", e.getMessage());
             } catch (final ConcurrencyException | IntegrityViolationException e) {
                 System.out.println("Database error: A concurrency or integrity issue occurred. Please try again.");
-                LOGGER.error("Database error while accepting show request.", e);
+                LOGGER.error("Database error while accepting show request.");
             } catch (final Exception e) {
                 System.out.println("An unexpected error occurred: " + e.getMessage());
-                LOGGER.error("Unexpected error in AcceptShowRequestUI.", e);
+                LOGGER.error("Unexpected error in AcceptShowRequestUI.");
             }
         } else {
             System.out.println("No show request selected.");

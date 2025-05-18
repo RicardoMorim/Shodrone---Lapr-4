@@ -12,14 +12,27 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * The type Jpa figure category repository.
+ */
 public class JpaFigureCategoryRepository
         extends JpaAutoTxRepository<FigureCategory, CategoryCode, CategoryCode>
         implements FigureCategoryRepository {
 
+    /**
+     * Instantiates a new Jpa figure category repository.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaFigureCategoryRepository(TransactionalContext autoTx) {
         super(autoTx, "code");
     }
 
+    /**
+     * Instantiates a new Jpa figure category repository.
+     *
+     * @param puname the puname
+     */
     public JpaFigureCategoryRepository(final String puname) {
         super(puname, Application.settings().extendedPersistenceProperties(), "code");
     }

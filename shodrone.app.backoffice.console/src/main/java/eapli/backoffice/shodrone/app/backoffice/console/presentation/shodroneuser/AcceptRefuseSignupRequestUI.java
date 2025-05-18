@@ -1,20 +1,19 @@
 
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneuser;
 
+import eapli.framework.domain.repositories.ConcurrencyException;
+import eapli.framework.domain.repositories.IntegrityViolationException;
+import eapli.framework.io.util.Console;
+import eapli.framework.presentation.console.AbstractUI;
+import eapli.framework.presentation.console.SelectWidget;
 import eapli.shodrone.shodroneusermanagement.application.AcceptRefuseSignupFactory;
 import eapli.shodrone.shodroneusermanagement.application.AcceptRefuseSignupRequestController;
 import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-
-import eapli.framework.domain.repositories.ConcurrencyException;
-import eapli.framework.domain.repositories.IntegrityViolationException;
-import eapli.framework.io.util.Console;
-import eapli.framework.presentation.console.AbstractUI;
-import eapli.framework.presentation.console.SelectWidget;
-
 /**
+ * The type Accept refuse signup request ui.
  *
  * @author AJS on 08/04/2016.
  */

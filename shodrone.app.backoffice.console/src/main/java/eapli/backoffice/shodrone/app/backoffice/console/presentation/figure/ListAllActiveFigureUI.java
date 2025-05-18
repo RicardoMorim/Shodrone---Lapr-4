@@ -8,6 +8,9 @@ import eapli.shodrone.figure.application.ListActivePublicFiguresController;
 import eapli.shodrone.figure.application.ListActivePublicFiguresControllerImpl;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 
+/**
+ * The type List all active figure ui.
+ */
 public class ListAllActiveFigureUI extends AbstractUI {
 
     private final ListActivePublicFiguresController controller = new ListActivePublicFiguresControllerImpl();

@@ -15,12 +15,14 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Figure test.
+ */
 class FigureTest {
 
     private FigureCategory testFigureCategory;
@@ -35,6 +37,9 @@ class FigureTest {
     private FigureType type;
     private Set<Keyword> keywords;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         code = FigureCode.valueOf("FIGTEST01");
@@ -78,6 +83,9 @@ class FigureTest {
         return new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, testCustomer);
     }
 
+    /**
+     * Constructor valid public figure initializes correctly.
+     */
     @Test
     void constructor_ValidPublicFigure_InitializesCorrectly() {
         Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null);
@@ -96,6 +104,9 @@ class FigureTest {
         assertTrue(figure.isActive());
     }
 
+    /**
+     * Constructor valid exclusive figure initializes correctly.
+     */
     @Test
     void constructor_ValidExclusiveFigure_InitializesCorrectly() {
         Figure figure = createExclusiveFigure();
@@ -104,6 +115,9 @@ class FigureTest {
         assertFalse(figure.isPublic());
     }
 
+    /**
+     * Constructor null parameters throws illegal argument exception.
+     */
     @Test
     void constructor_NullParameters_ThrowsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new Figure(null, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
@@ -116,6 +130,9 @@ class FigureTest {
         assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, null, null));
     }
 
+    /**
+     * Constructor empty keywords allowed.
+     */
     @Test
     void constructor_EmptyKeywords_Allowed() {
         Set<Keyword> emptyKeywords = new HashSet<>();
@@ -124,6 +141,9 @@ class FigureTest {
     }
 
 
+    /**
+     * Gets return correct values.
+     */
     @Test
     void getters_ReturnCorrectValues() {
         Figure figure = createDefaultFigure();
@@ -131,6 +151,9 @@ class FigureTest {
         // Other getters tested in constructor tests implicitly
     }
 
+    /**
+     * Keywords returns defensive copy.
+     */
     @Test
     void keywords_ReturnsDefensiveCopy() {
         Figure figure = createDefaultFigure();
@@ -141,6 +164,9 @@ class FigureTest {
         assertEquals(keywords.size(), figure.keywords().size());
     }
 
+    /**
+     * Decommission active figure sets status to inactive.
+     */
     @Test
     void decommission_ActiveFigure_SetsStatusToInactive() {
         Figure figure = createDefaultFigure();
@@ -149,6 +175,9 @@ class FigureTest {
         assertFalse(figure.isActive());
     }
 
+    /**
+     * Decommission inactive figure throws illegal state exception.
+     */
     @Test
     void decommission_InactiveFigure_ThrowsIllegalStateException() {
         Figure figure = createDefaultFigure();
@@ -156,6 +185,9 @@ class FigureTest {
         assertThrows(IllegalStateException.class, figure::decommission);
     }
 
+    /**
+     * Change description valid new description updates description.
+     */
     @Test
     void changeDescription_ValidNewDescription_UpdatesDescription() {
         Figure figure = createDefaultFigure();
@@ -164,12 +196,18 @@ class FigureTest {
         assertEquals(newDescription, figure.description());
     }
 
+    /**
+     * Change description null description throws illegal argument exception.
+     */
     @Test
     void changeDescription_NullDescription_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
         assertThrows(IllegalArgumentException.class, () -> figure.changeDescription(null));
     }
 
+    /**
+     * Change category valid new category updates category.
+     */
     @Test
     void changeCategory_ValidNewCategory_UpdatesCategory() {
         Figure figure = createDefaultFigure();
@@ -182,12 +220,18 @@ class FigureTest {
         assertEquals(newCategory, figure.figureCategory());
     }
 
+    /**
+     * Change category null category throws illegal argument exception.
+     */
     @Test
     void changeCategory_NullCategory_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
         assertThrows(IllegalArgumentException.class, () -> figure.changeCategory(null));
     }
 
+    /**
+     * Constructor and change category with valid category does not throw.
+     */
     @Test
     void constructorAndChangeCategory_WithValidCategory_DoesNotThrow() {
         // This test ensures that construction and changing category with a valid category
@@ -204,6 +248,9 @@ class FigureTest {
     }
 
 
+    /**
+     * Update keywords valid new keywords updates keywords.
+     */
     @Test
     void updateKeywords_ValidNewKeywords_UpdatesKeywords() {
         Figure figure = createDefaultFigure();
@@ -212,18 +259,27 @@ class FigureTest {
         assertEquals(newKeywords, figure.keywords());
     }
 
+    /**
+     * Update keywords null keywords throws illegal argument exception.
+     */
     @Test
     void updateKeywords_NullKeywords_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
         assertThrows(IllegalArgumentException.class, () -> figure.updateKeywords(null));
     }
 
+    /**
+     * Update keywords empty keywords throws illegal argument exception.
+     */
     @Test
     void updateKeywords_EmptyKeywords_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
         assertThrows(IllegalArgumentException.class, () -> figure.updateKeywords(new HashSet<>()));
     }
 
+    /**
+     * Update dsl valid new dsl updates dsl code and version.
+     */
     @Test
     void updateDSL_ValidNewDsl_UpdatesDslCodeAndVersion() {
         Figure figure = createDefaultFigure();
@@ -234,6 +290,9 @@ class FigureTest {
         assertEquals(newDslVersion, figure.dslVersion());
     }
 
+    /**
+     * Update dsl null dsl code throws illegal argument exception.
+     */
     @Test
     void updateDSL_NullDslCode_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
@@ -241,6 +300,9 @@ class FigureTest {
         assertThrows(IllegalArgumentException.class, () -> figure.updateDSL(null, newDslVersion));
     }
 
+    /**
+     * Update dsl null dsl version throws illegal argument exception.
+     */
     @Test
     void updateDSL_NullDslVersion_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
@@ -248,6 +310,9 @@ class FigureTest {
         assertThrows(IllegalArgumentException.class, () -> figure.updateDSL(newDslCode, null));
     }
 
+    /**
+     * Activate inactive figure sets status to active.
+     */
     @Test
     void activate_InactiveFigure_SetsStatusToActive() {
         Figure figure = createDefaultFigure();
@@ -257,6 +322,9 @@ class FigureTest {
         assertTrue(figure.isActive());
     }
 
+    /**
+     * Deactivate active figure sets status to inactive.
+     */
     @Test
     void deactivate_ActiveFigure_SetsStatusToInactive() {
         Figure figure = createDefaultFigure();
@@ -265,6 +333,9 @@ class FigureTest {
         assertFalse(figure.isActive());
     }
 
+    /**
+     * Make public exclusive figure becomes public.
+     */
     @Test
     void makePublic_ExclusiveFigure_BecomesPublic() {
         Figure figure = createExclusiveFigure(); // Starts exclusive
@@ -273,6 +344,9 @@ class FigureTest {
         assertTrue(figure.isPublic());
     }
 
+    /**
+     * Make exclusive to valid customer becomes exclusive.
+     */
     @Test
     void makeExclusiveTo_ValidCustomer_BecomesExclusive() {
         Figure figure = createDefaultFigure(); // Starts public
@@ -282,12 +356,18 @@ class FigureTest {
         assertFalse(figure.isPublic());
     }
 
+    /**
+     * Make exclusive to null customer throws illegal argument exception.
+     */
     @Test
     void makeExclusiveTo_NullCustomer_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
         assertThrows(IllegalArgumentException.class, () -> figure.makeExclusiveTo(null));
     }
 
+    /**
+     * Change designer valid new designer updates designer.
+     */
     @Test
     void changeDesigner_ValidNewDesigner_UpdatesDesigner() {
         Figure figure = createDefaultFigure();
@@ -306,12 +386,18 @@ class FigureTest {
         assertEquals(newDesigner, figure.designer());
     }
 
+    /**
+     * Change designer null designer throws illegal argument exception.
+     */
     @Test
     void changeDesigner_NullDesigner_ThrowsIllegalArgumentException() {
         Figure figure = createDefaultFigure();
         assertThrows(IllegalArgumentException.class, () -> figure.changeDesigner(null));
     }
 
+    /**
+     * Same as identity check.
+     */
     @Test
     void sameAs_IdentityCheck() {
         Figure figure1 = createDefaultFigure();
@@ -325,6 +411,9 @@ class FigureTest {
         assertFalse(figure1.sameAs(null));
     }
 
+    /**
+     * Hash code based on identity.
+     */
     @Test
     void hashCode_BasedOnIdentity() {
         Figure figure1 = createDefaultFigure();
@@ -335,6 +424,9 @@ class FigureTest {
         assertNotEquals(figure1.hashCode(), figure3.hashCode());
     }
 
+    /**
+     * Ensure jpa constructor exists.
+     */
     @Test
     void ensureJpaConstructorExists() {
         try {

@@ -12,11 +12,17 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Figure category dto mapper test.
+ */
 class FigureCategoryDTOMapperTest {
 
     private FigureCategoryDTOMapper mapper;
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         mapper = new FigureCategoryDTOMapper();
@@ -41,11 +47,17 @@ class FigureCategoryDTOMapperTest {
         return fc;
     }
 
+    /**
+     * To dto null domain object should return null.
+     */
     @Test
     void toDTO_nullDomainObject_shouldReturnNull() {
         assertNull(mapper.toDTO(null));
     }
 
+    /**
+     * To dto valid domain object should map correctly.
+     */
     @Test
     void toDTO_validDomainObject_shouldMapCorrectly() {
         Calendar creationCal = Calendar.getInstance();
@@ -79,6 +91,9 @@ class FigureCategoryDTOMapperTest {
         assertDoesNotThrow(() -> DATE_FORMAT.parse(dto.getStatusAlterationDate()));
     }
 
+    /**
+     * To dto domain object with null description should map to empty string.
+     */
     @Test
     void toDTO_domainObjectWithNullDescription_shouldMapToEmptyString() {
         FigureCategory domainObject = new FigureCategory(
@@ -96,6 +111,9 @@ class FigureCategoryDTOMapperTest {
         assertEquals("ACTIVE", dto.getStatus());
     }
 
+    /**
+     * To dto list null iterable should return empty list.
+     */
     @Test
     void toDTOList_nullIterable_shouldReturnEmptyList() {
         List<FigureCategoryDTO> dtoList = mapper.toDTOList(null);
@@ -103,6 +121,9 @@ class FigureCategoryDTOMapperTest {
         assertTrue(dtoList.isEmpty());
     }
 
+    /**
+     * To dto list empty iterable should return empty list.
+     */
     @Test
     void toDTOList_emptyIterable_shouldReturnEmptyList() {
         List<FigureCategoryDTO> dtoList = mapper.toDTOList(new ArrayList<>());
@@ -110,6 +131,9 @@ class FigureCategoryDTOMapperTest {
         assertTrue(dtoList.isEmpty());
     }
 
+    /**
+     * To dto list list of domain objects should map all correctly.
+     */
     @Test
     void toDTOList_listOfDomainObjects_shouldMapAllCorrectly() {
         List<FigureCategory> domainList = new ArrayList<>();

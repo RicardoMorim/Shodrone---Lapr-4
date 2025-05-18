@@ -1,17 +1,5 @@
 package eapli.shodrone.shodroneusermanagement.domain;
 
-import java.util.Calendar;
-
-import eapli.shodrone.usermanagement.domain.PhoneNumber;
-import jakarta.persistence.Column;
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
-import jakarta.persistence.Version;
-
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.general.domain.model.EmailAddress;
@@ -19,6 +7,10 @@ import eapli.framework.infrastructure.authz.domain.model.Name;
 import eapli.framework.infrastructure.authz.domain.model.Password;
 import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.framework.validations.Preconditions;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
+import jakarta.persistence.*;
+
+import java.util.Calendar;
 
 /**
  * A Signup Request. This class represents the Signup Request created right
@@ -56,6 +48,16 @@ public class SignupRequest implements AggregateRoot<Username> {
     @Column(nullable = false)
     private Calendar createdOn;
 
+    /**
+     * Instantiates a new Signup request.
+     *
+     * @param username    the username
+     * @param password    the password
+     * @param name        the name
+     * @param email       the email
+     * @param phoneNumber the phone number
+     * @param createdOn   the created on
+     */
     /* package */ SignupRequest(final Username username,
             final Password password, final Name name,
             final EmailAddress email,
@@ -74,14 +76,23 @@ public class SignupRequest implements AggregateRoot<Username> {
         this.createdOn = createdOn;
     }
 
+    /**
+     * Instantiates a new Signup request.
+     */
     protected SignupRequest() {
         // for ORM only
     }
 
+    /**
+     * Accept.
+     */
     public void accept() {
         approvalStatus = ApprovalStatus.ACCEPTED;
     }
 
+    /**
+     * Refuse.
+     */
     public void refuse() {
         approvalStatus = ApprovalStatus.REFUSED;
     }
@@ -112,6 +123,11 @@ public class SignupRequest implements AggregateRoot<Username> {
                 && phoneNumber.equals(that.phoneNumber);
     }
 
+    /**
+     * Phone number phone number.
+     *
+     * @return the phone number
+     */
     public PhoneNumber phoneNumber() {
         return phoneNumber;
     }
@@ -121,30 +137,65 @@ public class SignupRequest implements AggregateRoot<Username> {
         return username;
     }
 
+    /**
+     * Username username.
+     *
+     * @return the username
+     */
     public Username username() {
         return username;
     }
 
+    /**
+     * Name name.
+     *
+     * @return the name
+     */
     public Name name() {
         return name;
     }
 
+    /**
+     * Is pending boolean.
+     *
+     * @return the boolean
+     */
     public boolean isPending() {
         return approvalStatus == ApprovalStatus.PENDING;
     }
 
+    /**
+     * Is accepted boolean.
+     *
+     * @return the boolean
+     */
     public boolean isAccepted() {
         return approvalStatus == ApprovalStatus.ACCEPTED;
     }
 
+    /**
+     * Is refused boolean.
+     *
+     * @return the boolean
+     */
     public boolean isRefused() {
         return approvalStatus == ApprovalStatus.REFUSED;
     }
 
+    /**
+     * Email email address.
+     *
+     * @return the email address
+     */
     public EmailAddress email() {
         return email;
     }
 
+    /**
+     * Password password.
+     *
+     * @return the password
+     */
     public Password password() {
         return password;
     }

@@ -13,6 +13,9 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Figure builder test.
+ */
 class FigureBuilderTest {
 
     private FigureBuilder builder;
@@ -31,6 +34,9 @@ class FigureBuilderTest {
     private DSLVersion dslVersion;
     private Set<Keyword> keywords;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
@@ -43,6 +49,9 @@ class FigureBuilderTest {
         keywords = new HashSet<>(Set.of(Keyword.valueOf("build"), Keyword.valueOf("test")));
     }
 
+    /**
+     * Build figure with all parameters using string inputs.
+     */
     @Test
     void buildFigureWithAllParameters_UsingStringInputs() {
         String codeStr = "STR_CODE";
@@ -83,6 +92,9 @@ class FigureBuilderTest {
         assertEquals(FigureStatus.ACTIVE, figure.status()); // Default status
     }
 
+    /**
+     * Build figure with all parameters using object inputs.
+     */
     @Test
     void buildFigureWithAllParameters_UsingObjectInputs() {
         Figure figure = builder
@@ -111,6 +123,9 @@ class FigureBuilderTest {
         assertEquals(FigureStatus.ACTIVE, figure.status());
     }
 
+    /**
+     * Build figure public and exclusive.
+     */
     @Test
     void buildFigure_PublicAndExclusive() {
         Figure publicFigure = builder
@@ -144,6 +159,9 @@ class FigureBuilderTest {
         assertEquals(mockCustomer, exclusiveFigure.exclusiveCustomer());
     }
 
+    /**
+     * With keyword strings null and empty set.
+     */
     @Test
     void withKeywordStrings_NullAndEmptySet() {
         builder.withCode(figureCode)
@@ -167,6 +185,9 @@ class FigureBuilderTest {
         // So, building with empty keywords via builder is allowed.
     }
 
+    /**
+     * With keywords defensive copy.
+     */
     @Test
     void withKeywords_DefensiveCopy() {
         Set<Keyword> originalKeywords = new HashSet<>();
@@ -192,6 +213,9 @@ class FigureBuilderTest {
     }
 
 
+    /**
+     * Build throws exception if required field missing before build.
+     */
     @Test
     void build_ThrowsExceptionIfRequiredFieldMissingBeforeBuild() {
         // Example: Figure constructor requires FigureCode. If builder.code is null,

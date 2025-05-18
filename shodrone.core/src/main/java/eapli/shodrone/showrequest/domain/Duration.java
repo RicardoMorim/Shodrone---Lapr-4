@@ -15,6 +15,9 @@ public class Duration implements ValueObject, Comparable<Duration> {
 
     private int minutes;
 
+    /**
+     * Instantiates a new Duration.
+     */
     protected Duration() {
         // for JPA
     }
@@ -26,6 +29,12 @@ public class Duration implements ValueObject, Comparable<Duration> {
         this.minutes = minutes;
     }
 
+    /**
+     * Value of duration.
+     *
+     * @param minutes the minutes
+     * @return the duration
+     */
     public static Duration valueOf(final int minutes) {
         return new Duration(minutes);
     }
@@ -40,7 +49,12 @@ public class Duration implements ValueObject, Comparable<Duration> {
         return Integer.compare(this.minutes, other.minutes);
     }
 
-    // Getter might be useful
+    /**
+     * Minutes int.
+     *
+     * @return the int
+     */
+// Getter might be useful
     public int minutes() {
         return minutes;
     }

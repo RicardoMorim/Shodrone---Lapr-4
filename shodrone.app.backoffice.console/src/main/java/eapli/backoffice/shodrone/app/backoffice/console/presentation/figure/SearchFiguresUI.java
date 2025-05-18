@@ -1,18 +1,21 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.figure;
 
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.util.FigureDTOPrinter;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.FigureCategoryDTOPrinter; // NEW IMPORT
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.FigureCategoryDTOPrinter;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
 import eapli.shodrone.figure.application.SearchFiguresController;
 import eapli.shodrone.figure.application.SearchFiguresControllerImpl;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
-import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO; // NEW IMPORT
+import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The type Search figures ui.
+ */
 public class SearchFiguresUI extends AbstractUI {
 
     private final SearchFiguresController controller = new SearchFiguresControllerImpl();

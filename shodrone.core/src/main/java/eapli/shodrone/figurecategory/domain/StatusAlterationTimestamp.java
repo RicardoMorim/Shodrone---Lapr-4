@@ -1,7 +1,5 @@
 package eapli.shodrone.figurecategory.domain;
 
-import java.util.Calendar;
-import java.util.Objects;
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.time.util.CurrentTimeCalendars;
 import jakarta.persistence.Column;
@@ -9,30 +7,63 @@ import jakarta.persistence.Embeddable;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
+import java.util.Calendar;
+import java.util.Objects;
+
+/**
+ * The type Status alteration timestamp.
+ */
 @Embeddable
 public class StatusAlterationTimestamp implements ValueObject, Comparable<StatusAlterationTimestamp> {
 
+    /**
+     * The Timestamp.
+     */
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "statusAlterationDate", nullable = false)
     Calendar timestamp;
 
+    /**
+     * Instantiates a new Status alteration timestamp.
+     */
     protected StatusAlterationTimestamp() {
         // for JPA
     }
 
+    /**
+     * Instantiates a new Status alteration timestamp.
+     *
+     * @param timestamp the timestamp
+     */
     StatusAlterationTimestamp(final Calendar timestamp) {
         Objects.requireNonNull(timestamp, "timestamp cannot be null");
         this.timestamp = (Calendar) timestamp.clone();
     }
 
+    /**
+     * Now status alteration timestamp.
+     *
+     * @return the status alteration timestamp
+     */
     public static StatusAlterationTimestamp now() {
         return new StatusAlterationTimestamp(CurrentTimeCalendars.now());
     }
 
+    /**
+     * From calendar status alteration timestamp.
+     *
+     * @param calendar the calendar
+     * @return the status alteration timestamp
+     */
     public static StatusAlterationTimestamp fromCalendar(final Calendar calendar) {
         return new StatusAlterationTimestamp(calendar);
     }
 
+    /**
+     * As calendar calendar.
+     *
+     * @return the calendar
+     */
     public Calendar asCalendar() {
         return (Calendar) this.timestamp.clone();
     }

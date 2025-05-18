@@ -3,6 +3,9 @@ package eapli.shodrone.showProposal.repositories;
 import eapli.framework.domain.repositories.DomainRepository;
 import eapli.shodrone.showProposal.domain.ShowProposal;
 
+/**
+ * The interface Show proposal repository.
+ */
 public interface ShowProposalRepository extends DomainRepository<Long, ShowProposal> {
 
     /**

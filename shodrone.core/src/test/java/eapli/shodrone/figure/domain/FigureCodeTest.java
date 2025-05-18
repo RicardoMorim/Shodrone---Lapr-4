@@ -1,22 +1,34 @@
 package eapli.shodrone.figure.domain;
 
-import eapli.shodrone.figure.domain.FigureCode;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Figure code test.
+ */
 class FigureCodeTest {
 
+    /**
+     * Ensure figure code cannot be null.
+     */
     @Test
     void ensureFigureCodeCannotBeNull() {
         assertThrows(IllegalArgumentException.class, () -> FigureCode.valueOf(null));
     }
 
+    /**
+     * Ensure figure code cannot be blank.
+     */
     @Test
     void ensureFigureCodeCannotBeBlank() {
         assertThrows(IllegalArgumentException.class, () -> FigureCode.valueOf(""));
         assertThrows(IllegalArgumentException.class, () -> FigureCode.valueOf("  "));
     }
 
+    /**
+     * Ensure figure code contains valid characters.
+     */
     @Test
     void ensureFigureCodeContainsValidCharacters() {
         String validCode = "FC-123_abc";
@@ -24,12 +36,18 @@ class FigureCodeTest {
         assertEquals(validCode, figureCode.code());
     }
 
+    /**
+     * Ensure figure code rejects invalid characters.
+     */
     @Test
     void ensureFigureCodeRejectsInvalidCharacters() {
         assertThrows(IllegalArgumentException.class, () -> FigureCode.valueOf("FC!123")); // Contains '!'
         assertThrows(IllegalArgumentException.class, () -> FigureCode.valueOf("FC 123")); // Contains space
     }
 
+    /**
+     * Test to string.
+     */
     @Test
     void testToString() {
         String validCode = "FIG_CODE_001";
@@ -37,6 +55,9 @@ class FigureCodeTest {
         assertEquals(validCode, figureCode.toString());
     }
 
+    /**
+     * Test equals and hash code.
+     */
     @Test
     void testEqualsAndHashCode() {
         FigureCode code1 = FigureCode.valueOf("CODE_A");
@@ -52,12 +73,18 @@ class FigureCodeTest {
         assertNotEquals(code1, new Object());
     }
 
+    /**
+     * Test equals with same instance.
+     */
     @Test
     void testEqualsWithSameInstance() {
         FigureCode code1 = FigureCode.valueOf("CODE_A");
         assertEquals(code1, code1);
     }
 
+    /**
+     * Test compare to.
+     */
     @Test
     void testCompareTo() {
         FigureCode code1 = FigureCode.valueOf("ALPHA");

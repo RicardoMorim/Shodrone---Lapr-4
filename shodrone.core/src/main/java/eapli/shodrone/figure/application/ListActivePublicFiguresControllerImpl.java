@@ -11,8 +11,13 @@ import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.Optional;
+import java.util.Set;
 
+/**
+ * The type List active public figures controller.
+ */
 @UseCaseController
 public class ListActivePublicFiguresControllerImpl implements ListActivePublicFiguresController {
 

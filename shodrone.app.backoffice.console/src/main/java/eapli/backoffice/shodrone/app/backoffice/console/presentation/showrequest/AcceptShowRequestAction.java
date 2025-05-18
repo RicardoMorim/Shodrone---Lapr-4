@@ -2,6 +2,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.showreques
 
 import eapli.framework.actions.Action;
 
+/**
+ * The type Accept show request action.
+ */
 public class AcceptShowRequestAction implements Action {
 
     @Override

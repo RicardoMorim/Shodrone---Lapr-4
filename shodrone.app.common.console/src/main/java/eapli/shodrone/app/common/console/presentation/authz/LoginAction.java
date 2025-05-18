@@ -4,7 +4,6 @@ package eapli.shodrone.app.common.console.presentation.authz;
 
 import eapli.framework.actions.Action;
 import eapli.framework.infrastructure.authz.domain.model.Role;
-
 import eapli.shodrone.infraestructure.authz.AuthenticationCredentialHandler;
 
 /**
@@ -14,16 +13,19 @@ public class LoginAction implements Action {
 
 	private final Role onlyWithThis;
 
-	public LoginAction() {
+    /**
+     * Instantiates a new Login action.
+     */
+    public LoginAction() {
 		onlyWithThis = null;
 	}
 
-	/**
-	 *
-	 * @param onlyWithThis only if the user has this specific action right will be
-	 *                     allowed to login
-	 */
-	public LoginAction(final Role onlyWithThis) {
+    /**
+     * Instantiates a new Login action.
+     *
+     * @param onlyWithThis only if the user has this specific action right will be                     allowed to login
+     */
+    public LoginAction(final Role onlyWithThis) {
 		this.onlyWithThis = onlyWithThis;
 	}
 

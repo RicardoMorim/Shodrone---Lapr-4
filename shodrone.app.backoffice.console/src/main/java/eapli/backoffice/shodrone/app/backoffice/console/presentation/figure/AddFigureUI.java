@@ -15,13 +15,15 @@ import eapli.shodrone.figurecategory.application.FigureCategoryController;
 import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
-
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * The type Add figure ui.
+ */
 public class AddFigureUI extends AbstractUI {
 
     private final AddFigureController controller = new AddFigureControllerImpl();

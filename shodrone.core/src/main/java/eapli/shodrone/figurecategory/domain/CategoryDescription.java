@@ -4,12 +4,18 @@ import eapli.framework.domain.model.ValueObject;
 import jakarta.persistence.Embeddable;
 import lombok.EqualsAndHashCode;
 
+/**
+ * The type Category description.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class CategoryDescription implements ValueObject {
     private static final long serialVersionUID = 1L;
     private String description;
 
+    /**
+     * Instantiates a new Category description.
+     */
     protected CategoryDescription() { /* for ORM */ }
 
     private CategoryDescription(String description) {
@@ -19,6 +25,12 @@ public class CategoryDescription implements ValueObject {
         this.description = description; // Allow null or empty if optional
     }
 
+    /**
+     * Value of category description.
+     *
+     * @param description the description
+     * @return the category description
+     */
     public static CategoryDescription valueOf(String description) {
         return new CategoryDescription(description);
     }

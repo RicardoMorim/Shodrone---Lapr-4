@@ -2,7 +2,6 @@ package eapli.shodrone.customer.domain.events;
 
 import eapli.framework.domain.events.DomainEvent;
 import eapli.framework.domain.events.DomainEventBase;
-import eapli.framework.infrastructure.authz.domain.model.Password;
 import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.framework.infrastructure.authz.domain.model.Username;
 import eapli.shodrone.customer.domain.RepresentativeEmail;
@@ -44,22 +43,47 @@ public class CustomerRepresentativeRequiresUserAccountEvent extends DomainEventB
         this.roles = roles;
     }
 
+    /**
+     * Username username.
+     *
+     * @return the username
+     */
     public Username username() {
         return username;
     }
 
+    /**
+     * Password string.
+     *
+     * @return the string
+     */
     public String password() {
         return password;
     }
 
+    /**
+     * Name representative name.
+     *
+     * @return the representative name
+     */
     public RepresentativeName name() {
         return name;
     }
 
+    /**
+     * Email representative email.
+     *
+     * @return the representative email
+     */
     public RepresentativeEmail email() {
         return email;
     }
 
+    /**
+     * Roles set.
+     *
+     * @return the set
+     */
     public Set<Role> roles() {
         return roles;
     }

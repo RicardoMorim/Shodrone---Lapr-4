@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+/**
+ * The type Change figure category status ui.
+ */
 public class ChangeFigureCategoryStatusUI extends AbstractUI {
 
     private final FigureCategoryController controller = new FigureCategoryControllerImpl();
@@ -38,7 +41,7 @@ public class ChangeFigureCategoryStatusUI extends AbstractUI {
         final SelectWidget<FigureCategoryDTO> categorySelector = new SelectWidget<>(
                 "Select a Figure Category:",
                 allCategories,
-                dto -> String.format("%s - %s (Status: %s)", dto.code, dto.name, dto.status.equals(CategoryStatus.ACTIVE.toString()) ? "ACTIVE" : "INACTIVE")
+                dto -> System.out.printf("%s - %s (Status: %s)", dto.code, dto.name, dto.status.equals(CategoryStatus.ACTIVE.toString()) ? "ACTIVE" : "INACTIVE")
         );
         categorySelector.show();
         final FigureCategoryDTO selectedCategory = categorySelector.selectedElement();

@@ -5,9 +5,8 @@ package eapli.shodrone.shodroneusermanagement.application;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.pubsub.impl.inprocess.service.InProcessPubSub;
 import eapli.framework.util.Utility;
-import eapli.shodrone.infrastructure.persistence.PersistenceContext;
-
 import eapli.shodrone.Application;
+import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 
 /**
  * A simple factory to obtain the desired implementation of the
@@ -21,6 +20,11 @@ public final class AcceptRefuseSignupFactory {
         // ensure utility
     }
 
+    /**
+     * Build accept refuse signup request controller.
+     *
+     * @return the accept refuse signup request controller
+     */
     public static AcceptRefuseSignupRequestController build() {
         // for pedagogical purposes: play around with the 2 approaches
         if (Application.settings().useEventfulControllers()) {

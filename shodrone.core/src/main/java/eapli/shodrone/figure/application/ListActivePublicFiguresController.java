@@ -4,6 +4,9 @@ import eapli.shodrone.figure.domain.DTO.FigureDTO;
 
 import java.util.Optional;
 
+/**
+ * The interface List active public figures controller.
+ */
 public interface ListActivePublicFiguresController {
 
     /**

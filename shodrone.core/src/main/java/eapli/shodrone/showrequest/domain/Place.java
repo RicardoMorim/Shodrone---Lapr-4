@@ -19,6 +19,9 @@ public class Place implements ValueObject {
     private String zipCode;
     private String country;
 
+    /**
+     * Instantiates a new Place.
+     */
     protected Place() {
         // for JPA
     }
@@ -36,6 +39,15 @@ public class Place implements ValueObject {
         this.country = country;
     }
 
+    /**
+     * Value of place.
+     *
+     * @param street  the street
+     * @param city    the city
+     * @param zipCode the zip code
+     * @param country the country
+     * @return the place
+     */
     public static Place valueOf(final String street, final String city, final String zipCode, final String country) {
         if (StringPredicates.isNullOrWhiteSpace(street) || StringPredicates.isNullOrWhiteSpace(city) ||
             StringPredicates.isNullOrWhiteSpace(zipCode) || StringPredicates.isNullOrWhiteSpace(country)) {
@@ -49,10 +61,33 @@ public class Place implements ValueObject {
         return String.format("%s, %s, %s, %s", street, zipCode, city, country);
     }
 
-    // Getters might be useful
+    /**
+     * Street string.
+     *
+     * @return the string
+     */
+// Getters might be useful
     public String street() { return street; }
+
+    /**
+     * City string.
+     *
+     * @return the string
+     */
     public String city() { return city; }
+
+    /**
+     * Zip code string.
+     *
+     * @return the string
+     */
     public String zipCode() { return zipCode; }
+
+    /**
+     * Country string.
+     *
+     * @return the string
+     */
     public String country() { return country; }
 
 

@@ -20,10 +20,28 @@ public interface FigureLibrary extends DomainRepository<FigureCode, Figure> {
      */
     Iterable<Figure> findActivePublicFigures();
 
+    /**
+     * Find active figures by customer vat iterable.
+     *
+     * @param customerVat the customer vat
+     * @return the iterable
+     */
     Iterable<Figure> findActiveFiguresByCustomerVat(VATNumber customerVat);
 
+    /**
+     * Find by criteria iterable.
+     *
+     * @param normalizedCategory the normalized category
+     * @param normalizedKeywords the normalized keywords
+     * @return the iterable
+     */
     Iterable<Figure> findByCriteria(String normalizedCategory, List<String> normalizedKeywords);
 
+    /**
+     * Find all distinct normalized categories list.
+     *
+     * @return the list
+     */
     List<String> findAllDistinctNormalizedCategories();
 
     /**

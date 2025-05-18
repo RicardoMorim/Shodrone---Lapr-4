@@ -1,15 +1,15 @@
 package eapli.shodrone.infrastructure.bootstrapers.demo;
 
+import eapli.framework.actions.Action;
+import eapli.framework.infrastructure.authz.domain.model.Role;
+import eapli.shodrone.infrastructure.bootstrapers.TestDataConstants;
+import eapli.shodrone.infrastructure.bootstrapers.UsersBootstrapperBase;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
+import eapli.shodrone.usermanagement.domain.ShodroneRoles;
+
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
-
-import eapli.shodrone.infrastructure.bootstrapers.TestDataConstants;
-import eapli.shodrone.infrastructure.bootstrapers.UsersBootstrapperBase;
-import eapli.framework.actions.Action;
-import eapli.framework.infrastructure.authz.domain.model.Role;
-import eapli.shodrone.usermanagement.domain.PhoneNumber;
-import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 
 /**

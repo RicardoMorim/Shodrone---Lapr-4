@@ -6,6 +6,9 @@ import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 
 import java.util.Optional;
 
+/**
+ * The interface Shodrone user repository.
+ */
 public interface ShodroneUserRepository extends DomainRepository<Username, ShodroneUser> {
 
     /**
@@ -21,10 +24,10 @@ public interface ShodroneUserRepository extends DomainRepository<Username, Shodr
     }
 
 
-
     /**
+     * Find all active iterable.
      *
-     * @return
+     * @return iterable
      */
     Iterable<ShodroneUser> findAllActive();
 }

@@ -13,6 +13,9 @@ import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 
 import java.util.Set;
 
+/**
+ * The type Figure bootstrapper.
+ */
 @SuppressWarnings("squid:S106")
 public class FigureBootstrapper implements Action {
 

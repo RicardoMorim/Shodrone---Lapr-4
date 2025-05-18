@@ -15,11 +15,10 @@ import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
-import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
+import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
-
 
 
 /**
@@ -27,7 +26,6 @@ import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
  * <p>
  * This is the concrete factory in the Abstract Factory (GoF) pattern
  * </p>
- *
  */
 public class JpaRepositoryFactory implements RepositoryFactory {
 

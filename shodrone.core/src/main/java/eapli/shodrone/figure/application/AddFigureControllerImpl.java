@@ -10,9 +10,9 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.shodrone.customer.domain.Customer;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
-import eapli.shodrone.figure.domain.*;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
+import eapli.shodrone.figure.domain.*;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.domain.CategoryCode;
 import eapli.shodrone.figurecategory.domain.FigureCategory;
@@ -21,15 +21,18 @@ import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.HashSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * The type Add figure controller.
+ */
 @UseCaseController
 public class AddFigureControllerImpl implements AddFigureController {
 

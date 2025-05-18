@@ -5,11 +5,17 @@ import eapli.framework.strings.util.StringPredicates;
 import jakarta.persistence.Embeddable;
 
 
+/**
+ * The type Category name.
+ */
 @Embeddable
 public class CategoryName implements ValueObject, Comparable<CategoryName> {
     private static final long serialVersionUID = 1L;
     private String name;
 
+    /**
+     * Instantiates a new Category name.
+     */
     protected CategoryName() { /* for ORM */ }
 
     private CategoryName(String name) {
@@ -19,6 +25,12 @@ public class CategoryName implements ValueObject, Comparable<CategoryName> {
         this.name = name;
     }
 
+    /**
+     * Value of category name.
+     *
+     * @param name the name
+     * @return the category name
+     */
     public static CategoryName valueOf(String name) {
         if (StringPredicates.isNullOrEmpty(name)) {
             throw new IllegalArgumentException("Category Name cannot be null or empty.");
@@ -32,6 +44,11 @@ public class CategoryName implements ValueObject, Comparable<CategoryName> {
         return new CategoryName(name);
     }
 
+    /**
+     * Value string.
+     *
+     * @return the string
+     */
     public String value() {
         return this.name;
     }

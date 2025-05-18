@@ -10,6 +10,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.Collections;
 
+/**
+ * The type List show requests by client ui.
+ */
 @SuppressWarnings("java:S106") // System.out usage is typical in console UIs
 public class ListShowRequestsByClientUI extends AbstractListUI<ShowRequest> {
     private static final Logger LOGGER = LogManager.getLogger(ListShowRequestsByClientUI.class);

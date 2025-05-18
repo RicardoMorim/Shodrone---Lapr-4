@@ -9,31 +9,77 @@ import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * The type Figure dto.
+ */
 @DTO
 public class FigureDTO {
 
+    /**
+     * The Code.
+     */
     public final FigureCode code;
+    /**
+     * The Figure description.
+     */
     public final FigureDescription figureDescription;
+    /**
+     * The Type.
+     */
     public final FigureType type;
+    /**
+     * The Is active.
+     */
     public final boolean isActive;
+    /**
+     * The Is public.
+     */
     public final boolean isPublic;
+    /**
+     * The Category.
+     */
     public final FigureCategoryDTO category;
+    /**
+     * The Keywords.
+     */
     public final Set<Keyword> keywords;
+    /**
+     * The Dsl code.
+     */
     public final DSLCode dslCode;
+    /**
+     * The Dsl version.
+     */
     public final DSLVersion dslVersion;
+    /**
+     * The Designer.
+     */
     public final ShodroneUser designer;
+    /**
+     * The Exclusive customer.
+     */
     public final Customer exclusiveCustomer;
+    /**
+     * The Status.
+     */
     public final FigureStatus status;
 
 
     /**
      * Constructor for FigureDTO.
      *
-     * @param code        The code of the figure.
+     * @param code              The code of the figure.
      * @param figureDescription The figureDescription of the figure.
-     * @param type        The type of the figure.
-     * @param isActive    Whether the figure is active.
-     * @param isPublic    Whether the figure is public (not exclusive to a customer).
+     * @param type              The type of the figure.
+     * @param isActive          Whether the figure is active.
+     * @param isPublic          Whether the figure is public (not exclusive to a customer).
+     * @param keywords          the keywords
+     * @param category          the category
+     * @param dslCode           the dsl code
+     * @param dslVersion        the dsl version
+     * @param designer          the designer
+     * @param exclusiveCustomer the exclusive customer
+     * @param status            the status
      */
     public FigureDTO(final FigureCode code, final FigureDescription figureDescription, final FigureType type, final boolean isActive, final boolean isPublic,
                      final Set<Keyword> keywords, final FigureCategoryDTO category, DSLCode dslCode, DSLVersion dslVersion, ShodroneUser designer, Customer exclusiveCustomer, FigureStatus status) {

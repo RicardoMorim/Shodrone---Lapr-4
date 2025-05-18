@@ -9,6 +9,9 @@ import lombok.EqualsAndHashCode;
 import java.io.Serializable;
 import java.util.regex.Pattern;
 
+/**
+ * The type Phone number.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class PhoneNumber implements ValueObject, Serializable {
@@ -20,6 +23,9 @@ public class PhoneNumber implements ValueObject, Serializable {
 
     private String number;
 
+    /**
+     * Instantiates a new Phone number.
+     */
     protected PhoneNumber() {
         // for JPA
     }
@@ -30,6 +36,12 @@ public class PhoneNumber implements ValueObject, Serializable {
         this.number = number;
     }
 
+    /**
+     * Value of phone number.
+     *
+     * @param number the number
+     * @return the phone number
+     */
     public static PhoneNumber valueOf(final String number) {
         if (number == null || number.trim().isEmpty() || StringPredicates.isNullOrWhiteSpace(number)) {
             throw new IllegalArgumentException("Phone number cannot be null or empty.");
@@ -42,6 +54,11 @@ public class PhoneNumber implements ValueObject, Serializable {
         return this.number;
     }
 
+    /**
+     * Number string.
+     *
+     * @return the string
+     */
     public String number() {
         return this.number;
     }

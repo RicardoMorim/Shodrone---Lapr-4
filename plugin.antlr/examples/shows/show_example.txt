@@ -1,0 +1,67 @@
+DSL version 1.1.23;
+
+ShowDescription "Show de Inauguração Empresa XYZ";
+ShowTime "2023-10-15 21:00:00";
+Duration 45;
+DroneCount 120;
+ExclusivityContract "Contrato #12345-XYZ";
+
+DroneType droneTypeA;
+DroneType droneTypeB;
+DroneType droneTypeC;
+
+Position initialPos = (0, 0, 0);
+Velocity standardVelocity = 5.1;
+Velocity rotVelocity = PI/10;
+Distance standardDistance = 20;
+
+Show {
+    Figure "LogoEmpresa" {
+        Duration 5;
+        Type STATIC;
+
+        Rectangle logoBase(initialPos, 40, 20, droneTypeA);
+        Circle logoBall((20, 20, 0), 10, droneTypeB);
+
+        before
+            logoBase.lightsOn(BLUE);
+            logoBall.lightsOn(YELLOW);
+            logoBase.move((0, 0, 30), 30, standardVelocity);
+            logoBall.move((0, 0, 30), 30, standardVelocity);
+        endbefore
+
+        group
+            logoBase.rotate(initialPos, (0, 0, 1), PI, rotVelocity/2);
+            logoBall.rotate(initialPos, (0, 0, 1), PI, rotVelocity/2);
+        endgroup
+
+        after
+            logoBase.lightsOff;
+            logoBall.lightsOff;
+        endafter
+    }
+
+    Transition {
+        Duration 1;
+        AllDrones.move((0, 0, 10), 10, standardVelocity);
+    }
+
+    Figure "EfeitoCascata" {
+        Duration 8; // minutos
+        Type DYNAMIC;
+
+        Line cascade1(initialPos, 50, droneTypeA);
+        Line cascade2((10, 0, 0), 50, droneTypeA);
+
+        group
+            cascade1.wave((0, 1, 0), 5, 2, standardVelocity);
+            cascade2.wave((0, 1, 0), 5, 2, standardVelocity, delay=2);
+        endgroup
+    }
+
+}
+
+FinishConfiguration {
+    AllDrones.lightsOff;
+    AllDrones.returnToBase(standardVelocity);
+}

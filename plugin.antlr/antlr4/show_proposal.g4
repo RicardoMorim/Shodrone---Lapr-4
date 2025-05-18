@@ -1,71 +1,170 @@
 grammar show_proposal;
 
-// Regras do Parser
-start: proposal EOF;
+document
+    : header
+      body
+      closing
+      signature
+      page_break
+      attachment
+      EOF
+    ;
 
-proposal: header reference mainBody pageBreak annex;
+header
+    : greeting
+      client_info
+      reference_line
+    ;
 
-header: salutation clientNames address vatNumber;
+greeting
+    : ('Dear,' | 'Dear Sirs,' | 'Exmos. Senhores') NL
+    ;
 
-salutation: 'Exmos. Senhores' NL;
-clientNames: TEXT NL;  // Aceita nomes separados por vírgula: "João, Rita, Manuel"
-address: streetAddress postalCode country;
-streetAddress: STREETADDRESS ;  // Aceita qualquer texto até encontrar o código postal
-postalCode: POSTALCODE;
-country: TEXT NL;  // Captura o endereço completo incluindo código postal e país
-vatNumber: VAT NL;
+client_info
+    : client_name
+      client_address
+      client_vat
+    ;
 
+client_name: company_placeholder NL;
+client_address: address_placeholder NL;
+client_vat: vat_placeholder NL;
 
-reference: 'Referência' proposalNumber '/' date NL 'Proposta de Show' NL;
-proposalNumber: VALUE;
-date: VALUE;
+reference_line
+    : ('Reference' | 'Referência') WS reference_placeholder (WS '/' WS date_placeholder)? NL
+    ;
 
-mainBody: introText insuranceInfo signature;
+body
+    : title
+      content
+    ;
 
-introText: paragraph+ linkInfo paragraph+;
-paragraph: TEXT NL;
-linkInfo: 'No link' linkValue 'encontra-se um vídeo com a simulação do show proposto.' NL;
-linkValue: LINK;
+title
+    : ('Show Proposal' | 'Proposta de Show') NL NL
+    ;
 
-insuranceInfo: TEXT insuranceAmount TEXT NL;
-insuranceAmount: VALUE;
+content
+    : paragraph+
+    ;
 
-signature: closingText managerInfo;
-closingText: TEXT NL TEXT NL 'Melhores cumprimentos,' NL;
-managerInfo: managerName NL 'CRM Manager' NL;
-managerName: TEXT;
+paragraph
+    : text_line+ NL
+    ;
 
-pageBreak: '[page break]' NL;
+text_line
+    : (TEXT | placeholder | special_text | WS | PUNCTUATION)+ NL?
+    ;
 
-annex: annexHeader eventDetails dronesList figuresList;
+special_text
+    : 'AI-Test©'
+    | 'Shodrone'
+    ;
 
-annexHeader: 'Anexo – Detalhes do Show' annexNumber NL;
-annexNumber: VALUE;
+closing
+    : (closing_text NL)+
+    ;
 
-eventDetails: locationInfo dateInfo timeInfo durationInfo;
-locationInfo: 'Local de realização –' gpsCoordinates NL;
-dateInfo: 'Data –' VALUE NL;
-timeInfo: 'Hora –' VALUE NL;
-durationInfo: 'Duração –' duration 'minutos' NL;
+closing_text
+    : 'Looking forward to hearing from you soon.'
+    | 'Being certain that we will be the target of your preference.'
+    | 'We subscribe at your disposal.'
+    | 'Estando certos que seremos alvo da V/ preferência.'
+    | 'Subscrevemo-nos ao dispor.'
+    | TEXT (WS TEXT)*
+    ;
 
-gpsCoordinates: VALUE;
-duration: VALUE;
+signature
+    : ('Best regards,' | 'Melhores cumprimentos,') NL NL
+      name_placeholder NL
+      'CRM Manager' NL
+    ;
 
-dronesList: '#Lista de drones utilizados' NL drone+;
-drone: droneModel '–' droneQuantity 'unidades.' NL;
-droneModel: VALUE;
-droneQuantity: NUMBER;
+page_break
+    : '[page break]' NL
+    ;
 
-figuresList: '#Lista de figuras' NL figure+;
-figure: figurePosition '–' figureName NL;
-figurePosition: VALUE;
-figureName: VALUE;
+attachment
+    : attachment_header
+      event_details
+      NL
+      drone_list
+      figure_list
+    ;
 
-// Regras do Lexer
-VAT : [0-9]{9};
-POSTALCODE:  [0-9]{4}'-'[0-9]{3};
-NAME : [A-Z][a-z]*;
-STREETADDRESS: ~[\r\n]+ {!getText().matches(".*\\d{4}-\\d{3}.*")}?;
-TEXT: ~[\r\n]+;
-WS: [ \t]+ -> skip;
+attachment_header
+    : (('Attachment' | 'Anexo') DASH ('Show Details' | 'Detalhes do Show')) WS reference_placeholder NL NL
+    ;
+
+event_details
+    : location_line
+      date_line
+      time_line
+      duration_line
+    ;
+
+location_line
+    : ('Location' | 'Local de realização') DASH gps_placeholder NL
+    ;
+
+date_line
+    : ('Date' | 'Data') DASH date_placeholder NL
+    ;
+
+time_line
+    : ('Time' | 'Hora') DASH time_placeholder NL
+    ;
+
+duration_line
+    : ('Duration' | 'Duração') DASH number_placeholder WS ('minutes' | 'minutos') NL
+    ;
+
+drone_list
+    : drone_list_header
+      drone_list_item+
+    ;
+
+drone_list_header
+    : '#' ('List of used drones' | 'Lista de drones utilizados') NL
+    ;
+
+drone_list_item
+    : model_placeholder DASH quantity_placeholder WS (('units' | 'unidades') DOT?) NL
+    ;
+
+figure_list
+    : figure_list_header
+      figure_list_item+
+    ;
+
+figure_list_header
+    : '#' ('List of figures' | 'Lista de figuras') NL
+    ;
+
+figure_list_item
+    : position_placeholder DASH name_placeholder NL
+    ;
+
+// Placeholders específicos para diferentes tipos de dados
+company_placeholder: '[' (~[\[\]\r\n])+ ']';
+address_placeholder: '[' (~[\[\]\r\n])+ ']';
+vat_placeholder: '[' ('PT' WS?)? [0-9 ]+ ']';
+reference_placeholder: '[' (~[\[\]\r\n])+ ']';
+date_placeholder: '[' (~[\[\]\r\n])+ ']';
+gps_placeholder: '[' (~[\[\]\r\n])+ ']';
+time_placeholder: '[' (~[\[\]\r\n])+ ']';
+number_placeholder: '[' [0-9]+ ']';
+model_placeholder: '[' (~[\[\]\r\n])+ ']';
+quantity_placeholder: '[' [0-9]+ ']';
+position_placeholder: '[' [0-9]+ ']';
+name_placeholder: '[' (~[\[\]\r\n])+ ']';
+url_placeholder: '[' (~[\[\]\r\n])+ ']';
+value_placeholder: '[' ('€'|'$')? [0-9,.]+ ']';
+placeholder: '[' (~[\[\]\r\n])+ ']';
+
+// Lexer rules
+TEXT: ~[\[\]\r\n \t,.;:–-?!©$€]+;
+DASH: (WS? ('–'|'-') WS?);
+DOT: '.';
+PUNCTUATION: [,.;:?!©$€'"()];
+WS: [ \t]+;
 NL: '\r'? '\n';

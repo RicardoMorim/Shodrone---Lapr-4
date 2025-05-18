@@ -1,0 +1,347 @@
+package eapli.shodrone.figure.domain;
+
+import eapli.framework.general.domain.model.EmailAddress;
+import eapli.framework.infrastructure.authz.domain.model.*;
+import eapli.shodrone.customer.domain.Address;
+import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.VATNumber;
+import eapli.shodrone.figurecategory.domain.CategoryCode;
+import eapli.shodrone.figurecategory.domain.CategoryDescription;
+import eapli.shodrone.figurecategory.domain.CategoryName;
+import eapli.shodrone.figurecategory.domain.FigureCategory;
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
+import eapli.shodrone.usermanagement.domain.PhoneNumber;
+import eapli.shodrone.usermanagement.domain.ShodroneRoles;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Calendar;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class FigureTest {
+
+    private FigureCategory testFigureCategory;
+    private ShodroneUser testDesigner;
+    private Customer testCustomer;
+
+    // Default valid parameters for constructor
+    private FigureCode code;
+    private Description description;
+    private DSLCode dslCode;
+    private DSLVersion dslVersion;
+    private FigureType type;
+    private Set<Keyword> keywords;
+
+    @BeforeEach
+    void setUp() {
+        code = FigureCode.valueOf("FIGTEST01");
+        description = Description.valueOf("A test figure");
+        dslCode = DSLCode.valueOf("some_dsl_code_example");
+        dslVersion = DSLVersion.valueOf("1.0");
+        type = FigureType.STATIC;
+        keywords = new HashSet<>(Set.of(Keyword.valueOf("test"), Keyword.valueOf("figure")));
+
+        // Create real FigureCategory
+        CategoryName categoryName = CategoryName.valueOf("Test Category Name");
+        CategoryCode categoryCode = CategoryCode.valueOf("CAT01");
+        CategoryDescription categoryDesc = CategoryDescription.valueOf("Test category description");
+        testFigureCategory = new FigureCategory(categoryCode, categoryName, categoryDesc);
+
+        // Create real ShodroneUser (Designer)
+        SystemUserBuilder userBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
+        userBuilder.withUsername("designerUser")
+                .withPassword("Password123")
+                .withName("Desi", "Gner")
+                .withEmail("designer@example.com")
+                .withRoles(Set.of(ShodroneRoles.SHOW_DESIGNER));
+        SystemUser systemUser = userBuilder.build();
+        PhoneNumber designerPhone = PhoneNumber.valueOf("+1122334455");
+        testDesigner = new ShodroneUser(systemUser, designerPhone);
+        Name customerName = Name.valueOf("Customer", "Name");
+        EmailAddress customerEmail = EmailAddress.valueOf("abcd@shodrone.com");
+
+        // Create real Customer
+        VATNumber customerVAT = VATNumber.valueOf("PT123456789");
+        PhoneNumber customerPhone = PhoneNumber.valueOf("+9988776655");
+        Address customerAddress = Address.valueOf("Main Street 123", "Customer City", "12345", "CustomerCountry");
+        testCustomer = new Customer(customerVAT, customerAddress);
+    }
+
+    private Figure createDefaultFigure() {
+        return new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Public by default
+    }
+
+    private Figure createExclusiveFigure() {
+        return new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, testCustomer);
+    }
+
+    @Test
+    void constructor_ValidPublicFigure_InitializesCorrectly() {
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null);
+
+        assertEquals(code, figure.identity());
+        assertEquals(description, figure.description());
+        assertEquals(dslCode, figure.dslCode());
+        assertEquals(dslVersion, figure.dslVersion());
+        assertEquals(type, figure.type());
+        assertEquals(testFigureCategory, figure.figureCategory());
+        assertEquals(keywords, figure.keywords());
+        assertEquals(FigureStatus.ACTIVE, figure.status());
+        assertEquals(testDesigner, figure.designer());
+        assertNull(figure.exclusiveCustomer());
+        assertTrue(figure.isPublic());
+        assertTrue(figure.isActive());
+    }
+
+    @Test
+    void constructor_ValidExclusiveFigure_InitializesCorrectly() {
+        Figure figure = createExclusiveFigure();
+
+        assertEquals(testCustomer, figure.exclusiveCustomer());
+        assertFalse(figure.isPublic());
+    }
+
+    @Test
+    void constructor_NullParameters_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new Figure(null, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, null, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, null, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, null, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, null, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, null, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, null, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, null, null));
+    }
+
+    @Test
+    void constructor_EmptyKeywords_Allowed() {
+        Set<Keyword> emptyKeywords = new HashSet<>();
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, emptyKeywords, testDesigner, null);
+        assertTrue(figure.keywords().isEmpty());
+    }
+
+
+    @Test
+    void getters_ReturnCorrectValues() {
+        Figure figure = createDefaultFigure();
+        assertEquals(code, figure.code()); // Alias for identity()
+        // Other getters tested in constructor tests implicitly
+    }
+
+    @Test
+    void keywords_ReturnsDefensiveCopy() {
+        Figure figure = createDefaultFigure();
+        Set<Keyword> kws = figure.keywords();
+        assertNotSame(kws, figure.keywords(), "keywords() should return a copy."); // Ensure it's a copy
+        kws.add(Keyword.valueOf("external_add")); // Modify the copy
+        assertNotEquals(kws.size(), figure.keywords().size(), "Original keywords in Figure should be unchanged.");
+        assertEquals(keywords.size(), figure.keywords().size());
+    }
+
+    @Test
+    void decommission_ActiveFigure_SetsStatusToInactive() {
+        Figure figure = createDefaultFigure();
+        figure.decommission();
+        assertEquals(FigureStatus.INACTIVE, figure.status());
+        assertFalse(figure.isActive());
+    }
+
+    @Test
+    void decommission_InactiveFigure_ThrowsIllegalStateException() {
+        Figure figure = createDefaultFigure();
+        figure.decommission(); // Now inactive
+        assertThrows(IllegalStateException.class, figure::decommission);
+    }
+
+    @Test
+    void changeDescription_ValidNewDescription_UpdatesDescription() {
+        Figure figure = createDefaultFigure();
+        Description newDescription = Description.valueOf("New description");
+        figure.changeDescription(newDescription);
+        assertEquals(newDescription, figure.description());
+    }
+
+    @Test
+    void changeDescription_NullDescription_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        assertThrows(IllegalArgumentException.class, () -> figure.changeDescription(null));
+    }
+
+    @Test
+    void changeCategory_ValidNewCategory_UpdatesCategory() {
+        Figure figure = createDefaultFigure();
+        CategoryName newCatName = CategoryName.valueOf("New Category Name");
+        CategoryCode newCatCode = CategoryCode.valueOf("NEWCAT02");
+        CategoryDescription newCatDesc = CategoryDescription.valueOf("A new category description");
+        FigureCategory newCategory = new FigureCategory(newCatCode, newCatName, newCatDesc);
+
+        figure.changeCategory(newCategory);
+        assertEquals(newCategory, figure.figureCategory());
+    }
+
+    @Test
+    void changeCategory_NullCategory_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        assertThrows(IllegalArgumentException.class, () -> figure.changeCategory(null));
+    }
+
+    @Test
+    void constructorAndChangeCategory_WithValidCategory_DoesNotThrow() {
+        // This test ensures that construction and changing category with a valid category
+        // (which implies valid internal fields like name) does not throw an unexpected error
+        // related to searchable field updates.
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null);
+        assertDoesNotThrow(() -> figure.changeCategory(testFigureCategory)); // Change to the same valid category
+
+        CategoryName otherCatName = CategoryName.valueOf("Other Category");
+        CategoryCode otherCatCode = CategoryCode.valueOf("OTHCAT");
+        CategoryDescription otherCatDesc = CategoryDescription.valueOf("Other desc");
+        FigureCategory otherCategory = new FigureCategory(otherCatCode, otherCatName, otherCatDesc);
+        assertDoesNotThrow(() -> figure.changeCategory(otherCategory)); // Change to a different valid category
+    }
+
+
+    @Test
+    void updateKeywords_ValidNewKeywords_UpdatesKeywords() {
+        Figure figure = createDefaultFigure();
+        Set<Keyword> newKeywords = new HashSet<>(Set.of(Keyword.valueOf("updated"), Keyword.valueOf("set")));
+        figure.updateKeywords(newKeywords);
+        assertEquals(newKeywords, figure.keywords());
+    }
+
+    @Test
+    void updateKeywords_NullKeywords_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        assertThrows(IllegalArgumentException.class, () -> figure.updateKeywords(null));
+    }
+
+    @Test
+    void updateKeywords_EmptyKeywords_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        assertThrows(IllegalArgumentException.class, () -> figure.updateKeywords(new HashSet<>()));
+    }
+
+    @Test
+    void updateDSL_ValidNewDsl_UpdatesDslCodeAndVersion() {
+        Figure figure = createDefaultFigure();
+        DSLCode newDslCode = DSLCode.valueOf("new_dsl_content");
+        DSLVersion newDslVersion = DSLVersion.valueOf("2.0");
+        figure.updateDSL(newDslCode, newDslVersion);
+        assertEquals(newDslCode, figure.dslCode());
+        assertEquals(newDslVersion, figure.dslVersion());
+    }
+
+    @Test
+    void updateDSL_NullDslCode_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        DSLVersion newDslVersion = DSLVersion.valueOf("2.0");
+        assertThrows(IllegalArgumentException.class, () -> figure.updateDSL(null, newDslVersion));
+    }
+
+    @Test
+    void updateDSL_NullDslVersion_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        DSLCode newDslCode = DSLCode.valueOf("new_dsl_content");
+        assertThrows(IllegalArgumentException.class, () -> figure.updateDSL(newDslCode, null));
+    }
+
+    @Test
+    void activate_InactiveFigure_SetsStatusToActive() {
+        Figure figure = createDefaultFigure();
+        figure.decommission(); // Make it inactive
+        figure.activate();
+        assertEquals(FigureStatus.ACTIVE, figure.status());
+        assertTrue(figure.isActive());
+    }
+
+    @Test
+    void deactivate_ActiveFigure_SetsStatusToInactive() {
+        Figure figure = createDefaultFigure();
+        figure.deactivate();
+        assertEquals(FigureStatus.INACTIVE, figure.status());
+        assertFalse(figure.isActive());
+    }
+
+    @Test
+    void makePublic_ExclusiveFigure_BecomesPublic() {
+        Figure figure = createExclusiveFigure(); // Starts exclusive
+        figure.makePublic();
+        assertNull(figure.exclusiveCustomer());
+        assertTrue(figure.isPublic());
+    }
+
+    @Test
+    void makeExclusiveTo_ValidCustomer_BecomesExclusive() {
+        Figure figure = createDefaultFigure(); // Starts public
+        // Use the testCustomer created in setUp
+        figure.makeExclusiveTo(testCustomer);
+        assertEquals(testCustomer, figure.exclusiveCustomer());
+        assertFalse(figure.isPublic());
+    }
+
+    @Test
+    void makeExclusiveTo_NullCustomer_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        assertThrows(IllegalArgumentException.class, () -> figure.makeExclusiveTo(null));
+    }
+
+    @Test
+    void changeDesigner_ValidNewDesigner_UpdatesDesigner() {
+        Figure figure = createDefaultFigure();
+        // Create another designer or use the existing testDesigner
+        SystemUserBuilder otherUserBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
+        otherUserBuilder.withUsername("otherDesigner")
+                .withPassword("Password321")
+                .withName("Other", "Designer")
+                .withEmail("other@example.com")
+                .withRoles(Set.of(ShodroneRoles.SHOW_DESIGNER));
+        SystemUser otherSystemUser = otherUserBuilder.build();
+        PhoneNumber otherDesignerPhone = PhoneNumber.valueOf("+2233445566");
+        ShodroneUser newDesigner = new ShodroneUser(otherSystemUser, otherDesignerPhone);
+
+        figure.changeDesigner(newDesigner);
+        assertEquals(newDesigner, figure.designer());
+    }
+
+    @Test
+    void changeDesigner_NullDesigner_ThrowsIllegalArgumentException() {
+        Figure figure = createDefaultFigure();
+        assertThrows(IllegalArgumentException.class, () -> figure.changeDesigner(null));
+    }
+
+    @Test
+    void sameAs_IdentityCheck() {
+        Figure figure1 = createDefaultFigure();
+        Figure figure2 = new Figure(code, Description.valueOf("Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
+        Figure figure3 = new Figure(FigureCode.valueOf("DIFF002"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Different code
+
+        assertTrue(figure1.sameAs(figure1)); // Same instance
+        assertTrue(figure1.sameAs(figure2)); // Same identity (code)
+        assertFalse(figure1.sameAs(figure3)); // Different identity
+        assertFalse(figure1.sameAs(new Object()));
+        assertFalse(figure1.sameAs(null));
+    }
+
+    @Test
+    void hashCode_BasedOnIdentity() {
+        Figure figure1 = createDefaultFigure();
+        Figure figure2 = new Figure(code, Description.valueOf("Another Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
+        Figure figure3 = new Figure(FigureCode.valueOf("HASHDIFF003"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Different code
+
+        assertEquals(figure1.hashCode(), figure2.hashCode());
+        assertNotEquals(figure1.hashCode(), figure3.hashCode());
+    }
+
+    @Test
+    void ensureJpaConstructorExists() {
+        try {
+            // Attempt to create an instance using the protected no-args constructor via reflection
+            Figure.class.getDeclaredConstructor().newInstance();
+        } catch (Exception e) {
+            fail("JPA protected no-args constructor should exist and be accessible for reflection: " + e.getMessage());
+        }
+    }
+}

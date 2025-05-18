@@ -61,8 +61,7 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     }
     class FigureDescription <<ValueObject>> {
     }
-    class Category <<ValueObject>> {
-    }
+
     class Keywords <<ValueObject>> {
     }
 
@@ -232,5 +231,32 @@ Interface FigureLibraryInterface <<Interface>> {
 
 DroneInventoryInterface --> "1" Drone
 FigureLibraryInterface --> "1" Figure
+
+' ======= Figure Category Aggregate =======
+package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
+    class FigureCategory <<Entity>> <<Root>> {
+    }
+    class CategoryCode <<ValueObject>> {
+    }
+    class CategoryName <<ValueObject>> {
+    }
+    class CategoryDescription <<ValueObject>> {
+    }
+    class CategoryStatus <<ValueObject>> {
+    }
+    class CreationTimestamp <<ValueObject>> {
+    }
+    class StatusAlterationTimestamp <<ValueObject>> {
+    }
+
+    FigureCategory "1" --> "1" CategoryCode
+    FigureCategory "1" --> "1" CategoryName
+    FigureCategory "1" --> "1" CategoryDescription
+    FigureCategory "1" --> "1" CategoryStatus
+    FigureCategory "1" --> "1" CreationTimestamp
+    FigureCategory "1" --> "1" StatusAlterationTimestamp
+}
+
+Figure "1" --> "1" FigureCategory : "Is associated with"
 
 @enduml

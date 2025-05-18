@@ -157,14 +157,15 @@ int main(int argc, char *argv[])
         // 3.1) parent → write positions
         for (int id = 0; id < num_drones; ++id)
         {
-            if (drone_schedule[t][id].is_valid)
+            // only send if scheduled *and* not hard‐killed yet
+            if (drone_schedule[t][id].is_valid && !hard_collision_flags[id])
             {
-                if (write(parent_to_child_pipes[id][1], &drone_schedule[t][id].pos, sizeof(Point3D)) < 0)
+                if (write(parent_to_child_pipes[id][1],
+                          &drone_schedule[t][id].pos,
+                          sizeof(Point3D)) < 0)
                 {
                     if (errno != EPIPE)
-                    { // EPIPE means child closed read end, which is expected at termination
                         perror("Parent: Error writing to pipe");
-                    }
                 }
             }
         }
@@ -210,12 +211,10 @@ int main(int argc, char *argv[])
         }
 
         // collision checks…
-        for (int i = 0; i < num_drones; ++i)
-        {
+        for (int i = 0; i < num_drones; ++i) {
             if (!current_drone_reports[i].is_active)
                 continue;
-            for (int j = i + 1; j < num_drones; ++j)
-            {
+            for (int j = i+1; j < num_drones; ++j) {
                 if (!current_drone_reports[j].is_active)
                     continue;
 
@@ -224,52 +223,47 @@ int main(int argc, char *argv[])
                     current_drone_reports[j].pos);
                 if (dist < COLLISION_THRESHOLD)
                 {
-                    // detect exact‐match vs warning
-                    bool is_hard = (current_drone_reports[i].pos.x == current_drone_reports[j].pos.x &&
-                                    current_drone_reports[i].pos.y == current_drone_reports[j].pos.y &&
-                                    current_drone_reports[i].pos.z == current_drone_reports[j].pos.z);
-                    if (is_hard)
-                    {
-                        printf(
-                            "HARD COLLISION: Drone %d and Drone %d collided exactly at time %d!\n",
-                            i, j, t);
+                    bool is_hard =
+                      current_drone_reports[i].pos.x == current_drone_reports[j].pos.x &&
+                      current_drone_reports[i].pos.y == current_drone_reports[j].pos.y &&
+                      current_drone_reports[i].pos.z == current_drone_reports[j].pos.z;
+
+                    if (is_hard) {
+                        printf("HARD COLLISION: Drone %d & %d at time %d!\n", i, j, t);
+                        hard_collision_flags[i] = hard_collision_flags[j] = true;
+                        // notify just those two
                         kill(child_pids[i], SIGUSR1);
                         kill(child_pids[j], SIGUSR1);
-                         hard_collision_flags[i] = hard_collision_flags[j] = true;
-                    }
-                    else
-                    {
-                        printf(
-                            "COLLISION WARNING: Drone %d and Drone %d are too close (distance: %.2f) at time %d!\n",
-                            i, j, dist, t);
-                            warning_flags[i] = warning_flags[j] = true;
-                    }
 
-                    // increment and maybe abort entire simulation
-                    collision_count++;
-                    if (collision_count >= MAX_COLLISIONS_BEFORE_ABORT)
-                    {
-                        printf("Maximum collisions reached (%d). Aborting simulation early.\n", collision_count);
-                        abort_time = t;
-                        for (int k = 0; k < num_drones; ++k)
-                            kill(child_pids[k], SIGUSR1);
-                        abort_simulation = true;
-                        break;
-                    }
+                        // only hard collisions bump the abort counter
+                        collision_count++;
+                        if (collision_count >= MAX_COLLISIONS_BEFORE_ABORT) {
+                            printf("Maximum collisions reached (%d). Aborting early.\n", collision_count);
+                            abort_time = t;
+                            // signal everyone else once
+                            for (int k = 0; k < num_drones; ++k) {
+                                if (!hard_collision_flags[k])
+                                    kill(child_pids[k], SIGUSR1);
+                            }
+                            abort_simulation = true;
+                        }
 
-                    // on hard collision, stop those two drones now
-                    if (is_hard)
-                    {
-                        // close write‐end to signal EOF in child
+                        // immediately stop those two drones
                         close(parent_to_child_pipes[i][1]);
                         close(parent_to_child_pipes[j][1]);
                     }
+                    else {
+                        // warning only—no abort count or immediate kill
+                        printf(
+                          "COLLISION WARNING: Drone %d & %d too close (%.2f) at time %d\n",
+                          i, j, dist, t
+                        );
+                        warning_flags[i] = warning_flags[j] = true;
+                    }
+                    if (abort_simulation) break;
                 }
-                if (abort_simulation)
-                    break;
             }
-            if (abort_simulation)
-                break;
+            if (abort_simulation) break;
         }
     }
 

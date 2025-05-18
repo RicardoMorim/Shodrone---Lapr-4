@@ -1,170 +1,178 @@
 grammar show_proposal;
 
-document
-    : header
-      body
-      closing
-      signature
-      page_break
-      attachment
-      EOF
-    ;
-
+// Regras do Parser
+start
+  : proposal EOF
+  ;
+proposal
+  : header (NL)*
+    reference (NL)*
+    mainBody  (NL)*
+    pageBreak (NL)*
+    annex
+  ;
+// --- Header ---
 header
-    : greeting
-      client_info
-      reference_line
-    ;
+  : salutation
+    clientNames
+    address
+    vatNumberRule
+  ;
 
-greeting
-    : ('Dear,' | 'Dear Sirs,' | 'Exmos. Senhores') NL
-    ;
+salutation: (KW_SALUTATION_PT | KW_SALUTATION_EN1 | KW_SALUTATION_EN2) NL;
 
-client_info
-    : client_name
-      client_address
-      client_vat
-    ;
+clientNames
+  : PLACEHOLDER NL
+    (PLACEHOLDER NL)?    // optional second line for “Dear,” style
+  ;
 
-client_name: company_placeholder NL;
-client_address: address_placeholder NL;
-client_vat: vat_placeholder NL;
+address
+  : PLACEHOLDER NL
+  ;
 
-reference_line
-    : ('Reference' | 'Referência') WS reference_placeholder (WS '/' WS date_placeholder)? NL
-    ;
+vatNumberRule
+  : (VAT | PLACEHOLDER) NL
+  ;
 
-body
-    : title
-      content
-    ;
+// --- Reference ---
+reference: (KW_REFERENCE_PT | KW_REFERENCE_EN) proposalNumber SLASH date NL
+           (KW_PROPOSAL_PT | KW_PROPOSAL_EN) NL;
 
-title
-    : ('Show Proposal' | 'Proposta de Show') NL NL
-    ;
+proposalNumber: PLACEHOLDER;
+date: PLACEHOLDER;
 
-content
-    : paragraph+
-    ;
+// --- Main Body ---
+mainBody
+  : introText   (NL)*
+    insuranceInfo (NL)*
+    signature
+  ;
 
-paragraph
-    : text_line+ NL
-    ;
+introText: paragraph+ linkInfo paragraph*; // Link info is a specific paragraph identified by context
 
-text_line
-    : (TEXT | placeholder | special_text | WS | PUNCTUATION)+ NL?
-    ;
+paragraph: fullLineOfText+;
 
-special_text
-    : 'AI-Test©'
-    | 'Shodrone'
-    ;
+linkInfo: fullLineOfText; // A line expected to contain link information (e.g., "No link [link_url] ...")
 
-closing
-    : (closing_text NL)+
-    ;
+insuranceInfo: fullLineOfText; // A line expected to contain insurance amount (e.g., "... no valor de [amount] ...")
 
-closing_text
-    : 'Looking forward to hearing from you soon.'
-    | 'Being certain that we will be the target of your preference.'
-    | 'We subscribe at your disposal.'
-    | 'Estando certos que seremos alvo da V/ preferência.'
-    | 'Subscrevemo-nos ao dispor.'
-    | TEXT (WS TEXT)*
-    ;
+// --- Signature ---
+ signature
+   : closingText
+     (NL)*         // ← skip any blank lines
+     managerInfo
+   ;
 
-signature
-    : ('Best regards,' | 'Melhores cumprimentos,') NL NL
-      name_placeholder NL
-      'CRM Manager' NL
-    ;
+closingText: (fullLineOfText | NL)* // Allows for preceding text lines or empty lines
+             (KW_CLOSING_PT | KW_CLOSING_EN) NL;
 
-page_break
-    : '[page break]' NL
-    ;
+managerInfo: managerNameLine KW_CRM_MANAGER NL;
+managerNameLine: PLACEHOLDER NL; // Manager's name is a placeholder
 
-attachment
-    : attachment_header
-      event_details
-      NL
-      drone_list
-      figure_list
-    ;
+// --- Page Break ---
+pageBreak: KW_PAGE_BREAK NL;
 
-attachment_header
-    : (('Attachment' | 'Anexo') DASH ('Show Details' | 'Detalhes do Show')) WS reference_placeholder NL NL
-    ;
+// --- Annex ---
+annex
+  : annexHeader (NL)*
+    eventDetails (NL)*
+    dronesList   (NL)*
+    figuresList
+  ;
 
-event_details
-    : location_line
-      date_line
-      time_line
-      duration_line
-    ;
+annexHeader: (KW_ANNEX_PT | KW_ANNEX_EN) annexNumber NL;
+annexNumber: PLACEHOLDER;
 
-location_line
-    : ('Location' | 'Local de realização') DASH gps_placeholder NL
-    ;
+eventDetails: locationInfo dateInfo timeInfo durationInfo;
 
-date_line
-    : ('Date' | 'Data') DASH date_placeholder NL
-    ;
+locationInfo: (KW_LOCATION_PT | KW_LOCATION_EN) gpsCoordinates NL;
+gpsCoordinates: PLACEHOLDER;
 
-time_line
-    : ('Time' | 'Hora') DASH time_placeholder NL
-    ;
+dateInfo: (KW_DATE_PT | KW_DATE_EN) eventDate NL;
+eventDate: PLACEHOLDER;
 
-duration_line
-    : ('Duration' | 'Duração') DASH number_placeholder WS ('minutes' | 'minutos') NL
-    ;
+timeInfo: (KW_TIME_PT | KW_TIME_EN) eventTime NL;
+eventTime: PLACEHOLDER;
 
-drone_list
-    : drone_list_header
-      drone_list_item+
-    ;
+durationInfo: (KW_DURATION_PT | KW_DURATION_EN) durationValue (KW_MINUTES_PT | KW_MINUTES_EN) NL;
+durationValue: PLACEHOLDER; // e.g., [duration]
 
-drone_list_header
-    : '#' ('List of used drones' | 'Lista de drones utilizados') NL
-    ;
+dronesList: (KW_DRONES_LIST_PT | KW_DRONES_LIST_EN) NL droneEntry+;
+droneEntry: droneModel DASH_SEPARATOR droneQuantity (KW_UNITS_PT | KW_UNITS_EN) NL;
+droneModel: PLACEHOLDER;
+droneQuantity: PLACEHOLDER; // e.g., [quantity]
 
-drone_list_item
-    : model_placeholder DASH quantity_placeholder WS (('units' | 'unidades') DOT?) NL
-    ;
+figuresList: (KW_FIGURES_LIST_PT | KW_FIGURES_LIST_EN) NL figureEntry+;
+figureEntry: figurePosition DASH_SEPARATOR figureName NL*;
+figurePosition: PLACEHOLDER;
+figureName: PLACEHOLDER;
 
-figure_list
-    : figure_list_header
-      figure_list_item+
-    ;
+// --- General Parser Rule for a line of text ---
+fullLineOfText: (LINE_FRAGMENT | PLACEHOLDER)+ NL;
 
-figure_list_header
-    : '#' ('List of figures' | 'Lista de figuras') NL
-    ;
 
-figure_list_item
-    : position_placeholder DASH name_placeholder NL
-    ;
-
-// Placeholders específicos para diferentes tipos de dados
-company_placeholder: '[' (~[\[\]\r\n])+ ']';
-address_placeholder: '[' (~[\[\]\r\n])+ ']';
-vat_placeholder: '[' ('PT' WS?)? [0-9 ]+ ']';
-reference_placeholder: '[' (~[\[\]\r\n])+ ']';
-date_placeholder: '[' (~[\[\]\r\n])+ ']';
-gps_placeholder: '[' (~[\[\]\r\n])+ ']';
-time_placeholder: '[' (~[\[\]\r\n])+ ']';
-number_placeholder: '[' [0-9]+ ']';
-model_placeholder: '[' (~[\[\]\r\n])+ ']';
-quantity_placeholder: '[' [0-9]+ ']';
-position_placeholder: '[' [0-9]+ ']';
-name_placeholder: '[' (~[\[\]\r\n])+ ']';
-url_placeholder: '[' (~[\[\]\r\n])+ ']';
-value_placeholder: '[' ('€'|'$')? [0-9,.]+ ']';
-placeholder: '[' (~[\[\]\r\n])+ ']';
-
-// Lexer rules
-TEXT: ~[\[\]\r\n \t,.;:–-?!©$€]+;
-DASH: (WS? ('–'|'-') WS?);
-DOT: '.';
-PUNCTUATION: [,.;:?!©$€'"()];
-WS: [ \t]+;
+// Regras do Lexer (Order is important)
 NL: '\r'? '\n';
+WS: [ \t]+ -> skip;
+
+// Specific Keywords (must come before LINE_FRAGMENT if they could be matched by it)
+KW_SALUTATION_PT: 'Exmos. Senhores';
+KW_SALUTATION_EN1: 'Dear Sirs,';
+KW_SALUTATION_EN2: 'Dear,';
+
+KW_REFERENCE_PT: 'Referência ';
+KW_REFERENCE_EN: 'Reference ';
+KW_PROPOSAL_PT: 'Proposta de Show';
+KW_PROPOSAL_EN: 'Show Proposal';
+
+KW_CLOSING_PT: 'Melhores cumprimentos,';
+KW_CLOSING_EN: 'Best regards,';
+KW_CRM_MANAGER: 'CRM Manager';
+KW_PAGE_BREAK: '[page break]';
+
+KW_ANNEX_PT: 'Anexo – Detalhes do Show ';
+KW_ANNEX_EN: 'Attachment – Show Details ';
+
+// Keywords that might be embedded in text - parser rules will use fullLineOfText
+// and semantic checks (in listener/visitor) would confirm their presence.
+// For simplicity, we don't define KW_LINK_CONTAINS or KW_INSURANCE_VALUE here
+// as they are part of a larger LINE_FRAGMENT.
+
+
+// ← new trailing spaces here ↓
+KW_LOCATION_PT: 'Local de realização – ';
+KW_LOCATION_EN: 'Location – ';
+KW_DATE_PT:     'Data – ';
+KW_DATE_EN:     'Date – ';
+KW_TIME_PT:     'Hora – ';
+KW_TIME_EN:     'Time – ';
+KW_DURATION_PT: 'Duração – ';
+KW_DURATION_EN: 'Duration – ';
+
+KW_MINUTES_PT: ' minutos';
+KW_MINUTES_EN: ' minutes';
+KW_UNITS_PT:   ' unidades.';
+KW_UNITS_EN:   ' units.';
+
+KW_DRONES_LIST_PT: '#Lista de drones utilizados';
+KW_DRONES_LIST_EN: '#List of used drones';
+KW_FIGURES_LIST_PT: '#Lista de figuras';
+KW_FIGURES_LIST_EN: '#List of figures';
+
+// Placeholders and specific data formats
+PLACEHOLDER: '[' ~']'* ']';
+VAT: [0-9]{9};
+POSTALCODE_LEX: [0-9]{4}'-'[0-9]{3};
+
+// Symbols
+SLASH: ' / ';
+DASH_SEPARATOR: ' – ';
+
+// General text content (must come after more specific tokens like keywords and PLACEHOLDER)
+LINE_FRAGMENT: ~[\r\n[\]]+; // Matches any sequence of characters not being a newline or brackets
+                               // This allows PLACEHOLDER to be recognized separately.
+// NUMBER_LITERAL : [0-9]+; // If you need to recognize plain numbers not in placeholders
+
+// NAME : [A-Z][a-z]*; // Original NAME, can be part of LINE_FRAGMENT
+// STREETADDRESS: ~[\r\n]+ {!getText().matches(".*\\d{4}-\\d{3}.*")}?; // Original, complex logic, handled by general text parsing now
+// TEXT: ~[\r\n]+; // Original generic text, replaced by LINE_FRAGMENT and PLACEHOLDER

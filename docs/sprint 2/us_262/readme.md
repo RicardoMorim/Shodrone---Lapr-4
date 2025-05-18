@@ -71,7 +71,7 @@ So is very important time synchronization across processes and efficient memory 
 
 ### 4.3. Applied Patterns
 
-- 
+- N/A
 
 ### 4.4. Acceptance Tests
 

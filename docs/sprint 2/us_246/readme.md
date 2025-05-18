@@ -83,38 +83,26 @@ Test: Create tests for successful updates, duplicate names, and missing categori
 
 *Refers to Acceptance Criteria:* US246.1
 
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void rename_activeCategory_shouldUpdateName() {
+        FigureCategory category = new FigureCategory(code1, name1, description1);
+        CategoryName newName = CategoryName.valueOf("New Category Name");
+        category.rename(newName);
+        assertEquals(newName, category.name());
     }
+*(FigureCategoryTest)*
 
-*Test 2:* Verifies that attempting to edit a non‑existent category ID throws a NoSuchElementException.
-
-*Refers to Acceptance Criteria:* US246.1
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-*Test 3:* Verifies that editing to a name already in use (case‑insensitive) fails.
+*Test 2:* Verifies that editing to a name already in use (case‑insensitive) fails. 
 
 *Refers to Acceptance Criteria:* US246.2, US246.3
 
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void rename_sameName_shouldNotChangeName() {
+        FigureCategory category = new FigureCategory(code1, name1, description1);
+        category.rename(name1); // Rename with the same name
+        assertEquals(name1, category.name());
     }
-
-
-*Test 4:* Verifies that other attributes remain unchanged after a successful update.
-
-*Refers to Acceptance Criteria:* US246.4
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
+*(FigureCategoryTest)*
 
 
 ## 5. Implementation

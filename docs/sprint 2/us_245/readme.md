@@ -77,42 +77,42 @@ Test: Verify constraints (uniqueness, case insensitivity) and correct persistenc
 
 ### 4.4. Acceptance Tests
 
-*Test 1:* Verifies that a figure category can be successfully added when the name is valid and unique.
+*Test 1:* Verifies that a figure category can be successfully added when the name is valid and unique. 
 
 *Refers to Acceptance Criteria:* US245.1
 
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void constructor_validParameters_shouldCreateInstance() {
+        FigureCategory category = new FigureCategory(code1, name1, description1);
+        assertNotNull(category);
+        assertEquals(code1, category.identity());
+        assertEquals(name1, category.name());
+        assertEquals(description1, category.description());
+        assertEquals(CategoryStatus.ACTIVE, category.status());
+        assertNotNull(category.creationDate());
+        assertNotNull(category.statusAlterationDate());
     }
+*(FigureCategoryTest)*
 
-*Test 2:* Verifies that the system prevents the creation of a category if its name is empty or null.
+*Test 2:* Verifies that the system prevents the creation of a category if its name is empty or null. 
 
 *Refers to Acceptance Criteria:* US245.1
 
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void valueOf_nullName_shouldThrowIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> CategoryName.valueOf(null));
     }
 
-*Test 3:* Ensure categories cannot be duplicated (case-insensitive).
-
-*Refers to Acceptance Criteria:* US245.2, US245.3
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void valueOf_emptyName_shouldThrowIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> CategoryName.valueOf(""));
     }
 
-
-*Test 4:* Verifies that an appropriate error message is shown when a duplicate category name is submitted.
-
-*Refers to Acceptance Criteria:* US245.4
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void valueOf_blankName_shouldThrowIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> CategoryName.valueOf("   "));
     }
+*(CategoryNameTest)*
 
 
 ## 5. Implementation

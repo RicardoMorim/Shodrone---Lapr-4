@@ -36,58 +36,142 @@ As a Show Designer, I want to add a figure to the public catalogue. Figures are 
 
 ### 4.2. Applied Patterns
 
-- **Repository Pattern**: To handle database operations for adding figures.
-- **Service Layer**: To encapsulate business logic for adding figures and validating inputs.
-- **DTO (Data Transfer Object)**: To transfer data between the service layer and the controller.
-- **MVC Pattern**: To separate concerns between the UI, business logic, and data access.
+#### GRASP Patterns
+
+- **Information Expert**: The `Figure` class is responsible for managing its own data and logic for validation and classification.
+- **Controller**: The `AddFigureToCatalogueController` coordinates the addition operation between UI and repository.
+- **Low Coupling**: The use of the `FigureRepository` interface separates domain logic from persistence.
+- **High Cohesion**: Each class has a focused responsibility: domain, DTO, controller, UI, repository.
+- **Polymorphism**: The use of interfaces (e.g., `FigureRepository`) allows for different implementations (e.g., JPA, in-memory) to be used interchangeably.
+- **Pure Fabrication**: The `FigureDTO` and its mapper are created to facilitate data transfer between the UI and the domain model, ensuring that the domain model remains clean and focused on business logic.
+- **Protected Variations**: The repository interface allows for different implementations to be used without affecting the rest of the system, providing flexibility in how data is stored and retrieved.
+- **Indirection**: The use of a repository factory and context abstracts the creation of repositories and transaction management, allowing for easier testing and maintenance.
+
+#### GoF Patterns
+
+- **Factory Method**: Repository factories (e.g., `JpaRepositoryFactory`) provide methods to create repository instances, allowing for different implementations to be used without affecting the rest of the system.
+- **Adapter**: The `FigureDTO` and its mapper act as an adapter between domain entities and DTOs for the UI, allowing for easy conversion between different representations of the data.
+
+#### Architecture & Other Patterns
+
+- **Layered Architecture**: Clear separation between UI, application, domain, and persistence layers.
+- **Model-View-Controller (MVC)**: DTOs and UI are separated from domain logic, the `AddFigureToCatalogueController` acts as the controller, handling user input and updating the view.
+- **Exception Abstraction**: Persistence exceptions are converted to user-friendly messages in the UI.
+
+#### Persistence Patterns
+
+- **Representing Objects as Tables**: The `Figure` class is mapped to a database table, allowing for easy persistence and retrieval of figure data.
+- **Object Identifier**: The `Figure` class has a unique identifier (ID) to represent each figure in the database (`FigureCode`).
+- **DataBase Mapper**: The `FigureRepository` acts as a mapper between the domain model and the database, handling the conversion between objects and database records.
 
 ### 4.3. Acceptance Tests
 
-*Test 1:*
+*Test 1:* Ensures that the constructor of the `Figure` class throws an exception when any required parameter is null.
 
-*Refers to Acceptance Criteria:* US212.
-...
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
+    @Test
+    void constructor_NullParameters_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new Figure(null, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, null, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, null, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, null, type, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, null, testFigureCategory, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, null, keywords, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, null, testDesigner, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, null, null));
     }
 
-*Test 2:*
+*Test 2:* Ensures that the builder pattern is used correctly, allowing for a fluent interface to set properties.
 
-*Refers to Acceptance Criteria:* US212.
+    @Test
+    void build_ThrowsExceptionIfRequiredFieldMissingBeforeBuild() {
+        // Example: Figure constructor requires FigureCode. If builder.code is null,
+        // FigureCode.valueOf(null) inside withCode(String) would throw.
+        // If withCode(FigureCode) is used with null, Figure constructor's Preconditions.noneNull would throw.
 
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+        // Test missing code (will fail in Figure constructor)
+        FigureBuilder fb1 = new FigureBuilder()
+                .withDescription(description)
+                .withDslCode(dslCode)
+                .withDslVersion(dslVersion)
+                .withType(FigureType.STATIC)
+                .withFigureCategory(mockFigureCategory)
+                .withKeywords(keywords)
+                .designedBy(mockDesigner);
+        assertThrows(IllegalArgumentException.class, fb1::build, "Building without code should fail in Figure constructor");
+
+        // Test missing description
+        FigureBuilder fb2 = new FigureBuilder()
+                .withCode(figureCode)
+                // .withDescription(description)
+                .withDslCode(dslCode)
+                .withDslVersion(dslVersion)
+                .withType(FigureType.STATIC)
+                .withFigureCategory(mockFigureCategory)
+                .withKeywords(keywords)
+                .designedBy(mockDesigner);
+        assertThrows(IllegalArgumentException.class, fb2::build, "Building without description should fail in Figure constructor");
+
+        // And so on for other non-nullable fields in Figure constructor:
+        // dslCode, dslVersion, type, figureCategory, designer
+        // (keywords can be empty but not null if passed to Figure constructor, builder handles this)
     }
 
-*Test 3:*
+*Test 3:* Ensures that the FigureBuilder allows setting optional fields (e.g., keywords) to null.
 
-*Refers to Acceptance Criteria:* US212.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-
-*Test 4:*
-
-*Refers to Acceptance Criteria:* US212.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void constructor_EmptyKeywords_Allowed() {
+        Set<Keyword> emptyKeywords = new HashSet<>();
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, emptyKeywords, testDesigner, null);
+        assertTrue(figure.keywords().isEmpty());
     }
 
 ## 5. Implementation
 
+Main components:
+
+- **Figure**
+  The core domain entity holding figure data (code, name, description, category, status, etc.).
+
+- **FigureRepository**
+  Interface for persistence, lookup by code, and adding figures. Implemented with JPA.
+
+- **AddFigureToCatalogueUI**
+  Console UI for Show Designers to add figures to the catalogue.
+
+- **AddFigureToCatalogueControllerImpl**
+  Controller that coordinates the addition logic, interacts with the repository, and converts entities to DTOs.
+
+- **FigureDTO & FigureDTOMapper**
+  Simple objects and a helper to convert domain entities to display data (including formatting details).
+
+Persistence setup:
+
+- **JpaFigureRepository**
+  JPA implementation of the repository, ensuring efficient addition and mapping.
+
+- **RepositoryFactory & PersistenceContext**
+  Abstract repository creation and transaction management.
 
 
 ## 6. Integration/Demonstration
 
-- Demonstrate the functionality by adding a public figure to the catalogue.
-- Showcase the ability to add a custom-made figure and restrict its use to a specific customer.
+Integration Points:
+
+- The user accesses the menu and selects the option to add a figure to the catalogue.
+- The UI (`AddFigureToCatalogueUI`) collects the required figure details (e.g., name, category, keywords, etc.).
+- The UI calls the controller (`AddFigureToCatalogueControllerImpl`) to process the addition.
+- The controller validates the data, creates the figure entity, and stores it in the repository using the factory/persistence context.
+- The repository (`FigureRepository` via `JpaFigureRepository`) persists the figure.
+- The controller converts the figure entity to a DTO and returns it to the UI, which displays a success message.
+
+Demonstration Instructions:
+
+1. Start the application and select the option to add a figure to the catalogue.
+2. Enter the required figure details (e.g., name, category, keywords, etc.).
+3. Verify that the system adds the figure and displays a success message.
+4. Check the database to confirm that the figure has been stored correctly.
+5. Attempt to add a figure with missing required fields (e.g., name or category) and verify that the system displays an appropriate error message.
+6. Add a custom-made figure and confirm that it is restricted to a specific customer.
 
 ## 7. Observations
 

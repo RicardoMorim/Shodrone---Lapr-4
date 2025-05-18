@@ -64,7 +64,7 @@ The design also ensures that if the simulation terminates early due to excessive
 
 ### 4.3. Applied Patterns
 
-- 
+- N/A
 
 ### 4.4. Acceptance Tests
 

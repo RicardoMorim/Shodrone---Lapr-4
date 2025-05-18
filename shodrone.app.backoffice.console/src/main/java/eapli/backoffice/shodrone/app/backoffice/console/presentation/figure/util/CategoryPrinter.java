@@ -3,6 +3,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.uti
 import eapli.framework.visitor.Visitor;
 import eapli.shodrone.figurecategory.domain.FigureCategory;
 
+/**
+ * The type Category printer.
+ */
 @SuppressWarnings("squid:S106")
 public class CategoryPrinter implements Visitor<FigureCategory> {
 
@@ -15,6 +18,11 @@ public class CategoryPrinter implements Visitor<FigureCategory> {
         );
     }
 
+    /**
+     * Gets header.
+     *
+     * @return the header
+     */
     public String getHeader() {
         return String.format("%-15s%-25s%-50s%n",
                 "CODE", "NAME", "DESCRIPTION");

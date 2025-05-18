@@ -21,10 +21,20 @@ class JpaCustomerRepresentativeRepository
         extends JpaAutoTxRepository<CustomerRepresentative, Long, Long>
         implements CustomerRepresentativeRepositoryInterface {
 
+    /**
+     * Instantiates a new Jpa customer representative repository.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaCustomerRepresentativeRepository(final TransactionalContext autoTx) {
         super(autoTx, "id"); // "id" is the identity field name in CustomerRepresentative
     }
 
+    /**
+     * Instantiates a new Jpa customer representative repository.
+     *
+     * @param puname the puname
+     */
     public JpaCustomerRepresentativeRepository(final String puname) {
         super(puname, Application.settings().extendedPersistenceProperties(), "id");
     }

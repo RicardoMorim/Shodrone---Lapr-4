@@ -4,7 +4,7 @@ Dear,
 [Av. da República 50, 1050-206 Lisboa, Portugal]
 [PT 503 295 779]
 
-Reference [SHD-2023-042]
+Reference [SHD-2023-042] / [15-10-2023]
 Show Proposal
 
 Shodrone is pleased to submit for your consideration a proposal for the execution of an aerial show with drones, as described below.
@@ -28,7 +28,7 @@ Attachment – Show Details [SHD-2023-042]
 Location – [38.736946, -9.142685]
 Date – [15-10-2023]
 Time – [21:30]
-Duration – [45]
+Duration – [45] minutes
 
 #List of used drones
 [DroneX Pro 500] - [80] units

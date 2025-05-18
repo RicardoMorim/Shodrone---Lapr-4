@@ -6,15 +6,36 @@ import lombok.Getter;
 
 import java.util.Objects;
 
+/**
+ * The type Figure category dto.
+ */
 @DTO
 @AllArgsConstructor
 @Getter
 public class FigureCategoryDTO {
+    /**
+     * The Code.
+     */
     public final String code;
+    /**
+     * The Name.
+     */
     public final String name;
+    /**
+     * The Description.
+     */
     public final String description;
+    /**
+     * The Status.
+     */
     public final String status;
+    /**
+     * The Creation date.
+     */
     public final String creationDate;
+    /**
+     * The Status alteration date.
+     */
     public final String statusAlterationDate;
     @Override
     public String toString() { // Simple toString for debugging or if used directly in some contexts

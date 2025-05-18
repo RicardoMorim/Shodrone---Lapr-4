@@ -4,8 +4,9 @@ package eapli.shodrone.figure.application;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
-import java.util.List;
-
+/**
+ * The interface Search figures controller.
+ */
 public interface SearchFiguresController {
     /**
      * Searches for figures based on the provided category and/or keywords.
@@ -18,5 +19,10 @@ public interface SearchFiguresController {
      */
     Iterable<FigureDTO> searchFigures(String categoryQuery, String keywordsQuery);
 
+    /**
+     * List available figure categories iterable.
+     *
+     * @return the iterable
+     */
     Iterable<FigureCategoryDTO> listAvailableFigureCategories();
 }

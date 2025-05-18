@@ -8,6 +8,9 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 
+/**
+ * The type Dsl code.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class DSLCode implements ValueObject, Comparable<DSLCode> {
@@ -17,6 +20,9 @@ public class DSLCode implements ValueObject, Comparable<DSLCode> {
     @Lob
     private String code;
 
+    /**
+     * Instantiates a new Dsl code.
+     */
     protected DSLCode() {
         // for JPA
     }
@@ -27,10 +33,21 @@ public class DSLCode implements ValueObject, Comparable<DSLCode> {
         this.code = code;
     }
 
+    /**
+     * Value of dsl code.
+     *
+     * @param code the code
+     * @return the dsl code
+     */
     public static DSLCode valueOf(final String code) {
         return new DSLCode(code);
     }
 
+    /**
+     * Code string.
+     *
+     * @return the string
+     */
     public String code() {
         return this.code;
     }

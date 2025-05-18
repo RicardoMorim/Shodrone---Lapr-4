@@ -1,17 +1,22 @@
 package eapli.shodrone.showProposal.Application;
 
-import eapli.shodrone.Application; // Assuming Application.settings() exists
 import eapli.framework.util.Utility;
-import eapli.shodrone.showProposal.Application.AcceptShowRequestController;
-import eapli.shodrone.showProposal.Application.AcceptShowRequestControllerEventfulImpl;
-import eapli.shodrone.showProposal.Application.AcceptShowRequestControllerImpl;
+import eapli.shodrone.Application;
 
+/**
+ * The type Accept show request factory.
+ */
 @Utility
 public final class AcceptShowRequestFactory {
     private AcceptShowRequestFactory() {
         // ensure utility
     }
 
+    /**
+     * Build accept show request controller.
+     *
+     * @return the accept show request controller
+     */
     public static AcceptShowRequestController build() {
         // decide whether to use transactional or eventful based on app settings
         if (Application.settings().useEventfulControllers()) {

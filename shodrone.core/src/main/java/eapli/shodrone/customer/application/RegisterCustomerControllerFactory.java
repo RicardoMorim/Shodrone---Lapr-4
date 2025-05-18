@@ -17,6 +17,11 @@ public final class RegisterCustomerControllerFactory {
         // Ensure utility class
     }
 
+    /**
+     * Build register customer controller.
+     *
+     * @return the register customer controller
+     */
     public static RegisterCustomerController build() {
         if (Application.settings().useEventfulControllers()) {
             // Eventful implementation

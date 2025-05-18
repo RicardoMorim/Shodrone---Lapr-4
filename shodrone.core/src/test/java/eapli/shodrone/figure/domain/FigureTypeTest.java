@@ -1,11 +1,18 @@
 package eapli.shodrone.figure.domain;
 
-import eapli.shodrone.figure.domain.FigureType;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The type Figure type test.
+ */
 class FigureTypeTest {
 
+    /**
+     * Test enum values.
+     */
     @Test
     void testEnumValues() {
         FigureType[] types = FigureType.values();
@@ -23,12 +30,18 @@ class FigureTypeTest {
         return false;
     }
 
+    /**
+     * Test value of.
+     */
     @Test
     void testValueOf() {
         assertEquals(FigureType.DYNAMIC, FigureType.valueOf("DYNAMIC"));
         assertEquals(FigureType.STATIC, FigureType.valueOf("STATIC"));
     }
 
+    /**
+     * Test to string.
+     */
     @Test
     void testToString() {
         // Default Enum.toString() returns the enum constant name

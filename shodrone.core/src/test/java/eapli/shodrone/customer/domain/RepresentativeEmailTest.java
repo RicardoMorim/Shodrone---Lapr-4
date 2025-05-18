@@ -2,13 +2,20 @@ package eapli.shodrone.customer.domain;
 
 import eapli.framework.general.domain.model.EmailAddress;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Representative email test.
+ */
 class RepresentativeEmailTest {
 
     private final String VALID_EMAIL_STRING = "test@example.com";
     private final String INVALID_EMAIL_STRING = "testexample.com";
 
+    /**
+     * Ensure representative email can be created with valid email string.
+     */
     @Test
     void ensureRepresentativeEmailCanBeCreatedWithValidEmailString() {
         RepresentativeEmail email = RepresentativeEmail.valueOf(VALID_EMAIL_STRING);
@@ -17,22 +24,34 @@ class RepresentativeEmailTest {
         assertEquals(VALID_EMAIL_STRING, email.emailAddress().toString());
     }
 
+    /**
+     * Ensure representative email creation fails for invalid email string.
+     */
     @Test
     void ensureRepresentativeEmailCreationFailsForInvalidEmailString() {
         assertThrows(IllegalArgumentException.class, () -> RepresentativeEmail.valueOf(INVALID_EMAIL_STRING));
     }
 
+    /**
+     * Ensure representative email creation fails for null email string.
+     */
     @Test
     void ensureRepresentativeEmailCreationFailsForNullEmailString() {
         assertThrows(IllegalArgumentException.class, () -> RepresentativeEmail.valueOf((String) null));
     }
 
+    /**
+     * Ensure representative email creation fails for empty email string.
+     */
     @Test
     void ensureRepresentativeEmailCreationFailsForEmptyEmailString() {
         // EmailAddress.valueOf() typically throws for empty string
         assertThrows(IllegalArgumentException.class, () -> RepresentativeEmail.valueOf(""));
     }
 
+    /**
+     * Ensure representative email can be created with valid email address object.
+     */
     @Test
     void ensureRepresentativeEmailCanBeCreatedWithValidEmailAddressObject() {
         EmailAddress emailAddressObj = EmailAddress.valueOf(VALID_EMAIL_STRING);
@@ -41,6 +60,9 @@ class RepresentativeEmailTest {
         assertEquals(emailAddressObj, email.emailAddress());
     }
 
+    /**
+     * Ensure representative email creation fails for null email address object.
+     */
     @Test
     void ensureRepresentativeEmailCreationFailsForNullEmailAddressObject() {
         // The constructor RepresentativeEmail(final EmailAddress email) doesn't have a null check,
@@ -68,12 +90,18 @@ class RepresentativeEmailTest {
     }
 
 
+    /**
+     * Ensure same representative email instances are equal.
+     */
     @Test
     void ensureSameRepresentativeEmailInstancesAreEqual() {
         RepresentativeEmail email1 = RepresentativeEmail.valueOf(VALID_EMAIL_STRING);
         assertEquals(email1, email1);
     }
 
+    /**
+     * Ensure different representative email instances with same data are equal.
+     */
     @Test
     void ensureDifferentRepresentativeEmailInstancesWithSameDataAreEqual() {
         RepresentativeEmail email1 = RepresentativeEmail.valueOf(VALID_EMAIL_STRING);
@@ -82,6 +110,9 @@ class RepresentativeEmailTest {
         assertEquals(email1.hashCode(), email2.hashCode());
     }
 
+    /**
+     * Ensure representative email instances with different data are not equal.
+     */
     @Test
     void ensureRepresentativeEmailInstancesWithDifferentDataAreNotEqual() {
         RepresentativeEmail email1 = RepresentativeEmail.valueOf(VALID_EMAIL_STRING);
@@ -90,18 +121,27 @@ class RepresentativeEmailTest {
         assertNotEquals(email1.hashCode(), email2.hashCode());
     }
 
+    /**
+     * Ensure representative email is not equal to null.
+     */
     @Test
     void ensureRepresentativeEmailIsNotEqualToNull() {
         RepresentativeEmail email1 = RepresentativeEmail.valueOf(VALID_EMAIL_STRING);
         assertNotEquals(null, email1);
     }
 
+    /**
+     * Ensure representative email is not equal to different type.
+     */
     @Test
     void ensureRepresentativeEmailIsNotEqualToDifferentType() {
         RepresentativeEmail email1 = RepresentativeEmail.valueOf(VALID_EMAIL_STRING);
         assertNotEquals(email1, new Object());
     }
 
+    /**
+     * Ensure to string returns email string.
+     */
     @Test
     void ensureToStringReturnsEmailString() {
         RepresentativeEmail email = RepresentativeEmail.valueOf(VALID_EMAIL_STRING);

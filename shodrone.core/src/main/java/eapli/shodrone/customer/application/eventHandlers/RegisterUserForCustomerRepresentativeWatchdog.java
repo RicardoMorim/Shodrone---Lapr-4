@@ -4,9 +4,8 @@ import eapli.framework.domain.events.DomainEvent;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.domain.repositories.TransactionalContext;
-import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-
+import eapli.framework.infrastructure.authz.application.UserManagementService;
 import eapli.framework.infrastructure.pubsub.EventHandler;
 import eapli.shodrone.customer.domain.events.CustomerRepresentativeRequiresUserAccountEvent;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;

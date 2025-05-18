@@ -1,14 +1,16 @@
 
 package eapli.shodrone.infrastructure.bootstrapers;
 
-import java.util.HashSet;
-import java.util.Set;
-
-
 import eapli.framework.actions.Action;
 import eapli.framework.infrastructure.authz.domain.model.Role;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * The type Master users bootstrapper.
+ */
 public class MasterUsersBootstrapper extends UsersBootstrapperBase implements Action {
 
     @Override

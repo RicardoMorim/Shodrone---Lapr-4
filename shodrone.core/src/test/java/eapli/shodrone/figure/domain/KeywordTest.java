@@ -1,16 +1,25 @@
 package eapli.shodrone.figure.domain;
 
-import eapli.shodrone.figure.domain.Keyword;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Keyword test.
+ */
 class KeywordTest {
 
+    /**
+     * Ensure keyword cannot be null.
+     */
     @Test
     void ensureKeywordCannotBeNull() {
         assertThrows(IllegalArgumentException.class, () -> new Keyword(null));
     }
 
+    /**
+     * Ensure keyword cannot be empty.
+     */
     @Test
     void ensureKeywordCannotBeEmpty() {
         assertThrows(IllegalArgumentException.class, () -> new Keyword(""));
@@ -19,6 +28,9 @@ class KeywordTest {
         assertThrows(IllegalArgumentException.class, () -> new Keyword("   "));
     }
 
+    /**
+     * Ensure valid keyword is accepted.
+     */
     @Test
     void ensureValidKeywordIsAccepted() {
         String validKeyword = "ValidKeyword";
@@ -26,6 +38,9 @@ class KeywordTest {
         assertEquals(validKeyword, keyword.getValue());
     }
 
+    /**
+     * Ensure keyword is trimmed.
+     */
     @Test
     void ensureKeywordIsTrimmed() {
         String keywordWithSpaces = "  TrimmedKeyword  ";
@@ -34,6 +49,9 @@ class KeywordTest {
         assertEquals(expectedKeyword, keyword.getValue());
     }
 
+    /**
+     * Ensure value of creates valid keyword.
+     */
     @Test
     void ensureValueOfCreatesValidKeyword() {
         String validKeyword = "KeywordFromValueOff";
@@ -41,6 +59,9 @@ class KeywordTest {
         assertEquals(validKeyword, keyword.getValue());
     }
 
+    /**
+     * Ensure value of trims keyword.
+     */
     @Test
     void ensureValueOfTrimsKeyword() {
         String keywordWithSpaces = "  Trimmed ValueOf  ";
@@ -49,6 +70,9 @@ class KeywordTest {
         assertEquals(expectedKeyword, keyword.getValue());
     }
 
+    /**
+     * Test to string.
+     */
     @Test
     void testToString() {
         String validKeyword = "TestToString";
@@ -56,6 +80,9 @@ class KeywordTest {
         assertEquals(validKeyword, keyword.toString());
     }
 
+    /**
+     * Test equals and hash code.
+     */
     @Test
     void testEqualsAndHashCode() {
         Keyword keyword1 = new Keyword("Identical");
@@ -71,12 +98,18 @@ class KeywordTest {
         assertNotEquals(keyword1, new Object());
     }
 
+    /**
+     * Test equals with same instance.
+     */
     @Test
     void testEqualsWithSameInstance() {
         Keyword keyword1 = new Keyword("Identical");
         assertEquals(keyword1, keyword1);
     }
 
+    /**
+     * Test compare to.
+     */
     @Test
     void testCompareTo() {
         Keyword keyword1 = new Keyword("Alpha");

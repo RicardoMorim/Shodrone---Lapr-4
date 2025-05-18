@@ -1,22 +1,34 @@
 package eapli.shodrone.figure.domain;
 
-import eapli.shodrone.figure.domain.DSLCode;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Dsl code test.
+ */
 class DSLCodeTest {
 
+    /**
+     * Ensure dsl code cannot be null.
+     */
     @Test
     void ensureDslCodeCannotBeNull() {
         assertThrows(IllegalArgumentException.class, () -> DSLCode.valueOf(null));
     }
 
+    /**
+     * Ensure dsl code cannot be blank.
+     */
     @Test
     void ensureDslCodeCannotBeBlank() {
         assertThrows(IllegalArgumentException.class, () -> DSLCode.valueOf(" "));
         assertThrows(IllegalArgumentException.class, () -> DSLCode.valueOf(""));
     }
 
+    /**
+     * Ensure dsl code must be alphanumeric with underscore or hyphen and spaces.
+     */
     @Test
     void ensureDslCodeMustBeAlphanumericWithUnderscoreOrHyphenAndSpaces() {
         assertThrows(IllegalArgumentException.class, () -> DSLCode.valueOf("Invalid!"));
@@ -24,6 +36,9 @@ class DSLCodeTest {
     }
 
 
+    /**
+     * Ensure valid dsl code is accepted.
+     */
     @Test
     void ensureValidDslCodeIsAccepted() {
         String validCode = "Valid_DSL-Code123";
@@ -35,6 +50,9 @@ class DSLCodeTest {
         assertEquals(codeWithSpacesAllowedByRegex, dslCodeWithSpaces.code());
     }
 
+    /**
+     * Test to string.
+     */
     @Test
     void testToString() {
         String validCode = "TestToString123";
@@ -42,6 +60,9 @@ class DSLCodeTest {
         assertEquals(validCode, dslCode.toString());
     }
 
+    /**
+     * Test equals and hash code.
+     */
     @Test
     void testEqualsAndHashCode() {
         DSLCode code1 = DSLCode.valueOf("IdenticalCode_1");
@@ -57,6 +78,9 @@ class DSLCodeTest {
         assertNotEquals(code1, new Object());
     }
 
+    /**
+     * Test equals with same instance.
+     */
     @Test
     void testEqualsWithSameInstance() {
         DSLCode code1 = DSLCode.valueOf("IdenticalCode_1");
@@ -64,6 +88,9 @@ class DSLCodeTest {
     }
 
 
+    /**
+     * Test compare to.
+     */
     @Test
     void testCompareTo() {
         DSLCode code1 = DSLCode.valueOf("CodeA");
@@ -75,6 +102,9 @@ class DSLCodeTest {
         assertEquals(0, code1.compareTo(code3));
     }
 
+    /**
+     * Ensure jpa constructor exists.
+     */
     @Test
     void ensureJpaConstructorExists() {
         try {

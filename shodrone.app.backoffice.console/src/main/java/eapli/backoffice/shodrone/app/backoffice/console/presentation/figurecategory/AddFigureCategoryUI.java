@@ -8,6 +8,9 @@ import eapli.shodrone.figurecategory.application.FigureCategoryController;
 import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
+/**
+ * The type Add figure category ui.
+ */
 public class AddFigureCategoryUI extends AbstractUI {
     private final FigureCategoryController controller = new FigureCategoryControllerImpl();
     private final FigureCategoryDTOPrinter printer = new FigureCategoryDTOPrinter();

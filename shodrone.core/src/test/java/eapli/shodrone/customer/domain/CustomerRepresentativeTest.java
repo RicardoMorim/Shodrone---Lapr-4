@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Customer representative test.
+ */
 class CustomerRepresentativeTest {
 
     private Customer mockCustomer;
@@ -12,6 +15,9 @@ class CustomerRepresentativeTest {
     private RepresentativeEmail email;
     private Position position;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         // Using a real Customer for basic tests, can be mocked for more complex interactions
@@ -21,6 +27,9 @@ class CustomerRepresentativeTest {
         position = Position.valueOf("Manager");
     }
 
+    /**
+     * Ensure customer representative can be created with valid data.
+     */
     @Test
     void ensureCustomerRepresentativeCanBeCreatedWithValidData() {
         CustomerRepresentative rep = new CustomerRepresentative(mockCustomer, name, email, position);
@@ -33,6 +42,9 @@ class CustomerRepresentativeTest {
         assertNull(rep.identity()); // ID is null before persistence
     }
 
+    /**
+     * Constructor should store references correctly.
+     */
     @Test
     void constructorShouldStoreReferencesCorrectly() {
         CustomerRepresentative rep = new CustomerRepresentative(mockCustomer, name, email, position);
@@ -43,14 +55,18 @@ class CustomerRepresentativeTest {
     }
 
 
-
-
+    /**
+     * Same as returns true for same instance.
+     */
     @Test
     void sameAsReturnsTrueForSameInstance() {
         CustomerRepresentative rep1 = new CustomerRepresentative(mockCustomer, name, email, position);
         assertTrue(rep1.sameAs(rep1));
     }
 
+    /**
+     * Same as returns true for different instances with same customer and email.
+     */
     @Test
     void sameAsReturnsTrueForDifferentInstancesWithSameCustomerAndEmail() {
         CustomerRepresentative rep1 = new CustomerRepresentative(mockCustomer, name, email, position);
@@ -61,6 +77,9 @@ class CustomerRepresentativeTest {
         assertTrue(rep1.sameAs(rep2));
     }
 
+    /**
+     * Same as returns false for different customer.
+     */
     @Test
     void sameAsReturnsFalseForDifferentCustomer() {
         Customer otherCustomer = new Customer(VATNumber.valueOf("PT500100201"), Address.valueOf("Street2", "City2", "Zip2", "Country2"));
@@ -69,6 +88,9 @@ class CustomerRepresentativeTest {
         assertFalse(rep1.sameAs(rep2));
     }
 
+    /**
+     * Same as returns false for different email.
+     */
     @Test
     void sameAsReturnsFalseForDifferentEmail() {
         RepresentativeEmail otherEmail = RepresentativeEmail.valueOf("jane.doe@example.com");
@@ -77,12 +99,18 @@ class CustomerRepresentativeTest {
         assertFalse(rep1.sameAs(rep2));
     }
 
+    /**
+     * Same as returns false for null.
+     */
     @Test
     void sameAsReturnsFalseForNull() {
         CustomerRepresentative rep1 = new CustomerRepresentative(mockCustomer, name, email, position);
         assertFalse(rep1.sameAs(null));
     }
 
+    /**
+     * Same as returns false for different type.
+     */
     @Test
     void sameAsReturnsFalseForDifferentType() {
         CustomerRepresentative rep1 = new CustomerRepresentative(mockCustomer, name, email, position);
@@ -90,18 +118,27 @@ class CustomerRepresentativeTest {
     }
 
 
+    /**
+     * Null customer gets exception.
+     */
     @Test
     void NullCustomerGetsException() {
         assertThrows(IllegalArgumentException.class, () ->  new CustomerRepresentative(null, name, email, position));
     }
 
 
+    /**
+     * Identity returns null if not persisted.
+     */
     @Test
     void identityReturnsNullIfNotPersisted() {
         CustomerRepresentative rep = new CustomerRepresentative(mockCustomer, name, email, position);
         assertNull(rep.identity());
     }
 
+    /**
+     * Equals and hash code are consistent.
+     */
     @Test
     void equalsAndHashCodeAreConsistent() {
         CustomerRepresentative rep1 = new CustomerRepresentative(mockCustomer, name, email, position);
@@ -116,6 +153,9 @@ class CustomerRepresentativeTest {
         assertNotEquals(null, rep1);
     }
 
+    /**
+     * Email method returns correct email.
+     */
     @Test
     void emailMethodReturnsCorrectEmail() {
         CustomerRepresentative rep = new CustomerRepresentative(mockCustomer, name, email, position);

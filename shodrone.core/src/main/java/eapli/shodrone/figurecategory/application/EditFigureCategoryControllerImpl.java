@@ -4,8 +4,8 @@ import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.domain.repositories.TransactionalContext;
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
+import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.shodrone.figurecategory.domain.CategoryCode;
 import eapli.shodrone.figurecategory.domain.CategoryDescription;
 import eapli.shodrone.figurecategory.domain.CategoryName;
@@ -19,6 +19,9 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The type Edit figure category controller.
+ */
 @UseCaseController
 public class EditFigureCategoryControllerImpl implements EditFigureCategoryController {
 

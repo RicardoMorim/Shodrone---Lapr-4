@@ -6,6 +6,9 @@ import eapli.shodrone.figure.domain.Keyword;
 
 import java.util.stream.Collectors;
 
+/**
+ * The type Figure dto printer.
+ */
 @SuppressWarnings("squid:S106")
 public class FigureDTOPrinter implements Visitor<FigureDTO> {
 
@@ -30,10 +33,16 @@ public class FigureDTOPrinter implements Visitor<FigureDTO> {
         );
     }
 
+    /**
+     * Gets header.
+     *
+     * @return the header
+     */
     public String getHeader() {
         return String.format("#%-15s | %-30s | %-10s | %-10s | %-20s | %-15s | %-25s | %s",
                 "CODE", "DESCRIPTION", "CATEGORY", "STATUS", "AVAILABILITY", "TYPE", "DESIGNER", "KEYWORDS");
     }
+
     /**
      * Prints a header for the list of figures.
      * Call this before listing multiple figures.

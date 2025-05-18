@@ -2,10 +2,10 @@ package eapli.shodrone.figure.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.validations.Preconditions;
-import eapli.shodrone.customer.domain.Customer; // Assuming this is the Customer entity
+import eapli.shodrone.customer.domain.Customer;
 import eapli.shodrone.figurecategory.domain.FigureCategory;
 import eapli.shodrone.infraestructure.util.search.SearchNormalizer;
-import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser; // Assuming this for the designer
+import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -13,6 +13,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * The type Figure.
+ */
 @Entity
 public class Figure implements AggregateRoot<FigureCode> {
 
@@ -62,10 +65,26 @@ public class Figure implements AggregateRoot<FigureCode> {
     @Column(name = "searchable_keywords_text")
     private String searchableKeywordsAsText;
 
+    /**
+     * Instantiates a new Figure.
+     */
     protected Figure() {
         // for JPA
     }
 
+    /**
+     * Instantiates a new Figure.
+     *
+     * @param code                    the code
+     * @param figureDescription       the figure description
+     * @param dslCode                 the dsl code
+     * @param dslVersion              the dsl version
+     * @param type                    the type
+     * @param figureCategoryAggregate the figure category aggregate
+     * @param keywords                the keywords
+     * @param designer                the designer
+     * @param exclusiveCustomer       the exclusive customer
+     */
     public Figure(FigureCode code, FigureDescription figureDescription, DSLCode dslCode, DSLVersion dslVersion,
                   FigureType type, FigureCategory figureCategoryAggregate, Set<Keyword> keywords,
                   ShodroneUser designer, Customer exclusiveCustomer) {
@@ -105,49 +124,110 @@ public class Figure implements AggregateRoot<FigureCode> {
         return this.code;
     }
 
+    /**
+     * Code figure code.
+     *
+     * @return the figure code
+     */
     public FigureCode code() {
         return identity();
     }
 
+    /**
+     * Description figure description.
+     *
+     * @return the figure description
+     */
     public FigureDescription description() {
         return this.figureDescription;
     }
 
+    /**
+     * Dsl code dsl code.
+     *
+     * @return the dsl code
+     */
     public DSLCode dslCode() {
         return this.dslCode;
     }
 
+    /**
+     * Dsl version dsl version.
+     *
+     * @return the dsl version
+     */
     public DSLVersion dslVersion() {
         return this.dslVersion;
     }
 
+    /**
+     * Type figure type.
+     *
+     * @return the figure type
+     */
     public FigureType type() {
         return this.type;
     }
 
+    /**
+     * Figure category figure category.
+     *
+     * @return the figure category
+     */
     public FigureCategory figureCategory() {
         return figureCategory;
     }
+
+    /**
+     * Keywords set.
+     *
+     * @return the set
+     */
     public Set<Keyword> keywords() {
         return new HashSet<>(this.keywords); // Return a copy
     }
 
+    /**
+     * Status figure status.
+     *
+     * @return the figure status
+     */
     public FigureStatus status() {
         return this.status;
     }
 
+    /**
+     * Designer shodrone user.
+     *
+     * @return the shodrone user
+     */
     public ShodroneUser designer() {
         return this.designer;
     }
 
+    /**
+     * Exclusive customer customer.
+     *
+     * @return the customer
+     */
     public Customer exclusiveCustomer() {
         return this.exclusiveCustomer;
     }
 
+    /**
+     * Is public boolean.
+     *
+     * @return the boolean
+     */
     public boolean isPublic() {
         return this.exclusiveCustomer == null;
     }
 
+    /**
+     * Is active boolean.
+     *
+     * @return the boolean
+     */
     public boolean isActive() {
         return this.status == FigureStatus.ACTIVE;
     }
@@ -164,17 +244,32 @@ public class Figure implements AggregateRoot<FigureCode> {
         this.status = FigureStatus.INACTIVE;
     }
 
+    /**
+     * Change description.
+     *
+     * @param newFigureDescription the new figure description
+     */
     public void changeDescription(FigureDescription newFigureDescription) {
         Preconditions.nonNull(newFigureDescription);
         this.figureDescription = newFigureDescription;
     }
 
+    /**
+     * Change category.
+     *
+     * @param newCategory the new category
+     */
     public void changeCategory(FigureCategory newCategory) {
         Preconditions.nonNull(newCategory);
         this.figureCategory = newCategory;
         updateSearchableFields();
     }
 
+    /**
+     * Update keywords.
+     *
+     * @param newKeywords the new keywords
+     */
     public void updateKeywords(Set<Keyword> newKeywords) {
         Preconditions.nonNull(newKeywords);
         Preconditions.nonEmpty(newKeywords, "Figure must have at least one keyword.");
@@ -182,6 +277,12 @@ public class Figure implements AggregateRoot<FigureCode> {
         updateSearchableFields();
     }
 
+    /**
+     * Update dsl.
+     *
+     * @param newDslCode    the new dsl code
+     * @param newDslVersion the new dsl version
+     */
     public void updateDSL(DSLCode newDslCode, DSLVersion newDslVersion) {
         Preconditions.noneNull(newDslCode, newDslVersion);
         this.dslCode = newDslCode;
@@ -192,23 +293,42 @@ public class Figure implements AggregateRoot<FigureCode> {
         // is interpreted at the aggregate level. The current model treats each Figure entity as one version.
     }
 
+    /**
+     * Activate.
+     */
     public void activate() {
         this.status = FigureStatus.ACTIVE;
     }
 
+    /**
+     * Deactivate.
+     */
     public void deactivate() {
         this.status = FigureStatus.INACTIVE;
     }
 
+    /**
+     * Make public.
+     */
     public void makePublic() {
         this.exclusiveCustomer = null;
     }
 
+    /**
+     * Make exclusive to.
+     *
+     * @param customer the customer
+     */
     public void makeExclusiveTo(Customer customer) {
         Preconditions.nonNull(customer);
         this.exclusiveCustomer = customer;
     }
 
+    /**
+     * Change designer.
+     *
+     * @param newDesigner the new designer
+     */
     public void changeDesigner(ShodroneUser newDesigner) {
         Preconditions.nonNull(newDesigner);
         this.designer = newDesigner;

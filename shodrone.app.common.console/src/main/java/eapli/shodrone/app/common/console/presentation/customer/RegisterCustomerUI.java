@@ -4,13 +4,15 @@ import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
-// Import the Factory and the Interface
 import eapli.shodrone.Application;
 import eapli.shodrone.customer.application.RegisterCustomerController;
 import eapli.shodrone.customer.application.RegisterCustomerControllerFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * The type Register customer ui.
+ */
 public class RegisterCustomerUI extends AbstractUI {
     private static final Logger LOGGER = LogManager.getLogger(RegisterCustomerUI.class);
     // Get controller instance via the factory
@@ -25,6 +27,28 @@ public class RegisterCustomerUI extends AbstractUI {
         final String zipCode = Console.readLine("Zip Code:");
         final String country = Console.readLine("Country:");
 
+        boolean automated = Console.readBoolean("Do you want to generate the customer representative user account automatically? (Y/N):");
+
+        if (automated) {
+            System.out.println("The customer representative user account will be generated automatically.");
+            // Call the controller method (works for both implementations)
+            try {
+                this.theController.registerCustomerAndRepresentative(vat, street, city, zipCode, country);
+                System.out.println("\nCustomer registration initiated successfully!");
+                if (!Application.settings().useEventfulControllers()) {
+                    System.out.println("Representative user account created.");
+                } else {
+                    System.out.println("Representative user account creation triggered via event.");
+                }
+                return false; // Indicate UI should not repeat immediately
+            } catch (final IllegalArgumentException e) {
+                System.out.println("\nError: Invalid data provided. " + e.getMessage());
+                LOGGER.warn("Validation error during customer registration.", e);
+                return false;
+            }
+        }
+
+        // If not automated, ask for representative details
         System.out.println("\n== Customer Representative Details ==");
         final String repFirstName = Console.readLine("First Name:");
         final String repLastName = Console.readLine("Last Name:");

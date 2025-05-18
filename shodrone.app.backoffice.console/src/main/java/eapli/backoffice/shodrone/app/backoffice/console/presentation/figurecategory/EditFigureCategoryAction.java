@@ -2,6 +2,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecate
 
 import eapli.framework.actions.Action;
 
+/**
+ * The type Edit figure category action.
+ */
 public class EditFigureCategoryAction implements Action {
     @Override
     public boolean execute() {

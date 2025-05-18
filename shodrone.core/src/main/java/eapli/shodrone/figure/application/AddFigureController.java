@@ -5,6 +5,9 @@ import eapli.shodrone.figure.domain.FigureType;
 
 import java.util.Set;
 
+/**
+ * The interface Add figure controller.
+ */
 public interface AddFigureController {
     /**
      * Adds a new figure to the catalogue.

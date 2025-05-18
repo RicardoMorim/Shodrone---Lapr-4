@@ -8,6 +8,9 @@ import eapli.framework.visitor.Visitor;
 import eapli.shodrone.usermanagement.application.ListUsersController;
 
 
+/**
+ * The type List users ui.
+ */
 @SuppressWarnings({ "squid:S106" })
 public class ListUsersUI extends AbstractListUI<SystemUser> {
     private final ListUsersController theController = new ListUsersController();

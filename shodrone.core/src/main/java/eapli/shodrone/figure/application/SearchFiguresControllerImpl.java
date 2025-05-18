@@ -19,6 +19,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+/**
+ * The type Search figures controller.
+ */
 @UseCaseController
 public class SearchFiguresControllerImpl implements SearchFiguresController {
 
@@ -27,6 +30,9 @@ public class SearchFiguresControllerImpl implements SearchFiguresController {
     private final FigureCategoryRepository categoriaRepository = PersistenceContext.repositories().figureCategories();
     private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
 
+    /**
+     * Instantiates a new Search figures controller.
+     */
     public SearchFiguresControllerImpl() {
         // Default constructor
     }

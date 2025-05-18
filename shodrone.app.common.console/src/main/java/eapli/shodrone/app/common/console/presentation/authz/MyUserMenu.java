@@ -1,4 +1,3 @@
-
 package eapli.shodrone.app.common.console.presentation.authz;
 
 import eapli.framework.actions.Actions;
@@ -7,9 +6,11 @@ import eapli.framework.actions.menu.MenuItem;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.Role;
-
 import eapli.shodrone.infraestructure.authz.AuthenticationCredentialHandler;
 
+/**
+ * The type My user menu.
+ */
 public class MyUserMenu extends Menu {
 
 	private static final String MENU_TITLE = "My account >";
@@ -23,12 +24,20 @@ public class MyUserMenu extends Menu {
 
 	private final AuthorizationService authz = AuthzRegistry.authorizationService();
 
-	public MyUserMenu() {
+    /**
+     * Instantiates a new My user menu.
+     */
+    public MyUserMenu() {
 		super(MENU_TITLE);
 		buildMyUserMenu(null);
 	}
 
-	public MyUserMenu(final Role onlyWithThis) {
+    /**
+     * Instantiates a new My user menu.
+     *
+     * @param onlyWithThis the only with this
+     */
+    public MyUserMenu(final Role onlyWithThis) {
 		super(MENU_TITLE);
 		buildMyUserMenu(onlyWithThis);
 	}

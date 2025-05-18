@@ -8,6 +8,9 @@ import eapli.shodrone.customer.application.RegisterCustomerControllerFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * The type Customer bootstrapper.
+ */
 public class CustomerBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(CustomerBootstrapper.class);
 

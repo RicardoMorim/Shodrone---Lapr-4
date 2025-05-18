@@ -1,22 +1,34 @@
 package eapli.shodrone.figure.domain;
 
-import eapli.shodrone.figure.domain.DSLVersion;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Dsl version test.
+ */
 class DSLVersionTest {
 
+    /**
+     * Ensure dsl version cannot be null.
+     */
     @Test
     void ensureDslVersionCannotBeNull() {
         assertThrows(IllegalArgumentException.class, () -> DSLVersion.valueOf(null));
     }
 
+    /**
+     * Ensure dsl version cannot be blank.
+     */
     @Test
     void ensureDslVersionCannotBeBlank() {
         assertThrows(IllegalArgumentException.class, () -> DSLVersion.valueOf(""));
         assertThrows(IllegalArgumentException.class, () -> DSLVersion.valueOf(" "));
     }
 
+    /**
+     * Ensure dsl version invalid formats.
+     */
     @Test
     void ensureDslVersionInvalidFormats() {
         assertThrows(IllegalArgumentException.class, () -> DSLVersion.valueOf("a.b.c"));
@@ -27,6 +39,9 @@ class DSLVersionTest {
         assertThrows(IllegalArgumentException.class, () -> DSLVersion.valueOf("1.2.3.beta"));
     }
 
+    /**
+     * Ensure valid dsl version formats are accepted.
+     */
     @Test
     void ensureValidDslVersionFormatsAreAccepted() {
         assertEquals("1", DSLVersion.valueOf("1").version());
@@ -35,6 +50,9 @@ class DSLVersionTest {
         assertEquals("10.20.30", DSLVersion.valueOf("10.20.30").version());
     }
 
+    /**
+     * Test to string.
+     */
     @Test
     void testToString() {
         String validVersion = "2.3.4";
@@ -42,6 +60,9 @@ class DSLVersionTest {
         assertEquals(validVersion, dslVersion.toString());
     }
 
+    /**
+     * Test equals and hash code.
+     */
     @Test
     void testEqualsAndHashCode() {
         DSLVersion version1 = DSLVersion.valueOf("1.0.0");
@@ -57,12 +78,18 @@ class DSLVersionTest {
         assertNotEquals(version1, new Object());
     }
 
+    /**
+     * Test equals with same instance.
+     */
     @Test
     void testEqualsWithSameInstance() {
         DSLVersion version1 = DSLVersion.valueOf("1.0.0");
         assertEquals(version1, version1);
     }
 
+    /**
+     * Test compare to.
+     */
     @Test
     void testCompareTo() {
         DSLVersion v1 = DSLVersion.valueOf("1.0");

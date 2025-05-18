@@ -19,7 +19,6 @@ import jakarta.persistence.*;
  * This approach may seem a little more complex than just having String or
  * native type attributes but provides for real semantic of the domain and
  * follows the Single Responsibility Pattern
- *
  */
 @Entity
 public class ShodroneUser implements AggregateRoot<Username> {
@@ -48,8 +47,10 @@ public class ShodroneUser implements AggregateRoot<Username> {
 
 
     /**
-     * @param user
-     * @param phoneNumber
+     * Instantiates a new Shodrone user.
+     *
+     * @param user        the user
+     * @param phoneNumber the phone number
      */
     public ShodroneUser(final SystemUser user, final PhoneNumber phoneNumber) {
         Preconditions.noneNull(user, phoneNumber);
@@ -59,14 +60,27 @@ public class ShodroneUser implements AggregateRoot<Username> {
         this.phoneNumber = phoneNumber;
     }
 
+    /**
+     * Instantiates a new Shodrone user.
+     */
     protected ShodroneUser() {
         // for ORM only
     }
 
+    /**
+     * Phone number phone number.
+     *
+     * @return the phone number
+     */
     public PhoneNumber phoneNumber() { // Getter for phoneNumber
         return this.phoneNumber;
     }
 
+    /**
+     * User system user.
+     *
+     * @return the system user
+     */
     public SystemUser user() {
         return this.systemUser;
     }

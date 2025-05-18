@@ -2,9 +2,14 @@ package eapli.shodrone.customer.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * The type Customer test.
+ */
 class CustomerTest {
 
     private VATNumber vatNumber;
@@ -13,6 +18,9 @@ class CustomerTest {
     private RepresentativeEmail repEmail;
     private Position repPosition;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         vatNumber = VATNumber.valueOf("PT123456789");
@@ -22,6 +30,9 @@ class CustomerTest {
         repPosition = Position.valueOf("Manager");
     }
 
+    /**
+     * Ensure customer created with valid data.
+     */
     @Test
     void ensureCustomerCreatedWithValidData() {
         Customer customer = new Customer(vatNumber, address);
@@ -34,28 +45,43 @@ class CustomerTest {
         assertNull(customer.getVersion()); // Version is null initially
     }
 
+    /**
+     * Ensure customer creation fails with null vat number.
+     */
     @Test
     void ensureCustomerCreationFailsWithNullVATNumber() {
         assertThrows(IllegalArgumentException.class, () -> new Customer(null, address));
     }
 
+    /**
+     * Ensure customer creation fails with null address.
+     */
     @Test
     void ensureCustomerCreationFailsWithNullAddress() {
         assertThrows(IllegalArgumentException.class, () -> new Customer(vatNumber, null));
     }
 
+    /**
+     * Identity returns vat number.
+     */
     @Test
     void identityReturnsVATNumber() {
         Customer customer = new Customer(vatNumber, address);
         assertEquals(vatNumber, customer.identity());
     }
 
+    /**
+     * Same as returns true for same instance.
+     */
     @Test
     void sameAsReturnsTrueForSameInstance() {
         Customer customer = new Customer(vatNumber, address);
         assertTrue(customer.sameAs(customer));
     }
 
+    /**
+     * Same as returns true for different instances with same identity.
+     */
     @Test
     void sameAsReturnsTrueForDifferentInstancesWithSameIdentity() {
         Customer customer1 = new Customer(vatNumber, address);
@@ -64,6 +90,9 @@ class CustomerTest {
         assertTrue(customer1.sameAs(customer2)); // Based on identity() comparison
     }
 
+    /**
+     * Same as returns false for different identity.
+     */
     @Test
     void sameAsReturnsFalseForDifferentIdentity() {
         Customer customer1 = new Customer(vatNumber, address);
@@ -72,18 +101,27 @@ class CustomerTest {
         assertFalse(customer1.sameAs(customer2));
     }
 
+    /**
+     * Same as returns false for null.
+     */
     @Test
     void sameAsReturnsFalseForNull() {
         Customer customer = new Customer(vatNumber, address);
         assertFalse(customer.sameAs(null));
     }
 
+    /**
+     * Same as returns false for different type.
+     */
     @Test
     void sameAsReturnsFalseForDifferentType() {
         Customer customer = new Customer(vatNumber, address);
         assertFalse(customer.sameAs(new Object()));
     }
 
+    /**
+     * Add representative with name email position successfully.
+     */
     @Test
     void addRepresentativeWithNameEmailPositionSuccessfully() {
         Customer customer = new Customer(vatNumber, address);
@@ -98,24 +136,36 @@ class CustomerTest {
         assertEquals(repPosition, rep.getPosition());
     }
 
+    /**
+     * Add representative with name email position fails with null name.
+     */
     @Test
     void addRepresentativeWithNameEmailPositionFailsWithNullName() {
         Customer customer = new Customer(vatNumber, address);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative(null, repEmail, repPosition));
     }
 
+    /**
+     * Add representative with name email position fails with null email.
+     */
     @Test
     void addRepresentativeWithNameEmailPositionFailsWithNullEmail() {
         Customer customer = new Customer(vatNumber, address);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative(repName, null, repPosition));
     }
 
+    /**
+     * Add representative with name email position fails with null position.
+     */
     @Test
     void addRepresentativeWithNameEmailPositionFailsWithNullPosition() {
         Customer customer = new Customer(vatNumber, address);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative(repName, repEmail, null));
     }
 
+    /**
+     * Add representative with name email position fails for duplicate email.
+     */
     @Test
     void addRepresentativeWithNameEmailPositionFailsForDuplicateEmail() {
         Customer customer = new Customer(vatNumber, address);
@@ -125,6 +175,9 @@ class CustomerTest {
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative(otherName, repEmail, otherPosition));
     }
 
+    /**
+     * Add representative object successfully.
+     */
     @Test
     void addRepresentativeObjectSuccessfully() {
         Customer customer = new Customer(vatNumber, address);
@@ -135,12 +188,18 @@ class CustomerTest {
         assertTrue(customer.getRepresentatives().contains(representative));
     }
 
+    /**
+     * Add representative object fails with null representative.
+     */
     @Test
     void addRepresentativeObjectFailsWithNullRepresentative() {
         Customer customer = new Customer(vatNumber, address);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative((CustomerRepresentative) null));
     }
 
+    /**
+     * Add representative object fails if representative belongs to different customer.
+     */
     @Test
     void addRepresentativeObjectFailsIfRepresentativeBelongsToDifferentCustomer() {
         Customer customer1 = new Customer(vatNumber, address);
@@ -156,6 +215,9 @@ class CustomerTest {
     }
 
 
+    /**
+     * Add representative object adds same representative instance returns false.
+     */
     @Test
     void addRepresentativeObjectAddsSameRepresentativeInstanceReturnsFalse() {
         Customer customer = new Customer(vatNumber, address);
@@ -166,6 +228,9 @@ class CustomerTest {
     }
 
 
+    /**
+     * Remove representative successfully.
+     */
     @Test
     void removeRepresentativeSuccessfully() {
         Customer customer = new Customer(vatNumber, address);
@@ -178,6 +243,9 @@ class CustomerTest {
         assertTrue(customer.getRepresentatives().isEmpty());
     }
 
+    /**
+     * Remove representative non existing.
+     */
     @Test
     void removeRepresentativeNonExisting() {
         Customer customer = new Customer(vatNumber, address);
@@ -194,6 +262,9 @@ class CustomerTest {
         assertEquals(1, customer.getRepresentatives().size());
     }
 
+    /**
+     * Remove representative null.
+     */
     @Test
     void removeRepresentativeNull() {
         Customer customer = new Customer(vatNumber, address);
@@ -205,6 +276,9 @@ class CustomerTest {
         assertEquals(1, customer.getRepresentatives().size());
     }
 
+    /**
+     * Change status successfully.
+     */
     @Test
     void changeStatusSuccessfully() {
         Customer customer = new Customer(vatNumber, address);
@@ -215,12 +289,18 @@ class CustomerTest {
         assertEquals(CustomerStatus.VIP, customer.getStatus());
     }
 
+    /**
+     * Change status to null fails.
+     */
     @Test
     void changeStatusToNullFails() {
         Customer customer = new Customer(vatNumber, address);
         assertThrows(IllegalArgumentException.class, () -> customer.changeStatus(null));
     }
 
+    /**
+     * Gets representatives returns modifiable set and does not affect internal set.
+     */
     @Test
     void getRepresentativesReturnsModifiableSetAndDoesNotAffectInternalSet() {
         Customer customer = new Customer(vatNumber, address);
@@ -249,6 +329,9 @@ class CustomerTest {
     }
 
 
+    /**
+     * Equals and hash code are consistent.
+     */
     @Test
     void equalsAndHashCodeAreConsistent() {
         Customer customer1 = new Customer(vatNumber, address);

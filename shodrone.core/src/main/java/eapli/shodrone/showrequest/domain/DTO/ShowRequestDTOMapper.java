@@ -1,15 +1,24 @@
 package eapli.shodrone.showrequest.domain.DTO;
 
-import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showrequest.domain.ShowRequest;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+/**
+ * The type Show request dto mapper.
+ */
 public class ShowRequestDTOMapper {
 
+    /**
+     * To dto show request dto.
+     *
+     * @param showRequest the show request
+     * @return the show request dto
+     */
     public ShowRequestDTO toDTO(ShowRequest showRequest) {
         if (showRequest == null) {
             return null;
@@ -28,6 +37,12 @@ public class ShowRequestDTOMapper {
         );
     }
 
+    /**
+     * To dto list list.
+     *
+     * @param showRequests the show requests
+     * @return the list
+     */
     public List<ShowRequestDTO> toDTOList(Iterable<ShowRequest> showRequests) {
         if (showRequests == null) {
             return new ArrayList<>();

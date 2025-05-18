@@ -13,6 +13,9 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 import java.util.Optional;
 
+/**
+ * The type List show requests controller.
+ */
 @UseCaseController
 public class ListShowRequestsController {
 
@@ -25,7 +28,7 @@ public class ListShowRequestsController {
      *
      * @param customerVatString The VAT number of the customer as a String.
      * @return An iterable of ShowRequest objects.
-     * @throws IllegalArgumentException if the customerVatString is invalid or customer not found.
+     * @throws IllegalArgumentException                                                          if the customerVatString is invalid or customer not found.
      * @throws eapli.framework.infrastructure.authz.application.exceptions.UnauthorizedException if the user is not authorized.
      */
     public Iterable<ShowRequest> listShowRequestsByClient(String customerVatString) {

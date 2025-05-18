@@ -1,9 +1,9 @@
 package eapli.shodrone.figurecategory.application;
 
+import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
-import eapli.framework.application.UseCaseController;
 
 /**
  * Use‐case controller for editing an existing FigureCategory aggregate.
@@ -13,6 +13,7 @@ public interface EditFigureCategoryController {
 
     /**
      * List all existing categories (to populate selection UI).
+     *
      * @return iterable of current FigureCategoryDTOs
      */
     Iterable<FigureCategoryDTO> listAllFigureCategories();
@@ -24,7 +25,7 @@ public interface EditFigureCategoryController {
      * @param newNameStr        the new name (non‐empty, must be unique)
      * @param newDescriptionStr the new figureDescription (may be empty)
      * @return the updated FigureCategoryDTO
-     * @throws IllegalArgumentException  if inputs are invalid or category not found
+     * @throws IllegalArgumentException    if inputs are invalid or category not found
      * @throws IntegrityViolationException if newName duplicates another category
      * @throws ConcurrencyException        if a concurrent update conflict occurs
      */

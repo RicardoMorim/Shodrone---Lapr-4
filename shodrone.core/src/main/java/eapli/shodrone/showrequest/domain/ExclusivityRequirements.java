@@ -17,6 +17,9 @@ public class ExclusivityRequirements implements ValueObject {
     @Lob
     private String requirements; // Can be null or empty
 
+    /**
+     * Instantiates a new Exclusivity requirements.
+     */
     protected ExclusivityRequirements() {
         // for JPA
     }
@@ -26,6 +29,12 @@ public class ExclusivityRequirements implements ValueObject {
         this.requirements = requirements; // Allow null or empty
     }
 
+    /**
+     * Value of exclusivity requirements.
+     *
+     * @param requirements the requirements
+     * @return the exclusivity requirements
+     */
     public static ExclusivityRequirements valueOf(final String requirements) {
         return new ExclusivityRequirements(requirements);
     }
@@ -35,11 +44,21 @@ public class ExclusivityRequirements implements ValueObject {
         return requirements == null ? "" : requirements;
     }
 
-    // Getter might be useful
+    /**
+     * Value string.
+     *
+     * @return the string
+     */
+// Getter might be useful
     public String value() {
         return requirements;
     }
 
+    /**
+     * Has requirements boolean.
+     *
+     * @return the boolean
+     */
     public boolean hasRequirements() {
         return requirements != null && !requirements.trim().isEmpty();
     }

@@ -5,6 +5,9 @@ import eapli.framework.infrastructure.authz.application.Authenticator;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.Role;
 
+/**
+ * The type Authentication credential handler.
+ */
 public class AuthenticationCredentialHandler implements CredentialHandler {
 
     private final Authenticator authenticationService = AuthzRegistry.authenticationService();

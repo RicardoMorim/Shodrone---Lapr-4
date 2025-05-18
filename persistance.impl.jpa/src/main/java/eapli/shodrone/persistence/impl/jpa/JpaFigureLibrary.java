@@ -22,10 +22,20 @@ class JpaFigureLibrary
         extends JpaAutoTxRepository<Figure, FigureCode, FigureCode>
         implements FigureLibrary {
 
+    /**
+     * Instantiates a new Jpa figure library.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaFigureLibrary(final TransactionalContext autoTx) {
         super(autoTx, "code"); // "code" is the field name in FigureCode used for matching
     }
 
+    /**
+     * Instantiates a new Jpa figure library.
+     *
+     * @param persistenceUnitName the persistence unit name
+     */
     public JpaFigureLibrary(final String persistenceUnitName) {
         super(persistenceUnitName, Application.settings().extendedPersistenceProperties(), "code");
     }

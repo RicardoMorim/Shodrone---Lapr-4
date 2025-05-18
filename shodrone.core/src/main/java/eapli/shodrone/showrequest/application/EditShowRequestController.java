@@ -7,9 +7,11 @@ import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestUpdateDTO;
 import eapli.shodrone.showrequest.domain.ShowRequest;
 
-import java.util.Optional;
 import java.util.Set;
 
+/**
+ * The interface Edit show request controller.
+ */
 public interface EditShowRequestController {
     /**
      * Lists all show requests for a given client that are eligible for editing.
@@ -32,16 +34,21 @@ public interface EditShowRequestController {
      * Updates an existing show request.
      *
      * @param showRequestId The ID of the show request to update.
-     * @param updateDTO Data Transfer Object containing the fields to update.
-     *                  Fields not present or null in the DTO will not be updated.
+     * @param updateDTO     Data Transfer Object containing the fields to update.                  Fields not present or null in the DTO will not be updated.
      * @return The updated ShowRequest.
-     * @throws IllegalArgumentException if input data is invalid.
-     * @throws IllegalStateException if the show request is no longer editable (e.g., a proposal was created concurrently).
-     * @throws eapli.framework.domain.repositories.ConcurrencyException if a concurrency issue occurs during save.
+     * @throws IllegalArgumentException                                        if input data is invalid.
+     * @throws IllegalStateException                                           if the show request is no longer editable (e.g., a proposal was created concurrently).
+     * @throws eapli.framework.domain.repositories.ConcurrencyException        if a concurrency issue occurs during save.
      * @throws eapli.framework.domain.repositories.IntegrityViolationException if an integrity violation occurs.
      */
     ShowRequest updateShowRequest(Long showRequestId, ShowRequestUpdateDTO updateDTO);
 
+    /**
+     * Gets figures by codes.
+     *
+     * @param figureCodes the figure codes
+     * @return the figures by codes
+     */
     Iterable<FigureDTO> getFiguresByCodes(Set<FigureCode> figureCodes);
 
     /**

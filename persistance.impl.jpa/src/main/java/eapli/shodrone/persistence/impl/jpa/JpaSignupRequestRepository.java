@@ -8,13 +8,26 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 
 
+/**
+ * The type Jpa signup request repository.
+ */
 class JpaSignupRequestRepository extends JpaAutoTxRepository<SignupRequest, Username, Username>
         implements SignupRequestRepository {
 
+    /**
+     * Instantiates a new Jpa signup request repository.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaSignupRequestRepository(final TransactionalContext autoTx) {
         super(autoTx, "username");
     }
 
+    /**
+     * Instantiates a new Jpa signup request repository.
+     *
+     * @param puname the puname
+     */
     public JpaSignupRequestRepository(final String puname) {
         super(puname, Application.settings().extendedPersistenceProperties(), "username");
     }

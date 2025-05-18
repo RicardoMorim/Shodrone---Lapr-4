@@ -20,10 +20,20 @@ class JpaCustomerRepository
         extends JpaAutoTxRepository<Customer, VATNumber, VATNumber>
         implements CustomerRepositoryInterface {
 
+    /**
+     * Instantiates a new Jpa customer repository.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaCustomerRepository(final TransactionalContext autoTx) {
         super(autoTx, "vatNumber"); // "vatNumber" is the identity field name in Customer
     }
 
+    /**
+     * Instantiates a new Jpa customer repository.
+     *
+     * @param puname the puname
+     */
     public JpaCustomerRepository(final String puname) {
         super(puname, Application.settings().extendedPersistenceProperties(), "vatNumber");
     }

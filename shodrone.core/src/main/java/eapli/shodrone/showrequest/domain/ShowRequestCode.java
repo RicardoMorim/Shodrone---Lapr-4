@@ -3,14 +3,14 @@ package eapli.shodrone.showrequest.domain;
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.Embeddable;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import lombok.EqualsAndHashCode;
-import jakarta.persistence.Column;
 
 import java.io.Serializable;
 
 
+/**
+ * The type Show request code.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class ShowRequestCode implements ValueObject, Comparable<ShowRequestCode>, Serializable {
@@ -19,7 +19,10 @@ public class ShowRequestCode implements ValueObject, Comparable<ShowRequestCode>
 
     private long code;
 
-    // Constructor for JPA
+    /**
+     * Instantiates a new Show request code.
+     */
+// Constructor for JPA
     protected ShowRequestCode() {
     }
 
@@ -56,7 +59,12 @@ public class ShowRequestCode implements ValueObject, Comparable<ShowRequestCode>
         return Long.compare(this.code, other.code);
     }
 
-    // Getter might be needed depending on usage
+    /**
+     * Gets code value.
+     *
+     * @return the code value
+     */
+// Getter might be needed depending on usage
     public long getCodeValue() {
         return code;
     }

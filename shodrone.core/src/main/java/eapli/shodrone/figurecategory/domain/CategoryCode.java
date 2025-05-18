@@ -5,12 +5,18 @@ import eapli.framework.strings.util.StringPredicates;
 import jakarta.persistence.Embeddable;
 import lombok.EqualsAndHashCode;
 
+/**
+ * The type Category code.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class CategoryCode implements ValueObject, Comparable<CategoryCode> {
     private static final long serialVersionUID = 1L;
     private String code;
 
+    /**
+     * Instantiates a new Category code.
+     */
     protected CategoryCode() { /* for ORM */ }
 
     private CategoryCode(String code) {
@@ -20,6 +26,12 @@ public class CategoryCode implements ValueObject, Comparable<CategoryCode> {
         this.code = code;
     }
 
+    /**
+     * Value of category code.
+     *
+     * @param code the code
+     * @return the category code
+     */
     public static CategoryCode valueOf(String code) {
         return new CategoryCode(code);
     }

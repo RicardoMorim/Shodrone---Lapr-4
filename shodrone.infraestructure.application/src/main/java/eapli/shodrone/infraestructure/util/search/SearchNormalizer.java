@@ -5,7 +5,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * The type Search normalizer.
+ */
 public class SearchNormalizer {
+    /**
+     * Normalize for search string.
+     *
+     * @param text the text
+     * @return the string
+     */
     public static String normalizeForSearch(String text) {
         if (text == null) {
             return null;
@@ -15,6 +24,12 @@ public class SearchNormalizer {
         return normalized.toLowerCase();
     }
 
+    /**
+     * Gets keywords from query.
+     *
+     * @param keywordsQuery the keywords query
+     * @return the keywords from query
+     */
     public static List<String> getKeywordsFromQuery(String keywordsQuery) {
         if (keywordsQuery == null || keywordsQuery.isEmpty()) {
             return Collections.emptyList();

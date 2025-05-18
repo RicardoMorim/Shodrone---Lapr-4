@@ -12,7 +12,6 @@ import eapli.shodrone.infrastructure.bootstrapers.TestDataConstants;
  * Shodrone Bootstrapping Demo data. This class bootstraps data for demo
  * purposes. It's main purpose is to avoid entering data in the UI while testing
  * and speedup the process.
- *
  */
 @SuppressWarnings("squid:S106")
 public class ShodroneDemoBootstrapper implements Action {

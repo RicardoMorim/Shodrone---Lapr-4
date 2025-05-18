@@ -8,18 +8,20 @@ import eapli.shodrone.app.common.console.ShodroneBaseApplication;
 import eapli.shodrone.app.common.console.presentation.authz.LoginUI;
 import eapli.shodrone.customer.application.eventHandlers.RegisterUserForCustomerRepresentativeWatchdog;
 import eapli.shodrone.customer.domain.events.CustomerRepresentativeRequiresUserAccountEvent;
+import eapli.shodrone.infraestructure.authz.AuthenticationCredentialHandler;
+import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.application.eventhandlers.NewUserRegisteredFromSignupWatchDog;
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 import eapli.shodrone.shodroneusermanagement.domain.events.SignupAcceptedEvent;
-import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showProposal.Application.EventHandlers.CreateProposalOnRequestAcceptedWatchDog;
 import eapli.shodrone.showProposal.Application.EventHandlers.ShowRequestAcceptedForProposalEvent;
 import eapli.shodrone.usermanagement.application.eventhandlers.SignupAcceptedWatchDog;
 import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 
-import eapli.shodrone.infraestructure.authz.AuthenticationCredentialHandler;
 
-
+/**
+ * The type Shodrone backoffice.
+ */
 @SuppressWarnings("squid:S106")
 public final class ShodroneBackoffice extends ShodroneBaseApplication {
 
@@ -30,8 +32,9 @@ public final class ShodroneBackoffice extends ShodroneBaseApplication {
     }
 
     /**
-     * @param args
-     *            the command line arguments
+     * Main.
+     *
+     * @param args the command line arguments
      */
     public static void main(final String[] args) {
 

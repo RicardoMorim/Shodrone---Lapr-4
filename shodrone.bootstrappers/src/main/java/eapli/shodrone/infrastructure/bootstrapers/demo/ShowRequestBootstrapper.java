@@ -13,8 +13,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.time.LocalDateTime;
-import java.util.Set;
 
+/**
+ * The type Show request bootstrapper.
+ */
 public class ShowRequestBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(ShowRequestBootstrapper.class);
 

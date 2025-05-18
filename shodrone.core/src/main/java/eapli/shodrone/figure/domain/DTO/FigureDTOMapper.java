@@ -8,10 +8,19 @@ import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTOMapper;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The type Figure dto mapper.
+ */
 public class FigureDTOMapper  {
 
     private final FigureCategoryDTOMapper categoryMapper = new FigureCategoryDTOMapper();
 
+    /**
+     * To dto figure dto.
+     *
+     * @param entity the entity
+     * @return the figure dto
+     */
     public FigureDTO toDTO(final Figure entity) {
         if (entity == null) {
             return null;
@@ -39,6 +48,12 @@ public class FigureDTOMapper  {
         );
     }
 
+    /**
+     * To dto list list.
+     *
+     * @param entities the entities
+     * @return the list
+     */
     public List<FigureDTO> toDTOList(final Iterable<Figure> entities) {
         final List<FigureDTO> dtoList = new ArrayList<>();
         if (entities != null) {

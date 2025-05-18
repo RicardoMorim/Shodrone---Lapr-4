@@ -10,7 +10,6 @@ import eapli.framework.strings.util.StringPredicates;
  * Look into <a href=
  * "https://documentation.cpanel.net/display/CKB/How+to+Determine+Password+Strength">cpanel
  * passowrd strength</a> for example rules of password strength
- *
  */
 public class ShodronePasswordPolicy implements PasswordPolicy {
 
@@ -35,18 +34,17 @@ public class ShodronePasswordPolicy implements PasswordPolicy {
 		return StringPredicates.containsCapital(rawPassword);
 	}
 
-	/**
-	 * Check how strong a password is. just for demo purposes.
-	 * <p>
-	 * look into
-	 * https://documentation.cpanel.net/display/CKB/How+to+Determine+Password+Strength
-	 * for example rules of password strength
-	 *
-	 * @param rawPassword the string to check
-	 *
-	 * @return how strong a password is
-	 */
-	public PasswordStrength strength(final String rawPassword) {
+    /**
+     * Check how strong a password is. just for demo purposes.
+     * <p>
+     * look into
+     * https://documentation.cpanel.net/display/CKB/How+to+Determine+Password+Strength
+     * for example rules of password strength
+     *
+     * @param rawPassword the string to check
+     * @return how strong a password is
+     */
+    public PasswordStrength strength(final String rawPassword) {
 		PasswordStrength passwordStrength;
 		if (rawPassword.length() >= 12
 				|| (rawPassword.length() >= 8 && StringPredicates.containsAny(rawPassword, "$#!%&?"))) {
@@ -61,7 +59,21 @@ public class ShodronePasswordPolicy implements PasswordPolicy {
 		return passwordStrength;
 	}
 
-	public enum PasswordStrength {
-		WEAK, GOOD, EXCELENT,
+    /**
+     * The enum Password strength.
+     */
+    public enum PasswordStrength {
+        /**
+         * Weak password strength.
+         */
+        WEAK,
+        /**
+         * Good password strength.
+         */
+        GOOD,
+        /**
+         * Excelent password strength.
+         */
+        EXCELENT,
 	}
 }

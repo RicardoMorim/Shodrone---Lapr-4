@@ -7,7 +7,6 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
-
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
@@ -21,83 +20,88 @@ import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
  * This is the Abstract Factory in the Abstract Factory (GoF) pattern. Each of
  * the return types is an Abstract Product. For instance,
  * {@link eapli.ecafeteria.integration.dishes.import_.repositories.DishImporterPluginRepository.DishRepository
- * DishRepository} is an Abstract Product while
+ * DishRepository}* is an Abstract Product while
  * {@link eapli.ecafeteria.persistence.impl.jpa.JpaDishRepository
- * JpaDishRepository} is a Concrete Product.
+ * JpaDishRepository}* is a Concrete Product.
  * </p>
  *
  * @author Paulo Gandra Sousa
  */
 public interface RepositoryFactory {
 
-	/**
-	 * Factory method to create a transactional context to use in the repositories
-	 *
-	 * @return
-	 */
-	TransactionalContext newTransactionalContext();
+    /**
+     * Factory method to create a transactional context to use in the repositories
+     *
+     * @return transactional context
+     */
+    TransactionalContext newTransactionalContext();
 
-	/**
-	 * @param autoTx the transactional context to enroll
-	 *
-	 * @return
-	 */
-	UserRepository users(TransactionalContext autoTx);
+    /**
+     * Users user repository.
+     *
+     * @param autoTx the transactional context to enroll
+     * @return user repository
+     */
+    UserRepository users(TransactionalContext autoTx);
 
-	/**
-	 * repository will be created in auto transaction mode
-	 *
-	 * @return
-	 */
-	UserRepository users();
+    /**
+     * repository will be created in auto transaction mode
+     *
+     * @return user repository
+     */
+    UserRepository users();
 
 
-	/**
-	 * @param autoTx the transactional context to enroll
-	 *
-	 * @return
-	 */
-	ShodroneUserRepository shodroneUsers(TransactionalContext autoTx);
+    /**
+     * Shodrone users shodrone user repository.
+     *
+     * @param autoTx the transactional context to enroll
+     * @return shodrone user repository
+     */
+    ShodroneUserRepository shodroneUsers(TransactionalContext autoTx);
 
-	/**
-	 * repository will be created in auto transaction mode
-	 *
-	 * @return
-	 */
-	ShodroneUserRepository shodroneUsers();
+    /**
+     * repository will be created in auto transaction mode
+     *
+     * @return shodrone user repository
+     */
+    ShodroneUserRepository shodroneUsers();
 
-	/**
-	 * @param autoTx the transactional context to enroll
-	 *
-	 * @return
-	 */
-	SignupRequestRepository signupRequests(TransactionalContext autoTx);
+    /**
+     * Signup requests signup request repository.
+     *
+     * @param autoTx the transactional context to enroll
+     * @return signup request repository
+     */
+    SignupRequestRepository signupRequests(TransactionalContext autoTx);
 
     /**
      * repository for Customers
      *
      * @param autoTx the transactional context to enrol
-     * @return CustomerRepositoryInterface
+     * @return CustomerRepositoryInterface customer repository interface
      */
     CustomerRepositoryInterface customers(TransactionalContext autoTx);
 
     /**
      * repository for Customers
-     * @return CustomerRepositoryInterface
+     *
+     * @return CustomerRepositoryInterface customer repository interface
      */
     CustomerRepositoryInterface customers();
 
-     /**
+    /**
      * repository for CustomerRepresentatives
      *
      * @param autoTx the transactional context to enrol
-     * @return CustomerRepresentativeRepositoryInterface
+     * @return CustomerRepresentativeRepositoryInterface customer representative repository interface
      */
     CustomerRepresentativeRepositoryInterface customerRepresentatives(TransactionalContext autoTx);
 
     /**
      * repository for CustomerRepresentatives
-     * @return CustomerRepresentativeRepositoryInterface
+     *
+     * @return CustomerRepresentativeRepositoryInterface customer representative repository interface
      */
     CustomerRepresentativeRepositoryInterface customerRepresentatives();
 
@@ -116,61 +120,71 @@ public interface RepositoryFactory {
      */
     ShowRequestRepository showRequests();
 
-	/**
-	 * repository will be created in auto transaction mode
-	 *
-	 * @return
-	 */
-	SignupRequestRepository signupRequests();
+    /**
+     * repository will be created in auto transaction mode
+     *
+     * @return signup request repository
+     */
+    SignupRequestRepository signupRequests();
 
-	EventConsumptionRepository eventConsumption();
+    /**
+     * Event consumption event consumption repository.
+     *
+     * @return the event consumption repository
+     */
+    EventConsumptionRepository eventConsumption();
 
-	EventRecordRepository eventRecord();
+    /**
+     * Event record event record repository.
+     *
+     * @return the event record repository
+     */
+    EventRecordRepository eventRecord();
 
 
-	/**
-	 * Repository for ShowProposals.
-	 *
-	 * @param autoTx the transactional context to enroll
-	 * @return ShowProposalRepository instance
-	 */
-	ShowProposalRepository showProposals(TransactionalContext autoTx);
+    /**
+     * Repository for ShowProposals.
+     *
+     * @param autoTx the transactional context to enroll
+     * @return ShowProposalRepository instance
+     */
+    ShowProposalRepository showProposals(TransactionalContext autoTx);
 
-	/**
-	 * Repository for ShowProposals (auto-transaction mode).
-	 *
-	 * @return ShowProposalRepository instance
-	 */
-	ShowProposalRepository showProposals();
+    /**
+     * Repository for ShowProposals (auto-transaction mode).
+     *
+     * @return ShowProposalRepository instance
+     */
+    ShowProposalRepository showProposals();
 
-	/**
-	 * Repository for Figures.
-	 *
-	 * @param autoTx the transactional context to enroll
-	 * @return FigureLibrary instance
-	 */
-	FigureLibrary figures(TransactionalContext autoTx);
+    /**
+     * Repository for Figures.
+     *
+     * @param autoTx the transactional context to enroll
+     * @return FigureLibrary instance
+     */
+    FigureLibrary figures(TransactionalContext autoTx);
 
-	/**
-	 * Repository for Figures (auto-transaction mode).
-	 *
-	 * @return FigureLibrary instance
-	 */
-	FigureLibrary figures();
+    /**
+     * Repository for Figures (auto-transaction mode).
+     *
+     * @return FigureLibrary instance
+     */
+    FigureLibrary figures();
 
-	/**
-	 * Repository for Figure Categories.
-	 *
-	 * @param autoTx the transactional context to enroll
-	 * @return FigureCategoryRepository instance
-	 */
-	FigureCategoryRepository figureCategories(TransactionalContext autoTx);
+    /**
+     * Repository for Figure Categories.
+     *
+     * @param autoTx the transactional context to enroll
+     * @return FigureCategoryRepository instance
+     */
+    FigureCategoryRepository figureCategories(TransactionalContext autoTx);
 
-	/**
-	 * Repository for Figure Categories (auto-transaction mode).
-	 *
-	 * @return FigureCategoryRepository instance
-	 */
-	FigureCategoryRepository figureCategories();
+    /**
+     * Repository for Figure Categories (auto-transaction mode).
+     *
+     * @return FigureCategoryRepository instance
+     */
+    FigureCategoryRepository figureCategories();
 
 }

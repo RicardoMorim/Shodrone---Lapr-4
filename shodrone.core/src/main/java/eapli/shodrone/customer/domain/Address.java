@@ -5,6 +5,9 @@ import jakarta.persistence.Embeddable;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
+/**
+ * The type Address.
+ */
 @Embeddable
 @Getter
 @EqualsAndHashCode
@@ -16,7 +19,15 @@ public class Address implements ValueObject {
     private String zipCode;
     private String country;
 
-    // Constructor with validation
+    /**
+     * Instantiates a new Address.
+     *
+     * @param street  the street
+     * @param city    the city
+     * @param zipCode the zip code
+     * @param country the country
+     */
+// Constructor with validation
     protected Address(String street, String city, String zipCode, String country) {
         this.street = street;
         this.city = city;
@@ -24,10 +35,22 @@ public class Address implements ValueObject {
         this.country = country;
     }
 
+    /**
+     * Instantiates a new Address.
+     */
     protected Address() {
         // for ORM
     }
 
+    /**
+     * Value of address.
+     *
+     * @param street  the street
+     * @param city    the city
+     * @param zipCode the zip code
+     * @param country the country
+     * @return the address
+     */
     public static Address valueOf(String street, String city, String zipCode, String country) {
         return new Address(street, city, zipCode, country);
     }

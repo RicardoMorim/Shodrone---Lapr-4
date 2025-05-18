@@ -5,6 +5,7 @@ import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.presentation.console.AbstractUI;
 
 /**
+ * The type Logout ui.
  *
  * @author mcn
  */

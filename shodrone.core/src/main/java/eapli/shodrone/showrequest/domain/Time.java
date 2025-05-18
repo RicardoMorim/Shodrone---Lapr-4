@@ -22,6 +22,9 @@ public class Time implements ValueObject, Comparable<Time> {
     @Temporal(TemporalType.TIMESTAMP)
     private LocalDateTime showDateTime;
 
+    /**
+     * Instantiates a new Time.
+     */
     protected Time() {
         // for JPA
     }
@@ -31,6 +34,12 @@ public class Time implements ValueObject, Comparable<Time> {
         this.showDateTime = dateTime;
     }
 
+    /**
+     * Value of time.
+     *
+     * @param dateTime the date time
+     * @return the time
+     */
     public static Time valueOf(final LocalDateTime dateTime) {
         return new Time(dateTime);
     }
@@ -45,7 +54,12 @@ public class Time implements ValueObject, Comparable<Time> {
         return this.showDateTime.compareTo(other.showDateTime);
     }
 
-    // Getter might be useful
+    /**
+     * Date time local date time.
+     *
+     * @return the local date time
+     */
+// Getter might be useful
     public LocalDateTime dateTime() {
         return showDateTime;
     }

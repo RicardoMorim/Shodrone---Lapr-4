@@ -2,6 +2,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecate
 
 import eapli.framework.actions.Action;
 
+/**
+ * The type List all figure category action.
+ */
 public class ListAllFigureCategoryAction implements Action {
     @Override
     public boolean execute() {

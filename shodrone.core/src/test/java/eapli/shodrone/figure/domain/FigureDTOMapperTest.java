@@ -10,12 +10,15 @@ import eapli.shodrone.customer.domain.Customer;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
-import eapli.shodrone.figurecategory.domain.*;
+import eapli.shodrone.figurecategory.domain.CategoryCode;
+import eapli.shodrone.figurecategory.domain.CategoryDescription;
+import eapli.shodrone.figurecategory.domain.CategoryName;
+import eapli.shodrone.figurecategory.domain.FigureCategory;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTOMapper;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 import eapli.shodrone.usermanagement.domain.PhoneNumber;
-import eapli.shodrone.usermanagement.domain.ShodroneRoles; // Assuming ShodroneRoles is here
+import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +27,9 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Figure dto mapper test.
+ */
 class FigureDTOMapperTest {
 
     private FigureDTOMapper figureDTOMapper;
@@ -45,6 +51,9 @@ class FigureDTOMapperTest {
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         figureDTOMapper = new FigureDTOMapper();
@@ -101,11 +110,17 @@ class FigureDTOMapperTest {
         expectedTestFigureCategoryDTO2 = realCategoryMapper.toDTO(testFigureCategory2);
     }
 
+    /**
+     * To dto null entity returns null.
+     */
     @Test
     void toDTO_NullEntity_ReturnsNull() {
         assertNull(figureDTOMapper.toDTO(null));
     }
 
+    /**
+     * To dto valid public figure maps correctly.
+     */
     @Test
     void toDTO_ValidPublicFigure_MapsCorrectly() {
         // Arrange: baseTestFigure is already a valid public figure
@@ -131,6 +146,9 @@ class FigureDTOMapperTest {
         assertEquals(expectedTestFigureCategoryDTO, dto.category);
     }
 
+    /**
+     * To dto figure with different category maps correctly.
+     */
     @Test
     void toDTO_FigureWithDifferentCategory_MapsCorrectly() {
         // Arrange
@@ -156,6 +174,9 @@ class FigureDTOMapperTest {
     }
 
 
+    /**
+     * To dto valid exclusive figure maps correctly.
+     */
     @Test
     void toDTO_ValidExclusiveFigure_MapsCorrectly() {
         // Arrange
@@ -192,6 +213,9 @@ class FigureDTOMapperTest {
         assertEquals(expectedTestFigureCategoryDTO, dto.category);
     }
 
+    /**
+     * To dto inactive figure maps status correctly.
+     */
     @Test
     void toDTO_InactiveFigure_MapsStatusCorrectly() {
         // Arrange
@@ -217,6 +241,9 @@ class FigureDTOMapperTest {
     }
 
 
+    /**
+     * To dto list null iterable returns empty list.
+     */
     @Test
     void toDTOList_NullIterable_ReturnsEmptyList() {
         List<FigureDTO> dtoList = figureDTOMapper.toDTOList(null);
@@ -224,6 +251,9 @@ class FigureDTOMapperTest {
         assertTrue(dtoList.isEmpty());
     }
 
+    /**
+     * To dto list empty iterable returns empty list.
+     */
     @Test
     void toDTOList_EmptyIterable_ReturnsEmptyList() {
         List<FigureDTO> dtoList = figureDTOMapper.toDTOList(new ArrayList<>());
@@ -231,6 +261,9 @@ class FigureDTOMapperTest {
         assertTrue(dtoList.isEmpty());
     }
 
+    /**
+     * To dto list list of entities maps all correctly.
+     */
     @Test
     void toDTOList_ListOfEntities_MapsAllCorrectly() {
         // Arrange
@@ -287,6 +320,9 @@ class FigureDTOMapperTest {
         assertEquals(FigureStatus.INACTIVE, dto2.status);
     }
 
+    /**
+     * To dto list list with null entity maps non nulls and includes null placeholder.
+     */
     @Test
     void toDTOList_ListWithNullEntity_MapsNonNullsAndIncludesNullPlaceholder() {
         // Arrange

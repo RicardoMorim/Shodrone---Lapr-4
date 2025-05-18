@@ -1,14 +1,13 @@
 package eapli.shodrone.figurecategory.domain;
 
-import eapli.framework.time.util.CurrentTimeCalendars;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.Calendar;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Figure category test.
+ */
 class FigureCategoryTest {
 
     private CategoryCode code1;
@@ -19,6 +18,9 @@ class FigureCategoryTest {
     private CategoryName name2;
     private CategoryDescription description2;
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         code1 = CategoryCode.valueOf("CAT001");
@@ -30,6 +32,9 @@ class FigureCategoryTest {
         description2 = CategoryDescription.valueOf("Description for category two");
     }
 
+    /**
+     * Constructor valid parameters should create instance.
+     */
     @Test
     void constructor_validParameters_shouldCreateInstance() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -43,6 +48,9 @@ class FigureCategoryTest {
         // Creation and status alteration date should be very close for a new object
     }
 
+    /**
+     * Constructor null description should create instance.
+     */
     @Test
     void constructor_nullDescription_shouldCreateInstance() {
         FigureCategory category = new FigureCategory(code1, name1, null);
@@ -53,22 +61,36 @@ class FigureCategoryTest {
         assertEquals(CategoryStatus.ACTIVE, category.status());
     }
 
+    /**
+     * Constructor null code should throw exception.
+     */
     @Test
     void constructor_nullCode_shouldThrowException() {
         assertThrows(IllegalArgumentException.class, () -> new FigureCategory(null, name1, description1));
     }
 
+    /**
+     * Constructor null name should throw exception.
+     */
     @Test
     void constructor_nullName_shouldThrowException() {
         assertThrows(IllegalArgumentException.class, () -> new FigureCategory(code1, null, description1));
     }
 
+    /**
+     * Identity should return correct code.
+     */
     @Test
     void identity_shouldReturnCorrectCode() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
         assertEquals(code1, category.identity());
     }
 
+    /**
+     * Activate inactive category should become active and update timestamp.
+     *
+     * @throws InterruptedException the interrupted exception
+     */
     @Test
     void activate_inactiveCategory_shouldBecomeActiveAndUpdateTimestamp() throws InterruptedException {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -84,6 +106,9 @@ class FigureCategoryTest {
         assertTrue(category.statusAlterationDate().asCalendar().after(oldTimestamp.asCalendar()));
     }
 
+    /**
+     * Activate already active category should throw exception.
+     */
     @Test
     void activate_alreadyActiveCategory_shouldThrowException() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -91,6 +116,11 @@ class FigureCategoryTest {
         assertThrows(IllegalStateException.class, category::activate);
     }
 
+    /**
+     * Deactivate active category should become inactive and update timestamp.
+     *
+     * @throws InterruptedException the interrupted exception
+     */
     @Test
     void deactivate_activeCategory_shouldBecomeInactiveAndUpdateTimestamp() throws InterruptedException {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -106,6 +136,9 @@ class FigureCategoryTest {
         assertTrue(category.statusAlterationDate().asCalendar().after(oldTimestamp.asCalendar()));
     }
 
+    /**
+     * Deactivate already inactive category should throw exception.
+     */
     @Test
     void deactivate_alreadyInactiveCategory_shouldThrowException() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -114,6 +147,9 @@ class FigureCategoryTest {
         assertThrows(IllegalStateException.class, category::deactivate);
     }
 
+    /**
+     * Rename active category should update name.
+     */
     @Test
     void rename_activeCategory_shouldUpdateName() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -122,6 +158,9 @@ class FigureCategoryTest {
         assertEquals(newName, category.name());
     }
 
+    /**
+     * Rename inactive category should throw exception.
+     */
     @Test
     void rename_inactiveCategory_shouldThrowException() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -130,12 +169,18 @@ class FigureCategoryTest {
         assertThrows(IllegalStateException.class, () -> category.rename(newName));
     }
 
+    /**
+     * Rename null new name should throw exception.
+     */
     @Test
     void rename_nullNewName_shouldThrowException() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
         assertThrows(IllegalArgumentException.class, () -> category.rename(null));
     }
 
+    /**
+     * Rename same name should not change name.
+     */
     @Test
     void rename_sameName_shouldNotChangeName() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -143,6 +188,9 @@ class FigureCategoryTest {
         assertEquals(name1, category.name());
     }
 
+    /**
+     * Update description active category should update description.
+     */
     @Test
     void updateDescription_activeCategory_shouldUpdateDescription() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -151,6 +199,9 @@ class FigureCategoryTest {
         assertEquals(newDescription, category.description());
     }
 
+    /**
+     * Update description active category to null description.
+     */
     @Test
     void updateDescription_activeCategory_toNullDescription() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -158,6 +209,9 @@ class FigureCategoryTest {
         assertNull(category.description());
     }
 
+    /**
+     * Update description inactive category should throw exception.
+     */
     @Test
     void updateDescription_inactiveCategory_shouldThrowException() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -166,6 +220,9 @@ class FigureCategoryTest {
         assertThrows(IllegalStateException.class, () -> category.updateDescription(newDescription));
     }
 
+    /**
+     * Update description same description should not change description.
+     */
     @Test
     void updateDescription_sameDescription_shouldNotChangeDescription() {
         FigureCategory category = new FigureCategory(code1, name1, description1);
@@ -173,12 +230,18 @@ class FigureCategoryTest {
         assertEquals(description1, category.description());
     }
 
+    /**
+     * Equals same instance should return true.
+     */
     @Test
     void equals_sameInstance_shouldReturnTrue() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
         assertEquals(category1, category1);
     }
 
+    /**
+     * Equals different instances same identity should return true.
+     */
     @Test
     void equals_differentInstancesSameIdentity_shouldReturnTrue() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -187,6 +250,9 @@ class FigureCategoryTest {
         assertEquals(category1, category2);
     }
 
+    /**
+     * Equals different identity should return false.
+     */
     @Test
     void equals_differentIdentity_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -194,18 +260,27 @@ class FigureCategoryTest {
         assertNotEquals(category1, category2);
     }
 
+    /**
+     * Equals null object should return false.
+     */
     @Test
     void equals_nullObject_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
         assertNotEquals(null, category1);
     }
 
+    /**
+     * Equals different class should return false.
+     */
     @Test
     void equals_differentClass_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
         assertNotEquals("A String", category1);
     }
 
+    /**
+     * Hash code same identity should be equal.
+     */
     @Test
     void hashCode_sameIdentity_shouldBeEqual() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -213,6 +288,9 @@ class FigureCategoryTest {
         assertEquals(category1.hashCode(), category2.hashCode());
     }
 
+    /**
+     * Hash code different identity should be different in most cases.
+     */
     @Test
     void hashCode_differentIdentity_shouldBeDifferentInMostCases() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -221,12 +299,18 @@ class FigureCategoryTest {
         assertNotEquals(category1.hashCode(), category2.hashCode());
     }
 
+    /**
+     * Same as same instance should return true.
+     */
     @Test
     void sameAs_sameInstance_shouldReturnTrue() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
         assertTrue(category1.sameAs(category1));
     }
 
+    /**
+     * Same as identical values should return true.
+     */
     @Test
     void sameAs_identicalValues_shouldReturnTrue() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -234,6 +318,9 @@ class FigureCategoryTest {
         assertTrue(category1.sameAs(category2));
     }
 
+    /**
+     * Same as different code should return false.
+     */
     @Test
     void sameAs_differentCode_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -241,6 +328,9 @@ class FigureCategoryTest {
         assertFalse(category1.sameAs(category2));
     }
 
+    /**
+     * Same as different name should return false.
+     */
     @Test
     void sameAs_differentName_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -248,6 +338,9 @@ class FigureCategoryTest {
         assertFalse(category1.sameAs(category2));
     }
 
+    /**
+     * Same as different description should return false.
+     */
     @Test
     void sameAs_differentDescription_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -255,6 +348,9 @@ class FigureCategoryTest {
         assertFalse(category1.sameAs(category2));
     }
 
+    /**
+     * Same as one description null should return false.
+     */
     @Test
     void sameAs_oneDescriptionNull_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -266,6 +362,9 @@ class FigureCategoryTest {
         assertFalse(category3.sameAs(category4));
     }
 
+    /**
+     * Same as both descriptions null should return true if other fields match.
+     */
     @Test
     void sameAs_bothDescriptionsNull_shouldReturnTrueIfOtherFieldsMatch() {
         FigureCategory category1 = new FigureCategory(code1, name1, null);
@@ -273,6 +372,9 @@ class FigureCategoryTest {
         assertTrue(category1.sameAs(category2));
     }
 
+    /**
+     * Same as different status should return false.
+     */
     @Test
     void sameAs_differentStatus_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -281,12 +383,18 @@ class FigureCategoryTest {
         assertFalse(category1.sameAs(category2));
     }
 
+    /**
+     * Same as null object should return false.
+     */
     @Test
     void sameAs_nullObject_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
         assertFalse(category1.sameAs(null));
     }
 
+    /**
+     * Same as different class should return false.
+     */
     @Test
     void sameAs_differentClass_shouldReturnFalse() {
         FigureCategory category1 = new FigureCategory(code1, name1, description1);
@@ -294,6 +402,9 @@ class FigureCategoryTest {
     }
 
 
+    /**
+     * Creation timestamp is effectively final.
+     */
     @Test
     void creationTimestamp_isEffectivelyFinal() {
         FigureCategory category = new FigureCategory(code1, name1, description1);

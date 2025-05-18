@@ -2,8 +2,12 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.showreques
 
 import eapli.framework.visitor.Visitor;
 import eapli.shodrone.showrequest.domain.ShowRequest;
+
 import java.time.format.DateTimeFormatter;
 
+/**
+ * The type Show request printer.
+ */
 public class ShowRequestPrinter implements Visitor<ShowRequest> {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");

@@ -1,10 +1,17 @@
 package eapli.shodrone.customer.domain;
 
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Customer status test.
+ */
 class CustomerStatusTest {
 
+    /**
+     * Ensure all enum values are present.
+     */
     @Test
     void ensureAllEnumValuesArePresent() {
         CustomerStatus[] statuses = CustomerStatus.values();
@@ -16,6 +23,9 @@ class CustomerStatusTest {
         assertArrayContaining(CustomerStatus.INFRINGEMENT, statuses);
     }
 
+    /**
+     * Ensure value of returns correct enum.
+     */
     @Test
     void ensureValueOfReturnsCorrectEnum() {
         assertEquals(CustomerStatus.CREATED, CustomerStatus.valueOf("CREATED"));
@@ -25,6 +35,9 @@ class CustomerStatusTest {
         assertEquals(CustomerStatus.INFRINGEMENT, CustomerStatus.valueOf("INFRINGEMENT"));
     }
 
+    /**
+     * Ensure value of throws exception for invalid string.
+     */
     @Test
     void ensureValueOfThrowsExceptionForInvalidString() {
         assertThrows(IllegalArgumentException.class, () -> CustomerStatus.valueOf("NON_EXISTENT_STATUS"));

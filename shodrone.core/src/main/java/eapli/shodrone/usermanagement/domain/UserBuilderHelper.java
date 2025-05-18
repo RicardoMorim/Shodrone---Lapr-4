@@ -5,9 +5,9 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
 import eapli.framework.util.Utility;
 
 /**
+ * The type User builder helper.
  *
  * @author Paulo Gandra de Sousa 27/05/2019
- *
  */
 @Utility
 public class UserBuilderHelper {
@@ -15,7 +15,12 @@ public class UserBuilderHelper {
 		// ensure utility
 	}
 
-	public static SystemUserBuilder builder() {
+    /**
+     * Builder system user builder.
+     *
+     * @return the system user builder
+     */
+    public static SystemUserBuilder builder() {
 		return new SystemUserBuilder(new ShodronePasswordPolicy(), new PlainTextEncoder());
 	}
 

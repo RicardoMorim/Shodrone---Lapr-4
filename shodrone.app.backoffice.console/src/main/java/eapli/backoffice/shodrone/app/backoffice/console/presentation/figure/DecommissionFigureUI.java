@@ -12,6 +12,9 @@ import eapli.shodrone.figure.domain.FigureCode;
 
 import java.util.NoSuchElementException;
 
+/**
+ * The type Decommission figure ui.
+ */
 public class DecommissionFigureUI extends AbstractUI {
 
     private final DecommissionFigureController controller = new DecommissionFigureControllerImpl();

@@ -11,13 +11,15 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.pubsub.EventPublisher;
 import eapli.framework.infrastructure.pubsub.PubSubRegistry;
+import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 import eapli.shodrone.shodroneusermanagement.domain.events.SignupAcceptedEvent;
-import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import eapli.shodrone.usermanagement.domain.UserBuilderHelper;
 
 /**
+ * The type Add user on signup accepted controller.
+ *
  * @author Paulo Gandra de Sousa
  */
 @UseCaseController
@@ -27,15 +29,15 @@ import eapli.shodrone.usermanagement.domain.UserBuilderHelper;
 
 	private final EventPublisher dispatcher = PubSubRegistry.publisher();
 
-	/**
-	 * @param theSignupRequest
-	 *
-	 * @return
-	 *
-	 * @throws ConcurrencyException
-	 * @throws IntegrityViolationException
-	 */
-	public SystemUser addUser(final SignupAcceptedEvent theSignupRequest) {
+    /**
+     * Add user system user.
+     *
+     * @param theSignupRequest the the signup request
+     * @return system user
+     * @throws ConcurrencyException
+     * @throws IntegrityViolationException
+     */
+    public SystemUser addUser(final SignupAcceptedEvent theSignupRequest) {
 
 		final SystemUserBuilder userBuilder = UserBuilderHelper.builder();
 		userBuilder.withUsername(theSignupRequest.username()).withPassword(theSignupRequest.password())

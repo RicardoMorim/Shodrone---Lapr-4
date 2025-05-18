@@ -12,6 +12,9 @@ import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The type Edit figure category ui.
+ */
 public class EditFigureCategoryUI extends AbstractUI {
 
     private final EditFigureCategoryController controller = new EditFigureCategoryControllerImpl();

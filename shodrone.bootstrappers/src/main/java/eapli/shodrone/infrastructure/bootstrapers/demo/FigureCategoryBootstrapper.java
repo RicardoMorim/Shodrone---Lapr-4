@@ -8,6 +8,9 @@ import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * The type Figure category bootstrapper.
+ */
 public class FigureCategoryBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(FigureCategoryBootstrapper.class);
     private final FigureCategoryController ctrl = new FigureCategoryControllerImpl();

@@ -11,6 +11,9 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Shodrone user builder test.
+ */
 class ShodroneUserBuilderTest {
 
     private ShodroneUserBuilder builder;
@@ -18,6 +21,9 @@ class ShodroneUserBuilderTest {
     private PhoneNumber phoneNumber;
     private String phoneNumberString = "+351912345678";
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         builder = new ShodroneUserBuilder();
@@ -38,6 +44,9 @@ class ShodroneUserBuilderTest {
         phoneNumber = PhoneNumber.valueOf(phoneNumberString);
     }
 
+    /**
+     * Build with all parameters set should create shodrone user.
+     */
     @Test
     void build_withAllParametersSet_shouldCreateShodroneUser() {
         builder.withSystemUser(systemUser)
@@ -51,6 +60,9 @@ class ShodroneUserBuilderTest {
         assertEquals(phoneNumber, shodroneUser.phoneNumber());
     }
 
+    /**
+     * Build with phone number as string should create shodrone user.
+     */
     @Test
     void build_withPhoneNumberAsString_shouldCreateShodroneUser() {
         builder.withSystemUser(systemUser)
@@ -63,6 +75,9 @@ class ShodroneUserBuilderTest {
         assertEquals(phoneNumber, shodroneUser.phoneNumber());
     }
 
+    /**
+     * Build without system user should throw exception in constructor.
+     */
     @Test
     void build_withoutSystemUser_shouldThrowExceptionInConstructor() {
         // The builder itself doesn't validate, but the ShodroneUser constructor does.
@@ -70,6 +85,9 @@ class ShodroneUserBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> builder.build());
     }
 
+    /**
+     * Build without phone number should throw exception in constructor.
+     */
     @Test
     void build_withoutPhoneNumber_shouldThrowExceptionInConstructor() {
         // The builder itself doesn't validate, but the ShodroneUser constructor does.
@@ -77,6 +95,9 @@ class ShodroneUserBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> builder.build());
     }
 
+    /**
+     * Build with null system user object should throw exception in constructor.
+     */
     @Test
     void build_withNullSystemUserObject_shouldThrowExceptionInConstructor() {
         builder.withSystemUser(null)
@@ -84,6 +105,9 @@ class ShodroneUserBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> builder.build());
     }
 
+    /**
+     * Build with null phone number object should throw exception in constructor.
+     */
     @Test
     void build_withNullPhoneNumberObject_shouldThrowExceptionInConstructor() {
         builder.withSystemUser(systemUser)
@@ -91,11 +115,17 @@ class ShodroneUserBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> builder.build());
     }
 
+    /**
+     * Build with null phone number string should result in null phone number and throw in constructor.
+     */
     @Test
     void build_withNullPhoneNumberString_shouldResultInNullPhoneNumberAndThrowInConstructor() {
         assertThrows(IllegalArgumentException.class, () -> builder.withSystemUser(systemUser).withPhoneNumber((String) null));
     }
 
+    /**
+     * Build with empty phone number string should throw in phone number value of.
+     */
     @Test
     void build_withEmptyPhoneNumberString_shouldThrowInPhoneNumberValueOf() {
         builder.withSystemUser(systemUser);
@@ -103,6 +133,9 @@ class ShodroneUserBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> builder.withPhoneNumber(""));
     }
 
+    /**
+     * Build with invalid phone number string should throw in phone number value of.
+     */
     @Test
     void build_withInvalidPhoneNumberString_shouldThrowInPhoneNumberValueOf() {
         builder.withSystemUser(systemUser);
@@ -110,6 +143,9 @@ class ShodroneUserBuilderTest {
         assertThrows(IllegalArgumentException.class, () -> builder.withPhoneNumber("invalid"));
     }
 
+    /**
+     * Build multiple times with different configs should produce different instances.
+     */
     @Test
     void build_multipleTimesWithDifferentConfigs_shouldProduceDifferentInstances() {
         ShodroneUser user1 = builder.withSystemUser(systemUser).withPhoneNumber(phoneNumberString).build();

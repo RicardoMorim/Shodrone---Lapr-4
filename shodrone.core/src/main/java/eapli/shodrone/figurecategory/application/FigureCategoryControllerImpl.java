@@ -6,7 +6,10 @@ import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.shodrone.figurecategory.domain.*;
+import eapli.shodrone.figurecategory.domain.CategoryCode;
+import eapli.shodrone.figurecategory.domain.CategoryDescription;
+import eapli.shodrone.figurecategory.domain.CategoryName;
+import eapli.shodrone.figurecategory.domain.FigureCategory;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTOMapper;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
@@ -20,6 +23,9 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+/**
+ * The type Figure category controller.
+ */
 @UseCaseController
 public class FigureCategoryControllerImpl implements FigureCategoryController {
     private final Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger(FigureCategoryControllerImpl.class);

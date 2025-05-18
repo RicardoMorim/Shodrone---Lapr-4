@@ -4,6 +4,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.shodroneus
 import eapli.framework.actions.Action;
 
 
+/**
+ * The type Accept refuse signup request action.
+ */
 public class AcceptRefuseSignupRequestAction implements Action {
 
     @Override

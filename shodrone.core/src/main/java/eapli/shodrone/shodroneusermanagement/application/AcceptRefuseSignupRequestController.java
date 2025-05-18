@@ -28,7 +28,7 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
 
 /**
  * The controller for the use case "Accept or refuse signup request".
- *
+ * <p>
  * <p/>
  * Approving a signup request needs to create/change more than one aggregate
  * instance (i.e.
@@ -37,7 +37,7 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
  * {@link eapli.ecafeteria.cafeteriausermanagement.domain.SignupRequest SignupRequest}),
  * as such it violates the rule that one controller should only create/change
  * one aggregate instance.
- *
+ * <p>
  * <p/>
  * We provide two implementations of this controller for comparison of different
  * approaches. The (traditional) approach
@@ -51,9 +51,9 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
  * The other approach {@link AcceptRefuseSignupRequestControllerEventfulImpl}
  * uses events (i.e.
  * {@link eapli.ecafeteria.cafeteriausermanagement.domain.events.NewUserRegisteredFromSignupEvent
- * NewUserRegisteredFromSignupEvent},
+ * NewUserRegisteredFromSignupEvent}*,
  * {@link eapli.ecafeteria.cafeteriausermanagement.domain.events.SignupAcceptedEvent
- * SignupAcceptedEvent})
+ * SignupAcceptedEvent}*)
  * to decouple the different steps of the process. This makes
  * the system more flexible if there is the need to change the actual
  * process, enforces the SRP, but increases the complexity, e.g., there is
@@ -62,17 +62,33 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
  * compensate (rollback) and there is no temporal coupling so the system needs
  * to handle "waiting" for something to happen before proceeding (see
  * {@link eapli.ecafeteria.cafeteriausermanagement.application.eventhandlers.NewUserRegisteredFromSignupWatchDog
- * NewUserRegisteredFromSignupWatchDog}
+ * NewUserRegisteredFromSignupWatchDog}*
  * and
  * {@link eapli.ecafeteria.cafeteriausermanagement.application.eventhandlers.AddCafeteriaUserOnSignupAcceptedController
- * AddCafeteriaUserOnSignupAcceptedController})
- *
+ * AddCafeteriaUserOnSignupAcceptedController}*)
  */
 public interface AcceptRefuseSignupRequestController {
 
+    /**
+     * Accept signup request signup request.
+     *
+     * @param theSignupRequest the the signup request
+     * @return the signup request
+     */
     SignupRequest acceptSignupRequest(SignupRequest theSignupRequest);
 
+    /**
+     * Refuse signup request signup request.
+     *
+     * @param theSignupRequest the the signup request
+     * @return the signup request
+     */
     SignupRequest refuseSignupRequest(SignupRequest theSignupRequest);
 
+    /**
+     * List pending signup requests iterable.
+     *
+     * @return the iterable
+     */
     Iterable<SignupRequest> listPendingSignupRequests();
 }

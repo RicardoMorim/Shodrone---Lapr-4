@@ -57,114 +57,17 @@ import lombok.RequiredArgsConstructor;
  * </p>
  * <!--
  *
- * @startuml seq-init.svg title Subscribe event handlers participant App
- *           participant dispatcher participant SignupAcceptedWatchDog create
- *           SignupAcceptedWatchDog App -> SignupAcceptedWatchDog : new App ->
- *           dispatcher: subscribe(signupWatchDog) create
- *           NewUserRegisteredFromSignupWatchDog App ->
- *           NewUserRegisteredFromSignupWatchDog:new App -> dispatcher:
- *           subscribe(newUserWatchDog)
- *
- * @enduml --> <!--
- *
- * @startuml seq-use-case.svg title Full Use case execution participant
- *           dispatcher participant UI participant
- *           AcceptRefuseSignupRequestController participant SignupRepository
- *           participant SignupAcceptedEvent participant SignupAcceptedWatchDog
- *           participant AddUserOnSignupAcceptedController participant
- *           UserRepository participant NewUserRegisteredFromSignupEvent
- *           participant NewUserRegisteredFromSignupWatchDog participant
- *           AddCafeteriaUserOnSignupAcceptedController participant
- *           ShodroneUserRepository group Accept the signup UI ->
- *           AcceptRefuseSignupRequestController:acceptSignupRequest activate
- *           AcceptRefuseSignupRequestController
- *           AcceptRefuseSignupRequestController -> SignupRepository:save create
- *           SignupAcceptedEvent AcceptRefuseSignupRequestController ->
- *           "SignupAcceptedEvent":new AcceptRefuseSignupRequestController ->
- *           dispatcher:publish deactivate AcceptRefuseSignupRequestController
- *           end group Register system user dispatcher ->
- *           SignupAcceptedWatchDog: onEvent activate SignupAcceptedWatchDog
- *           SignupAcceptedWatchDog -> AddUserOnSignupAcceptedController:addUser
- *           activate AddUserOnSignupAcceptedController
- *           AddUserOnSignupAcceptedController -> UserRepository:save create
- *           NewUserRegisteredFromSignupEvent AddUserOnSignupAcceptedController
- *           -> NewUserRegisteredFromSignupEvent:new
- *           AddUserOnSignupAcceptedController -> dispatcher:publish deactivate
- *           AddUserOnSignupAcceptedController deactivate SignupAcceptedWatchDog
- *           end group Create cafeteria user dispatcher ->
- *           NewUserRegisteredFromSignupWatchDog:onEvent activate
- *           NewUserRegisteredFromSignupWatchDog
- *           NewUserRegisteredFromSignupWatchDog ->
- *           AddCafeteriaUserOnSignupAcceptedController:addCafeteriaUser
- *           activate AddCafeteriaUserOnSignupAcceptedController
- *           AddCafeteriaUserOnSignupAcceptedController ->
- *           ShodroneUserRepository:save deactivate
- *           AddCafeteriaUserOnSignupAcceptedController deactivate
- *           NewUserRegisteredFromSignupWatchDog end
- *
- * @enduml --> <!--
- *
- * @startuml seq-accept-sign-up.svg
- *           title Accept the Signup
- *           participant dispatcher
- *           participant UI
- *           participant AcceptRefuseSignupRequestController
- *           participant SignupRepository
- *           participant SignupAcceptedEvent
- *           group Accept the signup
- *           UI -> AcceptRefuseSignupRequestController:acceptSignupRequest
- *           activate AcceptRefuseSignupRequestController
- *           AcceptRefuseSignupRequestController -> SignupRepository:save
- *           create SignupAcceptedEvent
- *           AcceptRefuseSignupRequestController -> "SignupAcceptedEvent":new
- *           AcceptRefuseSignupRequestController -> dispatcher:publish
- *           deactivate AcceptRefuseSignupRequestController
- *           end
- *
- * @enduml --> <!--
- *
- * @startuml seq-register-system-user.svg
- *           title Register System User
- *           participant dispatcher
- *           participant SignupAcceptedWatchDog
- *           participant AddUserOnSignupAcceptedController
- *           participant UserRepository
- *           participant NewUserRegisteredFromSignupEvent
- *           group Register system user
- *           dispatcher -> SignupAcceptedWatchDog: onEvent
- *           activate SignupAcceptedWatchDog
- *           SignupAcceptedWatchDog -> AddUserOnSignupAcceptedController:addUser
- *           activate AddUserOnSignupAcceptedController
- *           AddUserOnSignupAcceptedController -> UserRepository:save
- *           create NewUserRegisteredFromSignupEvent
- *           AddUserOnSignupAcceptedController -> NewUserRegisteredFromSignupEvent:new
- *           AddUserOnSignupAcceptedController -> dispatcher:publish
- *           deactivate AddUserOnSignupAcceptedController
- *           deactivate SignupAcceptedWatchDog
- *           end
- *
- * @enduml --> <!--
- *
- * @startuml seq-create-cafeteria-user.svg
- *           title Create Cafeteria User
- *           participant dispatcher
- *           participant NewUserRegisteredFromSignupWatchDog
- *           participant AddCafeteriaUserOnSignupAcceptedController
- *           participant ShodroneUserRepository
- *           group Create Cafeteria User
- *           dispatcher -> NewUserRegisteredFromSignupWatchDog:onEvent
- *           activate NewUserRegisteredFromSignupWatchDog
- *           NewUserRegisteredFromSignupWatchDog ->
- *           AddCafeteriaUserOnSignupAcceptedController:addCafeteriaUser
- *           activate AddCafeteriaUserOnSignupAcceptedController
- *           AddCafeteriaUserOnSignupAcceptedController -> ShodroneUserRepository:save
- *           deactivate AddCafeteriaUserOnSignupAcceptedController
- *           deactivate NewUserRegisteredFromSignupWatchDog
- *           end
- *
- * @enduml -->
- *
  * @author Paulo Gandra de Sousa
+ * @startuml seq -init.svg title Subscribe event handlers participant App           participant dispatcher participant SignupAcceptedWatchDog create           SignupAcceptedWatchDog App -> SignupAcceptedWatchDog : new App ->           dispatcher: subscribe(signupWatchDog) create           NewUserRegisteredFromSignupWatchDog App ->           NewUserRegisteredFromSignupWatchDog:new App -> dispatcher:           subscribe(newUserWatchDog)
+ * @startuml seq -use-case.svg title Full Use case execution participant           dispatcher participant UI participant           AcceptRefuseSignupRequestController participant SignupRepository           participant SignupAcceptedEvent participant SignupAcceptedWatchDog           participant AddUserOnSignupAcceptedController participant           UserRepository participant NewUserRegisteredFromSignupEvent           participant NewUserRegisteredFromSignupWatchDog participant           AddCafeteriaUserOnSignupAcceptedController participant           ShodroneUserRepository group Accept the signup UI ->           AcceptRefuseSignupRequestController:acceptSignupRequest activate           AcceptRefuseSignupRequestController           AcceptRefuseSignupRequestController -> SignupRepository:save create           SignupAcceptedEvent AcceptRefuseSignupRequestController ->           "SignupAcceptedEvent":new AcceptRefuseSignupRequestController ->           dispatcher:publish deactivate AcceptRefuseSignupRequestController           end group Register system user dispatcher ->           SignupAcceptedWatchDog: onEvent activate SignupAcceptedWatchDog           SignupAcceptedWatchDog -> AddUserOnSignupAcceptedController:addUser           activate AddUserOnSignupAcceptedController           AddUserOnSignupAcceptedController -> UserRepository:save create           NewUserRegisteredFromSignupEvent AddUserOnSignupAcceptedController           -> NewUserRegisteredFromSignupEvent:new           AddUserOnSignupAcceptedController -> dispatcher:publish deactivate           AddUserOnSignupAcceptedController deactivate SignupAcceptedWatchDog           end group Create cafeteria user dispatcher ->           NewUserRegisteredFromSignupWatchDog:onEvent activate           NewUserRegisteredFromSignupWatchDog           NewUserRegisteredFromSignupWatchDog ->           AddCafeteriaUserOnSignupAcceptedController:addCafeteriaUser           activate AddCafeteriaUserOnSignupAcceptedController           AddCafeteriaUserOnSignupAcceptedController ->           ShodroneUserRepository:save deactivate           AddCafeteriaUserOnSignupAcceptedController deactivate           NewUserRegisteredFromSignupWatchDog end
+ * @startuml seq -accept-sign-up.svg           title Accept the Signup           participant dispatcher           participant UI           participant AcceptRefuseSignupRequestController           participant SignupRepository           participant SignupAcceptedEvent           group Accept the signup           UI -> AcceptRefuseSignupRequestController:acceptSignupRequest           activate AcceptRefuseSignupRequestController           AcceptRefuseSignupRequestController -> SignupRepository:save           create SignupAcceptedEvent           AcceptRefuseSignupRequestController -> "SignupAcceptedEvent":new           AcceptRefuseSignupRequestController -> dispatcher:publish           deactivate AcceptRefuseSignupRequestController           end
+ * @startuml seq -register-system-user.svg           title Register System User           participant dispatcher           participant SignupAcceptedWatchDog           participant AddUserOnSignupAcceptedController           participant UserRepository           participant NewUserRegisteredFromSignupEvent           group Register system user           dispatcher -> SignupAcceptedWatchDog: onEvent           activate SignupAcceptedWatchDog           SignupAcceptedWatchDog -> AddUserOnSignupAcceptedController:addUser           activate AddUserOnSignupAcceptedController           AddUserOnSignupAcceptedController -> UserRepository:save           create NewUserRegisteredFromSignupEvent           AddUserOnSignupAcceptedController -> NewUserRegisteredFromSignupEvent:new           AddUserOnSignupAcceptedController -> dispatcher:publish           deactivate AddUserOnSignupAcceptedController           deactivate SignupAcceptedWatchDog           end
+ * @startuml seq -create-cafeteria-user.svg           title Create Cafeteria User           participant dispatcher           participant NewUserRegisteredFromSignupWatchDog           participant AddCafeteriaUserOnSignupAcceptedController           participant ShodroneUserRepository           group Create Cafeteria User           dispatcher -> NewUserRegisteredFromSignupWatchDog:onEvent           activate NewUserRegisteredFromSignupWatchDog           NewUserRegisteredFromSignupWatchDog ->           AddCafeteriaUserOnSignupAcceptedController:addCafeteriaUser           activate AddCafeteriaUserOnSignupAcceptedController           AddCafeteriaUserOnSignupAcceptedController -> ShodroneUserRepository:save           deactivate AddCafeteriaUserOnSignupAcceptedController           deactivate NewUserRegisteredFromSignupWatchDog           end
+ * @enduml --> <!--
+ * @enduml --> <!--
+ * @enduml --> <!--
+ * @enduml --> <!--
+ * @enduml -->
  */
 @UseCaseController
 public class AcceptRefuseSignupRequestControllerEventfulImpl implements AcceptRefuseSignupRequestController {
@@ -180,9 +83,9 @@ public class AcceptRefuseSignupRequestControllerEventfulImpl implements AcceptRe
      * <p>
      * This boilerplate code could be avoided by leveraging Lombok's {@link RequiredArgsConstructor}
      *
-     * @param signupRequestsRepository
-     * @param authorizationService
-     * @param dispatcher
+     * @param signupRequestsRepository the signup requests repository
+     * @param authorizationService     the authorization service
+     * @param dispatcher               the dispatcher
      */
     public AcceptRefuseSignupRequestControllerEventfulImpl(final SignupRequestRepository signupRequestsRepository,
             final AuthorizationService authorizationService, final EventPublisher dispatcher) {

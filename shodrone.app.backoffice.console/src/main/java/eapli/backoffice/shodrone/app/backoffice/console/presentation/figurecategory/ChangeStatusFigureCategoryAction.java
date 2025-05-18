@@ -2,6 +2,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecate
 
 import eapli.framework.actions.Action;
 
+/**
+ * The type Change status figure category action.
+ */
 public class ChangeStatusFigureCategoryAction implements Action {
     @Override
     public boolean execute() {

@@ -1,10 +1,6 @@
 
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.authz;
 
-import java.util.HashSet;
-import java.util.Set;
-
-
 import eapli.framework.actions.Actions;
 import eapli.framework.actions.menu.Menu;
 import eapli.framework.actions.menu.MenuItem;
@@ -17,9 +13,11 @@ import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import eapli.shodrone.usermanagement.application.AddUserController;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * UI for adding a user to the application.
- *
  */
 @SuppressWarnings("java:S106")
 public class AddUserUI extends AbstractUI {

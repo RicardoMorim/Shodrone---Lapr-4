@@ -9,6 +9,9 @@ import lombok.Getter;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * The type Customer.
+ */
 @Entity
 @Getter
 public class Customer implements AggregateRoot<VATNumber> {
@@ -31,10 +34,19 @@ public class Customer implements AggregateRoot<VATNumber> {
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<CustomerRepresentative> representatives = new HashSet<>();
 
+    /**
+     * Instantiates a new Customer.
+     */
     protected Customer() {
         // for ORM
     }
 
+    /**
+     * Instantiates a new Customer.
+     *
+     * @param vatNumber the vat number
+     * @param address   the address
+     */
     public Customer(final VATNumber vatNumber, final Address address) {
         Preconditions.nonNull(vatNumber, "VAT Number cannot be null");
         Preconditions.nonNull(address, "Address cannot be null");
@@ -56,6 +68,11 @@ public class Customer implements AggregateRoot<VATNumber> {
         return this.identity().equals(that.identity());
     }
 
+    /**
+     * Customer representatives set.
+     *
+     * @return the set
+     */
     public Set<CustomerRepresentative> customerRepresentatives(){
         return new HashSet<>(representatives);
     }
@@ -65,6 +82,14 @@ public class Customer implements AggregateRoot<VATNumber> {
         return this.vatNumber;
     }
 
+    /**
+     * Add representative customer representative.
+     *
+     * @param name     the name
+     * @param email    the email
+     * @param position the position
+     * @return the customer representative
+     */
     public CustomerRepresentative addRepresentative(final RepresentativeName name, final RepresentativeEmail email, final Position position) {
         // Add any validation/business rules here if needed
         Preconditions.nonNull(name);
@@ -82,6 +107,12 @@ public class Customer implements AggregateRoot<VATNumber> {
         return newRep;
     }
 
+    /**
+     * Add representative boolean.
+     *
+     * @param representative the representative
+     * @return the boolean
+     */
     public boolean addRepresentative(final CustomerRepresentative representative) {
         Preconditions.nonNull(representative, "Representative cannot be null.");
         // Ensure the representative is meant for this customer
@@ -97,6 +128,12 @@ public class Customer implements AggregateRoot<VATNumber> {
     }
 
 
+    /**
+     * Remove representative boolean.
+     *
+     * @param representative the representative
+     * @return the boolean
+     */
     public boolean removeRepresentative(final CustomerRepresentative representative) {
         if (representative == null || !this.equals(representative.getCustomer())) {
             return false;
@@ -110,6 +147,11 @@ public class Customer implements AggregateRoot<VATNumber> {
         return wasRemoved;
     }
 
+    /**
+     * Change status.
+     *
+     * @param newStatus the new status
+     */
     public void changeStatus(CustomerStatus newStatus) {
         Preconditions.nonNull(newStatus);
         // Add business logic/validation for status changes if needed

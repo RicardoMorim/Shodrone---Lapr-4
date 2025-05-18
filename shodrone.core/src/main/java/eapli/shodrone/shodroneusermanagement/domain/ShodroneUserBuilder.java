@@ -6,7 +6,7 @@ import eapli.shodrone.usermanagement.domain.PhoneNumber;
 
 /**
  * A factory for User entities.
- *
+ * <p>
  * This class demonstrates the use of the factory (DDD) pattern using a fluent
  * interface. It acts as a Builder (GoF).
  *
@@ -17,18 +17,36 @@ public class ShodroneUserBuilder implements DomainFactory<ShodroneUser> {
 	private SystemUser systemUser;
 	private PhoneNumber phoneNumber;
 
-	public ShodroneUserBuilder withSystemUser(final SystemUser systemUser) {
+    /**
+     * With system user shodrone user builder.
+     *
+     * @param systemUser the system user
+     * @return the shodrone user builder
+     */
+    public ShodroneUserBuilder withSystemUser(final SystemUser systemUser) {
 		this.systemUser = systemUser;
 		return this;
 	}
 
 
-	public ShodroneUserBuilder withPhoneNumber(final PhoneNumber phoneNumber) {
+    /**
+     * With phone number shodrone user builder.
+     *
+     * @param phoneNumber the phone number
+     * @return the shodrone user builder
+     */
+    public ShodroneUserBuilder withPhoneNumber(final PhoneNumber phoneNumber) {
 		this.phoneNumber = phoneNumber;
 		return this;
 	}
 
-	public ShodroneUserBuilder withPhoneNumber(final String phoneNumberString) {
+    /**
+     * With phone number shodrone user builder.
+     *
+     * @param phoneNumberString the phone number string
+     * @return the shodrone user builder
+     */
+    public ShodroneUserBuilder withPhoneNumber(final String phoneNumberString) {
 		this.phoneNumber = PhoneNumber.valueOf(phoneNumberString);
 		return this;
 	}

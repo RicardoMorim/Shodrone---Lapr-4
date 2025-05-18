@@ -88,41 +88,7 @@ users and functionalities.
 
 ### 4.4. Acceptance Tests
 
-*Test 1:*
-
-*Refers to Acceptance Criteria:* US210.
-...
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-    }
-
-*Test 2:*
-
-*Refers to Acceptance Criteria:* US210.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-*Test 3:*
-
-*Refers to Acceptance Criteria:* US210.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-*Test 4:*
-
-*Refers to Acceptance Criteria:* US210.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
+- N/A
 
 ## 5. Implementation
 

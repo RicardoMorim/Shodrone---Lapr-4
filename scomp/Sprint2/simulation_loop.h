@@ -12,7 +12,8 @@ void run_time_steps(
     int parent_to_child_pipes[][2],
     int child_to_parent_pipes[][2],
     pid_t child_pids[],
-    DroneReport **pos_history,
+    double ***pos_history_coords,
+    bool **pos_history_active,
     bool *warning_flags,
     bool *hard_collision_flags,
     EventRecord **events_ptr, // Pointer to pointer for realloc
@@ -23,4 +24,4 @@ void run_time_steps(
     int *abort_time_ptr
 );
 
-#endif 
+#endif

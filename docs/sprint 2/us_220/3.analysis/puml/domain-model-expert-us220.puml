@@ -1,0 +1,92 @@
+@startuml
+
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+skinparam groupInheritance 2
+
+' ======= Customer Management Aggregate =======
+package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
+
+    class Customer <<Entity>> <<Root>> {
+    }
+    class CustomerId <<ValueObject>> {
+    }
+    class CustomerName <<ValueObject>> {
+    }
+    class CustomerEmail <<ValueObject>> {
+    }
+    class CustomerAddress <<ValueObject>> {
+    }
+    enum CustomerStatus <<Enum>> {
+        CREATED
+        ACTIVE
+        INACTIVE
+    }
+
+    Customer "1" --> "1" CustomerId
+    Customer "1" --> "1" CustomerName
+    Customer "1" --> "1" CustomerEmail
+    Customer "1" --> "1" CustomerAddress
+    Customer "1" --> "1" CustomerStatus
+}
+
+package "Customer Representative Aggregate" <<Rectangle>> #FFCCCC {
+
+    class CustomerRepresentative <<Entity>> <<Root>> {
+    }
+    class RepresentativeId <<ValueObject>> {
+    }
+    class RepresentativeEmail <<ValueObject>> {
+    }
+    class RepresentativeName <<ValueObject>> {
+    }
+
+    CustomerRepresentative "1" --> "1" RepresentativeId
+    CustomerRepresentative "1" --> "1" RepresentativeEmail
+    CustomerRepresentative "1" --> "1" RepresentativeName
+    Customer "1" --> "0..*" CustomerRepresentative : "has representatives"
+}
+
+package "User Management Aggregate" <<Rectangle>> #CCCCFF {
+
+    class User <<Entity>> <<Root>> {
+    }
+    class UserId <<ValueObject>> {
+    }
+    class Username <<ValueObject>> {
+    }
+    class Email <<ValueObject>> {
+    }
+    enum UserStatus <<Enum>> {
+        ENABLED
+        DISABLED
+    }
+
+    User "1" --> "1" UserId
+    User "1" --> "1" Username
+    User "1" --> "1" Email
+    User "1" --> "1" UserStatus
+    CustomerRepresentative "1" --> "1" User : "is also a"
+}
+
+@enduml

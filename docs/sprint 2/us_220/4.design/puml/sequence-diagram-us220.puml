@@ -1,0 +1,71 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant "RegisterCustomerUI" as UI <<presentation>>
+participant "RegisterCustomerControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "CustomerRepository" as CR <<repository>>
+database "UserRepository" as UR <<repository>>
+participant "Customer" as Customer <<domain>>
+participant "CustomerRepresentative" as Rep <<domain>>
+participant "User" as User <<domain>>
+
+activate CRM
+
+    CRM -> UI: Requests to register a customer
+    activate UI
+
+        UI -> CTRL: registerCustomer(customerData)
+        activate CTRL
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: customers()
+                PC --> CTRL: CustomerRepository
+                PC -> RF: users()
+                PC --> CTRL: UserRepository
+            deactivate PC
+
+            CTRL -> Customer: create(customerData)
+            activate Customer
+
+                Customer --> CTRL: newCustomer
+            deactivate Customer
+
+            CTRL -> Rep: createForCustomer(newCustomer)
+            activate Rep
+
+                Rep --> CTRL: newRepresentative
+            deactivate Rep
+
+            CTRL -> User: createForRepresentative(newRepresentative)
+            activate User
+
+                User --> CTRL: newUser
+            deactivate User
+
+            CTRL -> CR: save(newCustomer)
+            activate CR
+
+                CR --> CTRL: savedCustomer
+            deactivate CR
+
+            CTRL -> UR: save(newUser)
+            activate UR
+
+                UR --> CTRL: savedUser
+            deactivate UR
+
+            CTRL --> UI: savedCustomerDTO
+        deactivate CTRL
+
+        UI --> CRM: Displays success message with customer details
+    deactivate UI
+@enduml

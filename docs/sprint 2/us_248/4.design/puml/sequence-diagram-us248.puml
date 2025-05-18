@@ -21,6 +21,10 @@ activate UI
     UI -> CTRL: listAllFigureCategories()
     activate CTRL
 
+        group Ensure user has correct role
+              CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner, CRMCollaborator, Admin)
+        end group
+
         CTRL -> CR: findAll()
         activate CR
             CR --> CTRL: allCategories

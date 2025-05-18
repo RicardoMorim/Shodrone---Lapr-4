@@ -81,43 +81,38 @@ Test: Validate successful registration, duplicate email rejection, and bootstrap
 
 ### 4.4. Acceptance Tests
 
-*Test 1:* 
+*Test 1:* Ensure that the constructor of ShodroneUser correctly initializes the object with valid parameters.
 
-*Refers to Acceptance Criteria:* US211.
-        ...
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
+    @Test
+    void constructor_validParameters_shouldCreateInstance() {
+        ShodroneUser shodroneUser = new ShodroneUser(systemUser, phoneNumber1);
+        assertNotNull(shodroneUser);
+        assertEquals(systemUser, shodroneUser.user());
+        assertEquals(username, shodroneUser.identity());
+        assertEquals(phoneNumber1, shodroneUser.phoneNumber()); // Added getter to ShodroneUser for this
     }
 
-*Test 2:*
+*Test 2:* Ensures that the constructor of ShodroneUser throws an exception when given null parameters.
 
-*Refers to Acceptance Criteria:* US211.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void constructor_nullSystemUser_shouldThrowIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new ShodroneUser(null, phoneNumber1));
     }
 
-*Test 3:*
+*Test 3:* Ensures that the constructor of ShodroneUser throws an exception when given null parameters.
 
-*Refers to Acceptance Criteria:* US211.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void constructor_nullPhoneNumber_shouldThrowIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new ShodroneUser(systemUser, null));
     }
 
+*Test 4:* Verifies that the user() method of the ShodroneUser class correctly returns the SystemUser instance that was used to create the ShodroneUser object.
 
-*Test 4:*
-
-*Refers to Acceptance Criteria:* US211.
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void user_shouldReturnCorrectSystemUser() {
+        ShodroneUser shodroneUser = new ShodroneUser(systemUser, phoneNumber1);
+        assertEquals(systemUser, shodroneUser.user());
     }
-
 
 ## 5. Implementation
 
@@ -148,9 +143,6 @@ Persistence setup:
 
 - PersistenceContext & RepositoryFactory
  - Abstract repository creation and transaction management, supporting different storage backends.
-
-
-
 
 ## 6. Integration/Demonstration
 

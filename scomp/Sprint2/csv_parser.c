@@ -1,9 +1,8 @@
 #include "csv_parser.h"
 #include <string.h>
 #include <stdlib.h>
-#include <stdio.h> // For perror, fprintf, FILE ops
+#include <stdio.h> 
 
-// Function to determine max_drone_id, max_time, and count data entries
 int get_simulation_parameters(const char *filename, int *max_drone_id, int *max_time, int *num_data_entries)
 {
     FILE *file = fopen(filename, "r");

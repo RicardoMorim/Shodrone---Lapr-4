@@ -21,7 +21,7 @@ user -> UI: Requests to list all figure categories
         activate CTRL
 
         group Ensure user has correct role
-            CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner, CRMCollaborator, Admin)
+            CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner, CRMCollaborator)
         end group
 
         CTRL -> CR: findAll()

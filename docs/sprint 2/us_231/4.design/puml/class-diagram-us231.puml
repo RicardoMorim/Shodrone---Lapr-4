@@ -20,6 +20,12 @@ package application {
 }
 
 package domain {
+    package mappers {
+        class FigureDTOMapper {
+            + toDTO(Figure): FigureDTO
+            + toDTOList(Iterable<Figure>): List<FigureDTO>
+        }
+    }
     package model {
         class Figure {
             - code: FigureCode
@@ -80,12 +86,7 @@ package persistence {
     }
 }
 
-package mappers {
-    class FigureDTOMapper {
-        + toDTO(Figure): FigureDTO
-        + toDTOList(Iterable<Figure>): List<FigureDTO>
-    }
-}
+
 
 
 ListActivePublicFiguresUI --> ListActivePublicFiguresController

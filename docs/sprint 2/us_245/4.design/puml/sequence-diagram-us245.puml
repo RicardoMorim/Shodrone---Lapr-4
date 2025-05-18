@@ -24,6 +24,10 @@ activate SD
         UI -> CTRL: addFigureCategory(code, name, description)
         activate CTRL
 
+            group Ensure user has correct role
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
+            end group
+
             CTRL -> PS: repositories()
             activate PS
                 PS -> RF: create()

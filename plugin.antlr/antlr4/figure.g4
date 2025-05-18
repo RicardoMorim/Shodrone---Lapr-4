@@ -1,65 +1,77 @@
 grammar figure;
 
+// Regras do Parser
 start: script EOF;
 
 script: version declaration+ commands;
 
 version: 'DSL' 'version' VERSION';';
 
-declaration: TYPE VARNAME (( '=' valueExpr)|constructor)? ';';
+declaration: TYPE VARNAME (('=' value) | constructor)? ';';
 
-valueExpr
+value
     : NUMBER
     | STRING
     | position
     | VARNAME
     | mathExpr
-    | WORD
     | BOOLEAN
     ;
 
-mathExpr: (NUMBER|WORD) (('+'|'-'|'*'|'/'|'%') (NUMBER|WORD))+;
-
 position: '(' NUMBER ',' NUMBER ',' NUMBER ')';
 
-constructor: '('args')';
-args: arg (',' arg )*;
+mathExpr
+    : mathTerm (('+'|'-') mathTerm)*
+    ;
+
+mathTerm
+    : mathFactor (('*'|'/'|'%') mathFactor)*
+    ;
+
+mathFactor
+    : NUMBER
+    | VARNAME
+    | CONST
+    | '(' mathExpr ')'
+    ;
+
+constructor: '(' args ')';
+args: arg (',' arg)*;
 
 arg
     : VARNAME
-    |position
-    |STRING
-    |NUMBER
-    |mathExpr
-    |WORD
-    |BOOLEAN
+    | position
+    | STRING
+    | NUMBER
+    | mathExpr
+    | COLOR
+    | BOOLEAN
     ;
 
-commands: (command|separation)*;
+commands: (command | block)*;
 
-command: ((objFunctionCall | dslfunction)';');
+command: ((objFunctionCall | dslFunction) ';');
 
-objFunctionCall: VARNAME '.' callExpr;
-callExpr:FNAME ('('args')')?;
+objFunctionCall: VARNAME '.' functionCall;
+dslFunction: functionCall;
 
-dslfunction: callExpr;
+functionCall: FNAME ('(' args ')')?;
 
-
-
-separation
-    : 'group' commands 'endgroup'
-    | 'before' commands 'endbefore'
+block
+    : 'before' commands 'endbefore'
+    | 'group' commands 'endgroup'
     | 'after' commands 'endafter'
     ;
 
-
+// Regras do Lexer
 TYPE: 'DroneType'|'Position'|'Velocity'|'Distance'|'Line'|'Rectangle'|'Circle'|'Circumference';
 FNAME: 'lightsOn'|'lightsOff'|'move'|'rotate'|'pause'|'movePos';
-LETTER: [a-zA-Z] ;
-VARNAME: [a-z](LETTER)*;
-WORD: [a-zA-Z]+ ;
-STRING : '"' ( ~["] )* '"' ;
+CONST: 'PI';
+COLOR: 'RED' | 'GREEN' | 'YELLOW' | 'BLUE' | 'WHITE' | 'BLACK' | 'GRAY' |
+       'ORANGE' | 'PURPLE' | 'PINK' | 'BROWN' | 'CYAN' | 'MAGENTA';
+VARNAME: [a-z][a-zA-Z0-9_]*;
+STRING: '"' (~["])* '"';
 NUMBER: '-'? [0-9]+ ('.' [0-9]+)?;
-BOOLEAN: (('t'|'T')('r'|'R')('u'|'U')('e'|'E')) | (('f'|'F')('a'|'A')('l'|'L')('s'|'S')('e'|'E'));
-VERSION: [0-9]+ ('.'[0-9]+)*;
+BOOLEAN: ('TRUE'|'true') | ('FALSE'|'false');
+VERSION: [0-9]+ ('.' [0-9]+)*;
 WS: [ \t\r\n]+ -> skip;

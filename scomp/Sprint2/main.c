@@ -3,7 +3,6 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
-#include <errno.h>
 #include <stdbool.h>
 #include <signal.h>
 
@@ -45,7 +44,6 @@ int main(int argc, char *argv[])
     if (!warning_flags || !hard_collision_flags)
     {
         perror("Failed to allocate collision flag arrays");
-        // Free any already allocated memory if necessary before returning
         return 1;
     }
     printf("Simulation parameters: Max Drone ID = %d, Max Time = %d, Num Drones = %d\n",
@@ -94,7 +92,7 @@ int main(int argc, char *argv[])
 
     printf("%d drone processes created. Starting simulation…\n", num_drones);
 
-    int hard_collision_event_count = 0; // Renamed from collision_count to be specific
+    int hard_collision_event_count = 0; 
     bool abort_simulation = false;
     int abort_time = -1;
 
@@ -107,8 +105,6 @@ int main(int argc, char *argv[])
         free(drone_schedule);
         free(warning_flags);
         free(hard_collision_flags);
-        free(parent_to_child_pipes);
-        free(child_to_parent_pipes);
         free(pos_history);
 
         exit(1);

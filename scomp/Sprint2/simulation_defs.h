@@ -1,35 +1,32 @@
 #ifndef SIMULATION_DEFS_H
 #define SIMULATION_DEFS_H
 
-#include <stdbool.h> // For bool type
-#include <signal.h> // For sig_atomic_t
+#include <stdbool.h> 
+#include <signal.h>
 
 #define MAX_LINE_LENGTH 256
-#define COLLISION_THRESHOLD 1.0 // Threshold for collision detection
-#define MAX_COLLISIONS_BEFORE_ABORT 3 // Maximum collisions before aborting simulation
+#define COLLISION_THRESHOLD 1.0 
+#define MAX_COLLISIONS_BEFORE_ABORT 3
 #define MAX_FILENAME_LEN 1024
 
-// Structure to hold 3D coordinates
+
 typedef struct {
     double x, y, z;
 } Point3D;
 
-// Structure to hold data for a drone at a specific time
 typedef struct {
     int time;
     int drone_id;
     Point3D pos;
-    int is_valid; // 1 if data is valid, 0 otherwise
+    int is_valid;
 } DroneData;
 
-// Structure for child-to-parent communication
 typedef struct {
     int drone_id;
     Point3D pos;
-    int is_active; // 1 if active and reporting, 0 otherwise
+    int is_active;
 } DroneReport;
 
-// Global variable for child process signal handling
 extern volatile sig_atomic_t terminate_child_flag;
 
 typedef struct {
@@ -40,7 +37,6 @@ typedef struct {
 } EventRecord;
 
 
-// Signal handler function declaration
 void sigusr1_handler(int sig);
 
-#endif // SIMULATION_DEFS_H
+#endif 

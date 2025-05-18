@@ -12,7 +12,7 @@ public class FigureDTOPrinter implements Visitor<FigureDTO> {
     @Override
     public void visit(final FigureDTO visitee) {
         String keywordsStr = visitee.keywords.stream()
-                .map(Keyword::toString) // Assuming Keyword.toString() gives the value
+                .map(Keyword::toString)
                 .collect(Collectors.joining(", "));
 
         String exclusiveTo = visitee.isPublic ? "Public" : (visitee.exclusiveCustomer != null ? "Customer VAT: " + visitee.exclusiveCustomer.identity().toString() : "Exclusive (Customer N/A)");
@@ -22,7 +22,7 @@ public class FigureDTOPrinter implements Visitor<FigureDTO> {
                 visitee.code.toString(),
                 visitee.figureDescription.toString(),
                 visitee.category.toString(),
-                visitee.status.toString(), // Using FigureStatus
+                visitee.status.toString(),
                 exclusiveTo,
                 visitee.type.toString(),
                 designerUsername,

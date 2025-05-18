@@ -33,6 +33,10 @@ package domain {
             + matchesKeyword(Keyword): boolean
         }
 
+        class FigureDescription {
+            - value: String
+        }
+
         class FigureCategory {
             - name: String
         }
@@ -49,6 +53,16 @@ package domain {
         enum FigureStatus {
             ACTIVE
             INACTIVE
+        }
+
+        class FigureCode {
+            - value: String
+        }
+        class DSLCode {
+            - value: String
+        }
+        class DSLVersion {
+            - value: String
         }
     }
 
@@ -122,6 +136,10 @@ Figure --> FigureType: has
 Figure --> FigureCategory: references
 Figure --> Keyword: has
 Figure --> FigureStatus: has
+Figure --> FigureDescription: has
+Figure --> DSLCode: coded with
+Figure --> DSLVersion: versioned with
+Figure --> FigureCode: identified by
 
 JpaRepositoryFactory ..|> RepositoryFactory
 JpaFigureRepository ..|> FigureRepository

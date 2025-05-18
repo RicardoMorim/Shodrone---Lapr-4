@@ -65,12 +65,17 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     class Keywords <<ValueObject>> {
     }
 
+    enum FigureStatus <<Enum>> {
+      ACTIVE
+      INACTIVE
+    }
+
+    Figure "1" --> "1" FigureStatus
     Figure "1" --> "1" DSLCode
     Figure "1" --> "1" DSLVersion
     Figure "1" --> "1" FigureType
     Figure "1" --> "1" FigureCode
     Figure "1" --> "1" FigureDescription
-    Figure "1" --> "1" Category
     Figure "1" --> "1" Keywords
 
     ' Figure Composition
@@ -210,7 +215,7 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
 ' ====== RELACIONAMENTOS ENTRE AGREGADOS (externos) ======
 
 ' Relações do agregado Library of Figures
-Figure "0..1" --> "1" Customer : "exclusive for"
+Figure "0..1" --> "0..1" Customer : "exclusive for"
 Figure "1" --> "1...*" Drone : "implements with"
 
 Customer "1" --> "0...*" ShowRequest : "creates"
@@ -221,16 +226,16 @@ Show "1" --> "1...*" Figure: "uses"
 
 
 '  ====== Classes de Interface ======
-Interface DroneInventoryInterface <<Interface>> {
+Interface DroneInventory <<Interface>> {
 
 }
 
-Interface FigureLibraryInterface <<Interface>> {
+Interface FigureLibrary <<Interface>> {
 
 }
 
-DroneInventoryInterface --> "1" Drone
-FigureLibraryInterface --> "1" Figure
+DroneInventory --> "1" Drone
+FigureLibrary --> "1" Figure
 
 ' ======= Figure Category Aggregate =======
 package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {

@@ -30,7 +30,7 @@ void run_time_steps(
         if (*abort_simulation_ptr) break;
         printf("\n--- Time Step: %d ---\n", t);
 
-        // 3.1) parent → write positions
+        // parent → write positions
         for (int id = 0; id < num_drones; ++id) {
             if (drone_schedule[t][id].is_valid && !hard_collision_flags[id]) {
                 if (write(parent_to_child_pipes[id][1], &drone_schedule[t][id].pos, sizeof(Point3D)) < 0) {
@@ -39,7 +39,7 @@ void run_time_steps(
             }
         }
 
-        // 3.2) first and only read of each child’s reply
+        // first and only read of each child’s reply
         for (int id = 0; id < num_drones; ++id) {
             current_drone_reports[id].is_active = 0; // Default to inactive
             if (drone_schedule[t][id].is_valid && !hard_collision_flags[id]) { // Don't read from hard-collided drones

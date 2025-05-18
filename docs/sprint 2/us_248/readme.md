@@ -84,39 +84,41 @@ Test: Verify activation, inactivation, and error handling for non‑existent IDs
 
 *Refers to Acceptance Criteria:* US248.1
 
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void deactivate_activeCategory_shouldBecomeInactiveAndUpdateTimestamp() throws InterruptedException {
+        FigureCategory category = new FigureCategory(code1, name1, description1);
+        assertEquals(CategoryStatus.ACTIVE, category.status());
+        StatusAlterationTimestamp oldTimestamp = category.statusAlterationDate();
+
+        // Ensure time progresses for timestamp check
+        Thread.sleep(10);
+
+        category.deactivate();
+        assertEquals(CategoryStatus.INACTIVE, category.status());
+        assertNotEquals(oldTimestamp, category.statusAlterationDate());
+        assertTrue(category.statusAlterationDate().asCalendar().after(oldTimestamp.asCalendar()));
     }
+*(FigureCategoryTest)*
 
 *Test 2:* Verifies that a category’s status changes from INACTIVE to ACTIVE successfully.
 
 *Refers to Acceptance Criteria:* US248.1
 
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
+    @Test
+    void activate_inactiveCategory_shouldBecomeActiveAndUpdateTimestamp() throws InterruptedException {
+        FigureCategory category = new FigureCategory(code1, name1, description1);
+        category.deactivate(); // Make it inactive first
+        StatusAlterationTimestamp oldTimestamp = category.statusAlterationDate();
+
+        // Ensure time progresses for timestamp check
+        Thread.sleep(10);
+
+        category.activate();
+        assertEquals(CategoryStatus.ACTIVE, category.status());
+        assertNotEquals(oldTimestamp, category.statusAlterationDate());
+        assertTrue(category.statusAlterationDate().asCalendar().after(oldTimestamp.asCalendar()));
     }
-
-*Test 3:* Verifies that an inactive category cannot be assigned when creating a new figure.
-
-*Refers to Acceptance Criteria:* US248.2
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
-
-*Test 4:* Verifies that toggling a non‑existent category ID returns error.
-
-*Refers to Acceptance Criteria:* US248.3
-
-    @Test(expected = IllegalArgumentException.class)
-    public void ensureXxxxYyyy() {
-        ...
-    }
-
+*(FigureCategoryTest)*
 
 ## 5. Implementation
 

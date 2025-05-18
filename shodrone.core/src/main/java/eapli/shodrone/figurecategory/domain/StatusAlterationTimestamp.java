@@ -14,13 +14,13 @@ public class StatusAlterationTimestamp implements ValueObject, Comparable<Status
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "statusAlterationDate", nullable = false)
-    private Calendar timestamp;
+    Calendar timestamp;
 
     protected StatusAlterationTimestamp() {
         // for JPA
     }
 
-    private StatusAlterationTimestamp(final Calendar timestamp) {
+    StatusAlterationTimestamp(final Calendar timestamp) {
         Objects.requireNonNull(timestamp, "timestamp cannot be null");
         this.timestamp = (Calendar) timestamp.clone();
     }

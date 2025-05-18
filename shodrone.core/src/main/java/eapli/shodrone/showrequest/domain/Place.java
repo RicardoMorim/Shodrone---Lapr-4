@@ -37,6 +37,10 @@ public class Place implements ValueObject {
     }
 
     public static Place valueOf(final String street, final String city, final String zipCode, final String country) {
+        if (StringPredicates.isNullOrWhiteSpace(street) || StringPredicates.isNullOrWhiteSpace(city) ||
+            StringPredicates.isNullOrWhiteSpace(zipCode) || StringPredicates.isNullOrWhiteSpace(country)) {
+            throw new IllegalArgumentException("All fields must be non-empty");
+        }
         return new Place(street, city, zipCode, country);
     }
 

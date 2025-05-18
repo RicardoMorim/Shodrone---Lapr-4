@@ -2,8 +2,11 @@ package eapli.shodrone.customer.domain;
 
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.domain.model.DomainEntity;
+import eapli.framework.validations.Preconditions;
 import jakarta.persistence.*;
 import lombok.Getter;
+
+import java.util.Objects;
 
 @Entity
 @Getter
@@ -34,6 +37,8 @@ public class CustomerRepresentative implements DomainEntity<Long> {
     }
 
     public CustomerRepresentative(final Customer customer, final RepresentativeName name, final RepresentativeEmail email, final Position position) {
+        Preconditions.noneNull(customer, name, email, position);
+
         this.customer = customer;
         this.name = name;
         this.email = email;
@@ -51,8 +56,11 @@ public class CustomerRepresentative implements DomainEntity<Long> {
             return true;
         }
 
-        // Assuming email is a good business key for sameness within a customer context
         return this.customer.equals(that.customer) && this.email.equals(that.email);
+    }
+
+    public void removeCustomer(){
+        this.customer = null;
     }
 
     public RepresentativeEmail email(){
@@ -71,6 +79,10 @@ public class CustomerRepresentative implements DomainEntity<Long> {
 
     @Override
     public int hashCode() {
-        return DomainEntities.hashCode(this);
+        // If ID is available, use its hash code (consistent with persisted entities)
+        if (id != null) {
+            return id.hashCode();
+        }
+        return Objects.hash(customer, email);
     }
 }

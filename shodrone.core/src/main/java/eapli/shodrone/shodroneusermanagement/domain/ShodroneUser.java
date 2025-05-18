@@ -63,6 +63,9 @@ public class ShodroneUser implements AggregateRoot<Username> {
         // for ORM only
     }
 
+    public PhoneNumber phoneNumber() { // Getter for phoneNumber
+        return this.phoneNumber;
+    }
 
     public SystemUser user() {
         return this.systemUser;

@@ -1,6 +1,7 @@
 package eapli.shodrone.usermanagement.domain;
 
 import eapli.framework.domain.model.ValueObject;
+import eapli.framework.strings.util.StringPredicates;
 import eapli.framework.validations.Preconditions;
 import jakarta.persistence.Embeddable;
 import lombok.EqualsAndHashCode;
@@ -30,8 +31,8 @@ public class PhoneNumber implements ValueObject, Serializable {
     }
 
     public static PhoneNumber valueOf(final String number) {
-        if (number == null || number.trim().isEmpty()) {
-            return null; // Or throw IllegalArgumentException if phone number is mandatory
+        if (number == null || number.trim().isEmpty() || StringPredicates.isNullOrWhiteSpace(number)) {
+            throw new IllegalArgumentException("Phone number cannot be null or empty.");
         }
         return new PhoneNumber(number);
     }

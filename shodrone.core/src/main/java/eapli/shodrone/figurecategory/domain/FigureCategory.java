@@ -6,11 +6,13 @@ import eapli.framework.validations.Preconditions;
 import eapli.framework.time.util.CurrentTimeCalendars;
 import jakarta.persistence.*;
 
+import java.io.Serial;
 import java.util.Calendar;
 import java.util.Objects;
 
 @Entity
 public class FigureCategory implements AggregateRoot<CategoryCode> {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     @Version

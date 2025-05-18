@@ -31,7 +31,6 @@ public class RegisterShowRequestControllerImpl implements RegisterShowRequestCon
     private static final Logger LOGGER = LogManager.getLogger(RegisterShowRequestControllerImpl.class);
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
-    // Using auto-transaction repositories for simplicity in this example
     private final CustomerRepositoryInterface customerRepo = PersistenceContext.repositories().customers();
     private final ShowRequestRepository showRequestRepo = PersistenceContext.repositories().showRequests();
     private final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();

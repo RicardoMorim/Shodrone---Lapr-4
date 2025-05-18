@@ -20,6 +20,15 @@ public class CategoryName implements ValueObject, Comparable<CategoryName> {
     }
 
     public static CategoryName valueOf(String name) {
+        if (StringPredicates.isNullOrEmpty(name)) {
+            throw new IllegalArgumentException("Category Name cannot be null or empty.");
+        }
+        if (StringPredicates.isNullOrWhiteSpace(name)) {
+            throw new IllegalArgumentException("Category Name cannot be blank.");
+        }
+        if (name.length() > 50) {
+            throw new IllegalArgumentException("Category Name cannot exceed 50 characters.");
+        }
         return new CategoryName(name);
     }
 

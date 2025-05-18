@@ -69,7 +69,7 @@ public class Figure implements AggregateRoot<FigureCode> {
     public Figure(FigureCode code, Description description, DSLCode dslCode, DSLVersion dslVersion,
                   FigureType type, FigureCategory figureCategoryAggregate, Set<Keyword> keywords,
                   ShodroneUser designer, Customer exclusiveCustomer) {
-        Preconditions.noneNull(code, description, dslCode, dslVersion, type, figureCategoryAggregate, designer);
+        Preconditions.noneNull(code, description, dslCode, dslVersion, type, figureCategoryAggregate, designer, keywords);
 
         this.code = code;
         this.description = description;

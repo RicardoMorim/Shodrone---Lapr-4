@@ -45,16 +45,19 @@ public class Customer implements AggregateRoot<VATNumber> {
 
     @Override
     public boolean sameAs(Object other) {
+        if (this == other) {
+            return true;
+        }
         if (!(other instanceof Customer)) {
             return false;
         }
-
         final Customer that = (Customer) other;
-        if (this == that) {
-            return true;
-        }
 
-        return identity().equals(that.identity());
+        return this.identity().equals(that.identity());
+    }
+
+    public Set<CustomerRepresentative> customerRepresentatives(){
+        return new HashSet<>(representatives);
     }
 
     @Override
@@ -83,7 +86,7 @@ public class Customer implements AggregateRoot<VATNumber> {
         Preconditions.nonNull(representative, "Representative cannot be null.");
         // Ensure the representative is meant for this customer
         if (!this.equals(representative.getCustomer())) {
-            new IllegalArgumentException("Representative must belong to this customer.");
+            throw new IllegalArgumentException("Representative must belong to this customer.");
         }
         boolean emailExists = this.representatives.stream()
                 .anyMatch(rep -> rep.email().equals(representative.email()) && !rep.equals(representative));
@@ -95,10 +98,16 @@ public class Customer implements AggregateRoot<VATNumber> {
 
 
     public boolean removeRepresentative(final CustomerRepresentative representative) {
-        if (representative == null || !representative.sameAs(this)) {
-            return false; // Or throw exception
+        if (representative == null || !this.equals(representative.getCustomer())) {
+            return false;
         }
-        return this.representatives.remove(representative);
+
+        boolean wasRemoved = this.representatives.remove(representative);
+
+        if (wasRemoved) {
+            representative.removeCustomer();
+        }
+        return wasRemoved;
     }
 
     public void changeStatus(CustomerStatus newStatus) {

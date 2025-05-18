@@ -30,6 +30,10 @@ public class ShowDescription implements ValueObject {
     }
 
     public static ShowDescription valueOf(final String description) {
+        if (StringPredicates.isNullOrWhiteSpace(description)) {
+            throw new IllegalArgumentException("Show description cannot be null or empty");
+        }
+
         return new ShowDescription(description);
     }
 

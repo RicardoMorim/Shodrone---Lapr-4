@@ -70,9 +70,11 @@ public class FigureDTO {
 
         return isActive == that.isActive &&
                 isPublic == that.isPublic &&
-                code.equals(that.code) &&
-                description.equals(that.description) &&
-                type.equals(that.type) && this.keywords.equals(that.keywords) && this.category.equals(that.category)&&
+                Objects.equals(code, that.code) &&
+                Objects.equals(description, that.description) &&
+                Objects.equals(type, that.type) &&
+                Objects.equals(keywords, that.keywords) &&
+                Objects.equals(category, that.category) &&
                 Objects.equals(dslCode, that.dslCode) &&
                 Objects.equals(dslVersion, that.dslVersion) &&
                 Objects.equals(designer, that.designer) &&

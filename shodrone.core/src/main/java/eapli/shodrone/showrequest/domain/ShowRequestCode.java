@@ -15,7 +15,7 @@ import java.io.Serializable;
 @EqualsAndHashCode
 public class ShowRequestCode implements ValueObject, Comparable<ShowRequestCode>, Serializable {
     private static final long serialVersionUID = 1L;
-  
+
 
     private long code;
 
@@ -32,10 +32,16 @@ public class ShowRequestCode implements ValueObject, Comparable<ShowRequestCode>
     /**
      * Factory method to create a ShowRequestCode.
      *
-     * @param code The numeric code.
+     * @param codeValue The numeric code.
      * @return A new ShowRequestCode instance.
      */
-    public static ShowRequestCode valueOf(long codeValue) {
+    public static ShowRequestCode valueOf(Long codeValue) {
+        if (codeValue == null)
+            throw new IllegalArgumentException("Show Request Code cannot be null");
+        if (codeValue <= 0)
+            throw new IllegalArgumentException("Show Request Code must be positive");
+
+
         return new ShowRequestCode(codeValue);
     }
 

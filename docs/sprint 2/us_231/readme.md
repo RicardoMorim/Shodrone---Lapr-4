@@ -99,7 +99,20 @@ Persistence setup:
 
 ## 6. Integration/Demonstration
 
-- Demonstrate the functionality by listing active public figures in the CRM interface.
+Integration Points:
+
+- The user accesses the menu and selects the option to list all active public figures.
+- The UI (`ListAllActiveFigureUI`) calls the controller (`ListActivePublicFiguresControllerImpl`) to retrieve the list of active public figures.
+- The controller retrieves all active figures from the repository using the factory/persistence context.
+- The repository (`FigureRepository` via `JpaFigureRepository`) returns all active figures.
+- The controller converts the figure entities to DTOs and returns them to the UI, which displays the list.
+
+Demonstration Instructions:
+
+1. Start the application and select the option to list all active public figures.
+2. Verify that the system displays a list of all active public figures, including their name, category, and availability status.
+3. Check that the list supports sorting by attributes such as name or category.
+4. Confirm that the system displays an appropriate message if no active public figures are available.
 
 ## 7. Observations
 

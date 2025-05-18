@@ -66,7 +66,7 @@ As a CRM Manager, I want to decommission a figure from the catalogue so that it 
 
 ### 4.4. Acceptance Tests
 
-*Test 1:* Verifica se uma figura ativa tem o status alterado para inativo ao ser desativada.
+*Test 1:* Verifies if a figure can be decommissioned successfully.
 
     @Test
     void decommission_ActiveFigure_SetsStatusToInactive() {
@@ -76,7 +76,7 @@ As a CRM Manager, I want to decommission a figure from the catalogue so that it 
         assertFalse(figure.isActive());
     }
 
-*Test 2:* Verifica se uma figura inativa não pode ser desativada novamente.
+*Test 2:* Verifies if an exception is thrown when trying to decommission an already inactive figure.
 
     void decommission_InactiveFigure_ThrowsIllegalStateException() {
         Figure figure = createDefaultFigure();
@@ -84,7 +84,7 @@ As a CRM Manager, I want to decommission a figure from the catalogue so that it 
         assertThrows(IllegalStateException.class, figure::decommission);
     }
 
-*Test 3:* Verifica se a figura desativada não aparece no catálogo público.
+*Test 3:* Verifies if the decommissioned figure is not available in the catalogue.
 
     @Test
     void toDTO_InactiveFigure_MapsStatusCorrectly() {
@@ -139,8 +139,24 @@ Persistence setup:
 
 ## 6. Integration/Demonstration
 
-- Demonstrate the functionality by decommissioning a figure and verifying its exclusion from the public catalogue.
-- Showcase the logging of the decommissioning action during the demonstration.
+Integration Points:
+
+- The user accesses the menu and selects the option to decommission a figure.
+- The UI (`DecommissionFigureUI`) collects the required figure details (e.g., figure code).
+- The UI calls the controller (`DecommissionFigureControllerImpl`) to process the decommissioning.
+- The controller validates the operation, updates the figure status, and stores it in the repository using the factory/persistence context.
+- The repository (`FigureRepository` via `JpaFigureRepository`) persists the updated figure status.
+- The controller converts the figure entity to a DTO and returns it to the UI, which displays a success message.
+
+Demonstration Instructions:
+
+1. Start the application and select the option to decommission a figure.
+2. Enter the required figure details (e.g., figure code).
+3. Verify that the system updates the figure status to decommissioned and displays a success message.
+4. Check the database to confirm that the figure status has been updated correctly.
+5. Attempt to decommission a figure that is already inactive and verify that the system displays an appropriate error message.
+6. Verify that decommissioned figures no longer appear in the public catalogue or are available for selection in show requests.
+7. Confirm that the decommissioning action is logged for auditing purposes.
 
 ## 7. Observations
 

@@ -66,7 +66,7 @@ As a CRM Collaborator, I want to search the figure catalogue by category and/or 
 
 ### 4.3. Acceptance Tests
 
-*Test 1:* Garante que a lista de resultados de busca pode lidar com entidades nulas.
+*Test 1:* Ensures that the `FigureDTOMapper` correctly maps a list of `Figure` entities to `FigureDTO` objects, including handling null values.
 
         @Test
         void toDTOList_ListWithNullEntity_MapsNonNullsAndIncludesNullPlaceholder() {
@@ -101,7 +101,7 @@ As a CRM Collaborator, I want to search the figure catalogue by category and/or 
         }
     }
 
-*Test 2:* Garante que palavras-chave são tratadas corretamente, removendo espaços desnecessários.
+*Test 2:* Ensures that the `Keyword` class correctly trims leading and trailing spaces from the keyword value.
 
     @Test
     void ensureKeywordIsTrimmed() {
@@ -111,7 +111,7 @@ As a CRM Collaborator, I want to search the figure catalogue by category and/or 
         assertEquals(expectedKeyword, keyword.getValue());
     }
 
-*Test 3:* Garante que a comparação de keyword ignora espaços e diferencia maiúsculas de minúsculas.
+*Test 3:* Ensure that the `compareTo` method of the `Keyword` class works correctly, ignoring case and leading/trailing spaces.
 
     @Test
     void testCompareTo() {
@@ -153,8 +153,22 @@ Persistence setup:
 
 ## 6. Integration/Demonstration
 
-- Demonstrate the functionality by searching the figure catalogue using various categories and keywords.
-- Showcase the ability to ignore accents and case sensitivity during the demonstration.
+Integration Points:
+
+- The user accesses the menu and selects the option to search the figure catalogue.
+- The UI (`SearchFigureCatalogueUI`) collects the search criteria (category and/or keyword).
+- The UI calls the controller (`SearchFigureCatalogueControllerImpl`) to process the search.
+- The controller retrieves matching figures from the repository using the factory/persistence context.
+- The repository (`FigureRepository` via `JpaFigureRepository`) performs the search, ignoring accents and case sensitivity.
+- The controller converts the figure entities to DTOs and returns them to the UI, which displays the results.
+
+Demonstration Instructions:
+
+1. Start the application and select the option to search the figure catalogue.
+2. Enter a category and/or keyword to perform the search.
+3. Verify that the system displays a list of matching figures, including their name, category, and availability status.
+4. Confirm that the search ignores accents and is case insensitive.
+5. Test with invalid or empty search criteria and verify that the system displays an appropriate message.
 
 ## 7. Observations
 

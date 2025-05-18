@@ -66,7 +66,7 @@ As a Show Designer, I want to add a figure to the public catalogue. Figures are 
 
 ### 4.3. Acceptance Tests
 
-*Test 1:* Garante que a criação de uma figura com parâmetros nulos lança uma exceção, validando os campos obrigatórios.
+*Test 1:* Ensures that the constructor of the `Figure` class throws an exception when any required parameter is null.
 
     @Test
     void constructor_NullParameters_ThrowsIllegalArgumentException() {
@@ -80,7 +80,7 @@ As a Show Designer, I want to add a figure to the public catalogue. Figures are 
         assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, null, null));
     }
 
-*Test 2:* Garante que o FigureBuilder lança uma exceção se algum campo obrigatório estiver ausente antes da construção.
+*Test 2:* Ensures that the builder pattern is used correctly, allowing for a fluent interface to set properties.
 
     @Test
     void build_ThrowsExceptionIfRequiredFieldMissingBeforeBuild() {
@@ -116,7 +116,7 @@ As a Show Designer, I want to add a figure to the public catalogue. Figures are 
         // (keywords can be empty but not null if passed to Figure constructor, builder handles this)
     }
 
-*Test 3:* Garante que a lista de keywords pode ser vazia, mas não nula.
+*Test 3:* Ensures that the FigureBuilder allows setting optional fields (e.g., keywords) to null.
 
     @Test
     void constructor_EmptyKeywords_Allowed() {
@@ -155,8 +155,23 @@ Persistence setup:
 
 ## 6. Integration/Demonstration
 
-- Demonstrate the functionality by adding a public figure to the catalogue.
-- Showcase the ability to add a custom-made figure and restrict its use to a specific customer.
+Integration Points:
+
+- The user accesses the menu and selects the option to add a figure to the catalogue.
+- The UI (`AddFigureToCatalogueUI`) collects the required figure details (e.g., name, category, keywords, etc.).
+- The UI calls the controller (`AddFigureToCatalogueControllerImpl`) to process the addition.
+- The controller validates the data, creates the figure entity, and stores it in the repository using the factory/persistence context.
+- The repository (`FigureRepository` via `JpaFigureRepository`) persists the figure.
+- The controller converts the figure entity to a DTO and returns it to the UI, which displays a success message.
+
+Demonstration Instructions:
+
+1. Start the application and select the option to add a figure to the catalogue.
+2. Enter the required figure details (e.g., name, category, keywords, etc.).
+3. Verify that the system adds the figure and displays a success message.
+4. Check the database to confirm that the figure has been stored correctly.
+5. Attempt to add a figure with missing required fields (e.g., name or category) and verify that the system displays an appropriate error message.
+6. Add a custom-made figure and confirm that it is restricted to a specific customer.
 
 ## 7. Observations
 

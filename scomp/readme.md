@@ -1,4 +1,4 @@
-# Sprint 2
+# Sprint 2 
 
 ## Diagrama de componentes da solução
 
@@ -38,12 +38,17 @@
            |             +-----------------------+
            |                      ^  |
            |                      |  |
+           |                      |  |
            |                 Pipes|  |Pipes
            |                      |  |
-           v                      |  v
-+-------------------------+       |
-|   Simulation Loop       |-------+
-|  (simulation_loop.c)    |
+           v                      |  |
++-------------------------+       |  |
+|   Simulation Loop       |-------+  |
+|  (simulation_loop.c)    |<---------|
+|  - Histórico 3D         |
+|  - Matriz de ativos     |
+|  - Deteção colisões     |
+|  - Sincronização        |
 +-------------------------+
            |
            | 7. Para cada timestep:
@@ -74,7 +79,7 @@
 |       (main.c)          |
 +-------------------------+
            |
-           | 12. Liberar memória
+           | 12. Libertar memória
            | 13. Finalizar simulação
            v
          [FIM]
@@ -139,29 +144,31 @@ time,id,pos
 
 ### US261
 
-- O ficheiro main.c lê o ficheiro CSV com os movimentos dos drones.
+- O ficheiro main.c lê o ficheiro CSV com os movimentos dos drones e prepara a simulação.
 - Para cada drone, é feito fork de um processo filho, criando pipes para comunicação bidirecional.
 - Cada processo drone executa o seu ciclo de movimentos, recebendo comandos do processo principal.
-- O processo principal mantém uma estrutura de dados (matriz tempo × drone) para registar as posições ao longo do tempo.
+- O processo principal gere a simulação e coordena os passos de tempo.
 
 ### US262
 
 - Cada processo drone envia atualizações de posição ao processo principal através de um pipe, depois de receber o comando do pai.
-- O processo principal lê todas as respostas dos drones a cada passo de tempo, armazenando-as estas posições numa matriz indexada.
-- O histórico de posições é mantido para permitir, a análise dos movimentos, a deteção de colisões e análise retrospetiva.
+- O processo principal armazena as posições numa matriz 3D: tempo | drone | coordenada, onde coordenada representa x, y, z.
+- Uma matriz auxiliar tempo | drone, indica se o drone estava ativo nesse instante.
+- O histórico completo permite analisar movimentos passados e detetar colisões.
 
 ### US263
 
-- O processo principal compara as posições dos drones a cada passo de tempo.
-- Se dois drones ocupam a mesma posição, é registada uma colisão (registado numa lista de eventos) e ambos recebem um sinal SIGUSR1.
-- Cada drone, ao receber SIGUSR1, bloqueia outros sinais durante o tratamento e notifica o utilizador.
-- Se o número de colisões exceder o limite, a simulação termina antecipadamente, enviando sinais de terminação a todos os drones.
-- Os processos filhos tratam corretamente os sinais de terminação e fazem cleanup.
+- A cada passo de tempo, o processo principal compara as posições dos drones ativos.
+- Se dois drones ocupam exatamente a mesma posição, é registada uma colisão grave (hard collision) e ambos recebem SIGUSR1.
+- Se a distância for inferior ao limiar, mas não igual, é registado um aviso (warning).
+- Todos os eventos (colisões e avisos) são registados numa lista dinâmica.
+- Se o número de colisões graves atingir o limite, a simulação termina antecipadamente, enviando sinais de terminação.
+- Os drones tratam SIGUSR1 bloqueando outros sinais durante o handler e notificam o utilizador.
 
 ### US264
 
-- A simulação avança passo a passo, sincronizando todos os drones a cada time step.
-- Só após receber todas as atualizações de posição dos drones para um dado instante, o sistema avança para o próximo.
+- A simulação avança passo a passo: só avança para o próximo tempo após receber todas as posições dos drones ativos.
+- Cada drone só envia a sua posição quando recebe o comando do processo principal, garantindo sincronização lógica.
 - Isto garante uma simulação realista e sincronizada, refletindo a execução no mundo real.
 
 ### US265

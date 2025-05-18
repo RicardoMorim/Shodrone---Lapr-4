@@ -44,26 +44,13 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
      * Default constructor for normal application use.
      */
     public EditShowRequestControllerImpl() {
-        ShowRequestRepository showRequestRepo = PersistenceContext.repositories().showRequests(txCtx);
-        ShowProposalRepository showProposalRepo = PersistenceContext.repositories().showProposals(txCtx);
-        CustomerRepositoryInterface customerRepo = PersistenceContext.repositories().customers(txCtx);
-        FigureLibrary figureLibrary = PersistenceContext.repositories().figures();
-        AuthorizationService authz = AuthzRegistry.authorizationService();
+        showRequestRepo = PersistenceContext.repositories().showRequests(txCtx);
+        showProposalRepo = PersistenceContext.repositories().showProposals(txCtx);
+        customerRepo = PersistenceContext.repositories().customers(txCtx);
+        figureLibrary = PersistenceContext.repositories().figures();
+        authz = AuthzRegistry.authorizationService();
     }
 
-    EditShowRequestControllerImpl(
-            CustomerRepositoryInterface customerRepository,
-            ShowRequestRepository showRequestRepository,
-            ShowProposalRepository showProposalRepository,
-            FigureLibrary figureLibrary,
-            AuthorizationService authzService
-    ) {
-        this.customerRepo = customerRepository;
-        this.showRequestRepo = showRequestRepository;
-        this.showProposalRepo = showProposalRepository;
-        this.figureLibrary = figureLibrary;
-        this.authz = authzService;
-    }
 
     @Override
     public Iterable<ShowRequestDTO> listEditableShowRequestsByClient(String customerVatStr) {

@@ -38,7 +38,6 @@ public class CreateProposalOnRequestAcceptedWatchDog implements EventHandler {
             Optional<ShowRequest> optRequest = showRequestRepo.ofIdentity(event.showRequestId());
             if (optRequest.isEmpty()) {
                 LOGGER.error("ShowRequest with ID {} not found while handling ShowRequestAcceptedForProposalEvent. Proposal cannot be created.", event.showRequestId());
-                // Depending on business rules, you might want to publish a compensating event or alert.
                 return;
             }
             ShowRequest request = optRequest.get();
@@ -57,12 +56,9 @@ public class CreateProposalOnRequestAcceptedWatchDog implements EventHandler {
 
         } catch (final ConcurrencyException | IntegrityViolationException e) {
             LOGGER.error("Database error while creating ShowProposal for ShowRequest ID {}: {}. Event: {}", event.showRequestId(), e.getMessage(), event, e);
-            // Consider retry mechanisms or compensating actions based on the nature of the error.
         } catch (final IllegalArgumentException e) {
-            // This might catch issues from the ShowProposal constructor if preconditions are still there or other VO creations fail.
             LOGGER.error("Invalid argument while creating ShowProposal for ShowRequest ID {}: {}. Event: {}", event.showRequestId(), e.getMessage(), event, e);
         } catch (final Exception e) {
-            // Catch-all for unexpected errors
             LOGGER.error("Unexpected error while creating ShowProposal for ShowRequest ID {}: {}. Event: {}", event.showRequestId(), e.getMessage(), event, e);
         }
     }

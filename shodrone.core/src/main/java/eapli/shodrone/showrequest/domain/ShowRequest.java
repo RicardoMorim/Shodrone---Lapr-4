@@ -62,7 +62,7 @@ public class ShowRequest implements AggregateRoot<Long> {
     private RequestStatus status;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(nullable = false, updatable = false) // Should not be updated after creation
+    @Column(nullable = false, updatable = false) // Not updatable after creation
     private LocalDateTime createdAt;
 
     @ElementCollection(fetch = FetchType.LAZY)

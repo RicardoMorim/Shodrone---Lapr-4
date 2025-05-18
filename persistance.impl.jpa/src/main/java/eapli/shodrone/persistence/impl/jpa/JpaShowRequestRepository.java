@@ -64,7 +64,7 @@ public class JpaShowRequestRepository
     public Iterable<ShowRequest> findEditableByCustomerVat(VATNumber customerVat) {
         final TypedQuery<ShowRequest> query = entityManager().createQuery(
                 "SELECT sr FROM ShowRequest sr WHERE sr.customer.vatNumber = :customerVat " +
-                        "AND NOT EXISTS (SELECT sp FROM ShowProposal sp WHERE sp.originatingRequest = sr)", // Corrected to use the Java field name
+                        "AND NOT EXISTS (SELECT sp FROM ShowProposal sp WHERE sp.originatingRequest = sr)",
                 ShowRequest.class);
         query.setParameter("customerVat", customerVat);
         return query.getResultList();

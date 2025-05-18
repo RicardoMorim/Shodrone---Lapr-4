@@ -57,7 +57,7 @@ public class RegisterShowRequestUI extends AbstractUI {
 
         final int requestedDroneCount = Console.readInteger("Requested Drone Count:");
         final int durationMinutes = Console.readInteger("Requested Duration (minutes):");
-        final String showDescription = Console.readLine("Show FigureDescription:");
+        final String showDescription = Console.readLine("Show Description:");
         final String exclusivityRequirements = Console.readLine("Exclusivity Requirements (leave blank if none):");
 
 

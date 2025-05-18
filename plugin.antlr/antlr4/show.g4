@@ -133,5 +133,4 @@ POSITIVENUMBER: [0-9] [0-9]*;
 NUMBER: '-'? [0-9]+ ('.' [0-9]+)?;
 BOOLEAN: ('TRUE'|'true') | ('FALSE'|'false');
 VERSION: [0-9]+ ('.' [0-9]+)*;
-COMMENT: '//' ~[\r\n]* -> skip;
 WS: [ \t\r\n]+ -> skip;

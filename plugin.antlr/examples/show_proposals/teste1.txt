@@ -1,0 +1,40 @@
+Dear,
+[João Silva]
+[Tecnologias Futuro SA]
+[Av. da República 50, 1050-206 Lisboa, Portugal]
+[PT 503 295 779]
+
+Reference [SHD-2023-042]
+Show Proposal
+
+Shodrone is pleased to submit for your consideration a proposal for the execution of an aerial show with drones, as described below.
+Shodrone is a company that prioritizes safety, which is why it uses the most advanced AI technology to support the development of its shows, with all shows being previously and carefully tested/simulated with AI-Test© technology before being presented to the client. In the link [link to show video] there is a video with a simulation of the proposed show.
+
+With the application of AI-Test©, a Shodrone exclusive, we are confident in offering liability insurance in the amount of [insurance amount] for the show. Detailed show data is presented in the attachment.
+
+Being certain that we will be the target of your preference.
+
+We subscribe at your disposal.
+
+Best regards,
+
+[Maria Santos]
+CRM Manager
+
+[page break]
+
+Attachment – Show Details [SHD-2023-042]
+
+Location – [38.736946, -9.142685]
+Date – [15-10-2023]
+Time – [21:30]
+Duration – [45]
+
+#List of used drones
+[DroneX Pro 500] - [80] units
+[LightBeam S20] - [40] units
+
+#List of figures
+[1] - [Corporate Logo]
+[2] - [Cascata Luminosa]
+[3] - [Espiral Galáctica]

@@ -1,101 +1,67 @@
 grammar drone;
 
-/*
-* Parser Rules
-*/
+// Regras do Parser
+start: script EOF;
 
-start: code EOF;
+script: version declaration+ instructions;
 
-code: version declarations instructions;
+version: DRONETYPE 'programming' 'language' 'version' NUMBER;
 
-//BLOCO VERSION
-version: 'DSL' 'version' VERSION';';
-// não faz sentido
-versionNumber: NUM
-| versionNumber '.' versionNumber
-;
+declaration: TYPE VARNAME '=' value ';';
 
-//BLOCO DECLARAÇÕES
-declarations: declaration+;
-declaration: CLASS VARNAME (('='expression)|constructor)? ';';
+value
+    : NUMBER
+    | NEGATIVE
+    | position
+    | arrayOfPositions
+    | vectorOp
+    | VARNAME
+    | mathExpr
+    ;
 
-constructor: '('param')';
-param: paramValues (',' paramValues)*;
+position: '(' (NUMBER|NEGATIVE)','(NUMBER|NEGATIVE) ','(NUMBER|NEGATIVE) ')';
+arrayOfPositions: '(' position (',' position)* ')';
+vectorOp: position ('-'|'+') position;
 
-paramValues: VARNAME|CONST|vector3|STRING|NUM|mathExpr;
+mathExpr
+    : mathTerm (('+'|'-') mathTerm)*
+    ;
 
-expression: NUM //intExpr
-| STRING //stringExpr
-| BOOL //boolExpr
-| vector3
-| CONST
-| VARNAME
-| '('mathExpr')'|mathExpr
-| arrayExpr
-;
+mathTerm
+    : mathFactor (('*'|'/'|'%') mathFactor)*
+    ;
 
-//intExpr:NUM;
+mathFactor
+    : NUMBER
+    | NEGATIVE
+    | VARNAME
+    | CONST
+    | '(' mathExpr ')'
+    ;
 
-mathExpr: mathExprValue (('+'|'-'|'*'|'/'|'%') mathExprValue)+
-//| '('mathExpr')'
-//| mathExprValue
-;
+instructions: instruction*;
+instruction: functionCall ';';
 
-mathExprValue: NUM //intExpr
-| CONST
-| VARNAME
-;
+functionCall: FNAME '(' args? ')';
+args: arg (',' arg)*;
 
-//stringExpr: STRING;
-//boolExpr: BOOL;
-arrayExpr: '{' (expression',')* expression '}';
-vector3: '('NUM','NUM','NUM')';
+arg
+    : position
+    | NUMBER
+    | VARNAME
+    | mathExpr
+    | COLOR
+    | arrayOfPositions
+    ;
 
-
-//BLOCO INSTRUCTIONS
-instructions: (instruction|division)*;
-instruction: ((objFunctionCall | dslfunction)';');
-
-objFunctionCall: VARNAME '.' function;
-dslfunction: function;
-function:FNAME ('('param')')?;
-
-/*objFunctionCall: VARNAME '.' function ';';
-dslFunctionCall: function ';';*/
-
-division: GROUP instructions ENDGROUP
-| BEFORE instructions ENDBEFORE
-| AFTER instructions ENDAFTER
-;
-
-//group: 'group'instructions'endgroup';
-
-
-/*
-* Lexer Rules
-*/
-
-LETTER: [a-zA-Z];
-STRING: '"'(LETTER|NUM)*'"'; //adicionar o resto dos caracteres
-BOOL: (('t'|'T')('r'|'R')('u'|'U')('e'|'E')) | (('f'|'F')('a'|'A')('l'|'L')('s'|'S')('e'|'E'));
-NUM: '-'? [0-9]+ ('.' [0-9]+)?;
-//VECTOR3: '('NUM','NUM','NUM')';
+// Regras do Lexer
+DRONETYPE: 'DroneOne' | 'DroneTwo';
+TYPE: 'Position' | 'Vector' | 'LinearVelocity' | 'AngularVelocity' | 'Distance' | 'Time';
+FNAME: 'takeOff' | 'land' | 'move' | 'movePath' | 'moveCircle' | 'hoover' | 'lightsOn' | 'lightsOff' | 'blink';
+CONST: 'PI';
+COLOR: 'RED' | 'GREEN' | 'YELLOW' | 'BLUE' | 'WHITE' | 'BLACK' | 'GRAY' |
+       'ORANGE' | 'PURPLE' | 'PINK' | 'BROWN' | 'CYAN' | 'MAGENTA' ;
+VARNAME: [a-z][a-zA-Z0-9_]*;
+NEGATIVE: '-' [0-9]+ ('.' [0-9]+)?;
+NUMBER: [0-9]+ ('.' [0-9]+)?;
 WS: [ \t\r\n]+ -> skip;
-
-//CLASS: [A-Z]+LETTER*;
-CLASS: 'DroneType'|'Position'|'Velocity'|'Distance'|'Line'|'Rectangle'|'Circle'|'Circumference';
-FNAME: 'lightsOn'|'lightsOff'|'move'|'rotate'|'pause'|'movePos';
-
-GROUP: 'group';
-ENDGROUP: 'endgroup';
-BEFORE: 'before';
-ENDBEFORE: 'endbefore';
-AFTER: 'after';
-ENDAFTER: 'endafter';
-
-CONST: [A-Z]([A-Z]|NUM)*;
-VARNAME: ([a-z](NUM|LETTER)*);
-//FUNCTION: ('.')?LETTER+ '('((VARNAME|CONST|VECTOR3|STRING)|',')*')';
-//FUNCITON_NP: '.'LETTER+;
-
-VERSION: [0-9]+('.'[0-9]+)*;

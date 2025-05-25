@@ -1,0 +1,55 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as User
+participant "SearchFiguresUI" as UI <<presentation>>
+participant "SearchFiguresController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureRepository" as FR <<repository>>
+database "FigureCategoryRepository" as FCR <<repository>>
+participant "FigureDTOMapper" as Mapper <<mappers>>
+
+
+activate User
+
+    User -> UI: Requests to search figures by category/keyword
+    activate UI
+
+        UI -> CTRL: searchFigures(categoryQuery, keywordsQuery)
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: figures()
+            activate RF
+                RF --> CTRL: figureRepository
+            deactivate RF
+
+            CTRL -> FR: findByCriteria(normalizedCategory, normalizedKeywords)
+            activate FR
+                FR --> CTRL: Iterable<Figure>
+            deactivate FR
+
+            CTRL -> Mapper: toDTOList(Iterable<Figure>)
+            activate Mapper
+                Mapper --> CTRL: List<FigureDTO>
+            deactivate Mapper
+
+        CTRL --> UI: List<FigureDTO>
+    deactivate CTRL
+
+    UI --> User: Displays search results
+deactivate UI
+
+deactivate User
+@enduml

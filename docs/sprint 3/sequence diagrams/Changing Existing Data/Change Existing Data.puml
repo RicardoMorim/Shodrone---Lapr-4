@@ -1,0 +1,138 @@
+@startuml Generic_Data_Modification_State_Change_Sequence_Diagram
+title Generic Data Modification / State Change Sequence Diagram
+
+actor User
+participant "UI (e.g., AcceptRefuseSignupRequestUI)" as UI
+participant "Controller (e.g., AcceptRefuseSignupRequestController)" as CTRL
+participant "SelectWidget" as SELECT_WIDGET
+participant "Printer (e.g., SignupRequestPrinter)" as PRINTER
+participant "DomainEntity (e.g., SignupRequest)" as ENTITY
+participant "Repository (e.g., SignupRequestRepository)" as REPO
+participant "PersistenceContext" as P_CTX
+participant "RepositoryFactory" as REPO_FACTORY
+participant "JPARepository (e.g., JpaSignupRequestRepository)" as JPA_REPO
+participant "EntityManager" as EM
+participant "AuthzRegistry" as AUTHZ_REG
+participant "AuthorizationService" as AUTHZ_SVC
+participant "EventPublisher (e.g., PubSubRegistry.publisher())" as EVENT_PUB
+participant "DomainEvent (e.g., SignupAcceptedEvent)" as DOMAIN_EVENT
+participant "Console" as CONSOLE
+
+activate User
+User -> UI : selectsMenuOption()
+activate UI
+UI -> UI : headline()
+
+UI -> CTRL : create()
+activate CTRL
+CTRL -> AUTHZ_REG : authorizationService()
+activate AUTHZ_REG
+AUTHZ_REG --> CTRL : authzService
+deactivate AUTHZ_REG
+CTRL -> AUTHZ_SVC : ensureAuthenticatedUserHasAnyOf(Roles)
+activate AUTHZ_SVC
+deactivate AUTHZ_SVC
+
+CTRL -> P_CTX : repositories()
+activate P_CTX
+P_CTX -> REPO_FACTORY : create()
+activate REPO_FACTORY
+REPO_FACTORY --> P_CTX : repoFactory
+deactivate REPO_FACTORY
+P_CTX -> REPO_FACTORY : getSpecificRepository()
+activate REPO_FACTORY
+REPO_FACTORY -> JPA_REPO : create(persistenceUnitName)
+activate JPA_REPO
+deactivate JPA_REPO
+REPO_FACTORY --> P_CTX : specificRepository
+deactivate REPO_FACTORY
+P_CTX --> CTRL : specificRepository (as REPO)
+deactivate P_CTX
+
+CTRL -> REPO : findSelectableEntities()
+activate REPO
+REPO -> JPA_REPO : findSelectableEntities()
+activate JPA_REPO
+JPA_REPO -> EM : createQuery(jpql)
+activate EM
+EM --> JPA_REPO : query
+deactivate EM
+JPA_REPO -> EM : getResultList()
+activate EM
+EM --> JPA_REPO : listOfSelectableEntities
+deactivate EM
+JPA_REPO --> REPO : listOfSelectableEntities
+deactivate JPA_REPO
+REPO --> CTRL : listOfSelectableEntities
+deactivate REPO
+CTRL --> UI : listOfSelectableEntities
+deactivate CTRL
+
+UI -> SELECT_WIDGET : create("Select Entity:", listOfSelectableEntities, printer)
+activate SELECT_WIDGET
+SELECT_WIDGET -> PRINTER : create()
+activate PRINTER
+deactivate PRINTER
+loop for each entity in listOfSelectableEntities
+    SELECT_WIDGET -> PRINTER : visit(entity)
+    activate PRINTER
+    PRINTER -> ENTITY : getDisplayProperties()
+    PRINTER -> CONSOLE : printFormattedRow()
+    deactivate PRINTER
+end
+SELECT_WIDGET -> CONSOLE : readOption("Select an option:")
+activate CONSOLE
+CONSOLE --> SELECT_WIDGET : selectedIndex
+deactivate CONSOLE
+SELECT_WIDGET --> UI : selectedEntity
+deactivate SELECT_WIDGET
+
+opt if selectedEntity is not null
+    UI -> CONSOLE : readOption("Choose action (e.g., 1. Accept, 2. Refuse):")
+    activate CONSOLE
+    CONSOLE --> UI : chosenAction
+    deactivate CONSOLE
+
+    UI -> CTRL : performActionOnEntity(selectedEntity, chosenAction)
+    activate CTRL
+    CTRL -> AUTHZ_SVC : ensureAuthenticatedUserHasAnyOf(Roles) ' Potentially re-check or different roles for action
+    activate AUTHZ_SVC
+    deactivate AUTHZ_SVC
+
+    CTRL -> ENTITY : changeStateMethod(actionParams)
+    activate ENTITY
+    note right of ENTITY : e.g., signupRequest.accept()
+    deactivate ENTITY
+
+    CTRL -> REPO : save(selectedEntity)
+    activate REPO
+    REPO -> JPA_REPO : save(selectedEntity)
+    activate JPA_REPO
+    JPA_REPO -> EM : merge(selectedEntity) / persist(selectedEntity)
+    activate EM
+    deactivate EM
+    JPA_REPO --> REPO : savedEntity
+    deactivate JPA_REPO
+    REPO --> CTRL : savedEntity
+    deactivate REPO
+
+    opt if event needs to be published
+        CTRL -> DOMAIN_EVENT : create(dataFromSavedEntity)
+        activate DOMAIN_EVENT
+        deactivate DOMAIN_EVENT
+        CTRL -> EVENT_PUB : publish(domainEventInstance)
+        activate EVENT_PUB
+        deactivate EVENT_PUB
+        note right of EVENT_PUB : Event published; subsequent handling is a separate flow.
+    end
+    CTRL --> UI : successMessage
+    deactivate CTRL
+    UI -> CONSOLE : print(successMessage)
+    activate CONSOLE
+    deactivate CONSOLE
+end
+UI --> User : displaysResult
+deactivate UI
+deactivate User
+
+@enduml

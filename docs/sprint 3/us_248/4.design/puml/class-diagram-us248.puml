@@ -1,0 +1,135 @@
+@startuml
+package presentation {
+    class ChangeFigureCategoryStatusUI {
+    }
+}
+
+package figurecategory {
+
+    package domain {
+
+        class CategoryName {
+            - name: String
+        }
+
+        class CategoryDescription {
+            - description: String
+        }
+
+        enum CategoryStatus {
+            ACTIVE
+            INACTIVE
+        }
+
+        class CategoryCode {
+            - code: String
+        }
+
+        class CreationTimestamp {
+            - timestamp: Calendar
+        }
+
+        class StatusAlterationTimestamp {
+            - timestamp: Calendar
+        }
+
+        class FigureCategory {
+            - code: CategoryCode
+            - name: CategoryName
+            - description: CategoryDescription
+            - status: CategoryStatus
+            - creationDate: CreationTimestamp
+            - statusAlterationDate: StatusAlterationTimestamp
+
+            + FigureCategory(CategoryCode, CategoryName, CategoryDescription)
+            + activate()
+            + deactivate()
+            + rename(CategoryName)
+            + updateDescription(CategoryDescription)
+        }
+        package repositories{
+        interface FigureCategoryRepository {
+            + save(FigureCategory): FigureCategory
+            + findByName(CategoryName): Optional<FigureCategory>
+            + findByCode(CategoryCode): Optional<FigureCategory>
+            + findAllActive(): Iterable<FigureCategory>
+            + findAll(): Iterable<FigureCategory>
+        }
+        }
+    }
+
+    package domain.dto {
+        class FigureCategoryDTO {
+            + code: String
+            + name: String
+            + description: String
+            + status: String
+            + creationDate: String
+            + statusAlterationDate: String
+        }
+
+        class FigureCategoryDTOMapper {
+            + toDTO(FigureCategory): FigureCategoryDTO
+            + toDTOList(Iterable<FigureCategory>): List<FigureCategoryDTO>
+        }
+    }
+}
+
+package application {
+    interface FigureCategoryController {
+        + activateFigureCategory(String): FigureCategoryDTO
+        + deactivateFigureCategory(String): FigureCategoryDTO
+        + listAllFigureCategories(): Iterable<FigureCategoryDTO>
+    }
+
+    class FigureCategoryControllerImpl {
+        + activateFigureCategory(String): FigureCategoryDTO
+        + deactivateFigureCategory(String): FigureCategoryDTO
+        + listAllFigureCategories(): Iterable<FigureCategoryDTO>
+    }
+
+    FigureCategoryControllerImpl ..|> FigureCategoryController
+}
+
+package persistence {
+
+package jpa {
+    class JpaFigureCategoryRepository {
+        + save(FigureCategory): FigureCategory
+    }
+
+    class JpaRepositoryFactory {
+        + figureCategories(): JpaFigureCategoryRepository
+    }
+
+}
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+        + newTransactionalContext(): TransactionalContext
+    }
+
+    interface RepositoryFactory {
+        + figureCategories(): FigureCategoryRepository
+    }
+}
+
+ChangeFigureCategoryStatusUI --> FigureCategoryControllerImpl
+FigureCategoryControllerImpl ...> PersistenceContext
+FigureCategoryControllerImpl ...> RepositoryFactory
+FigureCategoryControllerImpl --> FigureCategoryRepository
+
+FigureCategoryRepository <|.. JpaFigureCategoryRepository
+
+PersistenceContext --> RepositoryFactory
+
+JpaRepositoryFactory ..> JpaFigureCategoryRepository
+
+FigureCategory --> CategoryName
+FigureCategory --> CategoryStatus
+FigureCategory --> CategoryDescription
+FigureCategory --> CategoryCode
+FigureCategory --> CreationTimestamp
+FigureCategory --> StatusAlterationTimestamp
+
+FigureCategoryDTOMapper --> FigureCategoryDTO
+@enduml

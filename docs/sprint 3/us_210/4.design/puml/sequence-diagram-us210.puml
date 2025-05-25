@@ -1,0 +1,57 @@
+@startuml
+           skinparam monochrome true
+           skinparam packageStyle rect
+           skinparam defaultFontName FG Virgil
+           skinparam shadowing false
+
+           actor User as Actor
+           participant LoginUI as UI <<presentation>>
+           participant AuthService as Service <<application>>
+           participant PersistenceContext as Persistence <<persistence>>
+           participant RepositoryFactory as Factory <<factory>>
+           database UserRepository as Repository <<repository>>
+           participant Session as Session <<domain>>
+           participant SystemUser as Domain <<domain>>
+
+           Actor --> UI: Login
+           activate UI
+               UI -> Service: authenticate(username, password)
+               activate Service
+                   Service -> Persistence: repositories()
+                   activate Persistence
+                       Persistence -> Factory: create
+                       Factory --> Persistence: factory instance
+                   Persistence --> Service: factory
+                   deactivate Persistence
+
+                   Service -> Factory: users()
+                   activate Factory
+                       Factory -> Repository: create
+                       Repository --> Factory: repository instance
+                       Factory --> Service: userRepository
+                   deactivate Factory
+
+                   Service -> Repository: findByUsername(username)
+                   activate Repository
+                       Repository --> Service: SystemUser
+                   deactivate Repository
+
+                   Service -> Domain: validate password
+                   activate Domain
+                       Domain --> Service: valid/invalid
+                   deactivate Domain
+
+                   alt valid credentials
+                       Service -> Session: create(SystemUser)
+                       activate Session
+                           Session --> Service: session instance
+                       deactivate Session
+                       Service --> UI: Session
+                   else invalid credentials
+                       Service --> UI: authentication failed
+                   end
+               deactivate Service
+
+               UI --> Actor: show login result
+           deactivate UI
+           @enduml

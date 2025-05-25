@@ -1,0 +1,131 @@
+@startuml
+package presentation {
+    class RegisterCustomerUI {
+    }
+}
+
+package customer {
+
+    package domain {
+
+        class CustomerName {
+            - name: String
+        }
+
+        class CustomerEmail {
+            - email: String
+        }
+
+        class CustomerAddress {
+            - address: String
+        }
+
+        class CustomerId {
+            - id: String
+        }
+
+        class Customer {
+            - id: CustomerId
+            - name: CustomerName
+            - email: CustomerEmail
+            - address: CustomerAddress
+
+            + Customer(CustomerId, CustomerName, CustomerEmail, CustomerAddress)
+        }
+
+        class CustomerRepresentative {
+            - id: String
+            - customerId: CustomerId
+            - email: String
+
+            + CustomerRepresentative(CustomerId, String)
+        }
+
+        package repositories {
+            interface CustomerRepository {
+                + save(Customer): Customer
+                + findById(CustomerId): Optional<Customer>
+                + findAll(): Iterable<Customer>
+            }
+
+            interface CustomerRepresentativeRepository {
+                + save(CustomerRepresentative): CustomerRepresentative
+            }
+        }
+    }
+
+    package domain.dto {
+        class CustomerDTO {
+            + id: String
+            + name: String
+            + email: String
+            + address: String
+        }
+
+        class CustomerDTOMapper {
+            + toDTO(Customer): CustomerDTO
+            + toDTOList(Iterable<Customer>): List<CustomerDTO>
+        }
+    }
+}
+
+package application {
+    class RegisterCustomerControllerImpl {
+        + registerCustomer(String, String, String): CustomerDTO
+    }
+
+    interface RegisterCustomerController {
+        + registerCustomer(String, String, String): CustomerDTO
+    }
+
+    RegisterCustomerControllerImpl ..|> RegisterCustomerController
+}
+
+package persistence {
+
+    package jpa {
+        class JpaCustomerRepository {
+            + save(Customer): Customer
+        }
+
+        class JpaCustomerRepresentativeRepository {
+            + save(CustomerRepresentative): CustomerRepresentative
+        }
+
+        class JpaRepositoryFactory {
+            + customers(): JpaCustomerRepository
+            + customerRepresentatives(): JpaCustomerRepresentativeRepository
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + customers(): CustomerRepository
+        + customerRepresentatives(): CustomerRepresentativeRepository
+    }
+}
+
+RegisterCustomerUI --> RegisterCustomerControllerImpl
+RegisterCustomerControllerImpl ...> PersistenceContext
+RegisterCustomerControllerImpl ...> RepositoryFactory
+RegisterCustomerControllerImpl --> CustomerRepository
+RegisterCustomerControllerImpl --> CustomerRepresentativeRepository
+
+CustomerRepository <|.. JpaCustomerRepository
+CustomerRepresentativeRepository <|.. JpaCustomerRepresentativeRepository
+
+PersistenceContext --> RepositoryFactory
+
+JpaRepositoryFactory ..> JpaCustomerRepository
+JpaRepositoryFactory ..> JpaCustomerRepresentativeRepository
+
+Customer --> CustomerId
+Customer --> CustomerName
+Customer --> CustomerEmail
+Customer --> CustomerAddress
+
+CustomerDTOMapper --> CustomerDTO
+@enduml

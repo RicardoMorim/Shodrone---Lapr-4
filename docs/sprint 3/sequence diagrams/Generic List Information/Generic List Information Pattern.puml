@@ -1,0 +1,100 @@
+@startuml Generic_Information_Display_Sequence_Diagram
+title Generic Information Display Sequence Diagram
+
+actor User
+participant "UI (e.g., ListShowRequestsByClientUI)" as UI
+participant "Controller (e.g., ListShowRequestsController)" as CTRL
+participant "AuthzRegistry" as AUTHZ_REG
+participant "Repository (e.g., ShowRequestRepository)" as REPO
+participant "PersistenceContext" as P_CTX
+participant "RepositoryFactory (e.g., JpaRepositoryFactory)" as REPO_FACTORY
+participant "AuthorizationService" as AUTHZ_SVC
+participant "JPARepository (e.g., JpaShowRequestRepository)" as JPA_REPO
+participant "EntityManager" as EM
+participant "Printer (e.g., ShowRequestPrinter)" as PRINTER
+participant "DomainEntity (e.g., ShowRequest)" as ENTITY
+participant "Console" as CONSOLE
+
+activate User
+User -> UI : selectsMenuOption()
+activate UI
+UI -> UI : headline()
+UI -> CONSOLE : readLine(promptForInput)
+activate CONSOLE
+CONSOLE --> UI : inputData
+deactivate CONSOLE
+
+UI -> CTRL : create()
+activate CTRL
+CTRL -> AUTHZ_REG : authorizationService()
+activate AUTHZ_REG
+AUTHZ_REG --> CTRL : authzService
+deactivate AUTHZ_REG
+CTRL -> AUTHZ_SVC : ensureAuthenticatedUserHasAnyOf(Roles)
+activate AUTHZ_SVC
+deactivate AUTHZ_SVC
+
+CTRL -> P_CTX : repositories()
+activate P_CTX
+P_CTX -> REPO_FACTORY : create()
+activate REPO_FACTORY
+REPO_FACTORY --> P_CTX : repoFactory
+deactivate REPO_FACTORY
+P_CTX -> REPO_FACTORY : getSpecificRepository()
+activate REPO_FACTORY
+REPO_FACTORY -> JPA_REPO : create(persistenceUnitName)
+activate JPA_REPO
+deactivate JPA_REPO
+REPO_FACTORY --> P_CTX : specificRepository
+deactivate REPO_FACTORY
+P_CTX --> CTRL : specificRepository (as REPO)
+deactivate P_CTX
+
+CTRL -> REPO : findByCriteria(inputData)
+activate REPO
+REPO -> JPA_REPO : findByCriteria(inputData)
+activate JPA_REPO
+JPA_REPO -> EM : createQuery(jpql)
+activate EM
+EM --> JPA_REPO : query
+deactivate EM
+JPA_REPO -> EM : setParameter(param, value)
+activate EM
+deactivate EM
+JPA_REPO -> EM : getResultList()
+activate EM
+EM --> JPA_REPO : listOfDomainEntities
+deactivate EM
+JPA_REPO --> REPO : listOfDomainEntities
+deactivate JPA_REPO
+REPO --> CTRL : listOfDomainEntities
+deactivate REPO
+CTRL --> UI : listOfDomainEntities
+deactivate CTRL
+
+UI -> UI : listHeader()
+UI -> PRINTER : create()
+activate PRINTER
+deactivate PRINTER
+
+loop for each DomainEntity in listOfDomainEntities
+    UI -> PRINTER : visit(entity)
+    activate PRINTER
+    PRINTER -> ENTITY : getProperty1()
+    activate ENTITY
+    ENTITY --> PRINTER : property1Value
+    deactivate ENTITY
+    PRINTER -> ENTITY : getProperty2()
+    activate ENTITY
+    ENTITY --> PRINTER : property2Value
+    deactivate ENTITY
+    PRINTER -> CONSOLE : printFormattedRow(property1Value, property2Value)
+    activate CONSOLE
+    deactivate CONSOLE
+    deactivate PRINTER
+end
+UI --> User : displaysFormattedList
+deactivate UI
+deactivate User
+
+@enduml

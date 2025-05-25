@@ -1,0 +1,80 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Administrator" as Admin
+participant "UserManagementUI" as UI <<presentation>>
+participant "UserManagementControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "UserRepository" as UR <<repository>>
+participant "User" as User <<domain>>
+
+activate Admin
+
+    Admin -> UI: Requests to enable/disable a user
+    activate UI
+
+        UI -> CTRL: listAllUsers()
+        activate CTRL
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: users()
+                PC --> CTRL: UserRepository
+            deactivate PC
+
+            CTRL -> UR: findAll()
+            activate UR
+
+                UR --> CTRL: allUsers
+            deactivate UR
+
+            CTRL --> UI: allUsers
+        deactivate CTRL
+
+        UI --> Admin: Displays selectable list of users
+    deactivate UI
+
+    Admin -> UI: Selects user and action (enable/disable)
+    activate UI
+
+        UI -> CTRL: changeUserStatus(userId, enable)
+        activate CTRL
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: users(transactionalContext)
+                PC --> CTRL: UserRepository (transactional)
+            deactivate PC
+
+            CTRL -> UR: findById(userId)
+            activate UR
+
+                UR --> CTRL: User
+            deactivate UR
+
+            alt User exists
+                alt Action is enable
+                    CTRL -> User: enable()
+                else Action is disable
+                    CTRL -> User: disable()
+                end
+                CTRL -> UR: save(user)
+                activate UR
+                UR --> CTRL: updatedUser
+                deactivate UR
+                CTRL --> UI: updatedUserDTO
+            else User does not exist
+                CTRL --> UI: EntityNotFoundException
+            end
+        deactivate CTRL
+
+        UI --> Admin: Shows success or error message
+    deactivate UI
+@enduml

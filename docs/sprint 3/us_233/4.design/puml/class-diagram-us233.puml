@@ -1,0 +1,140 @@
+@startuml
+package presentation {
+    class AddFigureUI {
+    }
+
+}
+
+package application {
+    interface AddFigureController {
+        + addFigure(code: String, description: String, categoryCodeStr: String, keywords: Set\<String\>, dslCode: String, dslVersion: String, figureType: FigureType, isPublic: boolean, exclusiveToCustomerVat: String): FigureDTO
+    }
+
+    class AddFigureControllerImpl {
+        - figureRepository: FigureRepository
+        - figureCategoryRepository: FigureCategoryRepository
+        - customerRepository: CustomerRepository
+        - figureDTOMapper: FigureDTOMapper
+        + addFigure(code: String, description: String, categoryCodeStr: String, keywords: Set\<String\>, dslCode: String, dslVersion: String, figureType: FigureType, isPublic: boolean, exclusiveToCustomerVat: String): FigureDTO
+    }
+}
+
+package domain {
+    package mappers {
+        class FigureDTOMapper {
+            + toDTO(Figure): FigureDTO
+        }
+    }
+    package model {
+        class Figure {
+            - code: FigureCode
+            - description: Description
+            - type: FigureType
+            - category: FigureCategory
+            - keywords: Set\<Keyword\>
+            - status: FigureStatus
+            - exclusiveForCustomer: Customer
+            + isPublic(): boolean
+            + assignToCustomer(Customer): void
+            + makePublic(): void
+        }
+
+        class FigureCategory {
+            - name: String
+        }
+
+        class Keyword {
+            - value: String
+        }
+
+        class Customer {
+            - vatNumber: VATNumber
+            - name: String
+        }
+
+        enum FigureType {
+            STATIC
+            DYNAMIC
+        }
+
+        enum FigureStatus {
+            ACTIVE
+            INACTIVE
+        }
+    }
+
+    package repositories {
+        interface FigureRepository {
+            + save(figure: Figure): void
+        }
+
+        interface FigureCategoryRepository {
+            + findByCode(code: String): FigureCategory
+        }
+
+        interface CustomerRepository {
+            + findByVatNumber(vatNumber: String): Customer
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaFigureRepository {
+                + save(figure: Figure): void
+            }
+
+            class JpaFigureCategoryRepository {
+                + findByCode(code: String): FigureCategory
+            }
+
+            class JpaCustomerRepository {
+                + findByVatNumber(vatNumber: String): Customer
+            }
+
+            class JpaRepositoryFactory {
+                + figures(): FigureRepository
+                + figureCategories(): FigureCategoryRepository
+                + customers(): CustomerRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + figures(): FigureRepository
+        + figureCategories(): FigureCategoryRepository
+        + customers(): CustomerRepository
+    }
+}
+
+
+
+AddFigureUI --> AddFigureController: uses
+
+AddFigureControllerImpl --> FigureRepository
+AddFigureControllerImpl --> FigureCategoryRepository: uses
+AddFigureControllerImpl --> CustomerRepository: uses
+AddFigureControllerImpl --> FigureDTOMapper: uses
+
+AddFigureControllerImpl ...> PersistenceContext: uses
+AddFigureControllerImpl ...> RepositoryFactory: uses
+
+Figure --> FigureType: has
+Figure --> FigureCategory: references
+Figure --> Keyword: has
+Figure --> FigureStatus: has
+Figure --> Customer: exclusive for
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaFigureRepository ..|> FigureRepository
+JpaFigureCategoryRepository ..|> FigureCategoryRepository
+JpaCustomerRepository ..|> CustomerRepository
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+@enduml

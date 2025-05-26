@@ -100,7 +100,6 @@ public class FigureDTO {
 
     @Override
     public String toString() {
-        // A simple toString for basic representation, the DTOPrinter will handle detailed console formatting.
         return String.format("Code: %s, Desc: %s, Type: %s, Active: %s, Public: %s, Keywords: %s, Category: %s",
                 code, figureDescription, type, isActive, isPublic, keywords, category);
     }

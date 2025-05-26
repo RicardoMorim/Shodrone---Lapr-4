@@ -47,11 +47,11 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
         final FigureCategory newFigureCategory = new FigureCategory(code, name, description);
         FigureCategory savedFigureCategory;
 
-        // Use a transactional context for repository operations that modify data
+        // Using a transactional context for repository operations that modify data
         final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
         try {
             txCtx.beginTransaction();
-            // Get the repository instance within the transaction
+            // Getting the repository instance within the transaction
             final FigureCategoryRepository repoInTx = PersistenceContext.repositories().figureCategories(txCtx);
 
             // Uniqueness check for name (case-insensitive via repository method)
@@ -70,7 +70,7 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
             throw e;
         } catch (final Exception e) { // Catch other runtime exceptions during transaction
             if (txCtx.isActive()) txCtx.rollback();
-            // It's often better to wrap in a more specific application exception or rethrow as RuntimeException
+
             throw new RuntimeException("An unexpected error occurred while saving the figure category: " + e.getMessage(), e);
         }
 

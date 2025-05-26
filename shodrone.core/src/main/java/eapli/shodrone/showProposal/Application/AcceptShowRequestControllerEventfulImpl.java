@@ -53,7 +53,7 @@ public class AcceptShowRequestControllerEventfulImpl implements AcceptShowReques
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid Customer VAT number format.", e);
         }
-        // Assuming findPendingByCustomerVat is implemented in JpaShowRequestRepository
+
         return mapper.toDTOList(showRequestRepo.findPendingByCustomerVat(vat));
     }
 
@@ -75,12 +75,12 @@ public class AcceptShowRequestControllerEventfulImpl implements AcceptShowReques
         }
 
         ShowRequest request = optRequest.get();
-        // Crucial Check 1: Must be PENDING
+        // Check 1: Must be PENDING
         if (request.getStatus() != RequestStatus.PENDING) {
             throw new IllegalStateException("Show Request with ID " + showRequestId + " is not in PENDING status. Current status: " + request.getStatus());
         }
 
-        // Crucial Check 2: No existing proposal
+        // Check 2: No existing proposal
         if (showProposalRepo.existsByShowRequestIdentity(request.identity())) {
             throw new IllegalStateException("A proposal already exists for Show Request ID " + showRequestId + ".");
         }

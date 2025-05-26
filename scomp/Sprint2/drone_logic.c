@@ -80,9 +80,6 @@ void child_process_routine(int drone_id, int pipe_to_child_read_fd, int pipe_to_
     }
 
     if (terminate_child_flag) {
-        // If terminated by SIGUSR1, the message was already printed.
-        // If by SIGTERM, a generic message might have been printed or none.
-        // Send a final report if possible, but is_active should be 0.
         DroneReport final_report;
         final_report.drone_id = drone_id;
         final_report.pos = current_pos; // Last known position

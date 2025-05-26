@@ -29,7 +29,6 @@ public class Address implements ValueObject {
      */
 // Constructor with validation
     protected Address(String street, String city, String zipCode, String country) {
-        // Add Preconditions.nonEmpty checks if needed
         this.street = street;
         this.city = city;
         this.zipCode = zipCode;

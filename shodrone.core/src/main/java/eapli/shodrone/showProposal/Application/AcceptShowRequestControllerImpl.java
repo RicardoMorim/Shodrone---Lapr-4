@@ -56,9 +56,7 @@ public class AcceptShowRequestControllerImpl implements AcceptShowRequestControl
         if (showRequestId == null) {
             throw new IllegalArgumentException("Show Request ID cannot be null.");
         }
-        // Although 'contract' is not directly used to create the proposal in *this* method
-        // (as per the event-driven version's logic which this adapts),
-        // it's kept for signature consistency and potential future use or validation.
+
         if (contract == null) {
             throw new IllegalArgumentException("Exclusivity Contract cannot be null.");
         }
@@ -72,16 +70,13 @@ public class AcceptShowRequestControllerImpl implements AcceptShowRequestControl
             }
 
             ShowRequest request = optRequest.get();
-            // Crucial Check 1: Must be PENDING
+            // Check 1: Must be PENDING
             if (request.getStatus() != RequestStatus.PENDING) {
                 txCtx.rollback(); // Rollback before throwing
                 throw new IllegalStateException("Show Request with ID " + showRequestId + " is not in PENDING status. Current status: " + request.getStatus());
             }
 
-            // Crucial Check 2: No existing proposal
-            // This check might need to be adapted if the proposal creation is now synchronous within this method
-            // or if it's still handled by a separate process/event listener.
-            // For now, keeping it as per the original logic.
+            // Check 2: No existing proposal
             if (showProposalRepo.existsByShowRequestIdentity(request.identity())) {
                 txCtx.rollback(); // Rollback before throwing
                 throw new IllegalStateException("A proposal already exists for Show Request ID " + showRequestId + ".");
@@ -106,7 +101,7 @@ public class AcceptShowRequestControllerImpl implements AcceptShowRequestControl
             if (txCtx.isActive()) {
                 txCtx.rollback();
             }
-            // Wrap in a runtime exception or handle as appropriate
+
             throw new RuntimeException("An unexpected error occurred during proposal initiation.", e);
         }
     }
@@ -121,7 +116,7 @@ public class AcceptShowRequestControllerImpl implements AcceptShowRequestControl
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid Customer VAT number format.", e);
         }
-        // Assuming findPendingByCustomerVat is implemented in JpaShowRequestRepository
+
         return mapper.toDTOList(showRequestRepo.findPendingByCustomerVat(vat));
     }
 

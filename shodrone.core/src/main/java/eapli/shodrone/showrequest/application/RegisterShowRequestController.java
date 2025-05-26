@@ -50,6 +50,4 @@ public interface RegisterShowRequestController {
             String exclusivityRequirements, Set<FigureCode> selectedCatalogueFigures
     ) throws IllegalArgumentException, IntegrityViolationException, ConcurrencyException, IllegalStateException;
 
-    // Potentially add methods later if needed for supporting UI actions, e.g.:
-    // Iterable<Customer> listCustomers(); // To allow selection instead of typing VAT
 }

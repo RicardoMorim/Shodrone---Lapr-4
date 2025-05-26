@@ -26,11 +26,7 @@ public final class AcceptRefuseSignupFactory {
      * @return the accept refuse signup request controller
      */
     public static AcceptRefuseSignupRequestController build() {
-        // for pedagogical purposes: play around with the 2 approaches
         if (Application.settings().useEventfulControllers()) {
-            // dependency injection - when constructing the object one must inject the dependencies
-            // to infrastructure objects it needs. this should be handled by a DI/IoC container like
-            // Spring Framework
             return new AcceptRefuseSignupRequestControllerEventfulImpl(
                     PersistenceContext.repositories().signupRequests(), AuthzRegistry.authorizationService(),
                     InProcessPubSub.publisher());

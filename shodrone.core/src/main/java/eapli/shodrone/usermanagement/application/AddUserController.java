@@ -156,8 +156,6 @@ public class AddUserController {
 
         final Username username = Username.valueOf(usernameStr);
 
-        // For a single operation, explicit transaction management here is less critical
-        // if userSvc.registerNewUser is already transactional. However, for consistency:
         final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
         SystemUser newSystemUser = null;
         try {

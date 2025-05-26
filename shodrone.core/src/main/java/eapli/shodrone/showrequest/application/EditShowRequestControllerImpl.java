@@ -149,12 +149,9 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
         } catch (IllegalArgumentException | IllegalStateException | ConcurrencyException |
                  IntegrityViolationException e) {
             // These are "expected" application exceptions.
-            // The transaction will be rolled back by the finally block if not committed.
             throw e; // Rethrow the original exception
         } catch (Exception e) {
             // This catches other unexpected runtime exceptions.
-            // The transaction will be rolled back by the finally block if not committed.
-            // Consider logging the original exception e here
             throw new RuntimeException("An unexpected error occurred while updating show request.", e);
         } finally {
             if (!committed && txCtx.isActive()) {

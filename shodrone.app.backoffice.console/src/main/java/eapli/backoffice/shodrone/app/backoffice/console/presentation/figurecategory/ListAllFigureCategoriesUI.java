@@ -28,14 +28,12 @@ public class ListAllFigureCategoriesUI extends AbstractUI {
                 System.out.println("\nNo figure categories found in the system.");
             } else {
                 System.out.println("\nAll Figure Categories:");
-                // Using a simple iteration and DTO's toString.
-                // For a more structured table, you might use a ListWidget or manual formatting.
-                // Example header:
+
                 System.out.printf("%-15s | %-30s | %-50s | %-10s%n", "Code", "Name", "FigureDescription", "Status");
                 System.out.println(new String(new char[110]).replace("\0", "-")); // Separator line
 
                 for (final FigureCategoryDTO dto : categories) {
-                    // Use the DTO fields directly for more control over formatting
+                    // The DTO is used for more control over formatting
                     System.out.printf("%-15s | %-30s | %-50s | %-10s%n",
                             dto.code,
                             dto.name,
@@ -49,8 +47,6 @@ public class ListAllFigureCategoriesUI extends AbstractUI {
         } catch (Exception e) {
             LOGGER.error("An unexpected error occurred while listing all figure categories.", e);
             System.err.println("\nAn unexpected error occurred: " + e.getMessage());
-            // For debugging purposes, you might want to print the stack trace
-            // e.printStackTrace();
         }
 
         Console.readLine("\nPress Enter to continue...");

@@ -1,0 +1,78 @@
+@startuml
+package presentation {
+    class LoginUI {
+    }
+    class LogoutUI {
+    }
+}
+
+package application {
+    class AuthService {
+        + authenticate(username, password): Session
+        + isAuthenticated(): boolean
+        + logout(): void
+        + currentUser(): SystemUser
+        + hasRole(Role): boolean
+    }
+    class AuthorizationService {
+        + ensureUserHasRole(Role): void
+        + userHasRole(Role): boolean
+    }
+}
+
+package domain {
+    class SystemUser {
+        - username: Username
+        - password: Password
+        - name: Name
+        - email: EmailAddress
+        - roles: Set<Role>
+    }
+    class Session {
+        - user: SystemUser
+        - token: String
+        - createdAt: Calendar
+        + isActive(): boolean
+        + invalidate(): void
+    }
+    class Role {
+        - name: String
+    }
+    class Username {
+        - value: String
+    }
+    class Password {
+        - value: String
+    }
+    class Name {
+        - firstName: String
+        - lastName: String
+    }
+    class EmailAddress {
+        - value: String
+    }
+}
+
+package persistence {
+    interface UserRepository {
+        + findByUsername(Username): Optional<SystemUser>
+        + save(SystemUser): SystemUser
+    }
+}
+
+LoginUI --> AuthService : uses
+LogoutUI --> AuthService : uses
+AuthService --> UserRepository
+AuthService --> Session
+AuthService --> SystemUser
+AuthService --> Role
+AuthorizationService --> SystemUser
+AuthorizationService --> Role
+Session --> SystemUser
+SystemUser --> Username
+SystemUser --> Password
+SystemUser --> Name
+SystemUser --> EmailAddress
+SystemUser --> Role
+
+@enduml

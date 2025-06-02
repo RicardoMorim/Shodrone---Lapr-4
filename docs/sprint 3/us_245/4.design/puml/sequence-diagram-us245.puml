@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show Designer" as SD
+participant "AddFigureCategoryUI" as UI <<presentation>>
+participant "FigureCategoryControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureCategoryRepository" as CR <<repository>>
+participant "FigureCategory" as FC <<domain>>
+
+activate SD
+
+    SD -> UI: Selects "Add Figure Category"
+    activate UI
+
+        UI -> SD: Requests code, name, description
+        SD -> UI: Provides code, name, description
+
+        UI -> CTRL: addFigureCategory(code, name, description)
+        activate CTRL
+
+            group Ensure user has correct role
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
+            end group
+
+            CTRL -> PS: repositories()
+            activate PS
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: figureCategories()
+            activate RF
+                RF --> CTRL: figureCategoryRepository
+            deactivate RF
+
+            CTRL -> CR: findByName(name)
+            alt Category name exists (case-insensitive)
+                CR --> CTRL: Optional<FigureCategory>
+                CTRL --> UI: Error: Name already exists
+            else Category name does not exist
+                CR --> CTRL: Optional.empty
+                CTRL -> CR: findByCode(code)
+                alt Category code exists
+                    CR --> CTRL: Optional<FigureCategory>
+                    CTRL --> UI: Error: Code already exists
+                else Category code does not exist
+                    CR --> CTRL: Optional.empty
+                    CTRL -> FC: new FigureCategory(code, name, description)
+                    activate FC
+                        FC --> CTRL: figureCategory
+                    deactivate FC
+                    CTRL -> CR: save(figureCategory)
+                    activate CR
+                        CR --> CTRL: figureCategory
+                    deactivate CR
+                    CTRL --> UI: Success (FigureCategoryDTO)
+                end
+            end
+        deactivate CTRL
+
+        UI -> SD: Shows result (success/error)
+    deactivate UI
+@enduml

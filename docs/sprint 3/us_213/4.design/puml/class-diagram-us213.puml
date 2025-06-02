@@ -1,0 +1,109 @@
+@startuml
+package presentation {
+    class ListUsersUI {
+    }
+}
+
+package user {
+
+    package domain {
+
+        class UserId {
+            - id: String
+        }
+
+        class Username {
+            - name: String
+        }
+
+        class Email {
+            - email: String
+        }
+
+        enum UserStatus {
+            ENABLED
+            DISABLED
+        }
+
+        class User {
+            - id: UserId
+            - username: Username
+            - email: Email
+            - status: UserStatus
+
+            + User(UserId, Username, Email, UserStatus)
+        }
+
+        package repositories {
+            interface UserRepository {
+                + findAll(): Iterable<User>
+            }
+        }
+    }
+
+    package domain.dto {
+        class UserDTO {
+            + id: String
+            + username: String
+            + email: String
+            + status: String
+        }
+
+        class UserDTOMapper {
+            + toDTO(User): UserDTO
+            + toDTOList(Iterable<User>): List<UserDTO>
+        }
+    }
+}
+
+package application {
+    class ListUsersControllerImpl {
+        + listAllUsers(): Iterable<UserDTO>
+    }
+
+    interface ListUsersController {
+        + listAllUsers(): Iterable<UserDTO>
+    }
+
+    ListUsersControllerImpl ..|> ListUsersController
+}
+
+package persistence {
+
+    package jpa {
+        class JpaUserRepository {
+            + findAll(): Iterable<User>
+        }
+
+        class JpaRepositoryFactory {
+            + users(): JpaUserRepository
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + users(): UserRepository
+    }
+}
+
+ListUsersUI --> ListUsersControllerImpl
+ListUsersControllerImpl ...> PersistenceContext
+ListUsersControllerImpl ...> RepositoryFactory
+ListUsersControllerImpl --> UserRepository
+
+UserRepository <|.. JpaUserRepository
+
+PersistenceContext --> RepositoryFactory
+
+JpaRepositoryFactory ..> JpaUserRepository
+
+User --> UserId
+User --> Username
+User --> Email
+User --> UserStatus
+
+UserDTOMapper --> UserDTO
+@enduml

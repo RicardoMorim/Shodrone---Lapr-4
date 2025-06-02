@@ -10,6 +10,7 @@
 volatile sig_atomic_t terminate_child_flag = 0;
 static int this_drone_id_for_handler; 
 
+
 void sigusr1_handler(int sig) {
     terminate_child_flag = 1;
 }

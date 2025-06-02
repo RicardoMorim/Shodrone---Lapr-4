@@ -10,3 +10,14 @@ O contrato não ficar 0,1 e ficar em 1
 
 
 Colocar interface de Inventário de drone e de Catálogo fora de agregados e ligar ao agregado respetivo no Modelo de Dominio
+
+
+
+sprint 2
+
+
+Colocar um repo por agregado
+
+Melhorar a parte dos padroes na documentação
+
+e usar tdd

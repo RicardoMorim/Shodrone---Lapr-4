@@ -204,3 +204,5 @@ README.html
 
 # Environment variables
 .env
+
+.github/*.md

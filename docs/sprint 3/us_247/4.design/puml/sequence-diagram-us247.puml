@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show Designer/\nCRM Collaborator" as user
+participant "ListAllFigureCategoriesUI" as UI <<presentation>>
+participant "FigureCategoryControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureCategoryRepository" as CR <<repository>>
+
+activate user
+
+user -> UI: Requests to list all figure categories
+    activate UI
+
+    UI -> CTRL: listAllFigureCategories()
+        activate CTRL
+
+        group Ensure user has correct role
+            CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner, CRMCollaborator)
+        end group
+
+        CTRL -> CR: findAll()
+            activate CR
+            CR --> CTRL: allCategories
+            deactivate CR
+
+        CTRL -> CTRL: toDTOList(allCategories)
+        CTRL --> UI: categoryDTOList
+        deactivate CTRL
+
+    UI --> user: Displays list of all figure categories
+    deactivate UI
+
+@enduml

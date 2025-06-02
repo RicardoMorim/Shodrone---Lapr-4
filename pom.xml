@@ -17,6 +17,7 @@
         <module>shodrone.core</module>
         <module>persistance.impl.jpa</module>
         <module>shodrone.bootstrappers</module>
+        <module>plugin.antlr</module>
 
     </modules>
     <version>0.1.0</version>
@@ -38,6 +39,10 @@
     </properties>
 
     <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
         <repository>
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
@@ -257,3 +262,4 @@
 
 
 </project>
+

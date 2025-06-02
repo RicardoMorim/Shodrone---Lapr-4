@@ -16,7 +16,7 @@
 int main(int argc, char *argv[])
 {
     char csv_filename[MAX_FILENAME_LEN] = "drones.csv";
-    signal(SIGPIPE, SIG_IGN);
+    signal(SIGPIPE, SIG_IGN); 
 
     if (argc > 1)
     {

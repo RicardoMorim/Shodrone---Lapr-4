@@ -2,8 +2,8 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecate
 
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
-import eapli.shodrone.figurecategory.application.FigureCategoryController;
-import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
+import eapli.shodrone.figurecategory.application.ListFigureCategoryController;
+import eapli.shodrone.figurecategory.application.ListFigureCategoryControllerImpl;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,10 +11,10 @@ import org.slf4j.LoggerFactory;
 /**
  * The type List all figure categories ui.
  */
-public class ListAllFigureCategoriesUI extends AbstractUI {
+public class ListFigureCategoriesUI extends AbstractUI {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ListAllFigureCategoriesUI.class);
-    private final FigureCategoryController controller = new FigureCategoryControllerImpl();
+    private static final Logger LOGGER = LoggerFactory.getLogger(ListFigureCategoriesUI.class);
+    private final ListFigureCategoryController controller = new ListFigureCategoryControllerImpl();
 
     @Override
     protected boolean doShow() {

@@ -5,9 +5,9 @@ import eapli.framework.actions.Action;
 /**
  * The type List all figure category action.
  */
-public class ListAllFigureCategoryAction implements Action {
+public class ListFigureCategoryAction implements Action {
     @Override
     public boolean execute() {
-        return new ListAllFigureCategoriesUI().show();
+        return new ListFigureCategoriesUI().show();
     }
 }

@@ -8,9 +8,9 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.Deco
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.ListAllActiveFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.SearchFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.AddFigureCategoryAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeFigureCategoryStatusUI;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeStatusFigureCategoryUI;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.EditFigureCategoryAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListAllFigureCategoryAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction;
@@ -190,7 +190,7 @@ public class MainMenu extends AbstractUI {
         // For CRM Collaborator and Show Designer and Admin
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.SHOW_DESIGNER,
                 ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "List All Figure Categories", new ListAllFigureCategoryAction()); // US247
+            menu.addItem(option++, "List All Figure Categories", new ListFigureCategoryAction()); // US247
         }
 
         // Only Show Designer and Admin
@@ -198,7 +198,7 @@ public class MainMenu extends AbstractUI {
             menu.addItem(option++, "Add Figure Category", new AddFigureCategoryAction()); // US245
             menu.addItem(option++, "Edit Figure Category", new EditFigureCategoryAction()); // US246
             menu.addItem(option++, "Activate/Inactivate Figure Category",
-                    new ChangeFigureCategoryStatusUI()::show); // US248
+                    new ChangeStatusFigureCategoryUI()::show); // US248
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);

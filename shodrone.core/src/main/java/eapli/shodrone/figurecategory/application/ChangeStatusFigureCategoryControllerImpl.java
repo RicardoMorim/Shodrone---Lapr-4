@@ -2,13 +2,10 @@ package eapli.shodrone.figurecategory.application;
 
 import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.ConcurrencyException;
-import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.shodrone.figurecategory.domain.CategoryCode;
-import eapli.shodrone.figurecategory.domain.CategoryDescription;
-import eapli.shodrone.figurecategory.domain.CategoryName;
 import eapli.shodrone.figurecategory.domain.FigureCategory;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTOMapper;
@@ -18,92 +15,17 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.persistence.exceptions.TransactionException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-/**
- * The type Figure category controller.
- */
 @UseCaseController
-public class FigureCategoryControllerImpl implements FigureCategoryController {
-    private final Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger(FigureCategoryControllerImpl.class);
+public class ChangeStatusFigureCategoryControllerImpl implements ChangeStatusFigureCategoryController {
+
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
-    private final FigureCategoryDTOMapper dtoMapper = new FigureCategoryDTOMapper();
     private final FigureCategoryRepository figureCategoryRepository = PersistenceContext.repositories().figureCategories();
-
-
-    @Override
-    public FigureCategoryDTO addFigureCategory(String categoryCodeStr, String categoryNameStr, String categoryDescriptionStr)
-            throws IntegrityViolationException, IllegalArgumentException, ConcurrencyException {
-
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
-
-        final CategoryCode code = CategoryCode.valueOf(categoryCodeStr);
-        final CategoryName name = CategoryName.valueOf(categoryNameStr);
-        final CategoryDescription description = CategoryDescription.valueOf(categoryDescriptionStr);
-
-        final FigureCategory newFigureCategory = new FigureCategory(code, name, description);
-        FigureCategory savedFigureCategory;
-
-        // Using a transactional context for repository operations that modify data
-        final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
-        try {
-            txCtx.beginTransaction();
-            // Getting the repository instance within the transaction
-            final FigureCategoryRepository repoInTx = PersistenceContext.repositories().figureCategories(txCtx);
-
-            // Uniqueness check for name (case-insensitive via repository method)
-            if (repoInTx.findByName(name).isPresent()) {
-                throw new IntegrityViolationException("A figure category with the name '" + name + "' already exists.");
-            }
-            // Uniqueness check for code
-            if (repoInTx.findByCode(code).isPresent()) {
-                throw new IntegrityViolationException("A figure category with the code '" + code + "' already exists.");
-            }
-
-            savedFigureCategory = repoInTx.save(newFigureCategory);
-            txCtx.commit();
-        } catch (final IntegrityViolationException | ConcurrencyException e) {
-            if (txCtx.isActive()) txCtx.rollback();
-            throw e;
-        } catch (final Exception e) {
-            // Verifica se a causa é uma violação de restrição da base de dados
-            Throwable cause = e;
-            while (cause != null) {
-                if (cause instanceof IntegrityViolationException) {
-                    throw (IntegrityViolationException) cause;
-                }
-                if (cause.getClass().getSimpleName().toLowerCase().contains("constraintviolation")) {
-                    throw new IntegrityViolationException("category_name", e);
-                }
-                cause = cause.getCause();
-            }
-            if (txCtx.isActive()) txCtx.rollback();
-            throw new RuntimeException("An unexpected error occurred while saving the figure category: " + e.getMessage(), e);
-        }
-
-        return dtoMapper.toDTO(savedFigureCategory);
-    }
-
-
-
-    /**
-     * Lists all active figure categories.
-     *
-     * @return An iterable of FigureCategoryDTOs.
-     */
-    @Override
-    public Iterable<FigureCategoryDTO> listAvailableFigureCategories() {
-        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN, ShodroneRoles.SHOW_DESIGNER);
-        // Fetch active categories from the FigureCategoryRepository
-        // No need for a new transaction for read-only operations if repo is JpaAutoTxRepository or similar
-        Iterable<FigureCategory> activeCategories = this.figureCategoryRepository.findAllActive();
-        List<FigureCategoryDTO> dtoList = new ArrayList<>();
-        activeCategories.forEach(category -> dtoList.add(dtoMapper.toDTO(category)));
-        return dtoList;
-    }
+    private final FigureCategoryDTOMapper dtoMapper = new FigureCategoryDTOMapper();
+    private final Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger(ChangeStatusFigureCategoryControllerImpl.class);
 
     @Override
     public Iterable<FigureCategoryDTO> listAllFigureCategories() {
@@ -120,7 +42,17 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
         return dtoList;
     }
 
-
+    /**
+     * Activates an existing figure category.
+     * The category must currently be INACTIVE.
+     *
+     * @param categoryCodeStr The unique code of the figure category to activate (as a String).
+     * @return The FigureCategoryDTO of the updated category.
+     * @throws IllegalArgumentException if the categoryCodeStr is null, empty, or malformed for CategoryCode VO.
+     * @throws NoSuchElementException   if no figure category with the given code exists.
+     * @throws IllegalStateException    if the figure category is already ACTIVE.
+     * @throws ConcurrencyException     if there's a data concurrency issue during the update.
+     */
     @Override
     public FigureCategoryDTO activateFigureCategory(String categoryCodeStr)
             throws IllegalArgumentException, NoSuchElementException, IllegalStateException, ConcurrencyException {
@@ -164,7 +96,18 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
         }
         return dtoMapper.toDTO(updatedCategory);
     }
-
+    /**
+     * Deactivates an existing figure category.
+     * The category must currently be ACTIVE.
+     * Inactivated categories cannot be used when creating new figures.
+     *
+     * @param categoryCodeStr The unique code of the figure category to deactivate (as a String).
+     * @return The FigureCategoryDTO of the updated category.
+     * @throws IllegalArgumentException if the categoryCodeStr is null, empty, or malformed for CategoryCode VO.
+     * @throws NoSuchElementException   if no figure category with the given code exists.
+     * @throws IllegalStateException    if the figure category is already INACTIVE.
+     * @throws ConcurrencyException     if there's a data concurrency issue during the update.
+     */
     @Override
     public FigureCategoryDTO deactivateFigureCategory(String categoryCodeStr)
             throws IllegalArgumentException, NoSuchElementException, IllegalStateException, ConcurrencyException {
@@ -208,6 +151,4 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
         }
         return dtoMapper.toDTO(updatedCategory);
     }
-
-
 }

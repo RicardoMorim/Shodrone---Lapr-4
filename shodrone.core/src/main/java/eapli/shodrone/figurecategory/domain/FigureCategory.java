@@ -24,7 +24,7 @@ public class FigureCategory implements AggregateRoot<CategoryCode> {
     private CategoryCode code;
 
     @Embedded
-    @Column(unique = true, nullable = false) // DB level unique constraint on name.value
+    @AttributeOverride(name = "name", column = @Column(name = "category_name", unique = true, nullable = false))
     private CategoryName name;
 
     @Embedded

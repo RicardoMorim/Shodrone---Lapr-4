@@ -68,9 +68,19 @@ public class FigureCategoryControllerImpl implements FigureCategoryController {
         } catch (final IntegrityViolationException | ConcurrencyException e) {
             if (txCtx.isActive()) txCtx.rollback();
             throw e;
-        } catch (final Exception e) { // Catch other runtime exceptions during transaction
+        } catch (final Exception e) {
+            // Verifica se a causa é uma violação de restrição da base de dados
+            Throwable cause = e;
+            while (cause != null) {
+                if (cause instanceof IntegrityViolationException) {
+                    throw (IntegrityViolationException) cause;
+                }
+                if (cause.getClass().getSimpleName().toLowerCase().contains("constraintviolation")) {
+                    throw new IntegrityViolationException("category_name", e);
+                }
+                cause = cause.getCause();
+            }
             if (txCtx.isActive()) txCtx.rollback();
-
             throw new RuntimeException("An unexpected error occurred while saving the figure category: " + e.getMessage(), e);
         }
 

@@ -1,0 +1,162 @@
+@startuml
+package presentation {
+    class CreateShowProposalUI {
+    }
+}
+
+package application {
+    interface CreateShowProposalController {
+        + listAvailableShowRequests(): Iterable<ShowRequestDTO>
+        + createShowProposal(showRequestId: Long, droneCount: int): ShowProposalDTO
+    }
+
+    class CreateShowProposalControllerImpl {
+        - showProposalRepository: ShowProposalRepository
+        - showRequestRepository: ShowRequestRepository
+        + listAvailableShowRequests(): Iterable<ShowRequestDTO>
+        + createShowProposal(showRequestId: Long, droneCount: int): ShowProposalDTO
+        - validateShowRequestEligible(ShowRequest): void
+        - validateDroneCount(int): void
+    }
+}
+
+package domain {
+    package model {
+        class ShowProposal {
+            @Id
+            @GeneratedValue(strategy = GenerationType.IDENTITY)
+            - id: Long
+            - showRequest: ShowRequest
+            - totalDroneCount: int
+            - status: ProposalStatus
+            - creationDate: LocalDateTime
+            - createdBy: String
+            + ShowProposal(showRequest: ShowRequest, droneCount: int, createdBy: String)
+            + validateDroneCount(int): void
+        }
+
+        class ShowRequest {
+            - id: Long
+            - status: RequestStatus
+            - customer: Customer
+            - requestedDroneCount: int
+            + isEligibleForProposal(): boolean
+        }
+
+        class Customer {
+            - id: Long
+            - vatNumber: String
+            - name: String
+        }
+
+        enum ProposalStatus {
+            PENDING
+            APPROVED
+            REJECTED
+        }
+
+        enum RequestStatus {
+            PENDING
+            SUBMITTED
+            CANCELLED
+        }
+    }
+
+    package repositories {
+        interface ShowProposalRepository {
+            + save(ShowProposal): ShowProposal
+            + findByShowRequestId(Long): Optional<ShowProposal>
+        }
+
+        interface ShowRequestRepository {
+            + findEligibleForProposal(): Iterable<ShowRequest>
+            + findById(Long): Optional<ShowRequest>
+        }
+    }
+
+    package dto {
+        class ShowProposalDTO {
+            + id: Long
+            + showRequestId: Long
+            + customerName: String
+            + totalDroneCount: int
+            + status: String
+            + creationDate: String
+            + createdBy: String
+        }
+
+        class ShowRequestDTO {
+            + id: Long
+            + customerName: String
+            + requestedDroneCount: int
+            + status: String
+        }
+
+        class ShowProposalDTOMapper {
+            + toDTO(ShowProposal): ShowProposalDTO
+            + toDTOList(Iterable<ShowProposal>): List<ShowProposalDTO>
+        }
+
+        class ShowRequestDTOMapper {
+            + toDTO(ShowRequest): ShowRequestDTO
+            + toDTOList(Iterable<ShowRequest>): List<ShowRequestDTO>
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaShowProposalRepository {
+                + save(ShowProposal): ShowProposal
+                + findByShowRequestId(Long): Optional<ShowProposal>
+            }
+
+            class JpaShowRequestRepository {
+                + findEligibleForProposal(): Iterable<ShowRequest>
+                + findById(Long): Optional<ShowRequest>
+            }
+
+            class JpaRepositoryFactory {
+                + showProposals(): ShowProposalRepository
+                + showRequests(): ShowRequestRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + showProposals(): ShowProposalRepository
+        + showRequests(): ShowRequestRepository
+    }
+}
+
+CreateShowProposalUI --> CreateShowProposalController
+
+CreateShowProposalController <|.. CreateShowProposalControllerImpl
+CreateShowProposalControllerImpl --> ShowProposalRepository: uses
+CreateShowProposalControllerImpl --> ShowRequestRepository: uses
+CreateShowProposalControllerImpl --> ShowProposalDTOMapper: uses
+CreateShowProposalControllerImpl --> ShowRequestDTOMapper: uses
+
+CreateShowProposalControllerImpl ...> PersistenceContext: uses
+CreateShowProposalControllerImpl ...> RepositoryFactory: uses
+
+ShowProposal --> ShowRequest: references
+ShowProposal --> ProposalStatus: has
+ShowRequest --> Customer: references
+ShowRequest --> RequestStatus: has
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaShowProposalRepository ..|> ShowProposalRepository
+JpaShowRequestRepository ..|> ShowRequestRepository
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+ShowProposalDTOMapper --> ShowProposalDTO
+ShowRequestDTOMapper --> ShowRequestDTO
+
+@enduml

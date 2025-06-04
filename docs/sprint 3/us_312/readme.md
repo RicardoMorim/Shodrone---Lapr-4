@@ -16,7 +16,20 @@ Test: Check that the same figure cannot be added twice in a row, and that all dr
 
 ## 2. Requirements
 
-**US 312** As a CRM Collaborator, I want to add one of the available figures to a show proposal. 
+**US 312** As a CRM Collaborator, I want to add one of the available figures to a show proposal.
+
+**Customer Specifications and Clarifications**
+
+**From the client clarifications:**
+
+> **Question:** Um dos requisitos desta US é "For each figure, it must be established the relation between each drone type in the figure and the drone models in the show." Inicialmente interpretei como se só pudesse adicionar uma figura a um show, se os tipos de drones da figura forem iguais aos tipos dos drones do show. Mas como cada show proposal tem mais de uma figura, também terá diferentes modelos de drones. Ao que certo se refere esta relação pedida ?
+
+> **Answer:** O Google Translate traduziu assim: "Para cada figura, deve ser estabelecida a relação entre cada tipo de drone da figura e os modelos de drones do espetáculo." Olhando para os ficheiros de exemplo das figuras, verifica-se que estão lá definidos "Drone Types". E cada Show Proposal terá um conjunto de modelos. É preciso fazer essa associação para cada figura.
+
+> **Question:** Podemos considerar que uma figura tem associada um conjunto de drone Models, sendo estes capazes de representar essa figura no show, ou pode ser representada por qualquer drone Model? É nos dito que temos de associar o drone type de uma figura aos Drone Models utilizados no show. A minha dúvida é se podemos considerar que, para uma figura, esta pode ter os seus drone types serem representados por qualquer Drone Model ou existe um conjunto de Drone Models específicos que podem ser utilizados para uma dada figura.
+
+> **Answer:** A associação é feita pelo CRM Collaborator. Não vejo nada escrito sobre restrições a modelos específicos. Acho que está a inventar.
+
 
 **Acceptance Criteria:**
 

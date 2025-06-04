@@ -5,27 +5,29 @@ skinparam shadowing false
 
 autonumber
 
-actor "Show Designer" as SD
-participant "AddFigureCategoryUI" as UI <<presentation>>
-participant "FigureCategoryControllerImpl" as CTRL <<application>>
+actor "CRM Collaborator" as CRM
+participant "AddFigureToProposalUI" as UI <<presentation>>
+participant "AddFigureToProposalController" as CTRL <<application>>
 participant "PersistenceContext" as PS <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
-database "FigureCategoryRepository" as CR <<repository>>
-participant "FigureCategory" as FC <<domain>>
+database "ProposalRepository" as PR <<repository>>
+database "FigureRepository" as FR <<repository>>
+participant "Proposal" as P <<domain>>
+participant "Figure" as F <<domain>>
 
-activate SD
+activate CRM
 
-    SD -> UI: Selects "Add Figure Category"
+    CRM -> UI: Selects "Add Figure to Proposal"
     activate UI
 
-        UI -> SD: Requests code, name, description
-        SD -> UI: Provides code, name, description
+        UI -> CRM: Requests proposal, figure, mapping
+        CRM -> UI: Provides proposal, figure, mapping
 
-        UI -> CTRL: addFigureCategory(code, name, description)
+        UI -> CTRL: addFigureToProposal(proposalId, figureId, mapping)
         activate CTRL
 
             group Ensure user has correct role
-                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRM)
             end group
 
             CTRL -> PS: repositories()
@@ -34,36 +36,48 @@ activate SD
                 PS --> CTRL: factory
             deactivate PS
 
-            CTRL -> RF: figureCategories()
+            CTRL -> RF: proposals()
             activate RF
-                RF --> CTRL: figureCategoryRepository
+                RF --> CTRL: proposalRepository
             deactivate RF
 
-            CTRL -> CR: findByName(name)
-            alt Category name exists (case-insensitive)
-                CR --> CTRL: Optional<FigureCategory>
-                CTRL --> UI: Error: Name already exists
-            else Category name does not exist
-                CR --> CTRL: Optional.empty
-                CTRL -> CR: findByCode(code)
-                alt Category code exists
-                    CR --> CTRL: Optional<FigureCategory>
-                    CTRL --> UI: Error: Code already exists
-                else Category code does not exist
-                    CR --> CTRL: Optional.empty
-                    CTRL -> FC: new FigureCategory(code, name, description)
-                    activate FC
-                        FC --> CTRL: figureCategory
-                    deactivate FC
-                    CTRL -> CR: save(figureCategory)
-                    activate CR
-                        CR --> CTRL: figureCategory
-                    deactivate CR
-                    CTRL --> UI: Success (FigureCategoryDTO)
+            CTRL -> RF: figures()
+            activate RF
+                RF --> CTRL: figureRepository
+            deactivate RF
+
+            CTRL -> FR: findActiveById(figureId)
+            alt Figure not found or inactive
+                FR --> CTRL: null
+                CTRL --> UI: Error: Inactive or non-existent figure
+            else Active figure found
+                FR --> CTRL: Figure
+                CTRL -> PR: findById(proposalId)
+                PR --> CTRL: Proposal
+
+                CTRL -> P: canAddFigure(figure)
+                alt Figure repeated consecutively
+                    P --> CTRL: false
+                    CTRL --> UI: Error: Figure repeated
+                else Can add figure
+                    P --> CTRL: true
+
+                    CTRL -> P: addFigure(figure, mapping)
+                    alt Mapping incomplete/invalid
+                        P --> CTRL: throw Exception
+                        CTRL --> UI: Error: Invalid mapping
+                    else Mapping valid
+                        P --> CTRL: OK
+
+                        CTRL -> PR: save(proposal)
+                        PR --> CTRL: updated proposal
+
+                        CTRL --> UI: Success
+                    end
                 end
             end
         deactivate CTRL
 
-        UI -> SD: Shows result (success/error)
+        UI -> CRM: Shows result (success/error)
     deactivate UI
 @enduml

@@ -1,134 +1,138 @@
 @startuml
 package presentation {
-    class AddFigureCategoryUI {
+    class AddFigureToProposalUI {
     }
 }
 
-package figurecategory {
+package proposal {
 
     package domain {
 
-        class CategoryName {
-            - name: String
+        class Proposal {
+            - id: ProposalId
+            - figures: List<Figure>
+            - droneTypeMappings: Map<Figure, DroneTypeMapping>
+            + addFigure(Figure, DroneTypeMapping): boolean
+            + canAddFigure(Figure): boolean
+            + getFigures(): List<Figure>
+            + getDroneModelMapping(Figure): DroneTypeMapping
         }
 
-        class CategoryDescription {
-            - description: String
+        class Figure {
+            - id: FigureId
+            - status: FigureStatus
+            - droneTypes: List<DroneType>
+            + isActive(): boolean
         }
 
-        enum CategoryStatus {
+        class DroneType {
+            - type: String
+        }
+
+        class DroneModel {
+            - model: String
+        }
+
+        class DroneTypeMapping {
+            - mapping: Map<DroneType, DroneModel>
+        }
+
+        enum FigureStatus {
             ACTIVE
             INACTIVE
         }
 
-        class CategoryCode {
-            - code: String
+        class ProposalId {
+            - id: String
         }
 
-        class CreationTimestamp {
-            - timestamp: Calendar
-        }
-
-        class StatusAlterationTimestamp {
-            - timestamp: Calendar
-        }
-
-        class FigureCategory {
-            - code: CategoryCode
-            - name: CategoryName
-            - description: CategoryDescription
-            - status: CategoryStatus
-            - creationDate: CreationTimestamp
-            - statusAlterationDate: StatusAlterationTimestamp
-
-            + FigureCategory(CategoryCode, CategoryName, CategoryDescription)
-            + activate()
-            + deactivate()
-            + rename(CategoryName)
-            + updateDescription(CategoryDescription)
-        }
-        package repositories{
-        interface FigureCategoryRepository {
-            + save(FigureCategory): FigureCategory
-            + findByName(CategoryName): Optional<FigureCategory>
-            + findByCode(CategoryCode): Optional<FigureCategory>
-            + findAllActive(): Iterable<FigureCategory>
-        }
+        class FigureId {
+            - id: String
         }
     }
 
     package domain.dto {
-        class FigureCategoryDTO {
-            + code: String
-            + name: String
-            + description: String
-            + status: String
-            + creationDate: String
-            + statusAlterationDate: String
+        class AddFigureToProposalDTO {
+            + proposalId: String
+            + figureId: String
+            + mapping: Map<String, String>
         }
 
-        class FigureCategoryDTOMapper {
-            + toDTO(FigureCategory): FigureCategoryDTO
-            + toDTOList(Iterable<FigureCategory>): List<FigureCategoryDTO>
+        class AddFigureToProposalDTOMapper {
+            + toDomain(AddFigureToProposalDTO): (ProposalId, FigureId, DroneTypeMapping)
         }
     }
 }
 
 package application {
-    interface FigureCategoryController {
-            + addFigureCategory(String, String, String): FigureCategoryDTO
-            + listAvailableFigureCategories(): Iterable<FigureCategoryDTO>
-            + listAllFigureCategories(): Iterable<FigureCategoryDTO>
+    interface AddFigureToProposalController {
+        + addFigureToProposal(String, String, Map<String, String>): boolean
     }
 
-    class FigureCategoryControllerImpl {
-        + addFigureCategory(String, String, String): FigureCategoryDTO
-        + listAvailableFigureCategories(): Iterable<FigureCategoryDTO>
-        + listAllFigureCategories(): Iterable<FigureCategoryDTO>
+    class AddFigureToProposalControllerImpl {
+        + addFigureToProposal(String, String, Map<String, String>): boolean
     }
 
-    FigureCategoryControllerImpl ..|> FigureCategoryController
+    AddFigureToProposalControllerImpl ..|> AddFigureToProposalController
 }
 
 package persistence {
 
-package jpa {
-    class JpaFigureCategoryRepository {
-        + save(FigureCategory): FigureCategory
-    }
-
-    class JpaRepositoryFactory {
-            + figureCategories(): JpaFigureCategoryRepository
+    package jpa {
+        class JpaProposalRepository {
+            + save(Proposal): Proposal
+            + findById(ProposalId): Optional<Proposal>
         }
 
-}
+        class JpaFigureRepository {
+            + findActiveById(FigureId): Optional<Figure>
+        }
+
+        class JpaRepositoryFactory {
+            + proposals(): JpaProposalRepository
+            + figures(): JpaFigureRepository
+        }
+    }
+
     class PersistenceContext {
         + repositories(): RepositoryFactory
     }
 
     interface RepositoryFactory {
-        + figureCategories(): FigureCategoryRepository
+        + proposals(): ProposalRepository
+        + figures(): FigureRepository
+    }
+
+    interface ProposalRepository {
+        + save(Proposal): Proposal
+        + findById(ProposalId): Optional<Proposal>
+    }
+
+    interface FigureRepository {
+        + findActiveById(FigureId): Optional<Figure>
     }
 }
 
+AddFigureToProposalUI --> AddFigureToProposalControllerImpl
+AddFigureToProposalControllerImpl ...> PersistenceContext
+AddFigureToProposalControllerImpl ...> RepositoryFactory
+AddFigureToProposalControllerImpl --> ProposalRepository
+AddFigureToProposalControllerImpl --> FigureRepository
 
-AddFigureCategoryUI --> FigureCategoryControllerImpl
-FigureCategoryControllerImpl ...> PersistenceContext
-FigureCategoryControllerImpl ...> RepositoryFactory
-FigureCategoryControllerImpl --> FigureCategoryRepository
-
-FigureCategoryRepository <|.. JpaFigureCategoryRepository
+ProposalRepository <|.. JpaProposalRepository
+FigureRepository <|.. JpaFigureRepository
 
 PersistenceContext --> RepositoryFactory
+JpaRepositoryFactory ..> JpaProposalRepository
+JpaRepositoryFactory ..> JpaFigureRepository
 
-JpaRepositoryFactory ..> JpaFigureCategoryRepository
+Proposal --> Figure
+Proposal --> DroneTypeMapping
+Figure --> FigureStatus
+Figure --> DroneType
+DroneTypeMapping --> DroneType
+DroneTypeMapping --> DroneModel
 
-FigureCategory --> CategoryName
-FigureCategory --> CategoryStatus
-FigureCategory --> CategoryDescription
-FigureCategory --> CategoryCode
-FigureCategory --> CreationTimestamp
-FigureCategory --> StatusAlterationTimestamp
+AddFigureToProposalDTOMapper --> AddFigureToProposalDTO
 
-FigureCategoryDTOMapper --> FigureCategoryDTO
 @enduml

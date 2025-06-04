@@ -24,30 +24,74 @@ skinparam pathHoverColor blue
 skinparam svgLinkTarget _top
 skinparam groupInheritance 2
 
-' ======= Figure Category Aggregate =======
-package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
+' ======= Show Proposal Management Aggregate =======
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
 
-    class FigureCategory <<Entity>> <<Root>> {
+    class ShowProposal <<Entity>> <<Root>> {
     }
-    class CategoryCode <<ValueObject>> {
+    class ProposalId <<ValueObject>> {
     }
-    class CategoryName <<ValueObject>> {
+    class ProposalStatus <<Enum>> {
     }
-    class CategoryDescription <<ValueObject>> {
+    class ShowTime <<ValueObject>> {
     }
-    class CategoryStatus <<ValueObject>> {
+    class DroneCount <<ValueObject>> {
     }
-    class CreationTimestamp <<ValueObject>> {
+    class Duration <<ValueObject>> {
     }
-    class StatusAlterationTimestamp <<ValueObject>> {
+    class ShowDescription <<ValueObject>> {
+    }
+    class ExclusivityContract <<ValueObject>> {
     }
 
-    FigureCategory "1" --> "1" CategoryCode
-    FigureCategory "1" --> "1" CategoryName
-    FigureCategory "1" --> "1" CategoryDescription
-    FigureCategory "1" --> "1" CategoryStatus
-    FigureCategory "1" --> "1" CreationTimestamp
-    FigureCategory "1" --> "1" StatusAlterationTimestamp
+    ShowProposal "1" --> "1" ProposalId
+    ShowProposal "1" --> "1" ProposalStatus
+    ShowProposal "1" --> "1" ShowTime
+    ShowProposal "1" --> "1" DroneCount
+    ShowProposal "1" --> "1" Duration
+    ShowProposal "1" --> "1" ShowDescription
+    ShowProposal "1" --> "1" ExclusivityContract
+
+    ' US312-specific
+    ShowProposal "1" --> "0..*" DroneTypeMapping : "droneTypeMappings"
 }
+
+' ======= Library of Figures Aggregate =======
+package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
+
+    class Figure <<Entity>> <<Root>> {
+    }
+    class FigureId <<ValueObject>> {
+    }
+    class FigureStatus <<Enum>> {
+      ACTIVE
+      INACTIVE
+    }
+    class DroneType <<ValueObject>> {
+    }
+
+    Figure "1" --> "1" FigureId
+    Figure "1" --> "1" FigureStatus
+    Figure "1" --> "1..*" DroneType : "requires"
+}
+
+' ======= Drone Aggregate =======
+package "Drone Aggregate" <<Rectangle>> #CCFFFF {
+
+    class Drone <<Entity>> <<Root>> {
+    }
+    class DroneModel <<ValueObject>> {
+    }
+    class SerialNumber <<ValueObject>> {
+    }
+
+    Drone "1" --> "1" DroneModel
+    Drone "1" --> "1" SerialNumber
+}
+
+
+' ====== INTER-AGGREGATE ROOT RELATIONSHIPS ======
+ShowProposal ..> Figure : "uses (adds)"
+ShowProposal ..> DroneModel : "assigns"
 
 @enduml

@@ -8,6 +8,7 @@ import eapli.framework.validations.Preconditions;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showProposal.domain.ShowProposal;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
+import eapli.shodrone.showrequest.application.EventHandlers.ShowRequestAcceptedForProposalEvent;
 import eapli.shodrone.showrequest.domain.ShowRequest;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 import org.apache.logging.log4j.LogManager;

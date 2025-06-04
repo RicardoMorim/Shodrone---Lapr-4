@@ -118,6 +118,12 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     CustomerRepresentative --> "1" Position
 }
 
+Interface CustomerRepositoryInterface <<Interface>> {
+
+}
+
+CustomerRepositoryInterface --> "0..*" Customer
+
 ' ======= Show Request Management Aggregate =======
 package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     class ShowRequest <<Entity>> <<Root>> {
@@ -177,6 +183,8 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     }
     class ExclusivityContract <<ValueObject>> {
     }
+    class Place <<ValueObject>> {
+    }
 
     ShowProposal --> "1" ProposalStatus
     ShowProposal --> "1" ShowTime
@@ -184,6 +192,7 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     ShowProposal --> "1" Duration
     ShowProposal --> "1" ShowDescription
     ShowProposal --> "1" ExclusivityContract
+    ShowProposal --> "1" Place
 
 
 }
@@ -234,8 +243,31 @@ Interface FigureLibrary <<Interface>> {
 
 }
 
-DroneInventory --> "1" Drone
-FigureLibrary --> "1" Figure
+Interface CustomerRepresentativeRepositoryInterface <<Interface>> {
+
+}
+
+Interface ShowProposalRepository <<Interface>> {
+
+}
+
+Interface ShowRequestRepository <<Interface>> {
+}
+
+Interface FigureCategoryRepository <<Interface>> {
+
+}
+
+Interface ShowRepository <<Interface>> {
+
+}
+
+DroneInventory --> "0..*" Drone
+FigureLibrary --> "0..*" Figure
+CustomerRepresentativeRepositoryInterface --> "0..*" CustomerRepresentative
+ShowProposalRepository --> "0..*" ShowProposal
+ShowRequestRepository --> "0..*" ShowRequest
+ShowRepository --> "0..*" Show
 
 ' ======= Figure Category Aggregate =======
 package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
@@ -263,5 +295,6 @@ package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
 }
 
 Figure "1" --> "1" FigureCategory : "Is associated with"
+FigureCategoryRepository --> "0..*" FigureCategory
 
 @enduml

@@ -66,7 +66,6 @@ public class Place implements ValueObject {
      *
      * @return the string
      */
-// Getters might be useful
     public String street() { return street; }
 
     /**

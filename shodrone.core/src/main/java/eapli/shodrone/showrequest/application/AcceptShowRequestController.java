@@ -1,4 +1,4 @@
-package eapli.shodrone.showProposal.Application;
+package eapli.shodrone.showrequest.application;
 
 
 import eapli.shodrone.showProposal.domain.ExclusivityContract;

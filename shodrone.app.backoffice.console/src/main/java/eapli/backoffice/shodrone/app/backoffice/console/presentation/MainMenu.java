@@ -11,6 +11,7 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecateg
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeFigureCategoryStatusUI;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.EditFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListAllFigureCategoryAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.proposaltemplate.RegisterProposalTemplateAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction;
@@ -99,6 +100,11 @@ public class MainMenu extends AbstractUI {
             mainMenu.addSubMenu(option++, categoriesMenu);
         }
 
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER)) {
+            final Menu showProposalMenu = buildShowProposalMenu();
+            mainMenu.addSubMenu(option++, showProposalMenu);
+        }
+
         // Settings menu for admin only
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN)) {
             final Menu settingsMenu = buildAdminSettingsMenu();
@@ -108,6 +114,8 @@ public class MainMenu extends AbstractUI {
         if (!Application.settings().isMenuLayoutHorizontal()) {
             mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
         }
+
+
 
         mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
         mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Bye, Bye"));
@@ -190,15 +198,28 @@ public class MainMenu extends AbstractUI {
         // For CRM Collaborator and Show Designer and Admin
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.SHOW_DESIGNER,
                 ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "List All Figure Categories", new ListAllFigureCategoryAction()); // US247
+            menu.addItem(option++, "List All Figure Categories", new ListAllFigureCategoryAction());
         }
 
         // Only Show Designer and Admin
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "Add Figure Category", new AddFigureCategoryAction()); // US245
-            menu.addItem(option++, "Edit Figure Category", new EditFigureCategoryAction()); // US246
+            menu.addItem(option++, "Add Figure Category", new AddFigureCategoryAction());
+            menu.addItem(option++, "Edit Figure Category", new EditFigureCategoryAction());
             menu.addItem(option++, "Activate/Inactivate Figure Category",
-                    new ChangeFigureCategoryStatusUI()::show); // US248
+                    new ChangeFigureCategoryStatusUI()::show);
+        }
+
+        menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
+        return menu;
+    }
+
+    private Menu buildShowProposalMenu() {
+        final Menu menu = new Menu("Show Proposal >");
+        int option = 1;
+
+
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
+            menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction());
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);

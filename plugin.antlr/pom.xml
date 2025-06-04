@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>lapr4</groupId>
+        <artifactId>shodrone</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>plugin.antlr</artifactId>
+
+    <properties>
+        <maven.compiler.source>23</maven.compiler.source>
+        <maven.compiler.target>23</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.antlr</groupId>
+                <artifactId>antlr4-maven-plugin</artifactId>
+                <version>4.13.0</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>antlr4</goal>
+                        </goals>
+                        <configuration>
+                            <!-- This tells ANTLR where to put the generated files, matching the package structure -->
+                            <outputDirectory>${project.build.directory}/generated-sources/antlr4/eapli/shodrone/plugin/antlr/parser</outputDirectory>
+                            <!-- This tells ANTLR what package to declare in the generated files -->
+                            <packageName>eapli.shodrone.plugin.antlr.parser</packageName>
+                            <!-- Add visitor or listener generation if needed by your validation strategy -->
+                            <!-- <visitor>true</visitor> -->
+                            <!-- <listener>true</listener> -->
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <reporting>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jxr-plugin</artifactId>
+                <version>3.3.0</version> <!-- Pode ajustar a versão conforme necessário ou herdada do pai -->
+                <configuration>
+                    <linkTestJavadoc>false</linkTestJavadoc>
+                </configuration>
+            </plugin>
+        </plugins>
+    </reporting>
+</project>

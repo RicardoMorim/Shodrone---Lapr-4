@@ -1,0 +1,71 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as collaborator
+participant "RegisterShowRequestUI" as UI <<presentation>>
+participant "RegisterShowRequestController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowRequestRepository" as SR <<repository>>
+database "CustomerRepository" as CR <<repository>>
+participant "ShowRequest" as SHOW <<domain>>
+
+activate collaborator
+
+    collaborator -> UI: Asks to register a show request
+    activate UI
+
+        UI -> CTRL**: create()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF**: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: showRequests()
+            activate RF
+                RF --> CTRL: showRequestRepository
+            deactivate RF
+
+            CTRL -> RF: customers()
+            activate RF
+                RF --> CTRL: customerRepository
+            deactivate RF
+
+        UI --> collaborator: Requests customer VAT, place details,\nshow date/time, drone count, duration,\ndescription and exclusivity requirements
+    deactivate UI
+
+    collaborator -> UI: Provides all requested information
+    activate UI
+
+        UI -> CTRL: registerShowRequest(customerVat, placeStreet, placeCity, placeZipCode,\nplaceCountry, showDateTime, requestedDroneCount,\ndurationMinutes, showDescription, exclusivityRequirements)
+            activate CTRL
+            CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf
+
+            CTRL -> CR: findByVAT(customerVat)
+            activate CR
+                CR --> CTRL: customer
+            deactivate CR
+
+            CTRL -> SHOW**: create(customer, address, showDateTime, requestedDroneCount,\ndurationMinutes, showDescription, exclusivityRequirements)
+
+            CTRL -> SR: save(showRequest)
+            activate SR
+                SR --> CTRL: savedShowRequest
+            deactivate SR
+
+            CTRL --> UI: showRequest
+
+        deactivate CTRL
+        UI --> collaborator: Shows success message
+    deactivate UI
+
+deactivate collaborator
+@enduml

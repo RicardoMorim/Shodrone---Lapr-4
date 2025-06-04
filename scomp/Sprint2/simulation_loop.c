@@ -45,11 +45,10 @@ void run_time_steps(
             }
         }
 
-        // Read reports from children and store directly into history
         for (int id = 0; id < num_drones; ++id) {
             DroneReport report_from_child;
             report_from_child.drone_id = id;
-            report_from_child.is_active = 0; // Default to inactive
+            report_from_child.is_active = 0; 
 
             // Attempt to read from child if it's supposed to be active and not already hard-collided
             if (drone_schedule[t][id].is_valid && !hard_collision_flags[id]) {
@@ -60,11 +59,11 @@ void run_time_steps(
                 } else if (n == 0) { // EOF
                     report_from_child.is_active = 0;
                 }
-                // If n > 0, report_from_child is filled by the read.
+                // if n > 0, report_from_child is filled by the read.
                 // report_from_child.is_active will be what the child sent.
             }
-            // Note: if hard_collision_flags[id] is true, report_from_child.is_active remains 0.
-            // If !drone_schedule[t][id].is_valid, report_from_child.is_active remains 0.
+            // if hard_collision_flags[id] is true, report_from_child.is_active remains 0.
+            // if !drone_schedule[t][id].is_valid, report_from_child.is_active remains 0.
 
             // Store into history based on the outcome
             if (hard_collision_flags[id]) {
@@ -100,13 +99,13 @@ void run_time_steps(
         int active_drones_this_step = 0;
         for (int id = 0; id < num_drones; ++id)
         {
-            if (pos_history_active[t][id]) // Check history
+            if (pos_history_active[t][id]) 
             { 
                 printf("Drone %d at (%.2f, %.2f, %.2f)\n",
                        id,
-                       pos_history_coords[t][id][0], // Read from history
-                       pos_history_coords[t][id][1], // Read from history
-                       pos_history_coords[t][id][2]);// Read from history
+                       pos_history_coords[t][id][0], 
+                       pos_history_coords[t][id][1], 
+                       pos_history_coords[t][id][2]);
                 active_drones_this_step++;
             }
         }
@@ -115,17 +114,16 @@ void run_time_steps(
             printf("No drones reported active at time step %d.\n", t);
         }
 
-        // collision checks…
+
         for (int i = 0; i < num_drones; ++i)
         {
-            if (!pos_history_active[t][i]) // Check history
+            if (!pos_history_active[t][i]) 
                 continue;
             for (int j = i + 1; j < num_drones; ++j)
             {
-                if (!pos_history_active[t][j]) // Check history
+                if (!pos_history_active[t][j]) 
                     continue;
 
-                // Construct Point3D for drone i and j from history
                 Point3D pos_i = {pos_history_coords[t][i][0], pos_history_coords[t][i][1], pos_history_coords[t][i][2]};
                 Point3D pos_j = {pos_history_coords[t][j][0], pos_history_coords[t][j][1], pos_history_coords[t][j][2]};
 
@@ -151,14 +149,10 @@ void run_time_steps(
                             for (int k = 0; k < num_drones; ++k)
                             {
                                 if (!hard_collision_flags[k])
-                                    kill(child_pids[k], SIGUSR1); // Should be SIGTERM for graceful shutdown
+                                    kill(child_pids[k], SIGUSR1); 
                             }
                             *abort_simulation_ptr = true;
                         }
-                        // Close pipes for hard-collided drones earlier might be problematic if other logic still expects to use them.
-                        // Consider if this is the best place, or if it should be handled by the main loop's write logic.
-                        // close(parent_to_child_pipes[i][1]);
-                        // close(parent_to_child_pipes[j][1]);
 
                         if (*events_count_ptr >= *events_capacity_ptr)
                         {

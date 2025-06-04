@@ -1,0 +1,267 @@
+@startuml Domain Model - Shodrone Management
+
+' Layout principal
+
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+' Melhorias para a legibilidade
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+' Melhorias de espaçamento e layout
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+' Configurações específicas para relações
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+
+' Minimize cruzamentos
+skinparam groupInheritance 2
+
+' ======= Drone Inventory Aggregate =======
+package "Drone Aggregate" <<Rectangle>> #CCFFFF {
+
+    class Drone <<Entity>> <<Root>> {
+    }
+    class DroneModel <<ValueObject>> {
+    }
+    class SerialNumber <<ValueObject>> {
+    }
+
+    Drone "1" --> "1" DroneModel
+    Drone "1" --> "1" SerialNumber
+}
+
+' ======= Library of Figures Aggregate =======
+package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
+    class Figure <<Entity>> <<Root>> {
+    }
+    class DSLCode <<ValueObject>> { }
+
+    class DSLVersion <<ValueObject>> { }
+
+    enum FigureType <<Enum>> {
+      STATIC
+      DYNAMIC
+    }
+    class FigureCode <<ValueObject>> {
+    }
+    class FigureDescription <<ValueObject>> {
+    }
+
+    class Keywords <<ValueObject>> {
+    }
+
+    enum FigureStatus <<Enum>> {
+      ACTIVE
+      INACTIVE
+    }
+
+    Figure "1" --> "1" FigureStatus
+    Figure "1" --> "1" DSLCode
+    Figure "1" --> "1" DSLVersion
+    Figure "1" --> "1" FigureType
+    Figure "1" --> "1" FigureCode
+    Figure "1" --> "1" FigureDescription
+    Figure "1" --> "1" Keywords
+
+    ' Figure Composition
+    class FigureElement <<Entity>> {
+    }
+    Figure "1" --> "1..*" FigureElement : "composed of"
+}
+
+' ======= Customer Management Aggregate =======
+package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
+    class Customer <<Entity>> <<Root>> {
+    }
+    class VATNumber <<ValueObject>> { }
+
+    class Address <<ValueObject>> { }
+
+    enum CustomerStatus <<Enum>> {
+      CREATED
+      REGULAR
+      VIP
+      DELETED
+      INFRINGEMENT
+    }
+
+    class CustomerRepresentative <<Entity>> {
+    }
+
+
+    class RepresentativeEmail <<ValueObject>> { }
+    class RepresentativeName <<ValueObject>> { }
+    class Position <<ValueObject>> { }
+
+    Customer --> "1" VATNumber
+    Customer --> "1" Address
+    Customer --> "1" CustomerStatus
+    Customer --> "0..*" CustomerRepresentative : "has representatives"
+
+    CustomerRepresentative --> "1" RepresentativeEmail
+    CustomerRepresentative --> "1" RepresentativeName
+    CustomerRepresentative --> "1" Position
+}
+
+' ======= Show Request Management Aggregate =======
+package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
+    class ShowRequest <<Entity>> <<Root>> {
+    }
+
+    enum RequestStatus <<Enum>> {
+      PENDING
+      SUBMITTED
+      CANCELLED
+    }
+
+    class Place <<ValueObject>> {
+    }
+
+    class Time <<ValueObject>> {
+    }
+
+    class RequestedDroneCount <<ValueObject>> {
+    }
+
+    class Duration <<ValueObject>> {
+    }
+
+    class ShowDescription <<ValueObject>> {
+
+    }
+
+    class ExclusivityRequirements <<ValueObject>> {
+    }
+
+    ShowRequest --> "1" RequestStatus
+    ShowRequest --> "1" Place
+    ShowRequest --> "1" Time
+    ShowRequest --> "1" RequestedDroneCount
+    ShowRequest --> "1" Duration
+    ShowRequest --> "1" ShowDescription
+    ShowRequest --> "1" ExclusivityRequirements
+}
+
+' ======= Show Proposal Management Aggregate =======
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
+    class ShowProposal <<Entity>> <<Root>> {
+    }
+    enum ProposalStatus <<Enum>> {
+      DRAFT
+      SENT
+      ACCEPTED
+      REJECTED
+    }
+    class ShowTime <<ValueObject>> {
+    }
+    class DroneCount <<ValueObject>> {
+    }
+    class Duration <<ValueObject>> {
+    }
+    class ShowDescription <<ValueObject>> {
+    }
+    class ExclusivityContract <<ValueObject>> {
+    }
+
+    ShowProposal --> "1" ProposalStatus
+    ShowProposal --> "1" ShowTime
+    ShowProposal --> "1" DroneCount
+    ShowProposal --> "1" Duration
+    ShowProposal --> "1" ShowDescription
+    ShowProposal --> "1" ExclusivityContract
+
+
+}
+
+' ======= Show Management Aggregate =======
+package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
+    class Show <<Entity>> <<Root>> {
+    }
+    class ShowTime <<ValueObject>> {
+    }
+    class DroneCount <<ValueObject>> {
+    }
+    class Duration <<ValueObject>> {
+    }
+    class ShowDescription <<ValueObject>> {
+    }
+    class ExclusivityContract <<ValueObject>> {
+    }
+
+    Show --> "1" ShowTime
+    Show --> "1" DroneCount
+    Show --> "1" Duration
+    Show --> "1" ShowDescription
+    Show --> "1" ExclusivityContract
+
+
+}
+
+' ====== RELACIONAMENTOS ENTRE AGREGADOS (externos) ======
+
+' Relações do agregado Library of Figures
+Figure "0..1" --> "0..1" Customer : "exclusive for"
+Figure "1" --> "1...*" Drone : "implements with"
+
+Customer "1" --> "0...*" ShowRequest : "creates"
+ShowRequest "1" --> "0...*" ShowProposal : "creates"
+ShowProposal "1" --> "1" Show : "creates"
+
+Show "1" --> "1...*" Figure: "uses"
+
+
+'  ====== Classes de Interface ======
+Interface DroneInventory <<Interface>> {
+
+}
+
+Interface FigureLibrary <<Interface>> {
+
+}
+
+DroneInventory --> "1" Drone
+FigureLibrary --> "1" Figure
+
+' ======= Figure Category Aggregate =======
+package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
+    class FigureCategory <<Entity>> <<Root>> {
+    }
+    class CategoryCode <<ValueObject>> {
+    }
+    class CategoryName <<ValueObject>> {
+    }
+    class CategoryDescription <<ValueObject>> {
+    }
+    class CategoryStatus <<ValueObject>> {
+    }
+    class CreationTimestamp <<ValueObject>> {
+    }
+    class StatusAlterationTimestamp <<ValueObject>> {
+    }
+
+    FigureCategory "1" --> "1" CategoryCode
+    FigureCategory "1" --> "1" CategoryName
+    FigureCategory "1" --> "1" CategoryDescription
+    FigureCategory "1" --> "1" CategoryStatus
+    FigureCategory "1" --> "1" CreationTimestamp
+    FigureCategory "1" --> "1" StatusAlterationTimestamp
+}
+
+Figure "1" --> "1" FigureCategory : "Is associated with"
+
+@enduml

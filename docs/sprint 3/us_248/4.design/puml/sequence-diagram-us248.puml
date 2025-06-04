@@ -1,0 +1,78 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show Designer" as SD
+participant "ChangeFigureCategoryStatusUI" as UI <<presentation>>
+participant "FigureCategoryControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureCategoryRepository" as CR <<repository>>
+participant "FigureCategory" as FC <<domain>>
+
+activate SD
+
+SD -> UI: Requests to activate/inactivate a figure category
+activate UI
+
+    UI -> CTRL: listAllFigureCategories()
+    activate CTRL
+
+        group Ensure user has correct role
+              CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
+        end group
+
+        CTRL -> CR: findAll()
+        activate CR
+            CR --> CTRL: allCategories
+        deactivate CR
+
+        CTRL -> CTRL: toDTOList(allCategories)
+        CTRL --> UI: categoryDTOList
+    deactivate CTRL
+
+    UI --> SD: Displays selectable list of figure categories
+deactivate UI
+
+SD -> UI: Selects a category and action (activate/inactivate)
+activate UI
+
+    UI -> CTRL: activateFigureCategory(categoryCode) / deactivateFigureCategory(categoryCode)
+    activate CTRL
+
+        CTRL -> PC: newTransactionalContext()
+        activate PC
+            PC --> CTRL: txCtx
+        deactivate PC
+
+        CTRL -> PC: figureCategories(txCtx)
+        activate PC
+            PC --> CTRL: repository
+        deactivate PC
+
+        CTRL -> CR: findByCode(categoryCode)
+        activate CR
+            CR --> CTRL: category
+        deactivate CR
+
+        CTRL -> FC: activate() / deactivate()
+        activate FC
+            FC --> CTRL: updatedCategory
+        deactivate FC
+
+        CTRL -> CR: save(updatedCategory)
+        activate CR
+            CR --> CTRL: savedCategory
+        deactivate CR
+
+        CTRL -> CTRL: toDTO(savedCategory)
+        CTRL --> UI: updatedCategoryDTO
+    deactivate CTRL
+
+    UI --> SD: Shows success or error message
+deactivate UI
+
+@enduml

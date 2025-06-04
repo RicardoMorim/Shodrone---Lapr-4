@@ -1,0 +1,85 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Show Designer" as SD
+participant "EditFigureCategoryUI" as UI <<presentation>>
+participant "EditFigureCategoryControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureCategoryRepository" as CR <<repository>>
+participant "FigureCategory" as FC <<domain>>
+
+activate SD
+
+    SD -> UI: Requests to edit a figure category
+    activate UI
+
+        UI -> CTRL: listAllFigureCategories()
+        activate CTRL
+
+            group Ensure user has correct role
+                    CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(ShowDesigner)
+            end group
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: figureCategories()
+                PC --> CTRL: FigureCategoryRepository
+            deactivate PC
+
+            CTRL -> CR: findAll()
+            activate CR
+
+                CR --> CTRL: allCategories
+            deactivate CR
+
+            CTRL --> UI: allCategories
+        deactivate CTRL
+
+        UI --> SD: Displays selectable list of categories
+    deactivate UI
+
+    SD -> UI: Selects category and provides new name/description
+    activate UI
+
+        UI -> CTRL: editFigureCategory(code, newName, newDescription)
+        activate CTRL
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: figureCategories(transactionalContext)
+                PC --> CTRL: FigureCategoryRepository (transactional)
+            deactivate PC
+
+            CTRL -> CR: findByCode(code)
+            activate CR
+
+                CR --> CTRL: FigureCategory
+            deactivate CR
+
+            CTRL -> CR: findByName(newName)
+            activate CR
+
+                CR --> CTRL: Optional<FigureCategory>
+            deactivate CR
+
+            alt Name is unique
+                CTRL -> FC: rename(newName)
+                CTRL -> FC: updateDescription(newDescription)
+                CTRL -> CR: save(figureCategory)
+                CR --> CTRL: updatedCategory
+                CTRL --> UI: updatedCategoryDTO
+            else Name is duplicate
+                CTRL --> UI: IntegrityViolationException
+            end
+        deactivate CTRL
+
+        UI --> SD: Shows success or error message
+    deactivate UI
+@enduml

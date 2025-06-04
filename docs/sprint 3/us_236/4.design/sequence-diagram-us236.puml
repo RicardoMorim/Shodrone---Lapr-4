@@ -1,0 +1,97 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as collaborator
+participant "EditShowRequestUI" as UI <<presentation>>
+participant "EditShowRequestController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowRequestRepository" as SR <<repository>>
+database "CustomerRepository" as CR <<repository>>
+participant "ShowRequest" as SHOW <<domain>>
+
+activate collaborator
+
+    collaborator -> UI: Requests to edit a show request of a client
+    activate UI
+
+        UI -> CTRL**: create()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF**: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: showRequests()
+            activate RF
+                RF --> CTRL: showRequestRepository
+            deactivate RF
+
+            CTRL -> RF: customers()
+            activate RF
+                RF --> CTRL: customerRepository
+            deactivate RF
+
+        UI --> collaborator: Requests client VAT
+    deactivate UI
+
+    collaborator -> UI: Provides client VAT
+    activate UI
+
+        UI -> CTRL: listEditableShowRequestsByClient(clientVat)
+            activate CTRL
+
+            CTRL -> CR: findByVAT(clientVat)
+            activate CR
+                CR --> CTRL: client
+            deactivate CR
+
+            CTRL -> SR: findEditableByClient(client.id)
+            activate SR
+                SR --> CTRL: editableShowRequests
+            deactivate SR
+
+            CTRL --> UI: editableShowRequests
+
+        deactivate CTRL
+        UI --> collaborator: Displays list of editable show requests
+    deactivate UI
+
+    collaborator -> UI: Selects a show request to edit
+    activate UI
+
+        UI -> CTRL: updateShowRequest(requestId, updateDTO)
+            activate CTRL
+
+            CTRL -> SR: findById(requestId)
+            activate SR
+                SR --> CTRL: showRequest
+            deactivate SR
+
+            CTRL -> SHOW: isEditable()
+                alt Editable
+                    SHOW --> CTRL: true
+                    CTRL -> SHOW: applyUpdates(updateDTO)
+                    CTRL -> SR: save(showRequest)
+                        activate SR
+                            SR --> CTRL: updatedShowRequest
+                        deactivate SR
+                    CTRL --> UI: updatedShowRequest
+                else Not Editable
+                    SHOW --> CTRL: false
+                    CTRL --> UI: Error message
+                end
+
+        deactivate CTRL
+        UI --> collaborator: Displays success or error message
+    deactivate UI
+
+deactivate collaborator
+@enduml

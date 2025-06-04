@@ -1,0 +1,167 @@
+@startuml
+package presentation {
+    class EditShowRequestUI {
+    }
+}
+
+package application {
+    interface EditShowRequestController {
+        + listEditableShowRequestsByClient(customerVat: String): Iterable<ShowRequest>
+        + updateShowRequest(requestId: Long, updateDTO: ShowRequestUpdateDTO): ShowRequest
+    }
+
+    class EditShowRequestControllerImpl {
+        - showRequestRepository: ShowRequestRepository
+        - customerRepository: CustomerRepository
+        + listEditableShowRequestsByClient(customerVat: String): Iterable<ShowRequest>
+        + updateShowRequest(requestId: Long, updateDTO: ShowRequestUpdateDTO): ShowRequest
+        - validateEditableRequest(request: ShowRequest): void
+    }
+}
+
+package domain {
+    package model {
+        class ShowRequest {
+            @Id
+            @GeneratedValue(strategy = GenerationType.IDENTITY)
+            - status: RequestStatus
+            - customer: Customer
+            - place: Place
+            - time: LocalDateTime
+            - requestedDroneCount: int
+            - duration: int
+            - description: String
+            - exclusivityRequirements: String
+            - proposal: Proposal
+            + isEditable(): boolean
+        }
+
+        class Duration {
+                    - minutes: int
+                    + Duration(minutes: int)
+}
+
+        class Place {
+            - street: String
+            - city: String
+            - zipCode: String
+            - country: String
+            + Place(street, city, zipCode, country)
+        }
+
+        enum RequestStatus {
+            PENDING
+            SUBMITTED
+            CANCELLED
+        }
+
+        class Proposal {
+            - id: Long
+            - details: String
+        }
+
+        class RequestedDroneCount{
+                    - count: int
+                    + RequestedDroneCount(count: int)
+        }
+
+        class ShowRequestUpdateDTO {
+            - newStreet: Optional<String>
+            - newCity: Optional<String>
+            - newZipCode: Optional<String>
+            - newCountry: Optional<String>
+            - newShowDateTime: Optional<LocalDateTime>
+            - newRequestedDroneCount: Optional<Integer>
+            - newDurationMinutes: Optional<Integer>
+            - newShowDescription: Optional<String>
+            - newExclusivityRequirements: Optional<String>
+        }
+
+        class ShowDescription {
+                    - description: String
+                    + ShowDescription(description: String)
+        }
+
+        class ExclusivityRequirements {
+                    - requirements: String
+                    + ExclusivityRequirements(requirements: String)
+        }
+
+        class Customer {
+            - id: Long
+            - vatNumber: String
+            - name: String
+            - status: CustomerStatus
+            + isActive(): boolean
+        }
+    }
+
+    package repositories {
+        interface ShowRequestRepository {
+            + findEditableByClient(customerVat: String): Iterable<ShowRequest>
+            + save(ShowRequest): ShowRequest
+        }
+
+        interface CustomerRepository {
+            + findByVAT(String): Customer
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaShowRequestRepository {
+                + findEditableByClient(customerVat: String): Iterable<ShowRequest>
+                + save(ShowRequest): ShowRequest
+            }
+
+            class JpaCustomerRepository {
+                + findByVAT(String): Customer
+            }
+
+            class JpaRepositoryFactory {
+                + showRequests(): ShowRequestRepository
+                + customers(): CustomerRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + showRequests(): ShowRequestRepository
+        + customers(): CustomerRepository
+    }
+}
+
+EditShowRequestUI --> EditShowRequestController
+
+EditShowRequestController <|.. EditShowRequestControllerImpl
+EditShowRequestControllerImpl --> ShowRequestRepository: uses
+EditShowRequestControllerImpl --> CustomerRepository: uses
+
+EditShowRequestControllerImpl ...> PersistenceContext: uses
+EditShowRequestControllerImpl ...> RepositoryFactory: uses
+
+ShowRequest --> RequestStatus: has
+ShowRequest --> Place: has place
+ShowRequest --> Customer: references
+ShowRequest --> Proposal: has proposal
+ShowRequest --> Duration: has duration
+ShowRequest --> ExclusivityRequirements: has exclusivity requirements
+ShowRequest --> ShowDescription: has description
+ShowRequest --> RequestedDroneCount: has requested drone count
+
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaShowRequestRepository ..|> ShowRequestRepository
+JpaCustomerRepository ..|> CustomerRepository
+JpaShowRequestRepository ..|> JpaRepositoryFactory
+JpaCustomerRepository ..|> JpaRepositoryFactory
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+@enduml

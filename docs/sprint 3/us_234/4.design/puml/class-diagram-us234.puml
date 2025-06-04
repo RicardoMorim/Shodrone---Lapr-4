@@ -1,0 +1,100 @@
+@startuml
+package presentation {
+    class DecommissionFigureUI {
+    }
+
+}
+
+package application {
+    interface DecommissionFigureController {
+        + decommissionFigure(code: String): void
+    }
+
+    class DecommissionFigureControllerImpl {
+        - figureRepository: FigureRepository
+        + decommissionFigure(code: String): void
+    }
+}
+
+package domain {
+    package model {
+        class Figure {
+            - code: FigureCode
+            - description: Description
+            - type: FigureType
+            - status: FigureStatus
+            - category: FigureCategory
+            - keywords: Set\<Keyword\>
+            + decommission(): void
+        }
+
+        class FigureCategory {
+            - name: String
+        }
+
+        class Keyword {
+            - value: String
+        }
+
+        enum FigureType {
+            STATIC
+            DYNAMIC
+        }
+
+        enum FigureStatus {
+            ACTIVE
+            INACTIVE
+            DECOMMISSIONED
+        }
+    }
+
+    package repositories {
+        interface FigureRepository {
+            + findByCode(code: String): Figure
+            + save(figure: Figure): void
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaFigureRepository {
+                + findByCode(code: String): Figure
+                + save(figure: Figure): void
+            }
+
+            class JpaRepositoryFactory {
+                + figures(): FigureRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + figures(): FigureRepository
+    }
+}
+
+DecommissionFigureUI --> DecommissionFigureController
+
+DecommissionFigureController <|.. DecommissionFigureControllerImpl
+DecommissionFigureControllerImpl --> FigureRepository: uses
+
+DecommissionFigureControllerImpl ...> PersistenceContext: uses
+DecommissionFigureControllerImpl ...> RepositoryFactory: uses
+
+Figure --> FigureType: has
+Figure --> FigureCategory: references
+Figure --> Keyword: has
+Figure --> FigureStatus: has
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaFigureRepository ..|> FigureRepository
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+@enduml

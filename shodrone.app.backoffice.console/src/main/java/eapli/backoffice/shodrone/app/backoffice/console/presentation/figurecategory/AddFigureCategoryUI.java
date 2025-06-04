@@ -31,7 +31,11 @@ public class AddFigureCategoryUI extends AbstractUI {
         } catch (IllegalArgumentException e) {
             System.err.println("\nError: Invalid data. " + e.getMessage());
         } catch (IntegrityViolationException e) {
-            System.err.println("\nError: " + e.getMessage());
+            if (e.getMessage() != null && e.getMessage().toLowerCase().contains("category_name")) {
+                System.err.println("\nError: A category with this name already exists.");
+            } else {
+                System.err.println("\nError: " + e.getMessage());
+            }
         } catch (ConcurrencyException e) {
             System.err.println("\nError: The data was modified by another user. Please try again.");
         } catch (Exception e) {

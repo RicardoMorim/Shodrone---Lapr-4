@@ -39,7 +39,7 @@ void generate_report_file(
     int num_drones,
     int hard_collision_event_count,
     bool *warning_flags,
-    bool *hard_collision_flags, // Not directly used for count here, using events
+    bool *hard_collision_flags, 
     EventRecord *events,
     int events_count)
 {
@@ -62,7 +62,7 @@ void generate_report_file(
         else
             actual_warnings++;
     }
-    // The collision_count from main counts unique hard collision *events* that increment the abort counter.
+
     fprintf(report_file, "Hard Collision Events: %d\n", hard_collision_event_count);
     fprintf(report_file, "Proximity Warning Events: %d\n\n", actual_warnings);
 

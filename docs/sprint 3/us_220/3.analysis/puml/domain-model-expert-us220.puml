@@ -1,0 +1,77 @@
+@startuml
+
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+skinparam groupInheritance 2
+
+' ======= Customer Aggregate =======
+package "Customer Aggregate" <<Rectangle>> #CCFFCC {
+    class Customer <<Entity>> <<Root>> {
+    }
+
+    class VATNumber <<ValueObject>> {
+    }
+
+    class Address <<ValueObject>> {
+    }
+
+    enum CustomerStatus <<Enum>> {
+        CREATED
+        REGULAR
+        VIP
+        DELETED
+        INFRINGEMENT
+    }
+
+    class CustomerRepresentative <<Entity>> {
+    }
+
+    class RepresentativeEmail <<ValueObject>> {
+    }
+
+    class RepresentativeName <<ValueObject>> {
+    }
+
+    class Position <<ValueObject>> {
+    }
+
+    ' Relationships within the Customer Aggregate
+    Customer "1" --> "1" VATNumber
+    Customer "1" --> "1" Address
+    Customer "1" --> "1" CustomerStatus
+    Customer "1" --> "0..*" CustomerRepresentative : "has representatives"
+
+    CustomerRepresentative "0..*" --> "1" Customer
+    CustomerRepresentative "1" --> "1" RepresentativeEmail
+    CustomerRepresentative "1" --> "1" RepresentativeName
+    CustomerRepresentative "1" --> "1" Position
+}
+
+' Relationships with other aggregates (simplified for clarity)
+note right of Customer
+  This aggregate is referenced by:
+  - ShowRequest (Customer creates requests)
+  - Figure (Figures can be exclusive to a Customer)
+end note
+
+@enduml

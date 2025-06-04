@@ -1,0 +1,153 @@
+@startuml
+package presentation {
+    class SearchFiguresUI {
+    }
+
+}
+
+package application {
+    interface SearchFiguresController {
+        + searchFigures(categoryQuery: String, keywordsQuery: String): Iterable<FigureDTO>
+        + listAvailableFigureCategories(): Iterable<FigureCategoryDTO>
+    }
+
+    class SearchFiguresControllerImpl {
+        - figureRepository: FigureRepository
+        - figureCategoryRepository: FigureCategoryRepository
+        - figureDTOMapper: FigureDTOMapper
+        + searchFigures(categoryQuery: String, keywordsQuery: String): Iterable<FigureDTO>
+        + listAvailableFigureCategories(): Iterable<FigureCategoryDTO>
+    }
+}
+
+package domain {
+    package model {
+        class Figure {
+            - code: FigureCode
+            - description: Description
+            - type: FigureType
+            - category: FigureCategory
+            - keywords: Set\<Keyword\>
+            - status: FigureStatus
+            + matchesCategory(FigureCategory): boolean
+            + matchesKeyword(Keyword): boolean
+        }
+
+        class FigureDescription {
+            - value: String
+        }
+
+        class FigureCategory {
+            - name: String
+        }
+
+        class Keyword {
+            - value: String
+        }
+
+        enum FigureType {
+            STATIC
+            DYNAMIC
+        }
+
+        enum FigureStatus {
+            ACTIVE
+            INACTIVE
+        }
+
+        class FigureCode {
+            - value: String
+        }
+        class DSLCode {
+            - value: String
+        }
+        class DSLVersion {
+            - value: String
+        }
+
+    }
+
+    package mappers {
+        class FigureDTOMapper {
+            + toDTO(Figure): FigureDTO
+            + toDTOList(Iterable\<Figure\>): List\<FigureDTO\>
+        }
+
+        class FigureCategoryDTOMapper {
+            + toDTO(FigureCategory): FigureCategoryDTO
+            + toDTOList(Iterable\<FigureCategory\>): List\<FigureCategoryDTO\>
+        }
+    }
+
+    package repositories {
+        interface FigureRepository {
+            + findByCriteria(normalizedCategory: String, normalizedKeywords: List\<String\>): Iterable\<Figure\>
+            + findAllActive(): Iterable\<Figure\>
+        }
+
+        interface FigureCategoryRepository {
+            + findAllActive(): Iterable\<FigureCategory\>
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaFigureRepository {
+                + findByCriteria(normalizedCategory: String, normalizedKeywords: List\<String\>): Iterable\<Figure\>
+                + findAllActive(): Iterable\<Figure\>
+            }
+
+            class JpaFigureCategoryRepository {
+                + findAllActive(): Iterable\<FigureCategory\>
+            }
+
+            class JpaRepositoryFactory {
+                + figures(): FigureRepository
+                + figureCategories(): FigureCategoryRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + figures(): FigureRepository
+        + figureCategories(): FigureCategoryRepository
+    }
+}
+
+
+
+
+
+SearchFiguresUI --> SearchFiguresController
+
+SearchFiguresController <|.. SearchFiguresControllerImpl
+SearchFiguresControllerImpl --> FigureRepository: uses
+SearchFiguresControllerImpl --> FigureCategoryRepository: uses
+SearchFiguresControllerImpl --> FigureDTOMapper: uses
+SearchFiguresControllerImpl --> FigureCategoryDTOMapper: uses
+
+SearchFiguresControllerImpl ...> PersistenceContext: uses
+SearchFiguresControllerImpl ...> RepositoryFactory: uses
+
+Figure --> FigureType: has
+Figure --> FigureCategory: references
+Figure --> Keyword: has
+Figure --> FigureStatus: has
+Figure --> FigureDescription: has
+Figure --> DSLCode: coded with
+Figure --> DSLVersion: versioned with
+Figure --> FigureCode: identified by
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaFigureRepository ..|> FigureRepository
+JpaFigureCategoryRepository ..|> FigureCategoryRepository
+
+PersistenceContext --> "1" RepositoryFactory: theFactory
+
+@enduml

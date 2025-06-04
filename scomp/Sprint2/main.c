@@ -16,7 +16,7 @@
 int main(int argc, char *argv[])
 {
     char csv_filename[MAX_FILENAME_LEN] = "drones.csv";
-    signal(SIGPIPE, SIG_IGN);
+    signal(SIGPIPE, SIG_IGN); 
 
     if (argc > 1)
     {
@@ -64,7 +64,7 @@ int main(int argc, char *argv[])
         if (!drone_schedule[t])
         {
             perror("Failed to allocate drone_schedule (drone dimension)");
-            // Free previously allocated parts of drone_schedule
+
             for (int prev_t = 0; prev_t < t; ++prev_t)
             {
                 free(drone_schedule[prev_t]);
@@ -79,7 +79,7 @@ int main(int argc, char *argv[])
     if (!parse_csv_to_schedule(csv_filename, drone_schedule, max_drone_id, max_time))
     {
         fprintf(stderr, "Error parsing CSV into schedule.\n");
-        // Free allocated memory
+
         for (int t = 0; t <= max_time; ++t)
         {
             free(drone_schedule[t]);
@@ -101,25 +101,43 @@ int main(int argc, char *argv[])
     double ***pos_history_coords = NULL;
     bool **pos_history_active = NULL;
 
-    // Allocate pos_history_coords [max_time+1][num_drones][3]
     pos_history_coords = (double ***)malloc((max_time + 1) * sizeof(double **));
-    if (!pos_history_coords) {
+    if (!pos_history_coords)
+    {
         perror("Failed to allocate pos_history_coords (time dimension)");
-        // Add comprehensive cleanup
+        for (int t = 0; t <= max_time; ++t)
+        {
+            free(drone_schedule[t]);
+        }
+        free(drone_schedule);
+        free(warning_flags);
+        free(hard_collision_flags);
         exit(EXIT_FAILURE);
     }
-    for (int t = 0; t <= max_time; ++t) {
+    for (int t = 0; t <= max_time; ++t)
+    {
         pos_history_coords[t] = (double **)malloc(num_drones * sizeof(double *));
-        if (!pos_history_coords[t]) {
+        if (!pos_history_coords[t])
+        {
             perror("Failed to allocate pos_history_coords (drone dimension)");
-            // Add comprehensive cleanup
+
             exit(EXIT_FAILURE);
         }
-        for (int d = 0; d < num_drones; ++d) {
+        for (int d = 0; d < num_drones; ++d)
+        {
             pos_history_coords[t][d] = (double *)calloc(3, sizeof(double)); // 3 for x,y,z
-            if (!pos_history_coords[t][d]) {
+            if (!pos_history_coords[t][d])
+            {
                 perror("Failed to allocate pos_history_coords (coordinate dimension)");
-                // Add comprehensive cleanup
+
+                for (int t = 0; t <= max_time; ++t)
+                {
+                    free(drone_schedule[t]);
+                }
+                free(drone_schedule);
+                free(warning_flags);
+                free(hard_collision_flags);
+
                 exit(EXIT_FAILURE);
             }
         }
@@ -127,26 +145,28 @@ int main(int argc, char *argv[])
 
     // Allocate pos_history_active [max_time+1][num_drones]
     pos_history_active = (bool **)malloc((max_time + 1) * sizeof(bool *));
-    if (!pos_history_active) {
+    if (!pos_history_active)
+    {
         perror("Failed to allocate pos_history_active (time dimension)");
-        // Add comprehensive cleanup
+
         exit(EXIT_FAILURE);
     }
-    for (int t = 0; t <= max_time; ++t) {
-        pos_history_active[t] = (bool *)calloc(num_drones, sizeof(bool)); 
-        if (!pos_history_active[t]) {
+    for (int t = 0; t <= max_time; ++t)
+    {
+        pos_history_active[t] = (bool *)calloc(num_drones, sizeof(bool));
+        if (!pos_history_active[t])
+        {
             perror("Failed to allocate pos_history_active (drone dimension)");
-            // Add comprehensive cleanup
+
             exit(EXIT_FAILURE);
         }
     }
 
-
     // Simulation state variables
-    EventRecord *events = NULL;         // Dynamically allocated array for events
-    int events_count = 0;             // Number of events currently stored
-    int events_capacity = 0;          // Current capacity of the events array
-    bool abort_simulation = false;    // Flag to signal early termination
+    EventRecord *events = NULL;    // Dynamically allocated array for events
+    int events_count = 0;          // Number of events currently stored
+    int events_capacity = 0;       // Current capacity of the events array
+    bool abort_simulation = false; // Flag to signal early termination
     int abort_time = -1;
     int collision_count = 0; // Count of hard collision events
 
@@ -173,10 +193,14 @@ int main(int argc, char *argv[])
     free(drone_schedule);
 
     // Free pos_history_coords
-    if (pos_history_coords) {
-        for (int t = 0; t <= max_time; ++t) {
-            if (pos_history_coords[t]) {
-                for (int d = 0; d < num_drones; ++d) {
+    if (pos_history_coords)
+    {
+        for (int t = 0; t <= max_time; ++t)
+        {
+            if (pos_history_coords[t])
+            {
+                for (int d = 0; d < num_drones; ++d)
+                {
                     free(pos_history_coords[t][d]);
                 }
                 free(pos_history_coords[t]);
@@ -186,8 +210,10 @@ int main(int argc, char *argv[])
     }
 
     // Free pos_history_active
-    if (pos_history_active) {
-        for (int t = 0; t <= max_time; ++t) {
+    if (pos_history_active)
+    {
+        for (int t = 0; t <= max_time; ++t)
+        {
             free(pos_history_active[t]);
         }
         free(pos_history_active);

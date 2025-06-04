@@ -1,0 +1,57 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Manager" as User
+participant "DecommissionFigureUI" as UI <<presentation>>
+participant "DecommissionFigureController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "FigureRepository" as FR <<repository>>
+
+activate User
+
+    User -> UI: Requests to decommission a figure
+    activate UI
+
+        UI -> CTRL: decommissionFigure(code)
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: figures()
+            activate RF
+                RF --> CTRL: figureRepository
+            deactivate RF
+
+            CTRL -> FR: findByCode(code)
+            activate FR
+                FR --> CTRL: Figure
+            deactivate FR
+
+            CTRL -> Figure: decommission()
+            activate Figure
+                Figure --> CTRL: void
+            deactivate Figure
+
+            CTRL -> FR: save(Figure)
+            activate FR
+                FR --> CTRL: void
+            deactivate FR
+
+        CTRL --> UI: Success message
+    deactivate CTRL
+
+    UI --> User: Displays success message
+deactivate UI
+
+deactivate User
+@enduml

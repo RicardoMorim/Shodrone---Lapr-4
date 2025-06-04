@@ -31,7 +31,14 @@
             <version>5.17.0</version>
         </dependency>
 
+        <dependency>
+            <groupId>lapr4</groupId>
+            <artifactId>plugin.antlr</artifactId>
+            <version>0.1.0</version>
+        </dependency>
+
 
     </dependencies>
 
 </project>
+

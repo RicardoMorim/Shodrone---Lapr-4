@@ -1,4 +1,4 @@
-# Feature: US 318 - Register and Manage Show Proposal Templates
+# US318 - Templates for Show Proposal
 
 ## 1. Context
 
@@ -45,7 +45,7 @@ This user story now covers the complete management of `ProposalTemplate` entitie
     *   Error handling for validation failures must be user-friendly, facilitated by `ValidationResult`.
 
 
-![Domain Model](analysis/svg/domain-model-us318.svg "Domain Model for US318")
+![Domain Model](3.analysis/svg/domain-model-us318.svg "Domain Model for US318")
 
 
 ## 4. Design
@@ -56,10 +56,10 @@ The design will involve UI components for template management (CRUD operations).
   - Register New Proposal Template (including validation)
   - List Proposal Templates
 
-![Sequence Diagram - Register Template](design/svg/sequence-diagram-register-template-us318.svg "Sequence Diagram for US318 - Register Template")
+![Sequence Diagram - Register Template](4.design/svg/sequence-diagram-register-template-us318.svg "Sequence Diagram for US318 - Register Template")
 
 - **Class Diagram**
-  ![Class Diagram](design/svg/class-diagram-us318.svg "Class Diagram for US318")
+  ![Class Diagram](4.design/svg/class-diagram-us318.svg "Class Diagram for US318")
   _(Placeholder for Class Diagram - to be created later. It will include UI, Controller, Application Services for `ProposalTemplate` CRUD, Repositories, and the `ProposalTemplate` entity. It should also indicate interaction with a `TemplateValidator` service/component that encapsulates US255's grammar.)_
 
 - **Applied Patterns**:

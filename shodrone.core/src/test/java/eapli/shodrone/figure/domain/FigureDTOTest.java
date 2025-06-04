@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class FigureDTOTest {
 
     private FigureCode code;
-    private Description description;
+    private FigureDescription description;
     private FigureType type;
     private Set<Keyword> keywords;
     private FigureCategoryDTO categoryDTO;
@@ -35,7 +35,7 @@ class FigureDTOTest {
     @BeforeEach
     void setUp() {
         code = FigureCode.valueOf("FIG001");
-        description = Description.valueOf("Test Figure");
+        description = FigureDescription.valueOf("Test Figure");
         type = FigureType.STATIC;
         keywords = new HashSet<>();
         keywords.add(Keyword.valueOf("test"));
@@ -64,7 +64,7 @@ class FigureDTOTest {
         FigureDTO dto = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
 
         assertEquals(code, dto.code);
-        assertEquals(description, dto.description);
+        assertEquals(description, dto.figureDescription);
         assertEquals(type, dto.type);
         assertTrue(dto.isActive);
         assertTrue(dto.isPublic);
@@ -85,7 +85,7 @@ class FigureDTOTest {
         FigureDTO dto = new FigureDTO(code, description, type, false, false, keywords, categoryDTO, dslCode, dslVersion, designer, exclusiveCustomer, FigureStatus.INACTIVE);
 
         assertEquals(code, dto.code);
-        assertEquals(description, dto.description);
+        assertEquals(description, dto.figureDescription);
         assertEquals(type, dto.type);
         assertFalse(dto.isActive);
         assertFalse(dto.isPublic);
@@ -127,7 +127,7 @@ class FigureDTOTest {
     void testEqualsAndHashCode_DifferentValues() {
         FigureDTO dto1 = new FigureDTO(code, description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
         FigureDTO dto2 = new FigureDTO(FigureCode.valueOf("FIG002"), description, type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
-        FigureDTO dto3 = new FigureDTO(code, Description.valueOf("Diff Desc"), type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
+        FigureDTO dto3 = new FigureDTO(code, FigureDescription.valueOf("Diff Desc"), type, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
         FigureDTO dto4 = new FigureDTO(code, description, FigureType.DYNAMIC, true, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
         FigureDTO dto5 = new FigureDTO(code, description, type, false, true, keywords, categoryDTO, dslCode, dslVersion, designer, null, FigureStatus.ACTIVE);
         FigureDTO dto6 = new FigureDTO(code, description, type, true, false, keywords, categoryDTO, dslCode, dslVersion, designer, exclusiveCustomer, FigureStatus.ACTIVE);

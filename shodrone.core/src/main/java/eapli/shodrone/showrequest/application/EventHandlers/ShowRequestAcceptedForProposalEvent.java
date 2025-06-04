@@ -1,4 +1,4 @@
-package eapli.shodrone.showProposal.Application.EventHandlers;
+package eapli.shodrone.showrequest.application.EventHandlers;
 
 import eapli.framework.domain.events.DomainEventBase;
 import eapli.shodrone.showProposal.domain.ExclusivityContract;

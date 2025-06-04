@@ -14,7 +14,7 @@ import eapli.shodrone.shodroneusermanagement.application.eventhandlers.NewUserRe
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 import eapli.shodrone.shodroneusermanagement.domain.events.SignupAcceptedEvent;
 import eapli.shodrone.showProposal.Application.EventHandlers.CreateProposalOnRequestAcceptedWatchDog;
-import eapli.shodrone.showProposal.Application.EventHandlers.ShowRequestAcceptedForProposalEvent;
+import eapli.shodrone.showrequest.application.EventHandlers.ShowRequestAcceptedForProposalEvent;
 import eapli.shodrone.usermanagement.application.eventhandlers.SignupAcceptedWatchDog;
 import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 

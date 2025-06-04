@@ -31,7 +31,7 @@ class FigureTest {
 
     // Default valid parameters for constructor
     private FigureCode code;
-    private Description description;
+    private FigureDescription description;
     private DSLCode dslCode;
     private DSLVersion dslVersion;
     private FigureType type;
@@ -43,7 +43,7 @@ class FigureTest {
     @BeforeEach
     void setUp() {
         code = FigureCode.valueOf("FIGTEST01");
-        description = Description.valueOf("A test figure");
+        description = FigureDescription.valueOf("A test figure");
         dslCode = DSLCode.valueOf("some_dsl_code_example");
         dslVersion = DSLVersion.valueOf("1.0");
         type = FigureType.STATIC;
@@ -191,7 +191,7 @@ class FigureTest {
     @Test
     void changeDescription_ValidNewDescription_UpdatesDescription() {
         Figure figure = createDefaultFigure();
-        Description newDescription = Description.valueOf("New description");
+        FigureDescription newDescription = FigureDescription.valueOf("New description");
         figure.changeDescription(newDescription);
         assertEquals(newDescription, figure.description());
     }
@@ -401,7 +401,7 @@ class FigureTest {
     @Test
     void sameAs_IdentityCheck() {
         Figure figure1 = createDefaultFigure();
-        Figure figure2 = new Figure(code, Description.valueOf("Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
+        Figure figure2 = new Figure(code, FigureDescription.valueOf("Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
         Figure figure3 = new Figure(FigureCode.valueOf("DIFF002"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Different code
 
         assertTrue(figure1.sameAs(figure1)); // Same instance
@@ -417,7 +417,7 @@ class FigureTest {
     @Test
     void hashCode_BasedOnIdentity() {
         Figure figure1 = createDefaultFigure();
-        Figure figure2 = new Figure(code, Description.valueOf("Another Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
+        Figure figure2 = new Figure(code, FigureDescription.valueOf("Another Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
         Figure figure3 = new Figure(FigureCode.valueOf("HASHDIFF003"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Different code
 
         assertEquals(figure1.hashCode(), figure2.hashCode());

@@ -1,36 +1,37 @@
-import eapli.shodrone.figure.domain.Description;
+package eapli.shodrone.figure.domain;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The type Description test.
+ * The type FigureDescription test.
  */
-class DescriptionTest {
+class FigureDescriptionTest {
 
     /**
      * Ensure description cannot be null.
      */
     @Test
-    void ensureDescriptionCannotBeNull() {
-        assertThrows(IllegalArgumentException.class, () -> new Description(null));
+    void ensureFigureDescriptionCannotBeNull() {
+        assertThrows(IllegalArgumentException.class, () -> new FigureDescription(null));
     }
 
     /**
      * Ensure description cannot be empty.
      */
     @Test
-    void ensureDescriptionCannotBeEmpty() {
-        assertThrows(IllegalArgumentException.class, () -> new Description(""));
+    void ensureFigureDescriptionCannotBeEmpty() {
+        assertThrows(IllegalArgumentException.class, () -> new FigureDescription(""));
     }
 
     /**
      * Ensure valid description is accepted.
      */
     @Test
-    void ensureValidDescriptionIsAccepted() {
+    void ensureValidFigureDescriptionIsAccepted() {
         String validDesc = "A valid description";
-        Description description = new Description(validDesc);
+        FigureDescription description = new FigureDescription(validDesc);
         assertEquals(validDesc, description.getValue());
     }
 
@@ -38,9 +39,9 @@ class DescriptionTest {
      * Ensure value of creates valid description.
      */
     @Test
-    void ensureValueOfCreatesValidDescription() {
+    void ensureValueOfCreatesValidFigureDescription() {
         String validDesc = "Another valid description";
-        Description description = Description.valueOf(validDesc);
+        FigureDescription description = FigureDescription.valueOf(validDesc);
         assertEquals(validDesc, description.getValue());
     }
 
@@ -50,7 +51,7 @@ class DescriptionTest {
     @Test
     void testToString() {
         String validDesc = "Test toString";
-        Description description = new Description(validDesc);
+        FigureDescription description = new FigureDescription(validDesc);
         assertEquals(validDesc, description.toString());
     }
 
@@ -59,9 +60,9 @@ class DescriptionTest {
      */
     @Test
     void testEqualsAndHashCode() {
-        Description desc1 = new Description("Identical");
-        Description desc2 = new Description("Identical");
-        Description desc3 = new Description("Different");
+        FigureDescription desc1 = new FigureDescription("Identical");
+        FigureDescription desc2 = new FigureDescription("Identical");
+        FigureDescription desc3 = new FigureDescription("Different");
 
         assertEquals(desc1, desc2);
         assertNotEquals(desc1, desc3);
@@ -77,7 +78,7 @@ class DescriptionTest {
      */
     @Test
     void testEqualsWithSameInstance() {
-        Description desc1 = new Description("Identical");
+        FigureDescription desc1 = new FigureDescription("Identical");
         assertEquals(desc1, desc1);
     }
 
@@ -86,9 +87,9 @@ class DescriptionTest {
      */
     @Test
     void testCompareTo() {
-        Description desc1 = new Description("Apple");
-        Description desc2 = new Description("Banana");
-        Description desc3 = new Description("Apple");
+        FigureDescription desc1 = new FigureDescription("Apple");
+        FigureDescription desc2 = new FigureDescription("Banana");
+        FigureDescription desc3 = new FigureDescription("Apple");
 
         assertTrue(desc1.compareTo(desc2) < 0);
         assertTrue(desc2.compareTo(desc1) > 0);

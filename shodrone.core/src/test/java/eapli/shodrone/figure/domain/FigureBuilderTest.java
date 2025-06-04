@@ -29,7 +29,7 @@ class FigureBuilderTest {
 
     // Value objects for reuse
     private FigureCode figureCode;
-    private Description description;
+    private FigureDescription description;
     private DSLCode dslCode;
     private DSLVersion dslVersion;
     private Set<Keyword> keywords;
@@ -43,7 +43,7 @@ class FigureBuilderTest {
         builder = new FigureBuilder();
 
         figureCode = FigureCode.valueOf("FB001");
-        description = Description.valueOf("Builder Test Figure");
+        description = FigureDescription.valueOf("Builder Test Figure");
         dslCode = DSLCode.valueOf("builder_dsl_code");
         dslVersion = DSLVersion.valueOf("1.0");
         keywords = new HashSet<>(Set.of(Keyword.valueOf("build"), Keyword.valueOf("test")));
@@ -74,7 +74,7 @@ class FigureBuilderTest {
 
         assertNotNull(figure);
         assertEquals(FigureCode.valueOf(codeStr), figure.identity());
-        assertEquals(Description.valueOf(descStr), figure.description());
+        assertEquals(FigureDescription.valueOf(descStr), figure.description());
         assertEquals(DSLCode.valueOf(dslCodeStr), figure.dslCode());
         assertEquals(DSLVersion.valueOf(dslVersionStr), figure.dslVersion());
         assertEquals(FigureType.DYNAMIC, figure.type());

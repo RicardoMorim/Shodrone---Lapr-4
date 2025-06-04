@@ -93,7 +93,7 @@ class FigureDTOMapperTest {
         // 4. Create a base fully initialized Figure using the FigureBuilder
         baseTestFigure = new FigureBuilder()
                 .withCode(FigureCode.valueOf("FIG001"))
-                .withDescription(Description.valueOf("Base Test Figure Description"))
+                .withDescription(FigureDescription.valueOf("Base Test Figure Description"))
                 .withDslCode(DSLCode.valueOf("Base DSL Code Content"))
                 .withDslVersion(DSLVersion.valueOf("1.0.0"))
                 .withType(FigureType.STATIC)
@@ -131,7 +131,7 @@ class FigureDTOMapperTest {
         // Assert
         assertNotNull(dto);
         assertEquals(baseTestFigure.identity(), dto.code);
-        assertEquals(baseTestFigure.description(), dto.description);
+        assertEquals(baseTestFigure.description(), dto.figureDescription);
         assertEquals(baseTestFigure.type(), dto.type);
         assertEquals(baseTestFigure.isActive(), dto.isActive);
         assertEquals(baseTestFigure.isPublic(), dto.isPublic);
@@ -154,7 +154,7 @@ class FigureDTOMapperTest {
         // Arrange
         Figure figureWithDifferentCategory = new FigureBuilder()
                 .withCode(FigureCode.valueOf("FIGDIFFCAT"))
-                .withDescription(Description.valueOf("Figure with another category"))
+                .withDescription(FigureDescription.valueOf("Figure with another category"))
                 .withDslCode(DSLCode.valueOf("Diff cat dsl"))
                 .withDslVersion(DSLVersion.valueOf("1.0"))
                 .withType(FigureType.DYNAMIC)
@@ -182,7 +182,7 @@ class FigureDTOMapperTest {
         // Arrange
         Figure exclusiveFigure = new FigureBuilder()
                 .withCode(FigureCode.valueOf("FIGEXCL01"))
-                .withDescription(Description.valueOf("Exclusive Figure Description"))
+                .withDescription(FigureDescription.valueOf("Exclusive Figure Description"))
                 .withDslCode(DSLCode.valueOf("Exclusive DSL"))
                 .withDslVersion(DSLVersion.valueOf("2.0"))
                 .withType(FigureType.DYNAMIC)
@@ -198,7 +198,7 @@ class FigureDTOMapperTest {
         // Assert
         assertNotNull(dto);
         assertEquals(exclusiveFigure.identity(), dto.code);
-        assertEquals(exclusiveFigure.description(), dto.description);
+        assertEquals(exclusiveFigure.description(), dto.figureDescription);
         assertEquals(exclusiveFigure.type(), dto.type);
         assertEquals(exclusiveFigure.isActive(), dto.isActive);
         assertFalse(dto.isPublic, "Figure should be marked as not public.");
@@ -221,7 +221,7 @@ class FigureDTOMapperTest {
         // Arrange
         Figure inactiveFigure = new FigureBuilder()
                 .withCode(FigureCode.valueOf("FIGINACT"))
-                .withDescription(Description.valueOf("Inactive Figure"))
+                .withDescription(FigureDescription.valueOf("Inactive Figure"))
                 .withDslCode(DSLCode.valueOf("Inactive DSL"))
                 .withDslVersion(DSLVersion.valueOf("1.0"))
                 .withType(FigureType.STATIC)
@@ -269,7 +269,7 @@ class FigureDTOMapperTest {
         // Arrange
         Figure figure1 = new FigureBuilder()
                 .withCode(FigureCode.valueOf("F01"))
-                .withDescription(Description.valueOf("D1"))
+                .withDescription(FigureDescription.valueOf("D1"))
                 .withType(FigureType.STATIC)
                 .withDslCode(DSLCode.valueOf("C1")).withDslVersion(DSLVersion.valueOf("1.0"))
                 .withFigureCategory(testFigureCategory) // Must have a category
@@ -279,7 +279,7 @@ class FigureDTOMapperTest {
 
         Figure figure2 = new FigureBuilder()
                 .withCode(FigureCode.valueOf("F02"))
-                .withDescription(Description.valueOf("D2"))
+                .withDescription(FigureDescription.valueOf("D2"))
                 .withType(FigureType.DYNAMIC)
                 .withDslCode(DSLCode.valueOf("C2")).withDslVersion(DSLVersion.valueOf("1.1"))
                 .withFigureCategory(testFigureCategory2) // With a different valid category
@@ -302,7 +302,7 @@ class FigureDTOMapperTest {
         FigureDTO dto1 = dtoList.get(0);
         assertNotNull(dto1);
         assertEquals(figure1.identity(), dto1.code);
-        assertEquals(figure1.description(), dto1.description);
+        assertEquals(figure1.description(), dto1.figureDescription);
         assertNotNull(dto1.category, "DTO1 category should not be null.");
         assertEquals(expectedTestFigureCategoryDTO, dto1.category); // Compare with the DTO of testFigureCategory
         assertTrue(dto1.isPublic);
@@ -312,7 +312,7 @@ class FigureDTOMapperTest {
         FigureDTO dto2 = dtoList.get(1);
         assertNotNull(dto2);
         assertEquals(figure2.identity(), dto2.code);
-        assertEquals(figure2.description(), dto2.description);
+        assertEquals(figure2.description(), dto2.figureDescription);
         assertNotNull(dto2.category, "DTO2 category should not be null.");
         assertEquals(expectedTestFigureCategoryDTO2, dto2.category); // Compare with the DTO of testFigureCategory2
         assertFalse(dto2.isPublic);
@@ -328,7 +328,7 @@ class FigureDTOMapperTest {
         // Arrange
         Figure figure1 = new FigureBuilder()
                 .withCode(FigureCode.valueOf("F03"))
-                .withDescription(Description.valueOf("D3"))
+                .withDescription(FigureDescription.valueOf("D3"))
                 .withType(FigureType.STATIC)
                 .withDslCode(DSLCode.valueOf("C3")).withDslVersion(DSLVersion.valueOf("1.0"))
                 .withFigureCategory(testFigureCategory)

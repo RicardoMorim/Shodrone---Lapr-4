@@ -1,4 +1,4 @@
-package eapli.shodrone.showProposal.Application;
+package eapli.shodrone.showrequest.application;
 
 import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.ConcurrencyException;
@@ -9,7 +9,7 @@ import eapli.framework.infrastructure.pubsub.EventPublisher;
 import eapli.framework.infrastructure.pubsub.PubSubRegistry;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
-import eapli.shodrone.showProposal.Application.EventHandlers.ShowRequestAcceptedForProposalEvent;
+import eapli.shodrone.showrequest.application.EventHandlers.ShowRequestAcceptedForProposalEvent;
 import eapli.shodrone.showProposal.domain.ExclusivityContract;
 import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;

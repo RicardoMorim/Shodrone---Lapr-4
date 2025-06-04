@@ -183,6 +183,8 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     }
     class ExclusivityContract <<ValueObject>> {
     }
+    class Place <<ValueObject>> {
+    }
 
     ShowProposal --> "1" ProposalStatus
     ShowProposal --> "1" ShowTime
@@ -190,6 +192,7 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     ShowProposal --> "1" Duration
     ShowProposal --> "1" ShowDescription
     ShowProposal --> "1" ExclusivityContract
+    ShowProposal --> "1" Place
 
 
 }

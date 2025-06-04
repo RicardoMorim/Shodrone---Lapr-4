@@ -52,7 +52,7 @@ public class RequestedDroneCount implements ValueObject, Comparable<RequestedDro
      *
      * @return the int
      */
-// Getter might be useful
+
     public int value() {
         return count;
     }

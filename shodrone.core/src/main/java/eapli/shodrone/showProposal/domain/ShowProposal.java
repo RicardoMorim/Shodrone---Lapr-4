@@ -3,6 +3,7 @@ package eapli.shodrone.showProposal.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
+import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -20,6 +21,9 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     @Version
     private Long version;
+
+    @Embedded
+    private Place place;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -72,11 +76,16 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ProposalStatus.DRAFT; // Default status for a new proposal
 
         // Initialize proposal fields from the request
+        this.place = originatingRequest.getPlace();
         this.showTime = originatingRequest.getTime();
         this.droneCount = originatingRequest.getRequestedDroneCount();
         this.duration = originatingRequest.getDuration();
         this.showDescription = originatingRequest.getDescription();
         this.exclusivityContract = ExclusivityContract.valueOf(originatingRequest.getExclusivityRequirements().value());
+    }
+
+    public VATNumber getCustomerVat() {
+        return this.originatingRequest.getCustomer().identity();
     }
 
     @Override

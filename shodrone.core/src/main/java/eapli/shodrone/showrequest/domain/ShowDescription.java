@@ -54,7 +54,7 @@ public class ShowDescription implements ValueObject {
      *
      * @return the string
      */
-// Getter might be useful
+
     public String value() {
         return description;
     }

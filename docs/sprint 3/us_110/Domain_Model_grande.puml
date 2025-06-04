@@ -211,13 +211,15 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     }
     class ExclusivityContract <<ValueObject>> {
     }
+    class Place <<ValueObject>> {
+    }
 
     Show --> "1" ShowTime
     Show --> "1" DroneCount
     Show --> "1" Duration
     Show --> "1" ShowDescription
     Show --> "1" ExclusivityContract
-
+    Show --> "1" Place
 
 }
 

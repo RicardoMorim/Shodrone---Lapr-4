@@ -1,9 +1,13 @@
-package eapli.shodrone.showProposal.domain;
+package eapli.shodrone.showproposal.domain;
 
 /**
  * The enum Proposal status.
  */
 public enum ProposalStatus {
+    /**
+     * Pending proposal status - initial status for new proposals.
+     */
+    PENDING,
     /**
      * Draft proposal status.
      */

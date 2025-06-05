@@ -12,7 +12,7 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecateg
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.EditFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListAllFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.proposaltemplate.RegisterProposalTemplateAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.CreateShowProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.RegisterShowRequestAction;
@@ -157,10 +157,6 @@ public class MainMenu extends AbstractUI {
             menu.addItem(option++, "List All Show Requests of a Client", new ListShowRequestsByClientAction()); // US235
         }
 
-        // Option for handling show requests
-        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "Accept Show Request for Proposal", new AcceptShowRequestAction());
-        }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
         return menu;
@@ -219,7 +215,8 @@ public class MainMenu extends AbstractUI {
 
 
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction());
+            menu.addItem(option++, "Accept Show Request for Proposal", new CreateShowProposalAction()); // us 310
+            menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction()); // us 318
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);

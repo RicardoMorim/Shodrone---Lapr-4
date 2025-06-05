@@ -41,7 +41,7 @@ public class Show implements AggregateRoot<Long> {
 
     @Embedded
     @AttributeOverride(name = "minutes", column = @Column(name = "show_duration_minutes"))
-    private Duration duration; // Reusing Duration VO
+    private Duration duration;
 
     @Embedded
     @AttributeOverride(name = "figureDescription", column = @Column(name = "show_description"))
@@ -61,19 +61,20 @@ public class Show implements AggregateRoot<Long> {
      * Instantiates a new Show.
      *
      * @param originatingProposal         the originating proposal
-     * @param initialExclusivityContract the initial exclusivity contract
+     * @param exclusivityContract the initial exclusivity contract
      */
-    public Show(ShowProposal originatingProposal, ExclusivityContract initialExclusivityContract) {
-        Preconditions.noneNull(this.originatingProposal, initialExclusivityContract);
+    public Show(ShowProposal originatingProposal, ExclusivityContract exclusivityContract) {
+        Preconditions.noneNull(this.originatingProposal, exclusivityContract);
 
         this.originatingProposal = this.originatingProposal;
 
-        // Initialize proposal fields from the request
-        this.showTime = this.originatingProposal.getTime();
-        this.droneCount = this.originatingProposal.getRequestedDroneCount();
+        // Initialize show fields from the proposal
+        this.place = this.originatingProposal.getPlace();
+        this.showTime = this.originatingProposal.getShowTime();
+        this.droneCount = this.originatingProposal.getDroneCount();
         this.duration = this.originatingProposal.getDuration();
-        this.showDescription = this.originatingProposal.getDescription();
-        this.exclusivityContract = ExclusivityContract.valueOf(this.originatingProposal.getExclusivityRequirements().value());
+        this.showDescription = this.originatingProposal.getShowDescription();
+        this.exclusivityContract = ExclusivityContract.valueOf(this.originatingProposal.getExclusivityContract().value());
     }
 
     @Override
@@ -92,6 +93,7 @@ public class Show implements AggregateRoot<Long> {
         }
         return identity().equals(that.identity()) &&
                 originatingProposal.equals(that.originatingProposal) &&
+                place.equals(that.place) &&
                 showTime.equals(that.showTime) &&
                 droneCount.equals(that.droneCount) &&
                 duration.equals(that.duration) &&
@@ -105,7 +107,7 @@ public class Show implements AggregateRoot<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id); // Simplified hashCode, consider more fields if needed for sets/maps
+        return Objects.hash(id);
     }
 
 }

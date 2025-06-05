@@ -11,8 +11,10 @@ import eapli.shodrone.figure.application.AddFigureController;
 import eapli.shodrone.figure.application.AddFigureControllerImpl;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.FigureType;
-import eapli.shodrone.figurecategory.application.FigureCategoryController;
-import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
+import eapli.shodrone.figurecategory.application.AddFigureCategoryController;
+import eapli.shodrone.figurecategory.application.AddFigureCategoryControllerImpl;
+import eapli.shodrone.figurecategory.application.ListFigureCategoryController;
+import eapli.shodrone.figurecategory.application.ListFigureCategoryControllerImpl;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
 import java.util.Arrays;
@@ -28,7 +30,7 @@ public class AddFigureUI extends AbstractUI {
 
     private final AddFigureController controller = new AddFigureControllerImpl();
     private final FigureDTOPrinter printer = new FigureDTOPrinter();
-    private final FigureCategoryController listCategoriesController = new FigureCategoryControllerImpl();
+    private final ListFigureCategoryController listCategoriesController = new ListFigureCategoryControllerImpl();
 
     @Override
     protected boolean doShow() {

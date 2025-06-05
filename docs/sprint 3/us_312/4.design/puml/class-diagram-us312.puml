@@ -1,0 +1,138 @@
+@startuml
+package presentation {
+    class AddFigureToProposalUI {
+    }
+}
+
+package proposal {
+
+    package domain {
+
+        class Proposal {
+            - id: ProposalId
+            - figures: List<Figure>
+            - droneTypeMappings: Map<Figure, DroneTypeMapping>
+            + addFigure(Figure, DroneTypeMapping): boolean
+            + canAddFigure(Figure): boolean
+            + getFigures(): List<Figure>
+            + getDroneModelMapping(Figure): DroneTypeMapping
+        }
+
+        class Figure {
+            - id: FigureId
+            - status: FigureStatus
+            - droneTypes: List<DroneType>
+            + isActive(): boolean
+        }
+
+        class DroneType {
+            - type: String
+        }
+
+        class DroneModel {
+            - model: String
+        }
+
+        class DroneTypeMapping {
+            - mapping: Map<DroneType, DroneModel>
+        }
+
+        enum FigureStatus {
+            ACTIVE
+            INACTIVE
+        }
+
+        class ProposalId {
+            - id: String
+        }
+
+        class FigureId {
+            - id: String
+        }
+    }
+
+    package domain.dto {
+        class AddFigureToProposalDTO {
+            + proposalId: String
+            + figureId: String
+            + mapping: Map<String, String>
+        }
+
+        class AddFigureToProposalDTOMapper {
+            + toDomain(AddFigureToProposalDTO): (ProposalId, FigureId, DroneTypeMapping)
+        }
+    }
+}
+
+package application {
+    interface AddFigureToProposalController {
+        + addFigureToProposal(String, String, Map<String, String>): boolean
+    }
+
+    class AddFigureToProposalControllerImpl {
+        + addFigureToProposal(String, String, Map<String, String>): boolean
+    }
+
+    AddFigureToProposalControllerImpl ..|> AddFigureToProposalController
+}
+
+package persistence {
+
+    package jpa {
+        class JpaProposalRepository {
+            + save(Proposal): Proposal
+            + findById(ProposalId): Optional<Proposal>
+        }
+
+        class JpaFigureRepository {
+            + findActiveById(FigureId): Optional<Figure>
+        }
+
+        class JpaRepositoryFactory {
+            + proposals(): JpaProposalRepository
+            + figures(): JpaFigureRepository
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + proposals(): ProposalRepository
+        + figures(): FigureRepository
+    }
+
+    interface ProposalRepository {
+        + save(Proposal): Proposal
+        + findById(ProposalId): Optional<Proposal>
+    }
+
+    interface FigureRepository {
+        + findActiveById(FigureId): Optional<Figure>
+    }
+}
+
+AddFigureToProposalUI --> AddFigureToProposalControllerImpl
+AddFigureToProposalControllerImpl ...> PersistenceContext
+AddFigureToProposalControllerImpl ...> RepositoryFactory
+AddFigureToProposalControllerImpl --> ProposalRepository
+AddFigureToProposalControllerImpl --> FigureRepository
+
+ProposalRepository <|.. JpaProposalRepository
+FigureRepository <|.. JpaFigureRepository
+
+PersistenceContext --> RepositoryFactory
+JpaRepositoryFactory ..> JpaProposalRepository
+JpaRepositoryFactory ..> JpaFigureRepository
+
+Proposal --> Figure
+Proposal --> DroneTypeMapping
+Figure --> FigureStatus
+Figure --> DroneType
+DroneTypeMapping --> DroneType
+DroneTypeMapping --> DroneModel
+
+AddFigureToProposalDTOMapper --> AddFigureToProposalDTO
+
+@enduml

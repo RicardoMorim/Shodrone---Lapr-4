@@ -4,8 +4,8 @@ import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
-import eapli.shodrone.figurecategory.application.FigureCategoryController;
-import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
+import eapli.shodrone.figurecategory.application.ChangeStatusFigureCategoryController;
+import eapli.shodrone.figurecategory.application.ChangeStatusFigureCategoryControllerImpl;
 import eapli.shodrone.figurecategory.domain.CategoryStatus;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
@@ -16,9 +16,9 @@ import java.util.NoSuchElementException;
 /**
  * The type Change figure category status ui.
  */
-public class ChangeFigureCategoryStatusUI extends AbstractUI {
+public class ChangeStatusFigureCategoryUI extends AbstractUI {
 
-    private final FigureCategoryController controller = new FigureCategoryControllerImpl();
+    private final ChangeStatusFigureCategoryController controller = new ChangeStatusFigureCategoryControllerImpl();
 
     @Override
     protected boolean doShow() {

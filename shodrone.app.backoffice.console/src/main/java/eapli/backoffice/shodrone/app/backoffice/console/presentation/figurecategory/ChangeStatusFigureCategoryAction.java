@@ -8,6 +8,6 @@ import eapli.framework.actions.Action;
 public class ChangeStatusFigureCategoryAction implements Action {
     @Override
     public boolean execute() {
-        return new ChangeFigureCategoryStatusUI().show();
+        return new ChangeStatusFigureCategoryUI().show();
     }
 }

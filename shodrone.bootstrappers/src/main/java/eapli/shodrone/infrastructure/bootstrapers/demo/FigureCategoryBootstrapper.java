@@ -3,8 +3,8 @@ package eapli.shodrone.infrastructure.bootstrapers.demo;
 import eapli.framework.actions.Action;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
-import eapli.shodrone.figurecategory.application.FigureCategoryController;
-import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
+import eapli.shodrone.figurecategory.application.AddFigureCategoryController;
+import eapli.shodrone.figurecategory.application.AddFigureCategoryControllerImpl;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
  */
 public class FigureCategoryBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(FigureCategoryBootstrapper.class);
-    private final FigureCategoryController ctrl = new FigureCategoryControllerImpl();
+    private final AddFigureCategoryController ctrl = new AddFigureCategoryControllerImpl();
 
     @Override
     public boolean execute() {

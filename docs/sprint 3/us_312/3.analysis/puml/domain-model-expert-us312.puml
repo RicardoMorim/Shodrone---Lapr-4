@@ -1,0 +1,97 @@
+@startuml
+
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+skinparam groupInheritance 2
+
+' ======= Show Proposal Management Aggregate =======
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
+
+    class ShowProposal <<Entity>> <<Root>> {
+    }
+    class ProposalId <<ValueObject>> {
+    }
+    class ProposalStatus <<Enum>> {
+    }
+    class ShowTime <<ValueObject>> {
+    }
+    class DroneCount <<ValueObject>> {
+    }
+    class Duration <<ValueObject>> {
+    }
+    class ShowDescription <<ValueObject>> {
+    }
+    class ExclusivityContract <<ValueObject>> {
+    }
+
+    ShowProposal "1" --> "1" ProposalId
+    ShowProposal "1" --> "1" ProposalStatus
+    ShowProposal "1" --> "1" ShowTime
+    ShowProposal "1" --> "1" DroneCount
+    ShowProposal "1" --> "1" Duration
+    ShowProposal "1" --> "1" ShowDescription
+    ShowProposal "1" --> "1" ExclusivityContract
+
+    ' US312-specific
+    ShowProposal "1" --> "0..*" DroneTypeMapping : "droneTypeMappings"
+}
+
+' ======= Library of Figures Aggregate =======
+package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
+
+    class Figure <<Entity>> <<Root>> {
+    }
+    class FigureId <<ValueObject>> {
+    }
+    class FigureStatus <<Enum>> {
+      ACTIVE
+      INACTIVE
+    }
+    class DroneType <<ValueObject>> {
+    }
+
+    Figure "1" --> "1" FigureId
+    Figure "1" --> "1" FigureStatus
+    Figure "1" --> "1..*" DroneType : "requires"
+}
+
+' ======= Drone Aggregate =======
+package "Drone Aggregate" <<Rectangle>> #CCFFFF {
+
+    class Drone <<Entity>> <<Root>> {
+    }
+    class DroneModel <<ValueObject>> {
+    }
+    class SerialNumber <<ValueObject>> {
+    }
+
+    Drone "1" --> "1" DroneModel
+    Drone "1" --> "1" SerialNumber
+}
+
+
+' ====== INTER-AGGREGATE ROOT RELATIONSHIPS ======
+ShowProposal ..> Figure : "uses (adds)"
+ShowProposal ..> DroneModel : "assigns"
+
+@enduml

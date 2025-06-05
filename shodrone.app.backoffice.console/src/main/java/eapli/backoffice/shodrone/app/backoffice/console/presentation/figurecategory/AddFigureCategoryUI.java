@@ -4,15 +4,15 @@ import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
-import eapli.shodrone.figurecategory.application.FigureCategoryController;
-import eapli.shodrone.figurecategory.application.FigureCategoryControllerImpl;
+import eapli.shodrone.figurecategory.application.AddFigureCategoryController;
+import eapli.shodrone.figurecategory.application.AddFigureCategoryControllerImpl;
 import eapli.shodrone.figurecategory.domain.dto.FigureCategoryDTO;
 
 /**
  * The type Add figure category ui.
  */
 public class AddFigureCategoryUI extends AbstractUI {
-    private final FigureCategoryController controller = new FigureCategoryControllerImpl();
+    private final AddFigureCategoryController controller = new AddFigureCategoryControllerImpl();
     private final FigureCategoryDTOPrinter printer = new FigureCategoryDTOPrinter();
 
     @Override

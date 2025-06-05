@@ -13,8 +13,6 @@ import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.application.eventhandlers.NewUserRegisteredFromSignupWatchDog;
 import eapli.shodrone.shodroneusermanagement.domain.events.NewUserRegisteredFromSignupEvent;
 import eapli.shodrone.shodroneusermanagement.domain.events.SignupAcceptedEvent;
-import eapli.shodrone.showProposal.Application.EventHandlers.CreateProposalOnRequestAcceptedWatchDog;
-import eapli.shodrone.showrequest.application.EventHandlers.ShowRequestAcceptedForProposalEvent;
 import eapli.shodrone.usermanagement.application.eventhandlers.SignupAcceptedWatchDog;
 import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 
@@ -74,6 +72,5 @@ public final class ShodroneBackoffice extends ShodroneBaseApplication {
         dispatcher.subscribe(new NewUserRegisteredFromSignupWatchDog(), NewUserRegisteredFromSignupEvent.class);
         dispatcher.subscribe(new SignupAcceptedWatchDog(), SignupAcceptedEvent.class);
         dispatcher.subscribe(new RegisterUserForCustomerRepresentativeWatchdog(), CustomerRepresentativeRequiresUserAccountEvent.class);
-        dispatcher.subscribe(new CreateProposalOnRequestAcceptedWatchDog(), ShowRequestAcceptedForProposalEvent.class);
     }
 }

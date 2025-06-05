@@ -33,9 +33,10 @@ public class ShowRequest implements AggregateRoot<Long> {
     private Long id; // Simple Long ID for JPA auto-generation
 
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false) // Many requests can belong to one customer
-    @JoinColumn(name = "VAT_NUMBER") // Name of the foreign key column
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "VAT_NUMBER")
     private Customer customer;
+
 
     @Embedded
     private Place place;
@@ -177,19 +178,6 @@ public class ShowRequest implements AggregateRoot<Long> {
             throw new IllegalStateException("Cannot cancel a show request that is not PENDING. Current status: " + this.status);
         }
         this.status = RequestStatus.CANCELLED;
-    }
-
-    /**
-     * Marks the request as having a proposal created.
-     * Typically called when a ShowProposal is successfully generated from this request.
-     *
-     * @throws IllegalStateException if the request is not in PENDING state.
-     */
-    public void markAsProposalCreated() {
-        if (this.status != RequestStatus.PENDING) {
-            throw new IllegalStateException("Cannot mark proposal created for a request not in PENDING state. Current status: " + this.status);
-        }
-        this.status = RequestStatus.PROPOSAL_CREATED;
     }
 
     /**
@@ -381,6 +369,14 @@ public class ShowRequest implements AggregateRoot<Long> {
     public void updateCountry(String newCountry) {
         Preconditions.nonNull(newCountry);
         this.place = Place.valueOf(this.place.street(), this.place.city(), this.place.zipCode(), newCountry);
+    }
+
+    public void markProposalCreated(){
+        if (this.status.equals(RequestStatus.PENDING)) {
+            this.status = RequestStatus.PROPOSAL_CREATED;
+        } else {
+            throw new IllegalStateException("Cannot mark as submitted if not in PENDING state. Current status: " + this.status);
+        }
     }
 
 }

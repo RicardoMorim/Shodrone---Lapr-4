@@ -1,4 +1,4 @@
-package eapli.shodrone.showProposal.domain;
+package eapli.shodrone.showproposal.domain;
 
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
@@ -8,7 +8,6 @@ import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
 
-import java.util.Objects;
 
 /**
  * The type Show proposal.
@@ -22,39 +21,57 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Version
     private Long version;
 
-    @Embedded
-    private Place place;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "showrequest_id", nullable = false)
-    private ShowRequest originatingRequest;
+    private ShowRequest showRequest;
+
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProposalStatus status;
 
-    @Embedded
-    @AttributeOverride(name = "dateTime", column = @Column(name = "proposal_show_datetime"))
-    private Time showTime; // Reusing Time VO from ShowRequest for now
 
     @Embedded
-    @AttributeOverride(name = "count", column = @Column(name = "proposal_drone_count"))
-    private RequestedDroneCount droneCount; // Reusing RequestedDroneCount VO
+    @AttributeOverride(name = "count", column = @Column(name = "total_drone_count"))
+    private TotalDroneCount totalDroneCount;
+
+    @Embedded
+    @AttributeOverride(name = "username", column = @Column(name = "created_by"))
+    private CreatedBy createdBy;
+
+    @Embedded
+    @AttributeOverride(name = "creationDateTime", column = @Column(name = "creation_date"))
+    private CreationDate creationDate;
+
+
+    @Embedded
+    @AttributeOverride(name = "street", column = @Column(name = "proposal_place_street"))
+    @AttributeOverride(name = "city", column = @Column(name = "proposal_place_city"))
+    @AttributeOverride(name = "zipCode", column = @Column(name = "proposal_place_zipcode"))
+    @AttributeOverride(name = "country", column = @Column(name = "proposal_place_country"))
+    private Place showPlace;
+
+    @Embedded
+    @AttributeOverride(name = "showDateTime", column = @Column(name = "proposal_show_datetime"))
+    private Time showTime;
 
     @Embedded
     @AttributeOverride(name = "minutes", column = @Column(name = "proposal_duration_minutes"))
-    private Duration duration; // Reusing Duration VO
+    private Duration duration;
 
     @Embedded
-    @AttributeOverride(name = "figureDescription", column = @Column(name = "proposal_show_description"))
-    private ShowDescription showDescription; // Reusing ShowDescription VO
+    @AttributeOverride(name = "description", column = @Column(name = "proposal_show_description"))
+    private ShowDescription showDescription;
 
     @Embedded
-    private ExclusivityContract exclusivityContract;
+    private VATNumber customerVat;
+
+    @Embedded
+    private ExclusivityRequirements exclusivityContract;
 
     /**
      * Instantiates a new Show proposal.
@@ -64,29 +81,68 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * NEW CONSTRUCTOR for US310
      * Instantiates a new Show proposal.
      *
-     * @param originatingRequest         the originating request
-     * @param initialExclusivityContract the initial exclusivity contract
+     * @param showRequest      the show request
+     * @param totalDroneCount  the total drone count
+     * @param createdBy        the user who created the proposal
      */
-    public ShowProposal(ShowRequest originatingRequest, ExclusivityContract initialExclusivityContract) {
-        Preconditions.noneNull(originatingRequest, initialExclusivityContract);
+    public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdBy) {
+        Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
+        Preconditions.noneNull(totalDroneCount, "TotalDroneCount cannot be null");
+        Preconditions.noneNull(createdBy, "CreatedBy cannot be null");
 
-        this.originatingRequest = originatingRequest;
-        this.status = ProposalStatus.DRAFT; // Default status for a new proposal
+        this.showRequest = showRequest;
+        this.totalDroneCount = totalDroneCount;
+        this.createdBy = createdBy;
+        this.creationDate = CreationDate.now();
+        this.status = ProposalStatus.PENDING;
+        this.customerVat = showRequest.getCustomer().identity();
 
-        // Initialize proposal fields from the request
-        this.place = originatingRequest.getPlace();
-        this.showTime = originatingRequest.getTime();
-        this.droneCount = originatingRequest.getRequestedDroneCount();
-        this.duration = originatingRequest.getDuration();
-        this.showDescription = originatingRequest.getDescription();
-        this.exclusivityContract = ExclusivityContract.valueOf(originatingRequest.getExclusivityRequirements().value());
+
+        // Place - create new instance
+        Place originalPlace = showRequest.getPlace();
+        this.showPlace = Place.valueOf(
+                originalPlace.street(),
+                originalPlace.city(),
+                originalPlace.zipCode(),
+                originalPlace.country()
+        );
+
+        // Time - create new instance
+        Time originalTime = showRequest.getTime();
+        this.showTime = Time.valueOf(originalTime.dateTime());
+
+        // Duration - create new instance
+        Duration originalDuration = showRequest.getDuration();
+        this.duration = Duration.valueOf(originalDuration.minutes());
+
+        // ShowDescription - create new instance
+        ShowDescription originalDescription = showRequest.getDescription();
+        this.showDescription = ShowDescription.valueOf(originalDescription.value());
     }
 
-    public VATNumber getCustomerVat() {
-        return this.originatingRequest.getCustomer().identity();
+    public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdby, Place place, Time time, Duration duration, ShowDescription showDescription, ExclusivityRequirements contract){
+        Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
+        Preconditions.noneNull(totalDroneCount, "TotalDroneCount cannot be null");
+        Preconditions.noneNull(createdby, "CreatedBy cannot be null");
+        Preconditions.isPositive(totalDroneCount.value(), "Drone count must be positive");
+        Preconditions.noneNull(place, "Place cannot be null");
+        this.customerVat = showRequest.getCustomer().identity();
+        this.showRequest = showRequest;
+        this.totalDroneCount = totalDroneCount;
+        this.createdBy = createdby;
+        this.creationDate = CreationDate.now();
+        this.status = ProposalStatus.PENDING;
+        this.showPlace = place;
+        this.creationDate =  CreationDate.now();
+        this.showTime = time;
+        this.duration = duration;
+        this.showDescription = showDescription;
+        this.exclusivityContract = contract;
     }
+
 
     @Override
     public Long identity() {
@@ -103,14 +159,12 @@ public class ShowProposal implements AggregateRoot<Long> {
             return true;
         }
         return identity().equals(that.identity()) &&
-                originatingRequest.equals(that.originatingRequest) && // Compare by originating request's identity
+                showRequest.equals(that.showRequest) &&
                 status == that.status &&
-                showTime.equals(that.showTime) &&
-                droneCount.equals(that.droneCount) &&
-                duration.equals(that.duration) &&
-                showDescription.equals(that.showDescription) &&
-                exclusivityContract.equals(that.exclusivityContract);
+                totalDroneCount.equals(that.totalDroneCount) &&
+                createdBy.equals(that.createdBy);
     }
+
     @Override
     public boolean equals(final Object o) {
         return DomainEntities.areEqual(this, o);
@@ -118,16 +172,15 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id); // Simplified hashCode, consider more fields if needed for sets/maps
+        return DomainEntities.hashCode(this);
     }
 
     /**
      * Send to client.
      */
-// Methods to change proposal status, update details, etc. can be added later
     public void sendToClient() {
-        if (this.status != ProposalStatus.DRAFT) {
-            throw new IllegalStateException("Proposal can only be sent if it's in DRAFT status.");
+        if (this.status != ProposalStatus.DRAFT && this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Proposal can only be sent if it's in DRAFT or PENDING status.");
         }
         this.status = ProposalStatus.SENT;
     }

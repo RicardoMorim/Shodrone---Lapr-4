@@ -14,7 +14,7 @@ import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
-import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
+import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTOMapper;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestUpdateDTO;
@@ -98,7 +98,7 @@ public class EditShowRequestControllerImpl implements EditShowRequestController 
                 // Removed txCtx.rollback(); from here
                 throw new IllegalStateException("Show Request is not in PENDING status and cannot be edited.");
             }
-            if (showProposalRepo.existsByShowRequestIdentity(request.identity())) {
+            if (showProposalRepo.existsByShowRequestId(request.identity())) {
                 // Removed txCtx.rollback(); from here
                 throw new IllegalStateException("Show Request cannot be edited as it already has associated proposals.");
             }

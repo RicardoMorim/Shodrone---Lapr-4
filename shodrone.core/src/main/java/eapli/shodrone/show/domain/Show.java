@@ -3,8 +3,7 @@ package eapli.shodrone.show.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
-import eapli.shodrone.showProposal.domain.ExclusivityContract;
-import eapli.shodrone.showProposal.domain.ShowProposal;
+import eapli.shodrone.showproposal.domain.ShowProposal;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -48,7 +47,7 @@ public class Show implements AggregateRoot<Long> {
     private ShowDescription showDescription; // Reusing ShowDescription VO
 
     @Embedded
-    private ExclusivityContract exclusivityContract;
+    private ExclusivityRequirements exclusivityContract;
 
     /**
      * Instantiates a new Show.
@@ -61,19 +60,18 @@ public class Show implements AggregateRoot<Long> {
      * Instantiates a new Show.
      *
      * @param originatingProposal         the originating proposal
-     * @param initialExclusivityContract the initial exclusivity contract
      */
-    public Show(ShowProposal originatingProposal, ExclusivityContract initialExclusivityContract) {
-        Preconditions.noneNull(this.originatingProposal, initialExclusivityContract);
+    public Show(ShowProposal originatingProposal) {
+        Preconditions.noneNull(this.originatingProposal);
 
         this.originatingProposal = this.originatingProposal;
 
         // Initialize proposal fields from the request
-        this.showTime = this.originatingProposal.getTime();
-        this.droneCount = this.originatingProposal.getRequestedDroneCount();
+        this.showTime = this.originatingProposal.getShowTime();
+        this.droneCount = RequestedDroneCount.valueOf(this.originatingProposal.getTotalDroneCount().value());
         this.duration = this.originatingProposal.getDuration();
-        this.showDescription = this.originatingProposal.getDescription();
-        this.exclusivityContract = ExclusivityContract.valueOf(this.originatingProposal.getExclusivityRequirements().value());
+        this.showDescription = this.originatingProposal.getShowDescription();
+        this.exclusivityContract = this.originatingProposal.getExclusivityContract();
     }
 
     @Override

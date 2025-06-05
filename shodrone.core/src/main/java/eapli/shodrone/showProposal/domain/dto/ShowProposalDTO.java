@@ -1,0 +1,127 @@
+package eapli.shodrone.showproposal.domain.dto;
+
+import eapli.shodrone.showrequest.domain.Place;
+import eapli.shodrone.showrequest.domain.Time;
+import eapli.shodrone.showrequest.domain.Duration;
+import eapli.shodrone.showrequest.domain.ShowDescription;
+
+/**
+ * Data Transfer Object for ShowProposal.
+ * Used to transfer proposal data between layers without exposing domain entities.
+ */
+public class ShowProposalDTO {
+
+    /**
+     * The proposal ID.
+     */
+    public Long id;
+
+    /**
+     * The associated show request ID.
+     */
+    public Long showRequestId;
+
+    /**
+     * The customer name.
+     */
+    public String customerName;
+
+    /**
+     * The customer VAT number.
+     */
+    public String customerVat;
+
+    /**
+     * The total number of drones.
+     */
+    public Integer totalDroneCount;
+
+    /**
+     * The proposal status.
+     */
+    public String status;
+
+    /**
+     * The creation date.
+     */
+    public String creationDate;
+
+    /**
+     * The user who created the proposal.
+     */
+    public String createdBy;
+
+    /**
+     * The show place.
+     */
+    public Place showPlace;
+
+    /**
+     * The show time.
+     */
+    public Time showTime;
+
+    /**
+     * The show duration.
+     */
+    public Duration duration;
+
+    /**
+     * The show description.
+     */
+    public ShowDescription showDescription;
+
+    /**
+     * The exclusivity contract details.
+     */
+    public String exclusivityContract;
+
+    /**
+     * Instantiates a new Show proposal dto.
+     */
+    public ShowProposalDTO() {
+        // Default constructor for framework usage
+    }
+
+    /**
+     * Instantiates a new Show proposal dto.
+     *
+     * @param id                   the id
+     * @param showRequestId        the show request id
+     * @param customerName         the customer name
+     * @param customerVat          the customer vat
+     * @param totalDroneCount      the total drone count
+     * @param status               the status
+     * @param creationDate         the creation date
+     * @param createdBy            the created by
+     * @param showPlace            the show place
+     * @param showTime             the show time
+     * @param duration             the duration
+     * @param showDescription      the show description
+     * @param exclusivityContract  the exclusivity contract
+     */
+    public ShowProposalDTO(Long id, Long showRequestId, String customerName, String customerVat,
+                           Integer totalDroneCount, String status, String creationDate, String createdBy,
+                           Place showPlace, Time showTime, Duration duration, ShowDescription showDescription,
+                           String exclusivityContract) {
+        this.id = id;
+        this.showRequestId = showRequestId;
+        this.customerName = customerName;
+        this.customerVat = customerVat;
+        this.totalDroneCount = totalDroneCount;
+        this.status = status;
+        this.creationDate = creationDate;
+        this.createdBy = createdBy;
+        this.showPlace = showPlace;
+        this.showTime = showTime;
+        this.duration = duration;
+        this.showDescription = showDescription;
+        this.exclusivityContract = exclusivityContract;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("ShowProposalDTO{id=%d, customerVat='%s', status='%s', droneCount=%d}",
+                id, customerVat, status, totalDroneCount);
+    }
+}

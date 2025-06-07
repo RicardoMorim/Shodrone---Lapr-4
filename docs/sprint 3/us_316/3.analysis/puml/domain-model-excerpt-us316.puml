@@ -1,0 +1,51 @@
+@startuml
+  !theme vibrant
+
+  package "Proposal Management" {
+    class Proposal <<AggregateRoot>> {
+      + id: String
+      + details: String
+      + videoPreviewLink: String
+      + status: ProposalStatus
+      + validate(): ValidationResult
+    }
+
+    class ProposalDocument <<ValueObject>> {
+      + content: String
+    }
+
+    Proposal "1" --> "1" ProposalDocument : generates
+  }
+
+  package "Proposal Template Management" {
+    class ProposalTemplate <<AggregateRoot>> {
+      + id: String
+      + name: TemplateName
+      + content: TemplateContent
+    }
+
+    class TemplateName <<ValueObject>> {
+      + name: String
+    }
+
+    class TemplateContent <<ValueObject>> {
+      + content: String
+    }
+
+    interface TemplateValidator <<DomainService>> {
+      + validate(templateContent: TemplateContent): ValidationResult
+    }
+
+    class ValidationResult <<ValueObject>> {
+      + isValid: boolean
+      + errorMessages: List<String>
+    }
+
+    ProposalTemplate "1" --> "1" TemplateName : uses as ID
+    ProposalTemplate "1" --> "1" TemplateContent : contains
+    ProposalTemplate ..> TemplateValidator : uses for validation
+    TemplateValidator ..> ValidationResult : returns
+  }
+
+  Proposal ..> ProposalTemplate : uses for formatting
+  @enduml

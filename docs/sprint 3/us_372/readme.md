@@ -18,6 +18,14 @@ Test: Verify customers can retrieve only their own scheduled shows, and that the
 
 **US 372** As a Customer, I want to list my scheduled shows.
 
+**Customer Specifications and Clarifications**
+
+**From the client clarifications:**
+
+> **Question:** A duvida que pretendo esclarecer é qual a informação que deve ser apresentada ao customer? Toda a informação sobre o show ou apenas a localização, a data e a duração são suficientes?
+
+> **Answer:** Parece suficiente.
+
 **Acceptance Criteria:**
 
 - US372.1: The system must authenticate the customer and associate the session with their user account.

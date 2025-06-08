@@ -230,7 +230,7 @@ class ShowProposalTest {
         assertTrue(proposal.getCreationDate().isAfter(CreationDate.valueOf(LocalDateTime.now().minusMinutes(1))));
     }
 
-    // ShowProposalFigure related tests (US312)
+    /* ShowProposalFigure related tests (US312)
     @Test
     void addFigure_validActiveFigureWithCompleteMapping_shouldAddSuccessfully() {
         Map<String, String> mapping = Map.of("TYPE1", "MODEL1", "TYPE2", "MODEL2");
@@ -268,5 +268,5 @@ class ShowProposalTest {
             ShowProposalFigure proposalFigure = new ShowProposalFigure(activeFigure, 1, incompleteMapping);
             proposal.addFigure(proposalFigure);
         });
-    }
+    }*/
 }

@@ -76,6 +76,8 @@ public class ShowProposalDTO {
      */
     public String exclusivityContract;
 
+    public String position;
+
     /**
      * Instantiates a new Show proposal dto.
      */

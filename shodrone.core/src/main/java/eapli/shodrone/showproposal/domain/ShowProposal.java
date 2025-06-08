@@ -8,6 +8,11 @@ import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
 
 /**
  * The type Show proposal.
@@ -142,6 +147,42 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.showDescription = showDescription;
         this.exclusivityContract = contract;
     }
+
+    // For US312: Add figures to the proposal
+    @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ShowProposalFigure> figures = new ArrayList<>();
+
+    public void addFigure(ShowProposalFigure proposalFigure) {
+        Preconditions.nonNull(proposalFigure, "Figure cannot be null");
+
+        // Rule: Only active figures
+        if (!proposalFigure.getFigure().isActive()) {
+            throw new IllegalArgumentException("Only active figures can be added.");
+        }
+
+        // Rule: No consecutive duplicates
+        Optional<ShowProposalFigure> last = getLastFigure();
+        if (last.isPresent() && last.get().getFigure().identity().equals(proposalFigure.getFigure().identity())) {
+            throw new IllegalArgumentException("Cannot add the same figure consecutively.");
+        }
+
+        /* Rule: Mapping must be complete (implement this check in ShowProposalFigure)
+        if (!proposalFigure.isMappingComplete()) {
+            throw new IllegalArgumentException("Mapping is incomplete.");
+        } */
+
+        figures.add(proposalFigure);
+    }
+
+    public Optional<ShowProposalFigure> getLastFigure() {
+        if (figures.isEmpty()) return Optional.empty();
+        return Optional.of(figures.get(figures.size() - 1));
+    }
+
+    public List<ShowProposalFigure> getFigures() {
+        return Collections.unmodifiableList(figures);
+    }
+
 
 
     @Override

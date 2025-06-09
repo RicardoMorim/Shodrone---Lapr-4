@@ -11,11 +11,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for ShowProposal entity (US310 and US315)
+ * Tests for ShowProposal entity (US310 and US312)
  */
 class ShowProposalTest {
 
@@ -229,4 +231,44 @@ class ShowProposalTest {
         assertNotNull(proposal.getCreationDate());
         assertTrue(proposal.getCreationDate().isAfter(CreationDate.valueOf(LocalDateTime.now().minusMinutes(1))));
     }
+
+    /* ShowProposalFigure related tests (US312)
+    @Test
+    void addFigure_validActiveFigureWithCompleteMapping_shouldAddSuccessfully() {
+        Map<String, String> mapping = Map.of("TYPE1", "MODEL1", "TYPE2", "MODEL2");
+        ShowProposalFigure proposalFigure = new ShowProposalFigure(activeFigure, 1, mapping);
+
+        proposal.addFigure(proposalFigure);
+
+        assertEquals(1, proposal.getFigures().size());
+        assertEquals(activeFigure, proposal.getFigures().get(0).getFigure());
+    }
+
+    @Test
+    void addFigure_inactiveFigure_shouldThrowException() {
+        Map<String, String> mapping = Map.of("TYPE1", "MODEL1");
+        assertThrows(IllegalArgumentException.class, () -> {
+            ShowProposalFigure proposalFigure = new ShowProposalFigure(inactiveFigure, 1, mapping);
+            proposal.addFigure(proposalFigure);
+        });
+    }
+
+    @Test
+    void addFigure_sameFigureTwiceConsecutively_shouldThrowException() {
+        Map<String, String> mapping = Map.of("TYPE1", "MODEL1");
+        ShowProposalFigure proposalFigure1 = new ShowProposalFigure(activeFigure, 1, mapping);
+        ShowProposalFigure proposalFigure2 = new ShowProposalFigure(activeFigure, 2, mapping);
+
+        proposal.addFigure(proposalFigure1);
+        assertThrows(IllegalArgumentException.class, () -> proposal.addFigure(proposalFigure2));
+    }
+
+    @Test
+    void addFigure_incompleteMapping_shouldThrowException() {
+        Map<String, String> incompleteMapping = Map.of(); // Empty mapping
+        assertThrows(IllegalArgumentException.class, () -> {
+            ShowProposalFigure proposalFigure = new ShowProposalFigure(activeFigure, 1, incompleteMapping);
+            proposal.addFigure(proposalFigure);
+        });
+    }*/
 }

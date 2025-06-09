@@ -19,6 +19,7 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposa
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.RegisterShowRequestAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AddFigureToProposalAction;
 import eapli.framework.actions.Actions;
 import eapli.framework.actions.menu.Menu;
 import eapli.framework.actions.menu.MenuItem;
@@ -103,6 +104,8 @@ public class MainMenu extends AbstractUI {
             mainMenu.addSubMenu(option++, categoriesMenu);
         }
 
+
+        // Show Proposal Menu - For CRM roles and Admin
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER)) {
             final Menu showProposalMenu = buildShowProposalMenu();
             mainMenu.addSubMenu(option++, showProposalMenu);
@@ -190,6 +193,7 @@ public class MainMenu extends AbstractUI {
         return menu;
     }
 
+
     private Menu buildFigureCategoriesMenu() {
         final Menu menu = new Menu("Figure Categories >");
         int option = 1; // Start numbering from 1
@@ -214,8 +218,10 @@ public class MainMenu extends AbstractUI {
 
     private Menu buildShowProposalMenu() {
         final Menu menu = new Menu("Show Proposal >");
-        int option = 1;        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
+        int option = 1;
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
             menu.addItem(option++, "Accept Show Request for Proposal", new CreateShowProposalAction()); // us 310
+            menu.addItem(option++, "Add Figure to Show Proposal", new AddFigureToProposalAction()); // us 312
             menu.addItem(option++, "Add Video to Show Proposal", new AddVideoToProposalAction()); // us 315
             menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction()); // us 318
         }

@@ -1,0 +1,50 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Customer" as CUST
+participant "ListScheduledShowsUI" as UI <<presentation>>
+participant "ScheduledShowsControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ScheduledShowRepository" as SSR <<repository>>
+participant "ScheduledShow" as SS <<domain>>
+
+activate CUST
+
+    CUST -> UI: Selects "My Shows"
+    activate UI
+
+        UI -> CTRL: listScheduledShows()
+        activate CTRL
+
+            group Ensure user is authenticated
+                CTRL -> CTRL: ensureAuthenticatedCustomer()
+            end group
+
+            CTRL -> PS: repositories()
+            activate PS
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: scheduledShows()
+            activate RF
+                RF --> CTRL: scheduledShowRepository
+            deactivate RF
+
+            CTRL -> SSR: findByCustomerId(customerId)
+            activate SSR
+                SSR --> CTRL: List<ScheduledShow>
+            deactivate SSR
+
+            CTRL -> CTRL: mapToDTO(List<ScheduledShow>)
+            CTRL --> UI: List<ScheduledShowDTO>
+        deactivate CTRL
+
+        UI -> CUST: Shows scheduled shows (date, time, location)
+    deactivate UI
+@enduml

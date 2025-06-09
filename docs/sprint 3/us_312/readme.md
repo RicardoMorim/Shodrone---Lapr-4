@@ -37,11 +37,7 @@ Test: Check that the same figure cannot be added twice in a row, and that all dr
 
 - US312.2: A figure may be added multiple times to the same proposal, but not in two consecutive positions.
 
-- US312.3: For each added figure, the user must configure a mapping between drone types (in the figure) and drone models (in the proposal).
-
-<!-- - US312.4: The mapping must be complete and surjective (all drone types assigned, any model can be reused).
-
-- US312.5: The system must prevent the addition of figures requiring unavailable drone features. -->
+- US312.3: For each figure, it must be established the relation between each drone type in the figure and the drone models in the show.
 
 **Dependencies/References:**
 
@@ -144,20 +140,19 @@ Test: Check that the same figure cannot be added twice in a row, and that all dr
 
 *()*
 
-*Test 4:* Verifies that the system prevents adding a figure to the proposal if the mapping between drone types and drone models is missing.
+*Test 4:* Verifies that the system requires a complete mapping of drone types to models for each figure added to the proposal.
 
 *Refers to Acceptance Criteria:* US312.3
 
     @Test
-    void addFigureWithMissingMapping_shouldThrowException() {
+    void addFigureWithIncompleteMapping_shouldThrowException() {
         Proposal proposal = new Proposal(...);
-        Figure figure = new Figure(...); // Has multiple drone types
-        Map<DroneType, DroneModel> emptyMapping = new HashMap<>(); // No mappings provided
-
-        assertThrows(MissingMappingException.class,
-           () -> proposal.addFigure(figure, emptyMapping));
-}
-
+        Figure figure = new Figure(...);
+        Map<DroneType, DroneModel> incompleteMapping = Map.of(); // Empty mapping
+        
+        assertThrows(IncompleteMappingException.class,
+            () -> proposal.addFigure(figure, incompleteMapping));
+    }
 
 
 ## 5. Implementation

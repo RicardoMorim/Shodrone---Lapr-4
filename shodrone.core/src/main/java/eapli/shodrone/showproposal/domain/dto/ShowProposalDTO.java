@@ -74,6 +74,8 @@ public class ShowProposalDTO {
      */
     public String exclusivityContract;
 
+    public String position;
+
     /**
      * The video file name (if video is attached).
      */

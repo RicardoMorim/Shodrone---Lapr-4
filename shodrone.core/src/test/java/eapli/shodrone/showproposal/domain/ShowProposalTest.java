@@ -232,6 +232,102 @@ class ShowProposalTest {
         assertTrue(proposal.getCreationDate().isAfter(CreationDate.valueOf(LocalDateTime.now().minusMinutes(1))));
     }
 
+    // Status transition tests
+    @Test
+    void markAsSent_fromPendingStatus_shouldChangeStatusToSent() {
+        ShowProposal proposal = createValidShowProposal();
+        assertEquals(ProposalStatus.PENDING, proposal.getStatus());
+
+        proposal.markAsSent();
+
+        assertEquals(ProposalStatus.SENT, proposal.getStatus());
+    }
+
+    @Test
+    void markAsSent_fromNonPendingStatus_shouldThrowIllegalStateException() {
+        ShowProposal proposal = createValidShowProposal();
+        proposal.markAsSent(); // Now it's SENT
+
+        assertThrows(IllegalStateException.class, () -> proposal.markAsSent());
+    }
+
+    @Test
+    void markShowAccepted_fromSentStatus_shouldChangeStatusToAccepted() {
+        ShowProposal proposal = createValidShowProposal();
+        proposal.markAsSent(); // First make it SENT
+        assertEquals(ProposalStatus.SENT, proposal.getStatus());
+
+        proposal.markShowAccepted();
+
+        assertEquals(ProposalStatus.ACCEPTED, proposal.getStatus());
+    }
+
+    @Test
+    void markShowAccepted_fromNonSentStatus_shouldThrowIllegalStateException() {
+        ShowProposal proposal = createValidShowProposal();
+        assertEquals(ProposalStatus.PENDING, proposal.getStatus());
+
+        assertThrows(IllegalStateException.class, () -> proposal.markShowAccepted());
+    }
+
+    @Test
+    void markShowCreated_fromAcceptedStatus_shouldChangeStatusToShowCreated() {
+        ShowProposal proposal = createValidShowProposal();
+        proposal.markAsSent(); // PENDING -> SENT
+        proposal.markShowAccepted(); // SENT -> ACCEPTED
+        assertEquals(ProposalStatus.ACCEPTED, proposal.getStatus());
+
+        proposal.markShowCreated();
+
+        assertEquals(ProposalStatus.SHOW_CREATED, proposal.getStatus());
+    }
+
+    @Test
+    void markShowCreated_fromNonAcceptedStatus_shouldThrowIllegalStateException() {
+        ShowProposal proposal = createValidShowProposal();
+        assertEquals(ProposalStatus.PENDING, proposal.getStatus());
+
+        assertThrows(IllegalStateException.class, () -> proposal.markShowCreated());
+    }
+
+    @Test
+    void statusTransitionWorkflow_fullFlow_shouldWorkCorrectly() {
+        ShowProposal proposal = createValidShowProposal();
+
+        // Initial state
+        assertEquals(ProposalStatus.PENDING, proposal.getStatus());
+
+        // PENDING -> SENT
+        proposal.markAsSent();
+        assertEquals(ProposalStatus.SENT, proposal.getStatus());
+
+        // SENT -> ACCEPTED
+        proposal.markShowAccepted();
+        assertEquals(ProposalStatus.ACCEPTED, proposal.getStatus());
+
+        // ACCEPTED -> SHOW_CREATED
+        proposal.markShowCreated();
+        assertEquals(ProposalStatus.SHOW_CREATED, proposal.getStatus());
+    }
+
+    @Test
+    void sendToClient_fromPendingStatus_shouldChangeStatusToSent() {
+        ShowProposal proposal = createValidShowProposal();
+        assertEquals(ProposalStatus.PENDING, proposal.getStatus());
+
+        proposal.sendToClient();
+
+        assertEquals(ProposalStatus.SENT, proposal.getStatus());
+    }
+
+    @Test
+    void sendToClient_fromNonPendingStatus_shouldThrowIllegalStateException() {
+        ShowProposal proposal = createValidShowProposal();
+        proposal.markAsSent(); // Now it's SENT
+
+        assertThrows(IllegalStateException.class, () -> proposal.sendToClient());
+    }
+
     /* ShowProposalFigure related tests (US312)
     @Test
     void addFigure_validActiveFigureWithCompleteMapping_shouldAddSuccessfully() {

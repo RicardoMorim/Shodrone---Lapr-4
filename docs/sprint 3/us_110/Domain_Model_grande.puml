@@ -168,10 +168,13 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     class ShowProposal <<Entity>> <<Root>> {
     }
     enum ProposalStatus <<Enum>> {
-      DRAFT
+      PENDING
       SENT
       ACCEPTED
       REJECTED
+      SHOW_CREATED
+      CANCELLED
+
     }
     class ShowTime <<ValueObject>> {
     }

@@ -12,7 +12,7 @@ class ProposalStatusTest {
     @Test
     void valueOf_validStatus_shouldReturnCorrectEnum() {
         assertEquals(ProposalStatus.PENDING, ProposalStatus.valueOf("PENDING"));
-        assertEquals(ProposalStatus.DRAFT, ProposalStatus.valueOf("DRAFT"));
+        assertEquals(ProposalStatus.SHOW_CREATED, ProposalStatus.valueOf("SHOW_CREATED"));
         assertEquals(ProposalStatus.SENT, ProposalStatus.valueOf("SENT"));
         assertEquals(ProposalStatus.ACCEPTED, ProposalStatus.valueOf("ACCEPTED"));
         assertEquals(ProposalStatus.REJECTED, ProposalStatus.valueOf("REJECTED"));
@@ -31,7 +31,7 @@ class ProposalStatusTest {
         
         assertEquals(6, statuses.length);
         assertTrue(containsStatus(statuses, ProposalStatus.PENDING));
-        assertTrue(containsStatus(statuses, ProposalStatus.DRAFT));
+        assertTrue(containsStatus(statuses, ProposalStatus.SHOW_CREATED));
         assertTrue(containsStatus(statuses, ProposalStatus.SENT));
         assertTrue(containsStatus(statuses, ProposalStatus.ACCEPTED));
         assertTrue(containsStatus(statuses, ProposalStatus.REJECTED));
@@ -41,7 +41,7 @@ class ProposalStatusTest {
     @Test
     void toString_shouldReturnCorrectString() {
         assertEquals("PENDING", ProposalStatus.PENDING.toString());
-        assertEquals("DRAFT", ProposalStatus.DRAFT.toString());
+        assertEquals("SHOW_CREATED", ProposalStatus.SHOW_CREATED.toString());
         assertEquals("SENT", ProposalStatus.SENT.toString());
         assertEquals("ACCEPTED", ProposalStatus.ACCEPTED.toString());
         assertEquals("REJECTED", ProposalStatus.REJECTED.toString());
@@ -51,7 +51,7 @@ class ProposalStatusTest {
     @Test
     void name_shouldReturnCorrectName() {
         assertEquals("PENDING", ProposalStatus.PENDING.name());
-        assertEquals("DRAFT", ProposalStatus.DRAFT.name());
+        assertEquals("SHOW_CREATED", ProposalStatus.SHOW_CREATED.name());
         assertEquals("SENT", ProposalStatus.SENT.name());
         assertEquals("ACCEPTED", ProposalStatus.ACCEPTED.name());
         assertEquals("REJECTED", ProposalStatus.REJECTED.name());
@@ -62,7 +62,7 @@ class ProposalStatusTest {
     void ordinal_shouldReturnCorrectPosition() {
         // Test that ordinals are consistent
         assertTrue(ProposalStatus.PENDING.ordinal() >= 0);
-        assertTrue(ProposalStatus.DRAFT.ordinal() >= 0);
+        assertTrue(ProposalStatus.SHOW_CREATED.ordinal() >= 0);
         assertTrue(ProposalStatus.SENT.ordinal() >= 0);
         assertTrue(ProposalStatus.ACCEPTED.ordinal() >= 0);
         assertTrue(ProposalStatus.REJECTED.ordinal() >= 0);

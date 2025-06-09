@@ -170,7 +170,7 @@ class ShowRequestTest {
     @Test
     void cancel_whenNotPending_throwsIllegalStateException() {
         ShowRequest sr = createValidShowRequest();
-        sr.markAsProposalCreated(); // Status is now PROPOSAL_CREATED
+        sr.markProposalCreated(); // Status is now PROPOSAL_CREATED
         assertThrows(IllegalStateException.class, sr::cancel);
 
         ShowRequest sr2 = createValidShowRequest();
@@ -184,7 +184,7 @@ class ShowRequestTest {
     @Test
     void markAsProposalCreated_whenPending_changesStatusToProposalCreated() {
         ShowRequest sr = createValidShowRequest();
-        sr.markAsProposalCreated();
+        sr.markProposalCreated();
         assertEquals(RequestStatus.PROPOSAL_CREATED, sr.getStatus());
     }
 
@@ -195,11 +195,11 @@ class ShowRequestTest {
     void markAsProposalCreated_whenNotPending_throwsIllegalStateException() {
         ShowRequest sr = createValidShowRequest();
         sr.cancel(); // Status is now CANCELLED
-        assertThrows(IllegalStateException.class, sr::markAsProposalCreated);
+        assertThrows(IllegalStateException.class, sr::markProposalCreated);
 
         ShowRequest sr2 = createValidShowRequest();
         sr2.reject(); // Status is now REJECTED
-        assertThrows(IllegalStateException.class, sr2::markAsProposalCreated);
+        assertThrows(IllegalStateException.class, sr2::markProposalCreated);
     }
 
 
@@ -218,7 +218,7 @@ class ShowRequestTest {
     @Test
     void addCatalogueFigure_whenNotPending_throwsIllegalStateException() {
         ShowRequest sr = createValidShowRequest();
-        sr.markAsProposalCreated();
+        sr.markProposalCreated();
         FigureCode newFigure = FigureCode.valueOf("FIG002");
         assertThrows(IllegalStateException.class, () -> sr.addCatalogueFigure(newFigure));
     }
@@ -239,7 +239,7 @@ class ShowRequestTest {
     @Test
     void removeCatalogueFigure_whenNotPending_throwsIllegalStateException() {
         ShowRequest sr = createValidShowRequest();
-        sr.markAsProposalCreated();
+        sr.markProposalCreated();
         FigureCode existingFigure = FigureCode.valueOf("FIG001");
         assertThrows(IllegalStateException.class, () -> sr.removeCatalogueFigure(existingFigure));
     }
@@ -262,7 +262,7 @@ class ShowRequestTest {
     @Test
     void clearSelectedCatalogueFigures_whenNotPending_throwsIllegalStateException() {
         ShowRequest sr = createValidShowRequest();
-        sr.markAsProposalCreated();
+        sr.markProposalCreated();
         assertThrows(IllegalStateException.class, sr::clearSelectedCatalogueFigures);
     }
 
@@ -282,7 +282,7 @@ class ShowRequestTest {
     @Test
     void reject_whenNotPending_throwsIllegalStateException() {
         ShowRequest sr = createValidShowRequest();
-        sr.markAsProposalCreated();
+        sr.markProposalCreated();
         assertThrows(IllegalStateException.class, sr::reject);
 
         ShowRequest sr2 = createValidShowRequest();
@@ -455,7 +455,7 @@ class ShowRequestTest {
     @Test
     void isEditable_whenNotPending_returnsFalse() {
         ShowRequest sr = createValidShowRequest();
-        sr.markAsProposalCreated();
+        sr.markProposalCreated();
         assertFalse(sr.isEditable());
 
         ShowRequest sr2 = createValidShowRequest();

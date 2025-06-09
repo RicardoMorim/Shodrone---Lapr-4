@@ -1,0 +1,83 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant "AddFigureToProposalUI" as UI <<presentation>>
+participant "AddFigureToProposalController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ProposalRepository" as PR <<repository>>
+database "FigureRepository" as FR <<repository>>
+participant "Proposal" as P <<domain>>
+participant "Figure" as F <<domain>>
+
+activate CRM
+
+    CRM -> UI: Selects "Add Figure to Proposal"
+    activate UI
+
+        UI -> CRM: Requests proposal, figure, mapping
+        CRM -> UI: Provides proposal, figure, mapping
+
+        UI -> CTRL: addFigureToProposal(proposalId, figureId, mapping)
+        activate CTRL
+
+            group Ensure user has correct role
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRM)
+            end group
+
+            CTRL -> PS: repositories()
+            activate PS
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: proposals()
+            activate RF
+                RF --> CTRL: proposalRepository
+            deactivate RF
+
+            CTRL -> RF: figures()
+            activate RF
+                RF --> CTRL: figureRepository
+            deactivate RF
+
+            CTRL -> FR: findActiveById(figureId)
+            alt Figure not found or inactive
+                FR --> CTRL: null
+                CTRL --> UI: Error: Inactive or non-existent figure
+            else Active figure found
+                FR --> CTRL: Figure
+                CTRL -> PR: findById(proposalId)
+                PR --> CTRL: Proposal
+
+                CTRL -> P: canAddFigure(figure)
+                alt Figure repeated consecutively
+                    P --> CTRL: false
+                    CTRL --> UI: Error: Figure repeated
+                else Can add figure
+                    P --> CTRL: true
+
+                    CTRL -> P: addFigure(figure, mapping)
+                    alt Mapping incomplete/invalid
+                        P --> CTRL: throw Exception
+                        CTRL --> UI: Error: Invalid mapping
+                    else Mapping valid
+                        P --> CTRL: OK
+
+                        CTRL -> PR: save(proposal)
+                        PR --> CTRL: updated proposal
+
+                        CTRL --> UI: Success
+                    end
+                end
+            end
+        deactivate CTRL
+
+        UI -> CRM: Shows result (success/error)
+    deactivate UI
+@enduml

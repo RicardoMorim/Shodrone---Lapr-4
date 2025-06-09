@@ -26,15 +26,15 @@ import java.util.List;
 public class EditFigureCategoryControllerImpl implements EditFigureCategoryController {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
-    private final FigureCategoryRepository repo = PersistenceContext.repositories().figureCategories();
-    private final FigureCategoryDTOMapper mapper = new FigureCategoryDTOMapper();
+    private final FigureCategoryRepository figureCategoryRepository = PersistenceContext.repositories().figureCategories();
+    private final FigureCategoryDTOMapper dtoMapper = new FigureCategoryDTOMapper();
 
     @Override
     public Iterable<FigureCategoryDTO> listAllFigureCategories() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
-        final Iterable<FigureCategory> all = repo.findAll();
+        final Iterable<FigureCategory> all = figureCategoryRepository.findAll();
         final List<FigureCategoryDTO> dtos = new ArrayList<>();
-        all.forEach(cat -> dtos.add(mapper.toDTO(cat)));
+        all.forEach(cat -> dtos.add(dtoMapper.toDTO(cat)));
         return dtos;
     }
 
@@ -75,7 +75,7 @@ public class EditFigureCategoryControllerImpl implements EditFigureCategoryContr
 
             final FigureCategory saved = repoTx.save(category);
             tx.commit();
-            return mapper.toDTO(saved);
+            return dtoMapper.toDTO(saved);
 
         } catch (final IllegalArgumentException | IntegrityViolationException | ConcurrencyException e) {
             if (tx.isActive()) tx.rollback();

@@ -17,7 +17,7 @@ import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
-import eapli.shodrone.showProposal.repositories.ShowProposalRepository;
+import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showproposaltemplate.repositories.ProposalTemplateRepository;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 

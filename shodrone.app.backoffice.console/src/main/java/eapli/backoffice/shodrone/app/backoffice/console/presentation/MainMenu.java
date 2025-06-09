@@ -8,14 +8,17 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.Deco
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.ListAllActiveFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.SearchFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.AddFigureCategoryAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeFigureCategoryStatusUI;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeStatusFigureCategoryUI;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeStatusFigureCategoryUI;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.EditFigureCategoryAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListAllFigureCategoryAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListFigureCategoryAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.proposaltemplate.RegisterProposalTemplateAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.AcceptShowRequestAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.CreateShowProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.RegisterShowRequestAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AddFigureToProposalAction;
 import eapli.framework.actions.Actions;
 import eapli.framework.actions.menu.Menu;
 import eapli.framework.actions.menu.MenuItem;
@@ -100,6 +103,8 @@ public class MainMenu extends AbstractUI {
             mainMenu.addSubMenu(option++, categoriesMenu);
         }
 
+
+        // Show Proposal Menu - For CRM roles and Admin
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER)) {
             final Menu showProposalMenu = buildShowProposalMenu();
             mainMenu.addSubMenu(option++, showProposalMenu);
@@ -157,10 +162,6 @@ public class MainMenu extends AbstractUI {
             menu.addItem(option++, "List All Show Requests of a Client", new ListShowRequestsByClientAction()); // US235
         }
 
-        // Option for handling show requests
-        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "Accept Show Request for Proposal", new AcceptShowRequestAction());
-        }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
         return menu;
@@ -191,6 +192,7 @@ public class MainMenu extends AbstractUI {
         return menu;
     }
 
+
     private Menu buildFigureCategoriesMenu() {
         final Menu menu = new Menu("Figure Categories >");
         int option = 1; // Start numbering from 1
@@ -198,7 +200,7 @@ public class MainMenu extends AbstractUI {
         // For CRM Collaborator and Show Designer and Admin
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.SHOW_DESIGNER,
                 ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "List All Figure Categories", new ListAllFigureCategoryAction());
+            menu.addItem(option++, "List All Figure Categories", new ListFigureCategoryAction());
         }
 
         // Only Show Designer and Admin
@@ -206,7 +208,7 @@ public class MainMenu extends AbstractUI {
             menu.addItem(option++, "Add Figure Category", new AddFigureCategoryAction());
             menu.addItem(option++, "Edit Figure Category", new EditFigureCategoryAction());
             menu.addItem(option++, "Activate/Inactivate Figure Category",
-                    new ChangeFigureCategoryStatusUI()::show);
+                    new ChangeStatusFigureCategoryUI()::show);
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
@@ -219,7 +221,9 @@ public class MainMenu extends AbstractUI {
 
 
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
-            menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction());
+            menu.addItem(option++, "Accept Show Request for Proposal", new CreateShowProposalAction()); // us 310
+            menu.addItem(option++, "Add Figure to Show Proposal", new AddFigureToProposalAction()); // us 312
+            menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction()); // us 318
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);

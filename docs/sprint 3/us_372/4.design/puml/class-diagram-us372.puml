@@ -1,0 +1,111 @@
+@startuml
+package presentation {
+    class ListScheduledShowsUI {
+    }
+}
+
+package scheduledshow {
+
+    package domain {
+
+        class ShowDate {
+            - date: LocalDate
+        }
+
+        class ShowTime {
+            - time: LocalTime
+        }
+
+        class ShowLocation {
+            - location: String
+        }
+
+        class CustomerId {
+            - id: String
+        }
+
+        class ScheduledShow {
+            - id: Long
+            - date: ShowDate
+            - time: ShowTime
+            - location: ShowLocation
+            - customerId: CustomerId
+
+            + getDate(): ShowDate
+            + getTime(): ShowTime
+            + getLocation(): ShowLocation
+            + getCustomerId(): CustomerId
+        }
+
+        package repositories {
+            interface ScheduledShowRepository {
+                + findByCustomerId(CustomerId): List<ScheduledShow>
+            }
+        }
+    }
+
+    package domain.dto {
+        class ScheduledShowDTO {
+            + date: String
+            + time: String
+            + location: String
+        }
+
+        class ScheduledShowDTOMapper {
+            + toDTO(ScheduledShow): ScheduledShowDTO
+            + toDTOList(List<ScheduledShow>): List<ScheduledShowDTO>
+        }
+    }
+}
+
+package application {
+    interface ScheduledShowsController {
+        + listScheduledShows(): List<ScheduledShowDTO>
+    }
+
+    class ScheduledShowsControllerImpl {
+        + listScheduledShows(): List<ScheduledShowDTO>
+    }
+
+    ScheduledShowsControllerImpl ..|> ScheduledShowsController
+}
+
+package persistence {
+
+    package jpa {
+        class JpaScheduledShowRepository {
+            + findByCustomerId(CustomerId): List<ScheduledShow>
+        }
+
+        class JpaRepositoryFactory {
+            + scheduledShows(): JpaScheduledShowRepository
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + scheduledShows(): ScheduledShowRepository
+    }
+}
+
+ListScheduledShowsUI --> ScheduledShowsControllerImpl
+ScheduledShowsControllerImpl ...> PersistenceContext
+ScheduledShowsControllerImpl ...> RepositoryFactory
+ScheduledShowsControllerImpl --> ScheduledShowRepository
+
+ScheduledShowRepository <|.. JpaScheduledShowRepository
+
+PersistenceContext --> RepositoryFactory
+
+JpaRepositoryFactory ..> JpaScheduledShowRepository
+
+ScheduledShow --> ShowDate
+ScheduledShow --> ShowTime
+ScheduledShow --> ShowLocation
+ScheduledShow --> CustomerId
+
+ScheduledShowDTOMapper --> ScheduledShowDTO
+@enduml

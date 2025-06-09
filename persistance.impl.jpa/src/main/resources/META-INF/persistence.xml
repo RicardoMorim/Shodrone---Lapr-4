@@ -33,8 +33,11 @@
         <class>eapli.shodrone.showrequest.domain.ExclusivityRequirements</class>
 
         <!-- Show Proposal -->
-        <class>eapli.shodrone.showProposal.domain.ShowProposal</class>
-        <class>eapli.shodrone.showProposal.domain.ExclusivityContract</class>
+        <class>eapli.shodrone.showproposal.domain.ShowProposal</class>
+        <class>eapli.shodrone.showproposal.domain.ExclusivityContract</class>
+        <class>eapli.shodrone.showproposal.domain.TotalDroneCount</class>
+        <class>eapli.shodrone.showproposal.domain.CreatedBy</class>
+        <class>eapli.shodrone.showproposal.domain.CreationDate</class>
 
         <!-- Figure -->
         <class>eapli.shodrone.figure.domain.Figure</class>

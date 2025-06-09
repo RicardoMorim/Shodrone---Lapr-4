@@ -3,8 +3,7 @@ package eapli.shodrone.show.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
-import eapli.shodrone.showProposal.domain.ExclusivityContract;
-import eapli.shodrone.showProposal.domain.ShowProposal;
+import eapli.shodrone.showproposal.domain.ShowProposal;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -41,14 +40,14 @@ public class Show implements AggregateRoot<Long> {
 
     @Embedded
     @AttributeOverride(name = "minutes", column = @Column(name = "show_duration_minutes"))
-    private Duration duration;
+    private Duration duration; // Reusing Duration VO
 
     @Embedded
     @AttributeOverride(name = "figureDescription", column = @Column(name = "show_description"))
     private ShowDescription showDescription; // Reusing ShowDescription VO
 
     @Embedded
-    private ExclusivityContract exclusivityContract;
+    private ExclusivityRequirements exclusivityContract;
 
     /**
      * Instantiates a new Show.
@@ -61,20 +60,18 @@ public class Show implements AggregateRoot<Long> {
      * Instantiates a new Show.
      *
      * @param originatingProposal         the originating proposal
-     * @param exclusivityContract the initial exclusivity contract
      */
-    public Show(ShowProposal originatingProposal, ExclusivityContract exclusivityContract) {
-        Preconditions.noneNull(this.originatingProposal, exclusivityContract);
+    public Show(ShowProposal originatingProposal) {
+        Preconditions.noneNull(this.originatingProposal);
 
         this.originatingProposal = this.originatingProposal;
 
-        // Initialize show fields from the proposal
-        this.place = this.originatingProposal.getPlace();
+        // Initialize proposal fields from the request
         this.showTime = this.originatingProposal.getShowTime();
-        this.droneCount = this.originatingProposal.getDroneCount();
+        this.droneCount = RequestedDroneCount.valueOf(this.originatingProposal.getTotalDroneCount().value());
         this.duration = this.originatingProposal.getDuration();
         this.showDescription = this.originatingProposal.getShowDescription();
-        this.exclusivityContract = ExclusivityContract.valueOf(this.originatingProposal.getExclusivityContract().value());
+        this.exclusivityContract = this.originatingProposal.getExclusivityContract();
     }
 
     @Override
@@ -93,7 +90,6 @@ public class Show implements AggregateRoot<Long> {
         }
         return identity().equals(that.identity()) &&
                 originatingProposal.equals(that.originatingProposal) &&
-                place.equals(that.place) &&
                 showTime.equals(that.showTime) &&
                 droneCount.equals(that.droneCount) &&
                 duration.equals(that.duration) &&
@@ -107,7 +103,7 @@ public class Show implements AggregateRoot<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(id); // Simplified hashCode, consider more fields if needed for sets/maps
     }
 
 }

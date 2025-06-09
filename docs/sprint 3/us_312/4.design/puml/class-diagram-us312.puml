@@ -1,0 +1,134 @@
+@startuml
+' Presentation Layer
+package presentation {
+    class AddFigureToProposalUI
+}
+
+' Application Layer
+package application {
+    interface AddFigureToProposalController {
+        + addFigureToProposal(String proposalId, String figureId, Map<String, String> mapping): void
+    }
+    class AddFigureToProposalControllerImpl {
+        + addFigureToProposal(String proposalId, String figureId, Map<String, String> mapping): void
+    }
+    AddFigureToProposalControllerImpl ..|> AddFigureToProposalController
+}
+
+' Show Proposal Aggregate
+package showproposal {
+    package domain {
+        class ProposalId
+        class ShowProposal {
+            - id: ProposalId
+            - assignments: List<ProposalFigureAssignment>
+            + canAddFigure(FigureId): boolean
+            + addFigure(FigureId, DroneTypeMapping): void
+        }
+        class ProposalFigureAssignment {
+            - figureId: FigureId
+            - mapping: DroneTypeMapping
+        }
+        class DroneType
+        class DroneModel
+        class DroneTypeMapping {
+            - mapping: Map<DroneType, DroneModel>
+            + isCompleteFor(Figure): boolean
+        }
+        package repositories {
+            interface ProposalRepository {
+                + save(ShowProposal): ShowProposal
+                + findById(ProposalId): Optional<ShowProposal>
+            }
+        }
+    }
+    package domain.dto {
+        class AddFigureToProposalDTO {
+            + proposalId: String
+            + figureId: String
+            + mapping: Map<String, String>
+        }
+        class AddFigureToProposalDTOMapper {
+            + toDomain(AddFigureToProposalDTO): (ProposalId, FigureId, DroneTypeMapping)
+        }
+    }
+}
+
+' Figure Library Aggregate
+package figurelibrary {
+    package domain {
+        class FigureId
+        class Figure {
+            - id: FigureId
+            - status: FigureStatus
+            + isActive(): boolean
+        }
+        enum FigureStatus {
+            ACTIVE
+            INACTIVE
+            DECOMMISSIONED
+        }
+        package repositories {
+            interface FigureRepository {
+                + findActiveById(FigureId): Optional<Figure>
+            }
+        }
+    }
+}
+
+' Persistence Layer
+package persistence {
+    package jpa {
+        class JpaProposalRepository {
+            + save(ShowProposal): ShowProposal
+        }
+        class JpaFigureRepository {
+            + findActiveById(FigureId): Optional<Figure>
+        }
+        class JpaRepositoryFactory {
+            + proposals(): JpaProposalRepository
+            + figures(): JpaFigureRepository
+        }
+    }
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+    interface RepositoryFactory {
+        + proposals(): ProposalRepository
+        + figures(): FigureRepository
+    }
+}
+
+' UI to Application
+AddFigureToProposalUI --> AddFigureToProposalControllerImpl
+
+' Application to Persistence
+AddFigureToProposalControllerImpl ..> PersistenceContext
+PersistenceContext --> RepositoryFactory
+RepositoryFactory <|.. JpaRepositoryFactory
+
+' Application to Repositories
+AddFigureToProposalControllerImpl --> ProposalRepository
+AddFigureToProposalControllerImpl --> FigureRepository
+
+' Repository Implementations
+ProposalRepository <|.. JpaProposalRepository
+FigureRepository <|.. JpaFigureRepository
+JpaRepositoryFactory ..> JpaProposalRepository
+JpaRepositoryFactory ..> JpaFigureRepository
+
+' ShowProposal Aggregate Structure
+ShowProposal --> ProposalFigureAssignment : "assignments"
+ProposalFigureAssignment --> FigureId
+ProposalFigureAssignment --> DroneTypeMapping
+DroneTypeMapping --> DroneType
+DroneTypeMapping --> DroneModel
+
+' Figure Library Structure
+Figure --> FigureId
+
+' DTO Mapper uses FigureRepository
+AddFigureToProposalDTOMapper ..> FigureRepository
+AddFigureToProposalDTOMapper --> AddFigureToProposalDTO
+
+@enduml

@@ -1,0 +1,98 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant "CreateShowProposalUI" as UI <<presentation>>
+participant "CreateShowProposalControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowRequestRepository" as SRR <<repository>>
+database "ShowProposalRepository" as SPR <<repository>>
+participant "ShowProposal" as SP <<domain>>
+participant "ShowProposalDTOMapper" as MAPPER <<mapper>>
+
+activate CRM
+
+    CRM -> UI: Requests to create a show proposal
+    activate UI
+
+        UI -> CTRL: listAvailableShowRequests()
+        activate CTRL
+
+            group Ensure user has correct role
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRMCollaborator)
+            end group
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: showRequests()
+                PC --> CTRL: ShowRequestRepository
+            deactivate PC
+
+            CTRL -> SRR: findEligibleForProposal()
+            activate SRR
+
+                SRR --> CTRL: eligibleShowRequests
+            deactivate SRR
+
+            CTRL -> CTRL: toDTOList(eligibleShowRequests)
+            CTRL --> UI: showRequestDTOList
+        deactivate CTRL
+
+        UI --> CRM: Displays list of eligible show requests
+    deactivate UI
+
+    CRM -> UI: Selects show request and provides drone count
+    activate UI
+
+        UI -> CTRL: createShowProposal(showRequestId, droneCount)
+        activate CTRL
+
+            group Ensure user has correct role
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRMCollaborator)
+            end group
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: showRequests()
+                PC --> CTRL: ShowRequestRepository
+                PC -> RF: showProposals()
+                PC --> CTRL: ShowProposalRepository
+            deactivate PC
+
+            CTRL -> SRR: findById(showRequestId)
+            activate SRR
+
+                SRR --> CTRL: showRequest
+            deactivate SRR
+
+            CTRL -> CTRL: validateShowRequestEligible(showRequest)
+
+            CTRL -> SP**: create(showRequest, droneCount, currentUser)
+
+            CTRL -> SPR: save(showProposal)
+            activate SPR
+
+                SPR --> CTRL: savedShowProposal
+            deactivate SPR
+
+            CTRL -> MAPPER: toDTO(savedShowProposal)
+            activate MAPPER
+
+                MAPPER --> CTRL: showProposalDTO
+            deactivate MAPPER
+
+            CTRL --> UI: showProposalDTO
+        deactivate CTRL
+
+        UI --> CRM: Displays success message with proposal details
+    deactivate UI
+
+deactivate CRM
+@enduml

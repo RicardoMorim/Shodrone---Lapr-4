@@ -1,0 +1,44 @@
+@startuml
+
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+skinparam groupInheritance 2
+
+' ======= Drone Language Plugin Aggregate =======
+package "Drone Language Plugin Aggregate" <<Rectangle>> #CCFFFF {
+
+    class DroneLanguagePlugin <<Entity>> <<Root>> {
+    }
+    class PluginName <<ValueObject>> {
+    }
+    class DroneLanguage <<ValueObject>> {
+    }
+    class PluginImplementation <<ValueObject>> {
+    }
+
+    DroneLanguagePlugin "1" --> "1" PluginName
+    DroneLanguagePlugin "1" --> "1" DroneLanguage
+    DroneLanguagePlugin "1" --> "1" PluginImplementation
+}
+
+@enduml

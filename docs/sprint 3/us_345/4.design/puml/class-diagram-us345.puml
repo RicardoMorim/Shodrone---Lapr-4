@@ -1,0 +1,105 @@
+@startuml
+package presentation {
+    class RegisterDroneLanguagePluginUI {
+    }
+}
+
+package dronelanguageplugin {
+
+    package domain {
+
+        class PluginName {
+            - name: String
+        }
+
+        class DroneLanguage {
+            - language: String
+        }
+
+        class PluginImplementation {
+            - implementation: Object
+        }
+
+        class DroneLanguagePlugin {
+            - name: PluginName
+            - language: DroneLanguage
+            - implementation: PluginImplementation
+
+            + DroneLanguagePlugin(PluginName, DroneLanguage, PluginImplementation)
+            + validate(program: String): boolean
+        }
+
+        interface DroneLanguagePluginRepository {
+            + save(DroneLanguagePlugin): DroneLanguagePlugin
+            + findByLanguage(DroneLanguage): Optional<DroneLanguagePlugin>
+            + findAll(): Iterable<DroneLanguagePlugin>
+        }
+    }
+
+    package domain.dto {
+        class DroneLanguagePluginDTO {
+            + name: String
+            + language: String
+        }
+
+        class DroneLanguagePluginDTOMapper {
+            + toDTO(DroneLanguagePlugin): DroneLanguagePluginDTO
+            + toDTOList(Iterable<DroneLanguagePlugin>): List<DroneLanguagePluginDTO>
+        }
+    }
+}
+
+package application {
+    interface DroneLanguagePluginController {
+        + registerPlugin(String, String, Object): DroneLanguagePluginDTO
+        + listRegisteredPlugins(): Iterable<DroneLanguagePluginDTO>
+        + validateProgram(String, String): boolean
+    }
+
+    class DroneLanguagePluginControllerImpl {
+        + registerPlugin(String, String, Object): DroneLanguagePluginDTO
+        + listRegisteredPlugins(): Iterable<DroneLanguagePluginDTO
+        + validateProgram(String, String): boolean
+    }
+
+    DroneLanguagePluginControllerImpl ..|> DroneLanguagePluginController
+}
+
+package persistence {
+
+    package jpa {
+        class JpaDroneLanguagePluginRepository {
+            + save(DroneLanguagePlugin): DroneLanguagePlugin
+        }
+
+        class JpaRepositoryFactory {
+            + droneLanguagePlugins(): JpaDroneLanguagePluginRepository
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + droneLanguagePlugins(): DroneLanguagePluginRepository
+    }
+}
+
+RegisterDroneLanguagePluginUI --> DroneLanguagePluginControllerImpl
+DroneLanguagePluginControllerImpl ...> PersistenceContext
+DroneLanguagePluginControllerImpl ...> RepositoryFactory
+DroneLanguagePluginControllerImpl --> DroneLanguagePluginRepository
+
+DroneLanguagePluginRepository <|.. JpaDroneLanguagePluginRepository
+
+PersistenceContext --> RepositoryFactory
+
+JpaRepositoryFactory ..> JpaDroneLanguagePluginRepository
+
+DroneLanguagePlugin --> PluginName
+DroneLanguagePlugin --> DroneLanguage
+DroneLanguagePlugin --> PluginImplementation
+
+DroneLanguagePluginDTOMapper --> DroneLanguagePluginDTO
+@enduml

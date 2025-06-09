@@ -1,0 +1,254 @@
+@startuml
+package presentation {
+    class AddVideoToProposalUI {
+        - theController: AddVideoToProposalController
+        + doShow(): boolean
+        + headline(): String
+        - selectProposal(): ShowProposalDTO
+        - selectVideoFile(): File
+        - displayResult(ShowProposalDTO): void
+    }
+
+    class AddVideoToProposalAction {
+        + execute(): boolean
+    }
+}
+
+package application {
+    interface AddVideoToProposalController {
+        + listProposalsWithoutVideo(): Iterable<ShowProposalDTO>
+        + listAllProposals(): Iterable<ShowProposalDTO>
+        + addVideoToProposal(proposalId: Long, videoFile: File): ShowProposalDTO
+    }
+
+    class AddVideoToProposalControllerImpl {
+        - showProposalRepository: ShowProposalRepository
+        - fileStorageService: FileStorageService
+        + listProposalsWithoutVideo(): Iterable<ShowProposalDTO>
+        + listAllProposals(): Iterable<ShowProposalDTO>
+        + addVideoToProposal(proposalId: Long, videoFile: File): ShowProposalDTO
+        - validateVideoFile(File): void
+        - storeVideoFile(File): String
+        - ensureAuthenticatedUserHasAnyOf(BaseRoles): void
+    }
+
+    interface FileStorageService {
+        + storeFile(File, String): String
+        + deleteFile(String): void
+        + fileExists(String): boolean
+    }
+
+    class FileStorageServiceImpl {
+        - storageBasePath: String
+        + storeFile(File, String): String
+        + deleteFile(String): void
+        + fileExists(String): boolean
+        - generateUniqueFileName(String): String
+        - ensureStorageDirectory(): void
+    }
+}
+
+package domain {
+    package model {
+        class ShowProposal {
+            @Id
+            @GeneratedValue(strategy = GenerationType.IDENTITY)
+            - id: Long
+            - showRequest: ShowRequest
+            - totalDroneCount: TotalDroneCount
+            - status: ProposalStatus
+            - creationDate: CreationDate
+            - createdBy: CreatedBy
+            - place: Place
+            - showDateTime: Time
+            - duration: Duration
+            - showDescription: ShowDescription
+            - exclusivityContract: ExclusivityContract
+            - videoFile: VideoFile
+            + addVideo(VideoFile): void
+            + removeVideo(): void
+            + hasVideo(): boolean
+            + getVideoFile(): Optional<VideoFile>
+        }
+
+        class VideoFile {
+            - fileName: String
+            - filePath: String
+            - fileFormat: VideoFormat
+            - fileSize: Long
+            - uploadTimestamp: LocalDateTime
+            + VideoFile(fileName: String, filePath: String, fileFormat: VideoFormat, fileSize: Long)
+            + isValidFormat(): boolean
+            + isValidSize(): boolean
+            - validateFileFormat(String): void
+            - validateFileSize(Long): void
+        }
+
+        enum VideoFormat {
+            MP4
+            AVI
+            MOV
+            + isSupported(String): boolean
+            + fromExtension(String): VideoFormat
+        }
+
+        class ShowRequest {
+            - id: Long
+            - status: RequestStatus
+            - customer: Customer
+        }
+
+        class Customer {
+            - id: Long
+            - vatNumber: String
+            - name: String
+        }
+
+        enum ProposalStatus {
+            DRAFT
+            SENT
+            ACCEPTED
+            REJECTED
+        }
+
+        enum RequestStatus {
+            PENDING
+            SUBMITTED
+            CANCELLED
+        }
+
+        class TotalDroneCount {
+            - count: int
+            + TotalDroneCount(count: int)
+        }
+
+        class CreatedBy {
+            - username: String
+            + CreatedBy(username: String)
+        }
+
+        class CreationDate {
+            - date: LocalDateTime
+            + CreationDate(date: LocalDateTime)
+        }
+
+        class Place {
+            - street: String
+            - city: String
+            - zipCode: String
+            - country: String
+            + Place(street, city, zipCode, country)
+        }
+
+        class Time {
+            - dateTime: LocalDateTime
+            + Time(dateTime: LocalDateTime)
+        }
+
+        class Duration {
+            - minutes: int
+            + Duration(minutes: int)
+        }
+
+        class ShowDescription {
+            - description: String
+            + ShowDescription(description: String)
+        }
+
+        class ExclusivityContract {
+            - requirements: String
+            + ExclusivityContract(requirements: String)
+        }
+    }
+
+    package repositories {
+        interface ShowProposalRepository {
+            + save(ShowProposal): ShowProposal
+            + findById(Long): Optional<ShowProposal>
+            + findAll(): Iterable<ShowProposal>
+            + findProposalsWithoutVideo(): Iterable<ShowProposal>
+        }
+    }
+
+    package dto {
+        class ShowProposalDTO {
+            + id: Long
+            + showRequestId: Long
+            + customerName: String
+            + totalDroneCount: int
+            + status: String
+            + creationDate: String
+            + createdBy: String
+            + hasVideo: boolean
+            + videoFileName: String
+        }
+
+        class ShowProposalDTOMapper {
+            + toDTO(ShowProposal): ShowProposalDTO
+            + toDTOList(Iterable<ShowProposal>): List<ShowProposalDTO>
+        }
+    }
+}
+
+package persistence {
+    package impl {
+        package jpa {
+            class JpaShowProposalRepository {
+                + save(ShowProposal): ShowProposal
+                + findById(Long): Optional<ShowProposal>
+                + findAll(): Iterable<ShowProposal>
+                + findProposalsWithoutVideo(): Iterable<ShowProposal>
+            }
+
+            class JpaRepositoryFactory {
+                + showProposals(): ShowProposalRepository
+            }
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + showProposals(): ShowProposalRepository
+    }
+}
+
+' Relationships
+AddVideoToProposalAction --> AddVideoToProposalUI : creates
+AddVideoToProposalUI --> AddVideoToProposalController : uses
+
+AddVideoToProposalController <|.. AddVideoToProposalControllerImpl
+AddVideoToProposalControllerImpl --> ShowProposalRepository : uses
+AddVideoToProposalControllerImpl --> FileStorageService : uses
+AddVideoToProposalControllerImpl --> ShowProposalDTOMapper : uses
+
+FileStorageService <|.. FileStorageServiceImpl
+
+AddVideoToProposalControllerImpl ...> PersistenceContext : uses
+AddVideoToProposalControllerImpl ...> RepositoryFactory : uses
+
+ShowProposal --> ShowRequest : references
+ShowProposal --> ProposalStatus : has
+ShowProposal --> VideoFile : has optional
+ShowProposal --> TotalDroneCount : has
+ShowProposal --> CreatedBy : has
+ShowProposal --> CreationDate : has
+ShowProposal --> Place : has
+ShowProposal --> Time : has
+ShowProposal --> Duration : has
+ShowProposal --> ShowDescription : has
+ShowProposal --> ExclusivityContract : has
+
+VideoFile --> VideoFormat : has
+
+ShowRequest --> Customer : references
+ShowRequest --> RequestStatus : has
+
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaShowProposalRepository ..|> ShowProposalRepository
+
+PersistenceContext --> "1" RepositoryFactory : theFactory
+
+@enduml

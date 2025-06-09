@@ -3,6 +3,7 @@ package eapli.shodrone.showproposaltemplate.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
+
 import eapli.shodrone.showproposaltemplate.services.TemplateValidator;
 import jakarta.persistence.*;
 

@@ -1,9 +1,9 @@
 package eapli.shodrone.showproposaltemplate.services;
 
-import eapli.shodrone.showproposaltemplate.antlrGeneratedClasses.show_proposalLexer;
-import eapli.shodrone.showproposaltemplate.antlrGeneratedClasses.show_proposalParser;
 import eapli.shodrone.showproposaltemplate.domain.TemplateContent;
 import eapli.shodrone.showproposaltemplate.domain.ValidationResult;
+import lapr4.g4.generated.proposal.show_proposalLexer;
+import lapr4.g4.generated.proposal.show_proposalParser;
 import org.antlr.v4.runtime.*;
 
 import java.util.ArrayList;

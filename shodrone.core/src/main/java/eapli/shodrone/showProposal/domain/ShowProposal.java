@@ -8,6 +8,8 @@ import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
 
+import java.util.Optional;
+
 
 /**
  * The type Show proposal.
@@ -65,13 +67,14 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     @Embedded
     @AttributeOverride(name = "description", column = @Column(name = "proposal_show_description"))
-    private ShowDescription showDescription;
-
-    @Embedded
+    private ShowDescription showDescription;    @Embedded
     private VATNumber customerVat;
 
     @Embedded
     private ExclusivityRequirements exclusivityContract;
+
+    @Embedded
+    private VideoFile videoFile;
 
     /**
      * Instantiates a new Show proposal.
@@ -173,9 +176,7 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Override
     public int hashCode() {
         return DomainEntities.hashCode(this);
-    }
-
-    /**
+    }    /**
      * Send to client.
      */
     public void sendToClient() {
@@ -183,5 +184,42 @@ public class ShowProposal implements AggregateRoot<Long> {
             throw new IllegalStateException("Proposal can only be sent if it's in DRAFT or PENDING status.");
         }
         this.status = ProposalStatus.SENT;
+    }
+
+    /**
+     * Adds a video file to this proposal.
+     * If a video already exists, it will be replaced.
+     *
+     * @param videoFile the video file to add
+     * @throws IllegalArgumentException if videoFile is null
+     */
+    public void addVideo(VideoFile videoFile) {
+        Preconditions.noneNull(videoFile, "Video file cannot be null");
+        this.videoFile = videoFile;
+    }
+
+    /**
+     * Removes the video file from this proposal.
+     */
+    public void removeVideo() {
+        this.videoFile = null;
+    }
+
+    /**
+     * Checks if this proposal has a video file.
+     *
+     * @return true if a video file is present, false otherwise
+     */
+    public boolean hasVideo() {
+        return this.videoFile != null;
+    }
+
+    /**
+     * Gets the video file associated with this proposal.
+     *
+     * @return an Optional containing the video file, or empty if no video is present
+     */
+    public Optional<VideoFile> getVideoFile() {
+        return Optional.ofNullable(this.videoFile);
     }
 }

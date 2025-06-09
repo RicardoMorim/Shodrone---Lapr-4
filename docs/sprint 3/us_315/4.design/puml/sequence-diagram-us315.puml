@@ -1,0 +1,131 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as CRM
+participant "AddVideoToProposalUI" as UI <<presentation>>
+participant "AddVideoToProposalControllerImpl" as CTRL <<application>>
+participant "FileStorageService" as FS <<service>>
+participant "PersistenceContext" as PC <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowProposalRepository" as SPR <<repository>>
+participant "ShowProposal" as SP <<domain>>
+participant "VideoFile" as VF <<value object>>
+participant "ShowProposalDTOMapper" as MAPPER <<mapper>>
+
+activate CRM
+
+    CRM -> UI: Requests to add video to a proposal
+    activate UI
+
+        UI -> CTRL: listAllProposals()
+        activate CTRL
+
+            group Ensure user has correct role
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRMCollaborator)
+            end group
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: showProposals()
+                PC --> CTRL: ShowProposalRepository
+            deactivate PC
+
+            CTRL -> SPR: findAll()
+            activate SPR
+
+                SPR --> CTRL: allProposals
+            deactivate SPR
+
+            CTRL -> MAPPER: toDTOList(allProposals)
+            activate MAPPER
+
+                MAPPER --> CTRL: proposalDTOList
+            deactivate MAPPER
+
+            CTRL --> UI: proposalDTOList
+        deactivate CTRL
+
+        UI --> CRM: Displays list of proposals
+    deactivate UI
+
+    CRM -> UI: Selects proposal and provides video file
+    activate UI
+
+        UI -> UI: validateVideoFile(videoFile)
+        
+        UI -> CTRL: addVideoToProposal(proposalId, videoFile)
+        activate CTRL
+
+            group Ensure user has correct role
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRMCollaborator)
+            end group
+
+            CTRL -> CTRL: validateVideoFile(videoFile)
+
+            CTRL -> FS: storeFile(videoFile, "proposals")
+            activate FS
+
+                FS -> FS: generateUniqueFileName(videoFile.name)
+                FS -> FS: ensureStorageDirectory()
+                FS --> CTRL: storedFilePath
+            deactivate FS
+
+            CTRL -> VF**: create(fileName, storedFilePath, format, size)
+            activate VF
+
+                VF -> VF: validateFileFormat(fileName)
+                VF -> VF: validateFileSize(size)
+            deactivate VF
+
+            CTRL -> PC: repositories()
+            activate PC
+
+                PC -> RF: showProposals()
+                PC --> CTRL: ShowProposalRepository
+            deactivate PC
+
+            CTRL -> SPR: findById(proposalId)
+            activate SPR
+
+                SPR --> CTRL: showProposal
+            deactivate SPR
+
+            alt proposal has existing video
+                CTRL -> SP: removeVideo()
+                activate SP
+                    SP -> FS: deleteFile(oldVideoPath)
+                    activate FS
+                    deactivate FS
+                deactivate SP
+            end
+
+            CTRL -> SP: addVideo(videoFile)
+            activate SP
+            deactivate SP
+
+            CTRL -> SPR: save(showProposal)
+            activate SPR
+
+                SPR --> CTRL: savedShowProposal
+            deactivate SPR
+
+            CTRL -> MAPPER: toDTO(savedShowProposal)
+            activate MAPPER
+
+                MAPPER --> CTRL: showProposalDTO
+            deactivate MAPPER
+
+            CTRL --> UI: showProposalDTO
+        deactivate CTRL
+
+        UI --> CRM: Displays success message with updated proposal details
+    deactivate UI
+
+deactivate CRM
+
+@enduml

@@ -10,11 +10,12 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests for ShowProposal entity (US310)
+ * Tests for ShowProposal entity (US310 and US315)
  */
 class ShowProposalTest {
 

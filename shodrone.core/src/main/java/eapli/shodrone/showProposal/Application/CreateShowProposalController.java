@@ -1,4 +1,4 @@
-package eapli.shodrone.showproposal.Application;
+package eapli.shodrone.showproposal.application;
 
 import eapli.shodrone.showproposal.domain.CreatedBy;
 import eapli.shodrone.showproposal.domain.TotalDroneCount;

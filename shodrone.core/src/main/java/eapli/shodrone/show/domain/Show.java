@@ -3,6 +3,7 @@ package eapli.shodrone.show.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
+import eapli.shodrone.showproposal.domain.CreationDate;
 import eapli.shodrone.showproposal.domain.ShowProposal;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
@@ -56,15 +57,16 @@ public class Show implements AggregateRoot<Long> {
         // for ORM
     }
 
+
     /**
      * Instantiates a new Show.
      *
      * @param originatingProposal         the originating proposal
      */
     public Show(ShowProposal originatingProposal) {
-        Preconditions.noneNull(this.originatingProposal);
+        Preconditions.noneNull(originatingProposal);
 
-        this.originatingProposal = this.originatingProposal;
+        this.originatingProposal = originatingProposal;
 
         // Initialize proposal fields from the request
         this.showTime = this.originatingProposal.getShowTime();
@@ -72,6 +74,7 @@ public class Show implements AggregateRoot<Long> {
         this.duration = this.originatingProposal.getDuration();
         this.showDescription = this.originatingProposal.getShowDescription();
         this.exclusivityContract = this.originatingProposal.getExclusivityContract();
+        this.place = this.originatingProposal.getShowPlace();
     }
 
     @Override
@@ -103,7 +106,7 @@ public class Show implements AggregateRoot<Long> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id); // Simplified hashCode, consider more fields if needed for sets/maps
+        return Objects.hash(id);
     }
 
 }

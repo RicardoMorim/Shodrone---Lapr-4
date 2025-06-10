@@ -4,38 +4,53 @@ import eapli.framework.actions.Action;
 import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.domain.repositories.TransactionalContext;
+import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.VATNumber;
+import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showproposal.domain.CreatedBy;
 import eapli.shodrone.showproposal.domain.ShowProposal;
 import eapli.shodrone.showproposal.domain.TotalDroneCount;
 import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
-import eapli.shodrone.showrequest.domain.ShowRequest;
+import eapli.shodrone.showrequest.domain.*;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.StreamSupport;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.StreamSupport;
 
 /**
  * The type Show proposal bootstrapper.
- * Creates proposals for only some show requests, leaving others available for US310 testing.
+ * Creates proposals for only some show requests, leaving others available for
+ * US310 testing.
  * Fixed to handle Hibernate session management properly.
  */
 public class ShowProposalBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(ShowProposalBootstrapper.class);
+    private final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
+    final ShowRequestRepository rqRepo = PersistenceContext.repositories().showRequests(txCtx);
+    final ShowProposalRepository ppRepo = PersistenceContext.repositories().showProposals(txCtx);
+    final CustomerRepositoryInterface custRepo = PersistenceContext.repositories().customers(txCtx);
 
     @Override
     public boolean execute() {
+
         // Use transactional context to manage Hibernate sessions properly
-        final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
 
         try {
             txCtx.beginTransaction();
 
+            createTestProposal();
+
             // Get repositories within the transaction
-            final ShowRequestRepository rqRepo = PersistenceContext.repositories().showRequests(txCtx);
-            final ShowProposalRepository ppRepo = PersistenceContext.repositories().showProposals(txCtx);
 
             // Get all show requests within the transaction
             Iterable<ShowRequest> allRequests = rqRepo.findAll();
@@ -49,11 +64,13 @@ public class ShowProposalBootstrapper implements Action {
                 return true;
             }
 
-            // Create proposals for only HALF of the requests (leaving others for US310 testing)
+            // Create proposals for only HALF of the requests (leaving others for US310
+            // testing)
             int totalRequests = requestList.size();
             int proposalsToCreate = Math.max(1, totalRequests / 2); // At least 1, but only half
 
-            LOGGER.info("Found {} editable show requests. Creating proposals for {} of them.", totalRequests, proposalsToCreate);
+            LOGGER.info("Found {} editable show requests. Creating proposals for {} of them.", totalRequests,
+                    proposalsToCreate);
 
             int createdCount = 0;
             for (int i = 0; i < proposalsToCreate && i < requestList.size(); i++) {
@@ -69,8 +86,7 @@ public class ShowProposalBootstrapper implements Action {
                 ShowProposal proposal = new ShowProposal(
                         req,
                         TotalDroneCount.valueOf(req.getRequestedDroneCount().value()),
-                        CreatedBy.valueOf("admin")
-                );
+                        CreatedBy.valueOf("admin"));
 
                 // Mark the request as having a proposal created
                 req.markProposalCreated();
@@ -83,7 +99,8 @@ public class ShowProposalBootstrapper implements Action {
                 LOGGER.debug("Created proposal for ShowRequest ID: {}", req.identity());
             }
 
-            // Log information about remaining requests for US310 (within transaction to access customer info)
+            // Log information about remaining requests for US310 (within transaction to
+            // access customer info)
             int remainingRequests = totalRequests - createdCount;
             LOGGER.info("Bootstrapped {} ShowProposals. {} show requests remain without proposals for US310 testing.",
                     createdCount, remainingRequests);
@@ -125,23 +142,103 @@ public class ShowProposalBootstrapper implements Action {
                 txCtx.close();
             } catch (Exception e) {
                 LOGGER.warn("Error closing transaction context: {}", e.getMessage());
-            }
-        }
+            }        }
     }
 
     /**
-     * Generates different exclusivity contract details for variety in test data.
-     *
-     * @param index the index of the proposal being created
-     * @return exclusivity contract details
+     * Creates a test ShowProposal with ACCEPTED status for testing purposes.
+     * This method creates a fresh ShowRequest and then a ShowProposal based on it,
+     * setting the proposal status to ACCEPTED.
      */
-    private String generateExclusivityContract(int index) {
-        return switch (index % 4) {
-            case 0 -> "Standard exclusivity contract - no competing events within 5km";
-            case 1 -> "Premium exclusivity - full city exclusivity for the event date";
-            case 2 -> ""; // Empty contract (no exclusivity requirements)
-            case 3 -> "Limited exclusivity - no drone shows by competitors on same date";
-            default -> "Basic exclusivity terms apply";
-        };
+    private void createTestProposal() {
+        try {
+            // 1. Find an existing customer
+            Customer customer = custRepo.findByVATNumber(VATNumber.valueOf("PT500111222")).orElse(null);
+            if (customer == null) {
+                // Fallback to another customer if the first is not found
+                customer = custRepo.findByVATNumber(VATNumber.valueOf("ES999888777")).orElse(null);
+                if (customer == null) {
+                    LOGGER.warn("Required customer for creating test proposal not found. Skipping.");
+                    return;
+                }
+            }
+
+            // 2. Create a new ShowRequest
+            ShowRequest testShowRequest = new ShowRequest(
+                    customer,
+                    Place.valueOf("Test Street For Accepted", "Accept City", "AC123", "Testland"),
+                    Time.valueOf(LocalDateTime.now().plusDays(60)), // Ensure a future date
+                    RequestedDroneCount.valueOf(25),
+                    Duration.valueOf(8),
+                    ShowDescription.valueOf("Test Show for an ACCEPTED Proposal"),
+                    ExclusivityRequirements.valueOf("Specific terms for accepted test proposal"),
+                    new HashSet<>() // Empty set of selected figures
+            );            // Save the ShowRequest and commit to ensure the ID is persisted
+            testShowRequest = rqRepo.save(testShowRequest);
+            txCtx.commit();
+            
+            // Start a new transaction and reload the entity to get the persisted ID
+            txCtx.beginTransaction();
+            
+            // Find the ShowRequest by its business attributes since ID might not be set yet
+            // We'll use a more robust approach by searching for the entity we just created
+            Optional<ShowRequest> reloadedRequest = Optional.empty();
+            
+            // First try to get by ID if it exists
+            if (testShowRequest.identity() != null) {
+                reloadedRequest = rqRepo.ofIdentity(testShowRequest.identity());
+            }
+              // If ID approach failed, try to find it by unique business characteristics
+            if (reloadedRequest.isEmpty()) {
+                // This is a fallback - we'll search for a request that matches our test data
+                Iterable<ShowRequest> allRequests = rqRepo.findAll();
+                for (ShowRequest req : allRequests) {
+                    if (req.getCustomer().equals(customer) && 
+                        req.getDescription().toString().equals("Test Show for an ACCEPTED Proposal") &&
+                        req.getPlace().toString().contains("Test Street For Accepted")) {
+                        reloadedRequest = Optional.of(req);
+                        break;
+                    }
+                }
+            }
+            
+            testShowRequest = reloadedRequest.orElseThrow(
+                () -> new IllegalStateException("Could not reload the test ShowRequest after persistence")
+            );
+            
+            Long showRequestId = testShowRequest.identity();
+            if (showRequestId == null) {
+                throw new IllegalStateException("ShowRequest was not properly persisted - ID is still null after reload");
+            }
+
+            LOGGER.info("Created ShowRequest ID: {} for test proposal.", showRequestId);
+
+            // 3. Create the ShowProposal
+            ShowProposal testShowProposal = new ShowProposal(
+                    testShowRequest,
+                    TotalDroneCount.valueOf(testShowRequest.getRequestedDroneCount().value()),
+                    CreatedBy.valueOf("bootstrap_test_user")
+            );
+
+            // 4. Change the status to SENT first (required to reach ACCEPTED)
+            testShowProposal.markAsSent();
+            
+            // 5. Then mark as ACCEPTED
+            testShowProposal.markShowAccepted();
+
+            // 6. Save the ShowProposal
+            ppRepo.save(testShowProposal);
+            
+            // 7. Update the ShowRequest status to reflect that it has a proposal
+            testShowRequest.markProposalCreated();
+            rqRepo.save(testShowRequest);
+
+            LOGGER.info("Successfully created ShowProposal ID: {} with ACCEPTED status for ShowRequest ID: {}",
+                    testShowProposal.identity(), testShowRequest.identity());
+
+        } catch (Exception e) {
+            LOGGER.error("Error during creation of test proposal: {}", e.getMessage(), e);
+            throw e; // Re-throw to trigger transaction rollback
+        }
     }
 }

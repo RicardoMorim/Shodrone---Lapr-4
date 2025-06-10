@@ -221,8 +221,8 @@ public class ShowProposal implements AggregateRoot<Long> {
      * Send to client.
      */
     public void sendToClient() {
-        if (this.status != ProposalStatus.DRAFT && this.status != ProposalStatus.PENDING) {
-            throw new IllegalStateException("Proposal can only be sent if it's in DRAFT or PENDING status.");
+        if (this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Proposal can only be sent if it's in PENDING status.");
         }
         this.status = ProposalStatus.SENT;
     }
@@ -262,5 +262,63 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public Optional<VideoFile> getVideoFile() {
         return Optional.ofNullable(this.videoFile);
+    }
+
+    /**
+     * Adds a video file to this proposal.
+     * If a video already exists, it will be replaced.
+     *
+     * @param videoFile the video file to add
+     * @throws IllegalArgumentException if videoFile is null
+     */
+    public void addVideo(VideoFile videoFile) {
+        Preconditions.noneNull(videoFile, "Video file cannot be null");
+        this.videoFile = videoFile;
+    }
+
+    /**
+     * Removes the video file from this proposal.
+     */
+    public void removeVideo() {
+        this.videoFile = null;
+    }
+
+    /**
+     * Checks if this proposal has a video file.
+     *
+     * @return true if a video file is present, false otherwise
+     */
+    public boolean hasVideo() {
+        return this.videoFile != null;
+    }
+
+    /**
+     * Gets the video file associated with this proposal.
+     *
+     * @return an Optional containing the video file, or empty if no video is present
+     */
+    public Optional<VideoFile> getVideoFile() {
+        return Optional.ofNullable(this.videoFile);
+    }
+
+    public void markShowCreated() {
+        if (this.status != ProposalStatus.ACCEPTED) {
+            throw new IllegalStateException("Proposal can only be marked as created if it's in CREATED status.");
+        }
+        this.status = ProposalStatus.SHOW_CREATED;
+    }
+
+    public void markAsSent(){
+        if (this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Proposal can only be marked as sent if its pending.");
+        }
+        this.status = ProposalStatus.SENT;
+    }
+
+    public void markShowAccepted() {
+        if (this.status != ProposalStatus.SENT) {
+            throw new IllegalStateException("Proposal can only be accepted if it's in SENT status.");
+        }
+        this.status = ProposalStatus.ACCEPTED;
     }
 }

@@ -15,6 +15,8 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecateg
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.proposaltemplate.RegisterProposalTemplateAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AddVideoToProposalAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AcceptShowProposalAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AddVideoToProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.CreateShowProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction;
@@ -219,10 +221,13 @@ public class MainMenu extends AbstractUI {
     private Menu buildShowProposalMenu() {
         final Menu menu = new Menu("Show Proposal >");
         int option = 1;
+
+
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER, ShodroneRoles.ADMIN)) {
             menu.addItem(option++, "Accept Show Request for Proposal", new CreateShowProposalAction()); // us 310
             menu.addItem(option++, "Add Figure to Show Proposal", new AddFigureToProposalAction()); // us 312
             menu.addItem(option++, "Add Video to Show Proposal", new AddVideoToProposalAction()); // us 315
+            menu.addItem(option++, "Accept Show Proposal for the creation of a show", new AcceptShowProposalAction()); // us 317
             menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction()); // us 318
         }
 

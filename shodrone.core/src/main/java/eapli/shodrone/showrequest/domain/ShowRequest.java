@@ -354,7 +354,7 @@ public class ShowRequest implements AggregateRoot<Long> {
     /**
      * Update zip code.
      *
-     * @param newZipCode the new zip code
+     * @param newZipCode the new zip codePT500111222
      */
     public void updateZipCode(String newZipCode) {
         Preconditions.nonNull(newZipCode);

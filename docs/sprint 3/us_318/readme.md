@@ -14,12 +14,12 @@ _As a CRM Manager, I want to register and manage show proposal templates. The pl
 
 **Acceptance Criteria:**
 
-- The CRM Manager can register a new `ProposalTemplate` by providing necessary details (unique name, description, language, type, and the template content itself).
-- Upon registration or update, the content of the `ProposalTemplate` **must** be validated against the ANTLR grammar defined in [US255](docs/sprint%202/us_255/readme.md). If validation fails, the template should not be saved (or the update rejected), and appropriate feedback must be provided.
-- Successfully validated `ProposalTemplate`s are persisted in the system.
-- The CRM Manager can view a list of all registered `ProposalTemplate`s.
-- The CRM Manager can view the details of a specific `ProposalTemplate`.
-- The CRM Manager can update the details (including content, which would trigger re-validation) of an existing `ProposalTemplate`.
+- **US318.1**: The CRM Manager can register a new `ProposalTemplate` by providing necessary details (unique name, description, language, type, and the template content itself).
+- **US318.2**: Upon registration or update, the content of the `ProposalTemplate` **must** be validated against the ANTLR grammar defined in [US255](docs/sprint%202/us_255/readme.md). If validation fails, the template should not be saved (or the update rejected), and appropriate feedback must be provided.
+- **US318.3**: Successfully validated `ProposalTemplate`s are persisted in the system.
+- **US318.4**: The CRM Manager can view a list of all registered `ProposalTemplate`s.
+- **US318.5**: The CRM Manager can view the details of a specific `ProposalTemplate`.
+- **US318.6**: The CRM Manager can update the details (including content, which would trigger re-validation) of an existing `ProposalTemplate`.
 
 **Dependencies/References:**
 

@@ -138,4 +138,14 @@ class JpaShowProposalRepository
     public ShowProposal save(ShowProposal entity) {
         return super.save(entity);
     }
+
+    @Override
+    public Iterable<ShowProposal> findByAcceptedCustomerVat(VATNumber customerVat) {
+        final TypedQuery<ShowProposal> query = entityManager().createQuery(
+                "SELECT sp FROM ShowProposal sp WHERE sp.showRequest.customer.vatNumber = :customerVat AND sp.status = :status ORDER BY sp.creationDate.creationDateTime DESC",
+                ShowProposal.class);
+        query.setParameter("customerVat", customerVat);
+        query.setParameter("status", ProposalStatus.ACCEPTED);
+        return query.getResultList();
+    }
 }

@@ -69,21 +69,34 @@ public class ShowProposalDTO {
     /**
      * The show description.
      */
-    public ShowDescription showDescription;
-
-    /**
+    public ShowDescription showDescription;    /**
      * The exclusivity contract details.
      */
     public String exclusivityContract;
+
+    public String position;
+
+    /**
+     * The video file name (if video is attached).
+     */
+    public String videoFileName;
+
+    /**
+     * The video file path (if video is attached).
+     */
+    public String videoFilePath;
+
+    /**
+     * Whether the proposal has a video attached.
+     */
+    public boolean hasVideo;
 
     /**
      * Instantiates a new Show proposal dto.
      */
     public ShowProposalDTO() {
         // Default constructor for framework usage
-    }
-
-    /**
+    }    /**
      * Instantiates a new Show proposal dto.
      *
      * @param id                   the id
@@ -99,12 +112,14 @@ public class ShowProposalDTO {
      * @param duration             the duration
      * @param showDescription      the show description
      * @param exclusivityContract  the exclusivity contract
+     * @param videoFileName        the video file name
+     * @param videoFilePath        the video file path
+     * @param hasVideo             whether proposal has video
      */
     public ShowProposalDTO(Long id, Long showRequestId, String customerName, String customerVat,
                            Integer totalDroneCount, String status, String creationDate, String createdBy,
                            Place showPlace, Time showTime, Duration duration, ShowDescription showDescription,
-                           String exclusivityContract) {
-        this.id = id;
+                           String exclusivityContract, String videoFileName, String videoFilePath, boolean hasVideo) {        this.id = id;
         this.showRequestId = showRequestId;
         this.customerName = customerName;
         this.customerVat = customerVat;
@@ -117,11 +132,13 @@ public class ShowProposalDTO {
         this.duration = duration;
         this.showDescription = showDescription;
         this.exclusivityContract = exclusivityContract;
-    }
-
-    @Override
+        this.videoFileName = videoFileName;
+        this.videoFilePath = videoFilePath;
+        this.hasVideo = hasVideo;
+    }    @Override
     public String toString() {
-        return String.format("ShowProposalDTO{id=%d, customerVat='%s', status='%s', droneCount=%d}",
-                id, customerVat, status, totalDroneCount);
+        String videoInfo = hasVideo ? String.format(", video='%s'", videoFileName) : ", no video";
+        return String.format("ShowProposalDTO{id=%d, customerVat='%s', status='%s', droneCount=%d%s}",
+                id, customerVat, status, totalDroneCount, videoInfo);
     }
 }

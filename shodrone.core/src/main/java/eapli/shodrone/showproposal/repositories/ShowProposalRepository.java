@@ -4,6 +4,7 @@ import eapli.framework.domain.repositories.DomainRepository;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.showproposal.domain.ProposalStatus;
 import eapli.shodrone.showproposal.domain.ShowProposal;
+import eapli.shodrone.showrequest.domain.ShowRequest;
 
 import java.util.Optional;
 
@@ -64,5 +65,12 @@ public interface ShowProposalRepository extends DomainRepository<Long, ShowPropo
     default Iterable<ShowProposal> findSentProposals() {
         return findByStatus(ProposalStatus.SENT);
     }
+
+    default Optional<ShowProposal> findByShowProposalId(Long id) {
+        return ofIdentity(id);
+    }
+
+    Iterable<ShowProposal> findByAcceptedCustomerVat(VATNumber customerVat);
+
 
 }

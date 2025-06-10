@@ -8,6 +8,11 @@ import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
 
 /**
  * The type Show proposal.
@@ -72,6 +77,14 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     @Embedded
     private ExclusivityRequirements exclusivityContract;
+
+    @Embedded
+    private VideoFile videoFile;
+
+
+    @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ShowProposalFigure> figures = new ArrayList<>();
+
 
     /**
      * Instantiates a new Show proposal.
@@ -143,6 +156,39 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.exclusivityContract = contract;
     }
 
+    // For US312: Add figures to the proposal
+    public void addFigure(ShowProposalFigure proposalFigure) {
+        Preconditions.nonNull(proposalFigure, "Figure cannot be null");
+
+        // Rule: Only active figures
+        if (!proposalFigure.getFigure().isActive()) {
+            throw new IllegalArgumentException("Only active figures can be added.");
+        }
+
+        // Rule: No consecutive duplicates
+        Optional<ShowProposalFigure> last = getLastFigure();
+        if (last.isPresent() && last.get().getFigure().identity().equals(proposalFigure.getFigure().identity())) {
+            throw new IllegalArgumentException("Cannot add the same figure consecutively.");
+        }
+
+        /* Rule: Mapping must be complete (implement this check in ShowProposalFigure)
+        if (!proposalFigure.isMappingComplete()) {
+            throw new IllegalArgumentException("Mapping is incomplete.");
+        } */
+
+        figures.add(proposalFigure);
+    }
+
+    public Optional<ShowProposalFigure> getLastFigure() {
+        if (figures.isEmpty()) return Optional.empty();
+        return Optional.of(figures.get(figures.size() - 1));
+    }
+
+    public List<ShowProposalFigure> getFigures() {
+        return Collections.unmodifiableList(figures);
+    }
+
+
 
     @Override
     public Long identity() {
@@ -173,15 +219,108 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Override
     public int hashCode() {
         return DomainEntities.hashCode(this);
-    }
-
-    /**
+    }    /**
      * Send to client.
      */
     public void sendToClient() {
-        if (this.status != ProposalStatus.DRAFT && this.status != ProposalStatus.PENDING) {
-            throw new IllegalStateException("Proposal can only be sent if it's in DRAFT or PENDING status.");
+        if (this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Proposal can only be sent if it's in PENDING status.");
         }
         this.status = ProposalStatus.SENT;
+    }
+
+    /**
+     * Adds a video file to this proposal.
+     * If a video already exists, it will be replaced.
+     *
+     * @param videoFile the video file to add
+     * @throws IllegalArgumentException if videoFile is null
+     */
+    public void addVideo(VideoFile videoFile) {
+        Preconditions.noneNull(videoFile, "Video file cannot be null");
+        this.videoFile = videoFile;
+    }
+
+    /**
+     * Removes the video file from this proposal.
+     */
+    public void removeVideo() {
+        this.videoFile = null;
+    }
+
+    /**
+     * Checks if this proposal has a video file.
+     *
+     * @return true if a video file is present, false otherwise
+     */
+    public boolean hasVideo() {
+        return this.videoFile != null;
+    }
+
+    /**
+     * Gets the video file associated with this proposal.
+     *
+     * @return an Optional containing the video file, or empty if no video is present
+     */
+    public Optional<VideoFile> getVideoFile() {
+        return Optional.ofNullable(this.videoFile);
+    }
+
+    /**
+     * Adds a video file to this proposal.
+     * If a video already exists, it will be replaced.
+     *
+     * @param videoFile the video file to add
+     * @throws IllegalArgumentException if videoFile is null
+     */
+    public void addVideo(VideoFile videoFile) {
+        Preconditions.noneNull(videoFile, "Video file cannot be null");
+        this.videoFile = videoFile;
+    }
+
+    /**
+     * Removes the video file from this proposal.
+     */
+    public void removeVideo() {
+        this.videoFile = null;
+    }
+
+    /**
+     * Checks if this proposal has a video file.
+     *
+     * @return true if a video file is present, false otherwise
+     */
+    public boolean hasVideo() {
+        return this.videoFile != null;
+    }
+
+    /**
+     * Gets the video file associated with this proposal.
+     *
+     * @return an Optional containing the video file, or empty if no video is present
+     */
+    public Optional<VideoFile> getVideoFile() {
+        return Optional.ofNullable(this.videoFile);
+    }
+
+    public void markShowCreated() {
+        if (this.status != ProposalStatus.ACCEPTED) {
+            throw new IllegalStateException("Proposal can only be marked as created if it's in CREATED status.");
+        }
+        this.status = ProposalStatus.SHOW_CREATED;
+    }
+
+    public void markAsSent(){
+        if (this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Proposal can only be marked as sent if its pending.");
+        }
+        this.status = ProposalStatus.SENT;
+    }
+
+    public void markShowAccepted() {
+        if (this.status != ProposalStatus.SENT) {
+            throw new IllegalStateException("Proposal can only be accepted if it's in SENT status.");
+        }
+        this.status = ProposalStatus.ACCEPTED;
     }
 }

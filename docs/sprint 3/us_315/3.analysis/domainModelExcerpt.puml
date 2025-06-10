@@ -1,0 +1,111 @@
+@startuml
+
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
+    class ShowProposal <<Entity>> <<Root>> {
+        - id: Long
+        - showRequest: ShowRequest
+        - totalDroneCount: TotalDroneCount
+        - status: ProposalStatus
+        - creationDate: CreationDate
+        - createdBy: CreatedBy
+        - place: Place
+        - showDateTime: Time
+        - duration: Duration
+        - showDescription: ShowDescription
+        - exclusivityContract: ExclusivityContract
+        - videoFile: VideoFile
+        + addVideo(VideoFile): void
+        + removeVideo(): void
+        + hasVideo(): boolean
+        + getVideoFile(): Optional<VideoFile>
+    }
+
+    class VideoFile <<ValueObject>> {
+        - fileName: String
+        - filePath: String
+        - fileFormat: VideoFormat
+        - fileSize: Long
+        - uploadTimestamp: LocalDateTime
+        + VideoFile(fileName, filePath, fileFormat, fileSize)
+        + isValidFormat(): boolean
+        + isValidSize(): boolean
+        - validateFileFormat(String): void
+        - validateFileSize(Long): void
+    }
+
+    enum VideoFormat <<Enum>> {
+        MP4
+        AVI
+        MOV
+        + isSupported(String): boolean
+        + fromExtension(String): VideoFormat
+    }
+
+    enum ProposalStatus <<Enum>> {
+        DRAFT
+        SENT
+        ACCEPTED
+        REJECTED
+    }
+
+    class TotalDroneCount <<ValueObject>> {
+        - count: int
+        + TotalDroneCount(count: int)
+    }
+
+    class CreatedBy <<ValueObject>> {
+        - username: String
+        + CreatedBy(username: String)
+    }
+
+    class CreationDate <<ValueObject>> {
+        - date: LocalDateTime
+        + CreationDate(date: LocalDateTime)
+    }
+
+    class Place <<ValueObject>> {
+        - street: String
+        - city: String
+        - zipCode: String
+        - country: String
+        + Place(street, city, zipCode, country)
+    }
+
+    class Time <<ValueObject>> {
+        - dateTime: LocalDateTime
+        + Time(dateTime: LocalDateTime)
+    }
+
+    class Duration <<ValueObject>> {
+        - minutes: int
+        + Duration(minutes: int)
+    }
+
+    class ShowDescription <<ValueObject>> {
+        - description: String
+        + ShowDescription(description: String)
+    }
+
+    class ExclusivityContract <<ValueObject>> {
+        - requirements: String
+        + ExclusivityContract(requirements: String)
+    }
+
+    ShowProposal --> "1" ProposalStatus
+    ShowProposal --> "1" TotalDroneCount
+    ShowProposal --> "1" CreatedBy
+    ShowProposal --> "1" CreationDate
+    ShowProposal --> "1" Place
+    ShowProposal --> "1" Time
+    ShowProposal --> "1" Duration
+    ShowProposal --> "1" ShowDescription
+    ShowProposal --> "1" ExclusivityContract
+    ShowProposal --> "0..1" VideoFile : has optional
+    VideoFile --> "1" VideoFormat
+}
+
+note right of ShowProposal : Extended to include\noptional video file\nfor simulation
+
+note right of VideoFile : New Value Object\nfor video information\nwith validation
+
+@enduml

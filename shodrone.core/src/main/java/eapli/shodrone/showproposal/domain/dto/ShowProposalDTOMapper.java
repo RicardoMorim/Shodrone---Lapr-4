@@ -1,6 +1,7 @@
 package eapli.shodrone.showproposal.domain.dto;
 
 import eapli.shodrone.showproposal.domain.ShowProposal;
+import eapli.shodrone.showproposal.domain.VideoFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,12 +25,20 @@ public class ShowProposalDTOMapper {
 
         // Extract customer information
         String customerName = extractCustomerName(proposal);
-        String customerVat = proposal.getCustomerVat().toString();
-
-        // Extract exclusivity contract details
+        String customerVat = proposal.getCustomerVat().toString();        // Extract exclusivity contract details
         String exclusivityDetails = proposal.getExclusivityContract() != null
                 ? proposal.getExclusivityContract().toString()
-                : "";
+                : "";        // Extract video information
+        String videoFileName = null;
+        String videoFilePath = null;
+        boolean hasVideo = false;
+        
+        if (proposal.getVideoFile().isPresent()) {
+            hasVideo = true;
+            VideoFile video = proposal.getVideoFile().get();
+            videoFileName = video.getFileName();
+            videoFilePath = video.getFilePath();
+        }
 
         return new ShowProposalDTO(
                 proposal.identity(),
@@ -44,7 +53,10 @@ public class ShowProposalDTOMapper {
                 proposal.getShowTime(),
                 proposal.getDuration(),
                 proposal.getShowDescription(),
-                exclusivityDetails
+                exclusivityDetails,
+                videoFileName,
+                videoFilePath,
+                hasVideo
         );
     }
 

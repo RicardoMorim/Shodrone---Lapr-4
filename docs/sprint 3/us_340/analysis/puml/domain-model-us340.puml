@@ -1,0 +1,132 @@
+@startuml domain-model-us340
+!define RECTANGLE class
+
+title Figure Analysis Plugin - Domain Model
+
+package "Plugin Domain" {
+    RECTANGLE FigureDescription <<Value Object>> {
+        - content: String
+        - language: String
+        - version: String
+        + validate(): boolean
+        + getContent(): String
+    }
+
+    RECTANGLE AnalysisResult <<Value Object>> {
+        - isValid: boolean
+        - instructions: List<MovementInstruction>
+        - errors: List<AnalysisError>
+        - metadata: AnalysisMetadata
+        + hasErrors(): boolean
+        + getInstructions(): List<MovementInstruction>
+    }
+
+    RECTANGLE MovementInstruction <<Value Object>> {
+        - droneId: DroneId
+        - position: Position3D
+        - timestamp: Timestamp
+        - duration: Duration
+        + execute(): void
+        + validate(): boolean
+    }
+
+    RECTANGLE AnalysisError <<Value Object>> {
+        - message: String
+        - line: int
+        - column: int
+        - severity: ErrorSeverity
+        + toString(): String
+    }
+
+    RECTANGLE Position3D <<Value Object>> {
+        - x: double
+        - y: double
+        - z: double
+        + distanceTo(Position3D): double
+    }
+
+    enum ErrorSeverity {
+        WARNING
+        ERROR
+        CRITICAL
+    }
+}
+
+package "Plugin Services" {
+    RECTANGLE FigureAnalyzer <<Domain Service>> {
+        - syntaxValidator: SyntaxValidator
+        - semanticValidator: SemanticValidator
+        - instructionGenerator: InstructionGenerator
+        + analyze(FigureDescription): AnalysisResult
+    }
+
+    RECTANGLE SyntaxValidator <<Domain Service>> {
+        + validateSyntax(FigureDescription): List<AnalysisError>
+    }
+
+    RECTANGLE SemanticValidator <<Domain Service>> {
+        + validateSemantics(ParseTree): List<AnalysisError>
+    }
+
+    RECTANGLE InstructionGenerator <<Domain Service>> {
+        + generateInstructions(ParseTree): List<MovementInstruction>
+    }
+}
+
+package "ANTLR Integration" {
+    RECTANGLE ParseTree <<Value Object>> {
+        - rootNode: ParseTreeNode
+        - tokens: List<Token>
+        + accept(Visitor): void
+    }
+
+    RECTANGLE FigureDescriptionVisitor {
+        + visitFormation(FormationContext): MovementInstruction
+        + visitMovement(MovementContext): MovementInstruction
+        + visitTiming(TimingContext): Timestamp
+    }
+}
+
+package "Plugin Infrastructure" {
+    RECTANGLE FigureAnalysisPlugin <<Entity>> {
+        - id: PluginId
+        - name: String
+        - version: String
+        - configuration: PluginConfiguration
+        - isEnabled: boolean
+        + analyze(FigureDescription): AnalysisResult
+        + configure(PluginConfiguration): void
+    }
+
+    RECTANGLE PluginConfiguration <<Value Object>> {
+        - grammarFile: String
+        - validationRules: Map<String, Object>
+        - outputFormat: String
+        + validate(): boolean
+    }
+}
+
+' Relationships
+FigureAnalysisPlugin --> FigureAnalyzer : uses
+FigureAnalyzer --> SyntaxValidator : validates with
+FigureAnalyzer --> SemanticValidator : validates with
+FigureAnalyzer --> InstructionGenerator : generates with
+FigureAnalyzer --> FigureDescription : analyzes
+FigureAnalyzer --> AnalysisResult : produces
+
+SyntaxValidator --> ParseTree : creates
+SemanticValidator --> ParseTree : validates
+InstructionGenerator --> ParseTree : transforms
+InstructionGenerator --> MovementInstruction : creates
+
+ParseTree --> FigureDescriptionVisitor : accepts
+FigureDescriptionVisitor --> MovementInstruction : generates
+
+AnalysisResult --> MovementInstruction : contains
+AnalysisResult --> AnalysisError : contains
+MovementInstruction --> Position3D : has
+AnalysisError --> ErrorSeverity : has
+
+FigureAnalysisPlugin --> PluginConfiguration : configured by
+
+@enduml

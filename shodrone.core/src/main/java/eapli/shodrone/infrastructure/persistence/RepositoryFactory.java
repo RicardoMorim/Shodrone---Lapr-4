@@ -11,6 +11,7 @@ import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
+import eapli.shodrone.show.repositories.ShowRepository;
 import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showproposaltemplate.repositories.ProposalTemplateRepository;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
@@ -203,4 +204,13 @@ public interface RepositoryFactory {
      * @return ProposalTemplateRepository instance
      */
     ProposalTemplateRepository proposalTemplates();
+
+
+    ShowRepository show(TransactionalContext autoTx);
+    /**
+     * Repository for Shows (auto-transaction mode).
+     *
+     * @return ShowRepository instance
+     */
+    ShowRepository show();
 }

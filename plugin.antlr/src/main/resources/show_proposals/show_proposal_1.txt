@@ -31,6 +31,8 @@ Duração – [duration] minutos
 
 #Lista de drones utilizados
 [model] – [quantity] unidades.
+...
 
 #Lista de figuras
 [position in show] – [figure name]
+...

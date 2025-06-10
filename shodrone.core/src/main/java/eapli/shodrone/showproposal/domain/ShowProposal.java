@@ -81,6 +81,11 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Embedded
     private VideoFile videoFile;
 
+
+    @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ShowProposalFigure> figures = new ArrayList<>();
+
+
     /**
      * Instantiates a new Show proposal.
      */
@@ -152,9 +157,6 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     // For US312: Add figures to the proposal
-    @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<ShowProposalFigure> figures = new ArrayList<>();
-
     public void addFigure(ShowProposalFigure proposalFigure) {
         Preconditions.nonNull(proposalFigure, "Figure cannot be null");
 

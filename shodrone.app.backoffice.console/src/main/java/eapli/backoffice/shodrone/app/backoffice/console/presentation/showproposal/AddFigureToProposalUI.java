@@ -1,8 +1,6 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal;
 
-import eapli.framework.infrastructure.authz.application.AuthzRegistry;
-import eapli.framework.infrastructure.authz.application.UserSession;
-import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
@@ -22,48 +20,40 @@ public class AddFigureToProposalUI extends AbstractUI {
     @Override
     protected boolean doShow() {
         try {
-            // 1. Get current authenticated user
-            SystemUser user = AuthzRegistry.authorizationService().session()
-                    .map(UserSession::authenticatedUser)
-                    .orElse(null);
-            if (user == null) {
-                System.out.println("No authenticated user found. Please login first.");
-                return false;
-            }
 
-            // 2. List proposals eligible for adding figures
+            // 1. List proposals eligible for adding figures
             Iterable<ShowProposalDTO> proposals = controller.listAvailableProposalsForFigureAddition();
             if (!proposals.iterator().hasNext()) {
                 System.out.println("No available proposals found for figure addition.");
                 return false;
             }
 
-            // 3. Select proposal
+            // 2. Select proposal
             ShowProposalDTO selectedProposal = selectProposal(proposals);
             if (selectedProposal == null) {
                 System.out.println("No proposal selected. Operation cancelled.");
                 return false;
             }
 
-            // 4. List available figures
+            // 3. List available figures
             Iterable<Figure> figures = controller.listActiveFigures();
             if (!figures.iterator().hasNext()) {
                 System.out.println("No available figures to add.");
                 return false;
             }
 
-            // 5. Select figure
+            // 4. Select figure
             Figure selectedFigure = selectFigure(figures);
             if (selectedFigure == null) {
                 System.out.println("No figure selected. Operation cancelled.");
                 return false;
             }
 
-            /* 6. Input mapping (simulate with a placeholder, adapt as needed)
+            /* 5. Input mapping (simulate with a placeholder, adapt as needed)
             Map<String, String> mapping = controller.inputDroneTypeToModelMapping(selectedFigure, selectedProposal);
             */
 
-            // 7. Confirm and add
+            // 6. Confirm and add
             System.out.println("You are about to add figure " + selectedFigure.code() + " to proposal " + selectedProposal.id);
             boolean confirm = Console.readBoolean("Proceed? (y/n): ");
             if (!confirm) {

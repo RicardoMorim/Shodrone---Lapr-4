@@ -97,9 +97,9 @@ public class ShowProposal implements AggregateRoot<Long> {
      * NEW CONSTRUCTOR for US310
      * Instantiates a new Show proposal.
      *
-     * @param showRequest      the show request
-     * @param totalDroneCount  the total drone count
-     * @param createdBy        the user who created the proposal
+     * @param showRequest     the show request
+     * @param totalDroneCount the total drone count
+     * @param createdBy       the user who created the proposal
      */
     public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdBy) {
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
@@ -136,6 +136,18 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.showDescription = ShowDescription.valueOf(originalDescription.value());
     }
 
+    /**
+     * Instantiates a new Show proposal.
+     *
+     * @param showRequest     the show request
+     * @param totalDroneCount the total drone count
+     * @param createdby       the createdby
+     * @param place           the place
+     * @param time            the time
+     * @param duration        the duration
+     * @param showDescription the show description
+     * @param contract        the contract
+     */
     public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdby, Place place, Time time, Duration duration, ShowDescription showDescription, ExclusivityRequirements contract){
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
         Preconditions.noneNull(totalDroneCount, "TotalDroneCount cannot be null");
@@ -156,7 +168,12 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.exclusivityContract = contract;
     }
 
-    // For US312: Add figures to the proposal
+    /**
+     * Add figure.
+     *
+     * @param proposalFigure the proposal figure
+     */
+// For US312: Add figures to the proposal
     public void addFigure(ShowProposalFigure proposalFigure) {
         Preconditions.nonNull(proposalFigure, "Figure cannot be null");
 
@@ -179,11 +196,21 @@ public class ShowProposal implements AggregateRoot<Long> {
         figures.add(proposalFigure);
     }
 
+    /**
+     * Gets last figure.
+     *
+     * @return the last figure
+     */
     public Optional<ShowProposalFigure> getLastFigure() {
         if (figures.isEmpty()) return Optional.empty();
         return Optional.of(figures.get(figures.size() - 1));
     }
 
+    /**
+     * Gets figures.
+     *
+     * @return the figures
+     */
     public List<ShowProposalFigure> getFigures() {
         return Collections.unmodifiableList(figures);
     }
@@ -219,7 +246,9 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Override
     public int hashCode() {
         return DomainEntities.hashCode(this);
-    }    /**
+    }
+
+    /**
      * Send to client.
      */
     public void sendToClient() {
@@ -303,6 +332,9 @@ public class ShowProposal implements AggregateRoot<Long> {
         return Optional.ofNullable(this.videoFile);
     }
 
+    /**
+     * Mark show created.
+     */
     public void markShowCreated() {
         if (this.status != ProposalStatus.ACCEPTED) {
             throw new IllegalStateException("Proposal can only be marked as created if it's in CREATED status.");
@@ -310,6 +342,9 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ProposalStatus.SHOW_CREATED;
     }
 
+    /**
+     * Mark as sent.
+     */
     public void markAsSent(){
         if (this.status != ProposalStatus.PENDING) {
             throw new IllegalStateException("Proposal can only be marked as sent if its pending.");
@@ -317,6 +352,9 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ProposalStatus.SENT;
     }
 
+    /**
+     * Mark show accepted.
+     */
     public void markShowAccepted() {
         if (this.status != ProposalStatus.SENT) {
             throw new IllegalStateException("Proposal can only be accepted if it's in SENT status.");

@@ -13,6 +13,9 @@ import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 
 import java.util.Map;
 
+/**
+ * The type Add figure to proposal ui.
+ */
 public class AddFigureToProposalUI extends AbstractUI {
 
     private final AddFigureToProposalController controller = new AddFigureToProposalControllerImpl();

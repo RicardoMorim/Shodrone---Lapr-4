@@ -8,6 +8,9 @@ import lombok.Getter;
 
 import java.util.Map;
 
+/**
+ * The type Show proposal figure.
+ */
 @Entity
 @Table(name = "show_proposal_figure")
 @EqualsAndHashCode
@@ -36,10 +39,20 @@ public class ShowProposalFigure implements ValueObject {
     @Column(name = "drone_model")
     private Map<String, String> droneTypeToModelMapping;
 
+    /**
+     * Instantiates a new Show proposal figure.
+     */
     protected ShowProposalFigure() {
         // for ORM
     }
 
+    /**
+     * Instantiates a new Show proposal figure.
+     *
+     * @param figure                  the figure
+     * @param position                the position
+     * @param droneTypeToModelMapping the drone type to model mapping
+     */
     public ShowProposalFigure(Figure figure, int position, Map<String, String> droneTypeToModelMapping) {
         if (figure == null || !figure.isActive())
             throw new IllegalArgumentException("Figure must be active.");
@@ -50,6 +63,14 @@ public class ShowProposalFigure implements ValueObject {
         this.droneTypeToModelMapping = droneTypeToModelMapping;
     }
 
+    /**
+     * Value of show proposal figure.
+     *
+     * @param figure                  the figure
+     * @param position                the position
+     * @param droneTypeToModelMapping the drone type to model mapping
+     * @return the show proposal figure
+     */
     public static ShowProposalFigure valueOf(final Figure figure, final int position, final Map<String, String> droneTypeToModelMapping) {
         return new ShowProposalFigure(figure, position, droneTypeToModelMapping);
     }

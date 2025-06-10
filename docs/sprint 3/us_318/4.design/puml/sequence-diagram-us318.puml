@@ -1,0 +1,67 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Manager" as User
+participant "RegisterProposalTemplateUI" as UI <<presentation>>
+participant "ProposalTemplateController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ProposalTemplateRepository" as PTR <<repository>>
+
+activate User
+
+    User -> UI: Requests to register a new proposal template
+    activate UI
+
+        UI -> CTRL: registerProposalTemplate(dto)
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: proposalTemplates()
+            activate RF
+                RF --> CTRL: proposalTemplateRepository
+            deactivate RF
+
+            CTRL -> PTR: findById(dto.name)
+            activate PTR
+                PTR --> CTRL: Optional<ProposalTemplate>
+            deactivate PTR
+
+            CTRL -> TemplateValidator: validate(dto.content)
+            activate TemplateValidator
+                TemplateValidator --> CTRL: ValidationResult
+            deactivate TemplateValidator
+
+            alt Validation successful
+                CTRL -> ProposalTemplateFactory: createProposalTemplate(dto, TemplateValidator)
+                activate ProposalTemplateFactory
+                    ProposalTemplateFactory --> CTRL: ProposalTemplate
+                deactivate ProposalTemplateFactory
+
+                CTRL -> PTR: save(ProposalTemplate)
+                activate PTR
+                    PTR --> CTRL: void
+                deactivate PTR
+
+                CTRL --> UI: Success message
+            else Validation failed
+                CTRL --> UI: Error message
+            end
+
+        deactivate CTRL
+
+    UI --> User: Displays result message
+deactivate UI
+
+deactivate User
+@enduml

@@ -3,6 +3,8 @@ package lapr4;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.authz.domain.model.Username;
+import eapli.shodrone.infraestructure.authz.AuthenticationCredentialHandler;
+import eapli.shodrone.infraestructure.authz.CredentialHandler;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 
@@ -20,6 +22,8 @@ public class ShodroneServer {
                 new ShodronePasswordPolicy(),
                 new PlainTextEncoder()
         );
+
+
 
         System.out.println("Shodrone Server started on port " + PORT);
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {
@@ -55,7 +59,14 @@ class ClientHandler implements Runnable {
                     System.out.println("[AUTH] Received username: " + username);
                     System.out.println("[AUTH] Received password: " + password);
 
-                    boolean authenticated = authenticate(username, password);
+                    if (username.isEmpty() || password.isEmpty()) {
+                        out.writeObject("FAIL");
+                        return;
+                    }
+
+                    CredentialHandler credentialHandler = new AuthenticationCredentialHandler();
+
+                    boolean authenticated = credentialHandler.authenticated(username, password, null);
                     System.out.println("[AUTH] Authentication result for user '" + username + "': " + authenticated);
 
                     if (authenticated) {
@@ -81,12 +92,15 @@ class ClientHandler implements Runnable {
         if (start == -1) return "";
         start += pattern.length();
         int end = json.indexOf("\"", start);
-        return end == -1 ? "" : json.substring(start, end);
+
+        String value = end == -1 ? "" : json.substring(start, end);
+        System.out.printf("Extracting field: %s with data: %s. Result: %s\n", field, json, value);
+        return value;
     }
 
     private boolean authenticate(String username, String password) {
         var authService = AuthzRegistry.authenticationService();
-        var result = authService.authenticate(String.valueOf(Username.valueOf(username)), password);
+        var result = authService.authenticate(username, password);
         return result.isPresent();
     }
 }

@@ -35,9 +35,9 @@ public abstract class ShodroneBaseApplication {
         try {
             setupEventHandlers();
 
-            ShodroneBootstrapper bootstrapper = new ShodroneBootstrapper();
-
-            bootstrapData(bootstrapper);
+//            ShodroneBootstrapper bootstrapper = new ShodroneBootstrapper();
+//
+//            bootstrapData(bootstrapper);
 
             doMain(args);
 

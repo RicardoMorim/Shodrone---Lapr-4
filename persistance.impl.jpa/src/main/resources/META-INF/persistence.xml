@@ -58,6 +58,8 @@
         <class>eapli.shodrone.figurecategory.domain.CategoryDescription</class>
 
 
+        <!-- DSL Plugin -->
+        <class>eapli.shodrone.dslplugin.domain.DSLPlugin</class>
 
 
         <properties>

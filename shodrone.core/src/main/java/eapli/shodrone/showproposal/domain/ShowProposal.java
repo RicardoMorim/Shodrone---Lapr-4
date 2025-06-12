@@ -266,43 +266,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         return Optional.ofNullable(this.videoFile);
     }
 
-    /**
-     * Adds a video file to this proposal.
-     * If a video already exists, it will be replaced.
-     *
-     * @param videoFile the video file to add
-     * @throws IllegalArgumentException if videoFile is null
-     */
-    public void addVideo(VideoFile videoFile) {
-        Preconditions.noneNull(videoFile, "Video file cannot be null");
-        this.videoFile = videoFile;
-    }
-
-    /**
-     * Removes the video file from this proposal.
-     */
-    public void removeVideo() {
-        this.videoFile = null;
-    }
-
-    /**
-     * Checks if this proposal has a video file.
-     *
-     * @return true if a video file is present, false otherwise
-     */
-    public boolean hasVideo() {
-        return this.videoFile != null;
-    }
-
-    /**
-     * Gets the video file associated with this proposal.
-     *
-     * @return an Optional containing the video file, or empty if no video is present
-     */
-    public Optional<VideoFile> getVideoFile() {
-        return Optional.ofNullable(this.videoFile);
-    }
-
     public void markShowCreated() {
         if (this.status != ProposalStatus.ACCEPTED) {
             throw new IllegalStateException("Proposal can only be marked as created if it's in CREATED status.");

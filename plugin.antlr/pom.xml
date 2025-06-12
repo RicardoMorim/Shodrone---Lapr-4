@@ -16,32 +16,16 @@
         <maven.compiler.target>23</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+    <dependencies>
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.antlr</groupId>
-                <artifactId>antlr4-maven-plugin</artifactId>
-                <version>4.13.0</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>antlr4</goal>
-                        </goals>
-                        <configuration>
-                            <!-- This tells ANTLR where to put the generated files, matching the package structure -->
-                            <outputDirectory>${project.build.directory}/generated-sources/antlr4/eapli/shodrone/plugin/antlr/parser</outputDirectory>
-                            <!-- This tells ANTLR what package to declare in the generated files -->
-                            <packageName>eapli.shodrone.plugin.antlr.parser</packageName>
-                            <!-- Add visitor or listener generation if needed by your validation strategy -->
-                            <!-- <visitor>true</visitor> -->
-                            <!-- <listener>true</listener> -->
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
-    </build>
+    <dependency>
+        <groupId>lapr4</groupId>
+        <artifactId>shodrone.infraestructure.application</artifactId>
+        <version>0.1.0</version>
+    </dependency>
+
+    </dependencies>
+
 
     <reporting>
         <plugins>

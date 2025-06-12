@@ -34,7 +34,6 @@ In this user story, the CRM Collaborator sends a show proposal to the customer. 
 
 ![Domain Model](3.analysis/svg/domain-model-excerpt-us316.svg "Domain Model")
 
-
 ## 4. Design
 
 ### 4.1. Realization
@@ -136,6 +135,27 @@ Persistence setup:
 3. Confirm that the proposal has passed testing.
 4. Verify that the proposal document is sent to the customer's email address
 
-## 7. Observations
+## 7. Thought Process
+
+The first step was to understand the user story requirements: 
+- The CRM Collaborator needs to send a show proposal to the customer, which must include show details and a video preview link. 
+- The proposal must be formatted using a predefined template and can only be sent if the show has passed testing. 
+- Clarified whether the proposal should be sent via email or made available in the Customer App. Based on client feedback, it was decided that the proposal would be made available in the app.
+
+Implementation:
+
+- **Initial Focus**:  
+  - Focused on retrieving pending proposals and validating their status.
+  - Ensured the proposal document was formatted correctly using the predefined template.
+
+- **Refinements**:  
+  - Added validation to ensure the proposal could only be sent if it was marked as sent and had passed testing.
+  - Improved error handling for invalid operations, such as attempting to send a non-pending proposal.
+
+- **Finalization**:
+  - Integrated the UI with the controller to allow the CRM Collaborator to select and send proposals.
+  - Verified the end-to-end flow through integration tests.
+
+## 8. Observations
 
 - N/A

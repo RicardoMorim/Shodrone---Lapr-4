@@ -27,7 +27,7 @@ _As a CRM Manager, I want to register and manage show proposal templates. The pl
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us318.svg "Domain Model for US318")
+![Domain Model](3.analysis/svg/domain-model-excerpt-us318.svg "Domain Model for US318")
 
 ## 4. Design
 
@@ -124,6 +124,29 @@ Demonstration Instructions:
 3. Confirm that the template content is valid.
 4. Verify that the template is successfully saved and a confirmation message is displayed.
 
-## 7. Observations
+## 7. Thought Process
+
+The first step was to understand the user story requirements:
+- The CRM Manager needs to register and manage templates for formatting show proposals.
+- The templates must include details such as name, description, content, language, and type.
+- The content of the templates must be validated using the ANTLR grammar defined in **US255** before being saved or updated.
+- Successfully validated templates must be persisted in the system, and the CRM Manager should be able to view and update them.
+
+Implementation:
+
+- **Initial Focus**:
+  - Focused on enabling the registration of new templates by validating their content using the ANTLR grammar.
+  - Ensured that invalid templates were rejected with appropriate feedback.
+
+- **Refinements**:
+  - Added functionality to update existing templates, triggering re-validation of the content.
+  - Implemented methods to retrieve and display all registered templates and their details.
+  - Improved error handling for invalid operations, such as attempting to save a template with duplicate names or invalid content.
+
+- **Finalization**:
+  - Integrated the UI with the controller to allow the CRM Manager to register, view, and update templates.
+  - Verified the end-to-end flow through integration tests.
+
+## 8. Observations
 
 - N/A

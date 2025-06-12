@@ -1,32 +1,36 @@
 @startuml
-!theme vibrant
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
+    class ShowProposal <<Entity>> <<Root>> {
+    }
+    enum ProposalStatus <<Enum>> {
+      PENDING
+      SENT
+      ACCEPTED
+      REJECTED
+      SHOW_CREATED
+      CANCELLED
 
-package "Proposal Template Management" {
+    }
+    class ShowTime <<ValueObject>> {
+    }
+    class DroneCount <<ValueObject>> {
+    }
+    class Duration <<ValueObject>> {
+    }
+    class ShowDescription <<ValueObject>> {
+    }
+    class ExclusivityContract <<ValueObject>> {
+    }
+    class Place <<ValueObject>> {
+    }
 
-  class ProposalTemplate <<AggregateRoot>> {
-  }
-
-  class TemplateName <<ValueObject>> {
-    + name: String
-  }
-
-  class TemplateContent <<ValueObject>> {
-    + content: String
-  }
-
-  interface TemplateValidator <<DomainService>> {
-    + validate(templateContent: TemplateContent): ValidationResult
-  }
-
-  class ValidationResult <<ValueObject>> {
-    + isValid: boolean
-    + errorMessages: List<String>
-  }
+    ShowProposal --> "1" ProposalStatus
+    ShowProposal --> "1" ShowTime
+    ShowProposal --> "1" DroneCount
+    ShowProposal --> "1" Duration
+    ShowProposal --> "1" ShowDescription
+    ShowProposal --> "1" ExclusivityContract
+    ShowProposal --> "1" Place
 }
-
-ProposalTemplate "1" --> "1" TemplateName : uses as ID
-ProposalTemplate "1" --> "1" TemplateContent : contains
-ProposalTemplate ..> TemplateValidator : uses for validation
-TemplateValidator ..> ValidationResult : returns
 
 @enduml

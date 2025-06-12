@@ -1,0 +1,90 @@
+@startuml domain-model-us340
+!define RECTANGLE class
+
+title Figure Analysis Plugin - Domain Model
+
+package "Plugin Domain" {
+    RECTANGLE FigureDescription <<Value Object>> {
+
+    }
+
+    RECTANGLE AnalysisResult <<Value Object>> {
+
+    }
+
+    RECTANGLE MovementInstruction <<Value Object>> {
+
+    }
+
+    RECTANGLE AnalysisError <<Value Object>> {
+
+    }
+
+    RECTANGLE Position3D <<Value Object>> {
+
+    }
+
+    enum ErrorSeverity {
+
+    }
+}
+
+package "Plugin Services" {
+    RECTANGLE FigureAnalyzer <<Domain Service>> {
+
+    }
+
+    RECTANGLE SyntaxValidator <<Domain Service>> {
+    }
+
+    RECTANGLE SemanticValidator <<Domain Service>> {
+    }
+
+    RECTANGLE InstructionGenerator <<Domain Service>> {
+    }
+}
+
+package "ANTLR Integration" {
+    RECTANGLE ParseTree <<Value Object>> {
+
+    }
+
+    RECTANGLE FigureDescriptionVisitor {
+
+    }
+}
+
+package "Plugin Infrastructure" {
+    RECTANGLE FigureAnalysisPlugin <<Entity>> {
+
+    }
+
+    RECTANGLE PluginConfiguration <<Value Object>> {
+
+    }
+}
+
+' Relationships
+FigureAnalysisPlugin --> FigureAnalyzer : uses
+FigureAnalyzer --> SyntaxValidator : validates with
+FigureAnalyzer --> SemanticValidator : validates with
+FigureAnalyzer --> InstructionGenerator : generates with
+FigureAnalyzer --> FigureDescription : analyzes
+FigureAnalyzer --> AnalysisResult : produces
+
+SyntaxValidator --> ParseTree : creates
+SemanticValidator --> ParseTree : validates
+InstructionGenerator --> ParseTree : transforms
+InstructionGenerator --> MovementInstruction : creates
+
+ParseTree --> FigureDescriptionVisitor : accepts
+FigureDescriptionVisitor --> MovementInstruction : generates
+
+AnalysisResult --> MovementInstruction : contains
+AnalysisResult --> AnalysisError : contains
+MovementInstruction --> Position3D : has
+AnalysisError --> ErrorSeverity : has
+
+FigureAnalysisPlugin --> PluginConfiguration : configured by
+
+@enduml

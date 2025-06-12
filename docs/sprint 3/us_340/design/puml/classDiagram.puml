@@ -1,0 +1,267 @@
+@startuml
+package presentation {
+    class DeployDSLPluginUI {
+    }
+}
+
+package application {
+    interface DSLPluginController {
+        + deployDSLPlugin(pluginConfig: DSLPluginConfigDTO): DSLPluginDTO
+        + testDSLAnalysis(dslCode: String): DSLValidationResultDTO
+    }
+
+    class DSLPluginControllerImpl {
+        - dslPluginRepository: DSLPluginRepository
+        - dslAnalyzerFacade: DSLAnalyzerFacade
+        + deployDSLPlugin(pluginConfig: DSLPluginConfigDTO): DSLPluginDTO
+        + testDSLAnalysis(dslCode: String): DSLValidationResultDTO
+    }
+}
+
+package dslplugin {
+    package domain {
+        class DSLPlugin {
+            - id: PluginId
+            - name: PluginName
+            - version: PluginVersion
+            - grammarDefinition: GrammarDefinition
+            - status: PluginStatus
+            - deploymentDate: DeploymentDate
+            + deploy(): void
+            + activate(): void
+            + deactivate(): void
+        }
+
+        class PluginId {
+            - id: String
+        }
+
+        class PluginName {
+            - name: String
+        }
+
+        class PluginVersion {
+            - version: String
+        }
+
+        class GrammarDefinition {
+            - grammarContent: String
+            - grammarType: String
+        }
+
+        enum PluginStatus {
+            DEPLOYED
+            ACTIVE
+            INACTIVE
+            FAILED
+        }
+
+        class DeploymentDate {
+            - timestamp: LocalDateTime
+        }
+
+        package services {
+            interface DSLAnalyzerFacade {
+                + validateSyntax(dslCode: String): DSLValidationResult
+                + parseFigure(dslCode: String): ParsedFigure
+                + interpretCommands(dslCode: String): List<Command>
+            }
+
+            class DSLAnalyzerFacadeImpl {
+                - lexer: FigureDSLLexer
+                - parser: FigureDSLParser
+                - visitor: FigureDSLVisitor
+                - listener: FigureDSLListener
+                + validateSyntax(dslCode: String): DSLValidationResult
+                + parseFigure(dslCode: String): ParsedFigure
+                + interpretCommands(dslCode: String): List<Command>
+            }
+        }
+
+        package visitors {
+            class FigureDSLVisitor {
+                + visitFigureDeclaration(ctx: FigureDeclarationContext): Void
+                + visitMovementCommand(ctx: MovementCommandContext): Void
+                + visitParameterList(ctx: ParameterListContext): Void
+            }
+
+            class FigureDSLListener {
+                - errors: List<ValidationError>
+                + enterFigureDeclaration(ctx: FigureDeclarationContext): void
+                + exitFigureDeclaration(ctx: FigureDeclarationContext): void
+                + getErrors(): List<ValidationError>
+            }
+        }
+
+        package valueobjects {
+            class DSLValidationResult {
+                - isValid: boolean
+                - errors: List<ValidationError>
+                - warnings: List<ValidationWarning>
+                - parsedFigure: ParsedFigure
+            }
+
+            class ParsedFigure {
+                - figureName: String
+                - commands: List<Command>
+                - parameters: Map<String, Object>
+            }
+
+            class ValidationError {
+                - line: int
+                - column: int
+                - message: String
+                - errorType: ErrorType
+            }
+
+            class ValidationWarning {
+                - line: int
+                - column: int
+                - message: String
+            }
+
+            class Command {
+                - type: CommandType
+                - parameters: Map<String, Object>
+            }
+
+            enum CommandType {
+                MOVE
+                ROTATE
+                LIGHT
+                FORMATION
+            }
+
+            enum ErrorType {
+                SYNTAX_ERROR
+                SEMANTIC_ERROR
+                MISSING_PARAMETER
+                INVALID_COMMAND
+            }
+        }
+
+        package repositories {
+            interface DSLPluginRepository {
+                + save(DSLPlugin): DSLPlugin
+                + findById(PluginId): Optional<DSLPlugin>
+                + findByName(PluginName): Optional<DSLPlugin>
+                + findAll(): Iterable<DSLPlugin>
+            }
+        }
+
+        package antlr {
+            class FigureDSLLexer {
+                + tokenize(input: String): CommonTokenStream
+            }
+
+            class FigureDSLParser {
+                + parse(tokens: CommonTokenStream): ParseTree
+            }
+
+            class FigureDSLBaseVisitor {
+                + visit(tree: ParseTree): T
+            }
+
+            class FigureDSLBaseListener {
+                + enterEveryRule(ctx: ParserRuleContext): void
+                + exitEveryRule(ctx: ParserRuleContext): void
+            }
+        }
+    }
+
+    package domain.dto {
+        class DSLPluginDTO {
+            + id: String
+            + name: String
+            + version: String
+            + status: String
+            + deploymentDate: String
+        }
+
+        class DSLPluginConfigDTO {
+            + name: String
+            + version: String
+            + grammarDefinition: String
+        }
+
+        class DSLValidationResultDTO {
+            + isValid: boolean
+            + errors: List<String>
+            + warnings: List<String>
+            + parsedCommands: List<String>
+        }
+
+        class DSLPluginDTOMapper {
+            + toDTO(DSLPlugin): DSLPluginDTO
+            + toValidationResultDTO(DSLValidationResult): DSLValidationResultDTO
+        }
+    }
+}
+
+package persistence {
+    package jpa {
+        class JpaDSLPluginRepository {
+            + save(DSLPlugin): DSLPlugin
+            + findById(PluginId): Optional<DSLPlugin>
+            + findByName(PluginName): Optional<DSLPlugin>
+            + findAll(): Iterable<DSLPlugin>
+        }
+
+        class JpaRepositoryFactory {
+            + dslPlugins(): JpaDSLPluginRepository
+        }
+    }
+
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + dslPlugins(): DSLPluginRepository
+    }
+}
+
+' Relationships
+DeployDSLPluginUI --> DSLPluginControllerImpl
+DSLPluginControllerImpl ..|> DSLPluginController
+DSLPluginControllerImpl --> DSLPluginRepository
+DSLPluginControllerImpl --> DSLAnalyzerFacade
+DSLPluginControllerImpl --> DSLPluginDTOMapper
+
+DSLAnalyzerFacadeImpl ..|> DSLAnalyzerFacade
+DSLAnalyzerFacadeImpl --> FigureDSLLexer
+DSLAnalyzerFacadeImpl --> FigureDSLParser
+DSLAnalyzerFacadeImpl --> FigureDSLVisitor
+DSLAnalyzerFacadeImpl --> FigureDSLListener
+
+FigureDSLVisitor --|> FigureDSLBaseVisitor
+FigureDSLListener --|> FigureDSLBaseListener
+
+DSLPluginControllerImpl ...> PersistenceContext
+DSLPluginControllerImpl ...> RepositoryFactory
+
+DSLPlugin --> PluginId
+DSLPlugin --> PluginName
+DSLPlugin --> PluginVersion
+DSLPlugin --> GrammarDefinition
+DSLPlugin --> PluginStatus
+DSLPlugin --> DeploymentDate
+
+DSLValidationResult --> ValidationError
+DSLValidationResult --> ValidationWarning
+DSLValidationResult --> ParsedFigure
+
+ParsedFigure --> Command
+Command --> CommandType
+
+ValidationError --> ErrorType
+
+DSLPluginRepository <|.. JpaDSLPluginRepository
+PersistenceContext --> RepositoryFactory
+JpaRepositoryFactory ..|> RepositoryFactory
+JpaRepositoryFactory ..> JpaDSLPluginRepository
+
+DSLPluginDTOMapper --> DSLPluginDTO
+DSLPluginDTOMapper --> DSLValidationResultDTO
+
+@enduml

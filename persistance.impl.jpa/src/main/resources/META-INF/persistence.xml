@@ -58,10 +58,6 @@
         <class>eapli.shodrone.figurecategory.domain.CategoryDescription</class>
 
 
-        <!-- DSL Plugin -->
-        <class>eapli.shodrone.dslplugin.domain.DSLPlugin</class>
-
-
         <properties>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/C:/db/lapr/db"/>
             <!--

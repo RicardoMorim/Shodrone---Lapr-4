@@ -1,12 +1,14 @@
 package eapli.shodrone.dslplugin.domain;
 
 import eapli.framework.domain.model.ValueObject;
+import lombok.Getter;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+@Getter
 public class Command implements ValueObject {
 
     private final CommandType type;
@@ -19,16 +21,9 @@ public class Command implements ValueObject {
         this.originalText = originalText;
     }
 
-    public CommandType getType() {
-        return type;
-    }
 
     public Map<String, Object> getParameters() {
         return Collections.unmodifiableMap(parameters);
-    }
-
-    public String getOriginalText() {
-        return originalText;
     }
 
     public Object getParameter(String key) {

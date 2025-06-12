@@ -12,27 +12,6 @@ import java.util.stream.StreamSupport;
  */
 public class DSLPluginDTOMapper {
 
-    public DSLPluginDTO toDTO(DSLPlugin plugin) {
-        if (plugin == null) {
-            return null;
-        }
-
-        return new DSLPluginDTO(
-                plugin.identity().toString(),
-                plugin.pluginName().toString(),
-                plugin.pluginVersion().toString(),
-                plugin.status(),
-                plugin.deploymentDate().toString(),
-                plugin.grammarDefinition().grammarType(),
-                plugin.isActive()
-        );
-    }
-
-    public List<DSLPluginDTO> toDTOList(Iterable<DSLPlugin> plugins) {
-        return StreamSupport.stream(plugins.spliterator(), false)
-                .map(this::toDTO)
-                .collect(Collectors.toList());
-    }
 
     public DSLValidationResultDTO toValidationResultDTO(DSLValidationResult result) {
         if (result == null) {

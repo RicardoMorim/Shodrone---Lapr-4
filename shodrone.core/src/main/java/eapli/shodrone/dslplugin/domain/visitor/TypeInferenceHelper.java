@@ -59,10 +59,20 @@ public class TypeInferenceHelper {
         String lowerName = variableName.toLowerCase();
 
         // Check for exact matches first (most reliable)
-        if (lowerName.equals("line")) return "Line";
-        if (lowerName.equals("rectangle")) return "Rectangle";
-        if (lowerName.equals("circle")) return "Circle";
-        if (lowerName.equals("circumference")) return "Circumference";
+        switch (lowerName) {
+            case "line" -> {
+                return "Line";
+            }
+            case "rectangle" -> {
+                return "Rectangle";
+            }
+            case "circle" -> {
+                return "Circle";
+            }
+            case "circumference" -> {
+                return "Circumference";
+            }
+        }
 
         // Check for patterns with 'a' prefix (common in your examples)
         if (lowerName.startsWith("a") && lowerName.length() > 1) {
@@ -96,26 +106,15 @@ public class TypeInferenceHelper {
      * Validates if a function is compatible with a given type based on your grammar.
      */
     public static boolean isFunctionValidForType(String objectType, String functionName) {
-        switch (objectType) {
-            case "DroneType":
-                return isDroneFunctionValid(functionName);
-            case "Line":
-            case "Rectangle":
-            case "Circle":
-            case "Circumference":
-                return isGeometricShapeFunctionValid(functionName);
-            case "Position":
-            case "Distance":
-            case "Velocity":
-            case "Boolean":
-                return false; // These types don't have methods
-            default:
-                return false;
-        }
+        return switch (objectType) {
+            case "DroneType" -> isDroneFunctionValid(functionName);
+            case "Line", "Rectangle", "Circle", "Circumference" -> isGeometricShapeFunctionValid(functionName);
+            case "Position", "Distance", "Velocity", "Boolean" -> false; // These types don't have methods
+            default -> false;
+        };
     }
 
     private static boolean isDroneFunctionValid(String functionName) {
-        // From your drone grammar examples
         String[] validFunctions = {
                 "takeOff", "land", "move", "movePath", "moveCircle", "hoover",
                 "lightsOn", "lightsOff", "blink"
@@ -125,7 +124,6 @@ public class TypeInferenceHelper {
     }
 
     private static boolean isGeometricShapeFunctionValid(String functionName) {
-        // From your figure grammar and examples
         String[] validFunctions = {
                 "lightsOn", "lightsOff", "move", "rotate", "pause", "movePos"
         };

@@ -7,7 +7,6 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
-import eapli.shodrone.dslplugin.repository.DSLPluginRepository;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
@@ -210,20 +209,4 @@ public interface RepositoryFactory {
      * @return ShowRepository instance
      */
     ShowRepository show();
-
-
-    /**
-     * Gets the DSL Plugin repository.
-     *
-     * @param autoTx the transactional context for automatic transaction management
-     * @return the DSL plugin repository with transactional context
-     */
-    DSLPluginRepository dslPlugins(TransactionalContext autoTx);
-
-    /**
-     * Gets the DSL Plugin repository.
-     *
-     * @return the DSL plugin repository
-     */
-    DSLPluginRepository dslPlugins();
 }

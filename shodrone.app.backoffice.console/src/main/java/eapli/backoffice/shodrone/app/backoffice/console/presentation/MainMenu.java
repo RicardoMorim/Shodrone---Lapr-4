@@ -3,22 +3,18 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ActivateDeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin.DeployDSLPluginAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin.DeployDSLPluginUI;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin.TestDSLPluginAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.AddFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.DecommissionFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.ListAllActiveFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.SearchFiguresAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.AddFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeStatusFigureCategoryUI;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeStatusFigureCategoryUI;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.EditFigureCategoryAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.proposaltemplate.RegisterProposalTemplateAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AddVideoToProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AcceptShowProposalAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.AddVideoToProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.CreateShowProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.EditShowRequestAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.ListShowRequestsByClientAction;
@@ -245,7 +241,7 @@ public class MainMenu extends AbstractUI {
     private Menu buildDSLPluginMenu() {
         final Menu menu = new Menu("DSL Plugin Management");
         int option = 1;
-        menu.addItem(option++, "Deploy New DSL Plugin", new DeployDSLPluginAction());
+        menu.addItem(option++, "Test DSL Code", new TestDSLPluginAction());
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
 

@@ -1,0 +1,129 @@
+@startuml
+actor "Drone Tech" as DT
+participant ":DeployDSLPluginUI" as UI
+participant ":DSLPluginControllerImpl" as Controller
+participant ":PersistenceContext" as PC
+participant ":RepositoryFactory" as RF
+participant ":DSLPluginRepository" as Repo
+participant ":DSLAnalyzerFacadeImpl" as Facade
+participant ":FigureDSLLexer" as Lexer
+participant ":FigureDSLParser" as Parser
+participant ":FigureDSLVisitor" as Visitor
+participant ":FigureDSLListener" as Listener
+participant ":DSLPluginDTOMapper" as Mapper
+
+activate DT
+
+DT -> UI : deployDSLPlugin()
+activate UI
+
+UI -> UI : collectPluginConfiguration()
+UI -> UI : createDSLPluginConfigDTO()
+
+UI -> Controller : deployDSLPlugin(pluginConfigDTO)
+activate Controller
+
+Controller -> Controller : ensureAuthenticatedUserHasAnyOf(DRONE_TECH, ADMIN)
+
+Controller -> PC : repositories()
+activate PC
+PC -> RF : create()
+activate RF
+RF -> Repo : dslPlugins()
+activate Repo
+RF --> Controller : dslPluginRepository
+deactivate RF
+deactivate PC
+
+Controller -> Controller : validatePluginConfiguration(pluginConfigDTO)
+
+alt Plugin Configuration Valid
+    Controller -> Controller : createDSLPlugin(pluginConfigDTO)
+    
+    Controller -> Repo : save(dslPlugin)
+    Repo --> Controller : savedDSLPlugin
+    
+    Controller -> Controller : initializeDSLAnalyzer(savedDSLPlugin)
+    
+    Controller -> Facade : create(grammarDefinition)
+    activate Facade
+    
+    Facade -> Lexer : create(grammarDefinition)
+    activate Lexer
+    Lexer --> Facade : lexer
+    deactivate Lexer
+    
+    Facade -> Parser : create(grammarDefinition)
+    activate Parser
+    Parser --> Facade : parser
+    deactivate Parser
+    
+    Facade -> Visitor : create()
+    activate Visitor
+    Visitor --> Facade : visitor
+    deactivate Visitor
+    
+    Facade -> Listener : create()
+    activate Listener
+    Listener --> Facade : listener
+    deactivate Listener
+    
+    Facade --> Controller : dslAnalyzerFacade
+    deactivate Facade
+    
+    Controller -> Controller : testDSLAnalyzer(sampleDSL)
+    
+    Controller -> Facade : validateSyntax(sampleDSL)
+    activate Facade
+    
+    Facade -> Lexer : tokenize(sampleDSL)
+    activate Lexer
+    Lexer --> Facade : tokens
+    deactivate Lexer
+    
+    Facade -> Parser : parse(tokens)
+    activate Parser
+    Parser --> Facade : parseTree
+    deactivate Parser
+    
+    Facade -> Visitor : visit(parseTree)
+    activate Visitor
+    Visitor --> Facade : validationResult
+    deactivate Visitor
+    
+    Facade --> Controller : dslValidationResult
+    deactivate Facade
+    
+    alt DSL Test Successful
+        Controller -> Controller : activatePlugin(savedDSLPlugin)
+        Controller -> Repo : save(activatedPlugin)
+        Repo --> Controller : finalPlugin
+        
+        Controller -> Mapper : toDTO(finalPlugin)
+        activate Mapper
+        Mapper --> Controller : dslPluginDTO
+        deactivate Mapper
+        
+        Controller --> UI : dslPluginDTO
+        UI --> DT : "Plugin deployed and activated successfully"
+        
+    else DSL Test Failed
+        Controller -> Controller : markPluginAsFailed(savedDSLPlugin)
+        Controller -> Repo : save(failedPlugin)
+        Repo --> Controller : failedPlugin
+        
+        Controller --> UI : PluginDeploymentException("DSL test failed")
+        UI --> DT : "Plugin deployment failed: DSL test unsuccessful"
+    end
+    
+else Plugin Configuration Invalid
+    Controller --> UI : ValidationException("Invalid plugin configuration")
+    UI --> DT : "Plugin deployment failed: Invalid configuration"
+end
+
+deactivate Repo
+deactivate Controller
+deactivate UI
+deactivate DT
+
+@enduml

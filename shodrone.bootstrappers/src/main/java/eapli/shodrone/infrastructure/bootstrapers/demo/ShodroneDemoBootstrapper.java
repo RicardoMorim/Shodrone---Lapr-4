@@ -29,7 +29,8 @@ public class ShodroneDemoBootstrapper implements Action {
                 new FigureCategoryBootstrapper(),
                 new FigureBootstrapper(),
                 new ShowRequestBootstrapper(),
-                new ShowProposalBootstrapper()
+                new ShowProposalBootstrapper(),
+                new DSLPluginBootstrapper()
         };
         boolean ret = true;
         for (final Action boot : actions) {

@@ -25,6 +25,8 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     private final Map<String, Integer> declarationOrder;
     private final List<ValidationWarning> warnings;
     private final List<ValidationError> errors;
+    private static final String SUPPORTED_VERSION = "1.1.23";
+
 
     public FigureDSLVisitor() {
         this.commands = new ArrayList<>();
@@ -99,27 +101,24 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                     int declarationLine = declCtx.getStart().getLine();
 
                     if (declarationOrder.containsKey(varName)) {
-                        // Log error for redeclaration if strict, or warning
+
                         errors.add(new ValidationError(
                                 declarationLine,
                                 declCtx.getStart().getCharPositionInLine(),
                                 "Variable '" + varName + "' is being redeclared (name already registered at line " + declarationOrder.get(varName) + ")",
-                                ErrorType.SEMANTIC_ERROR // Or a more specific REDECLARED_VARIABLE
+                                ErrorType.SEMANTIC_ERROR
                         ));
-                        // Continue to process to find other errors, but this variable might be problematic
                     } else {
                         variableTypes.put(varName, type);
                         declarationOrder.put(varName, declarationLine);
-                        // Mark as declared but not yet initialized with a concrete value
                         variables.put(varName, null);
                     }
-                    // Validate type is known during the first pass as well
                     if (!isKnownType(type)) {
                         errors.add(new ValidationError( // Changed to error as unknown type is critical
                                 declarationLine,
                                 declCtx.getStart().getCharPositionInLine(),
                                 "Unknown type: " + type,
-                                ErrorType.TYPE_MISMATCH // Or a more specific UNKNOWN_TYPE
+                                ErrorType.TYPE_MISMATCH
                         ));
                     }
                 }
@@ -135,8 +134,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                     // currentLine for RHS processing is the line of the declaration itself
                     int currentDeclarationProcessingLine = declCtx.getStart().getLine();
 
-                    // Skip processing RHS if variable was already marked as redeclared and we want to avoid cascading errors
-                    // Or if type was unknown
+                    // skip processing RHS if variable was already marked as redeclared and we want to avoid cascading errors
                     boolean shouldProcessRHS = true;
                     if (errors.stream().anyMatch(e -> e.getLine() == currentDeclarationProcessingLine && e.getMessage().contains("'" + varName + "' is being redeclared"))) {
                         shouldProcessRHS = false;
@@ -159,25 +157,23 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                         }
                     }
 
-                    // Update the variable with its actual value if successfully processed
-                    // Only update if no critical error occurred during RHS processing for this var
+                    // update the variable with its actual value if successfully processed
+                    // only update if no critical error occurred during RHS processing for this var
                     if (isInitialized && value != null) {
                         variables.put(varName, value);
                     } else if (isInitialized && value == null && shouldProcessRHS) {
-                        // Value became null due to an error during RHS/constructor processing
-                        // The specific error (e.g., undefined var in RHS) is already logged by helper methods
-                        // We might still put null to indicate an attempt was made but failed.
+                        // value became null due to an error during RHS/constructor processing
+                        // the specific error is already logged by helper methods
                         variables.put(varName, null);
                     }
 
 
-                    // Perform type-specific validation on the declaration
-                    // Pass the potentially updated value from variables map
+                    // perform type-specific validation on the declaration
                     validateTypeDeclaration(type, varName, variables.get(varName), declCtx, isInitialized && value != null);
 
-
+                    // a non initialized variable was used
                     if (shouldProcessRHS && !isInitialized && requiresInitialization(type)) {
-                        errors.add(new ValidationError( // Changed to error as it's usually critical
+                        errors.add(new ValidationError(
                                 currentDeclarationProcessingLine,
                                 declCtx.getStart().getCharPositionInLine(),
                                 "Variable '" + varName + "' of type '" + type + "' must be initialized.",
@@ -188,7 +184,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             }
         }
 
-        // Process commands after all declarations are fully processed
+        // process commands after all declarations are fully processed
         if (ctx.commands() != null) {
             visit(ctx.commands());
         }
@@ -196,11 +192,19 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     }
 
     private boolean requiresInitialization(String type) {
-        // Geometric objects require constructor initialization
-        return type.equals("Line") || type.equals("Rectangle") ||
-                type.equals("Circle") || type.equals("Circumference");
-        // Other types like Position might also require it depending on grammar
-        // For now, only geometric objects are strictly checked here.
+        switch (type) {
+            case "Position":     // Position aPos = (0,0,0);
+            case "Velocity":     // Velocity aVelocity = 5.1;
+            case "Distance":     // Distance aLenght = 20;
+            case "Line":         // Line aLine(aPos, aLenght, droneTypeA);
+            case "Rectangle":    // Rectangle aRectangle(anotherPos, aLenght, aLenght, droneTypeA);
+            case "Circle":       // Circle aCircle(aPos, aRadius, droneTypeA);
+            case "Circumference":// Circumference aCircumference(aPos, aRadius+1, droneTypeA);
+                return true;
+            case "DroneType":    // Never initialized: DroneType droneTypeA;
+            default:
+                return false;
+        }
     }
 
     private Object extractConstructorWithForwardRefCheck(figureParser.ConstructorContext ctx,
@@ -221,14 +225,10 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             constructorData.put("args", argsList); // empty list
             validateConstructorArguments(type, argsList, ctx);
         }
-        // If any argValue was null (due to error in checkVariableUsage), the constructor might be invalid
-        // This is implicitly handled as validateConstructorArguments might check for nulls or wrong types
-        // or the resulting 'constructorData' might be considered invalid by the caller.
-        // Check if any argument failed to resolve
+        // if any argValue was null (due to error in checkVariableUsage), the constructor might be invalid
+        // validateContructorArguments should be enough, but this is a defensive check
         for (Object arg : argsList) {
             if (arg == null) {
-                // An error for the specific unresolved argument would have already been added.
-                // This constructor call is likely invalid as a whole.
                 return null; // Indicate constructor data could not be fully formed.
             }
         }
@@ -236,8 +236,6 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     }
 
     private void validateConstructorArguments(String type, List<Object> args, ParserRuleContext ctx) {
-        // This method is called from extractConstructorWithForwardRefCheck
-        // ctx here is figureParser.ConstructorContext
         int line = ctx.getStart().getLine();
         int charPos = ctx.getStart().getCharPositionInLine();
 
@@ -245,21 +243,121 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             case "Line":
                 if (args.size() != 3) {
                     errors.add(new ValidationError(line, charPos, "Line constructor requires 3 arguments: Line(Position, Distance, DroneType)", ErrorType.MISSING_PARAMETER));
+                    return; // Don't check types if wrong number of args
                 }
-                // Further type checks for args[0] as Position, args[1] as Distance, args[2] as DroneType can be added here
+                // Type checks for Line(Position, Distance, DroneType)
+                validateConstructorArgType(args.get(0), "Position", 0, "Line", line, charPos);
+                validateConstructorArgType(args.get(1), "Distance", 1, "Line", line, charPos);
+                validateConstructorArgType(args.get(2), "DroneType", 2, "Line", line, charPos);
                 break;
+
             case "Rectangle":
                 if (args.size() != 4) {
                     errors.add(new ValidationError(line, charPos, "Rectangle constructor requires 4 arguments: Rectangle(Position, Distance, Distance, DroneType)", ErrorType.MISSING_PARAMETER));
+                    return;
                 }
+                // Type checks for Rectangle(Position, Distance, Distance, DroneType)
+                validateConstructorArgType(args.get(0), "Position", 0, "Rectangle", line, charPos);
+                validateConstructorArgType(args.get(1), "Distance", 1, "Rectangle", line, charPos);
+                validateConstructorArgType(args.get(2), "Distance", 2, "Rectangle", line, charPos);
+                validateConstructorArgType(args.get(3), "DroneType", 3, "Rectangle", line, charPos);
                 break;
+
             case "Circle":
             case "Circumference":
                 if (args.size() != 3) {
                     errors.add(new ValidationError(line, charPos, type + " constructor requires 3 arguments: " + type + "(Position, Distance, DroneType)", ErrorType.MISSING_PARAMETER));
+                    return;
+                }
+                // Type checks for Circle/Circumference(Position, Distance, DroneType)
+                validateConstructorArgType(args.get(0), "Position", 0, type, line, charPos);
+                validateConstructorArgType(args.get(1), "Distance", 1, type, line, charPos);
+                validateConstructorArgType(args.get(2), "DroneType", 2, type, line, charPos);
+                break;
+
+
+            default:
+                // For unknown constructor types, add a warning
+                warnings.add(new ValidationWarning(line, charPos,
+                        "Unknown constructor type '" + type + "'. Constructor validation skipped."));
+                break;
+        }
+    }
+
+    /**
+     * Validates that a constructor argument matches the expected type.
+     */
+    private void validateConstructorArgType(Object argValue, String expectedType, int argIndex,
+                                            String constructorType, int line, int charPos) {
+        if (argValue == null) {
+            // argument couldn't be resolved (undefined variable, forward reference, etc.)
+            // the specific error was already logged by checkVariableUsage TODO - POSSIBLE SOURCE OF DUPLICATES
+            errors.add(new ValidationError(line, charPos,
+                    constructorType + " constructor argument " + (argIndex + 1) + " could not be resolved. Expected " + expectedType + ".",
+                    ErrorType.TYPE_MISMATCH));
+            return;
+        }
+
+        boolean isValidType = false;
+        String actualType = "unknown";
+
+        switch (expectedType) {
+            case "Position":
+                // position is represented as Map<String, Double> with x, y, z keys
+                if (argValue instanceof Map) {
+                    Map<?, ?> posMap = (Map<?, ?>) argValue;
+                    if (posMap.containsKey("x") && posMap.containsKey("y") && posMap.containsKey("z")) {
+                        isValidType = true;
+                        actualType = "Position";
+                    } else {
+                        actualType = "incomplete Position";
+                    }
+                } else {
+                    actualType = argValue.getClass().getSimpleName();
                 }
                 break;
-            // Add cases for other constructible types if any
+
+            case "Distance":
+                // distance is represented as a number
+                if (argValue instanceof Number) {
+                    double value = ((Number) argValue).doubleValue();
+                    if (value >= 0) { // Distance cannot be negative
+                        isValidType = true;
+                        actualType = "Distance";
+                    } else {
+                        actualType = "negative Distance";
+                    }
+                } else {
+                    actualType = argValue.getClass().getSimpleName();
+                }
+                break;
+
+            case "DroneType":
+                // droneType is represented as a String (the variable name itself)
+                if (argValue instanceof String) {
+                    isValidType = true;
+                    actualType = "DroneType";
+                } else {
+                    actualType = argValue.getClass().getSimpleName();
+                }
+                break;
+
+            case "Velocity":
+                // velocity is represented as a Number
+                if (argValue instanceof Number) {
+                    isValidType = true;
+                    actualType = "Velocity";
+                } else {
+                    actualType = argValue.getClass().getSimpleName();
+                }
+                break;
+        }
+
+        if (!isValidType) {
+            errors.add(new ValidationError(line, charPos,
+                    constructorType + " constructor argument " + (argIndex + 1) + " has invalid type. Expected " +
+                            expectedType + " but got " + actualType + ".",
+                    ErrorType.TYPE_MISMATCH));
         }
     }
 
@@ -286,23 +384,23 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             }
         } else if (ctx.mathExpr() != null) {
             return evaluateMathExpressionWithForwardRefCheck(ctx.mathExpr(), currentLine);
-        } else if (ctx.COLOR() != null) { // Assuming COLOR is a terminal for color literals
+        } else if (ctx.COLOR() != null) {
             return ctx.COLOR().getText();
-        } else if (ctx.BOOLEAN() != null) { // Assuming BOOLEAN is a terminal
+        } else if (ctx.BOOLEAN() != null) {
             return Boolean.parseBoolean(ctx.BOOLEAN().getText());
         }
-        // Fallback or error for unknown argument type
+        // fallback or error for unknown argument type
         errors.add(new ValidationError(
                 ctx.getStart().getLine(),
                 ctx.getStart().getCharPositionInLine(),
                 "Unknown argument type: " + ctx.getText(),
-                ErrorType.SYNTAX_ERROR // Or a more specific argument error
+                ErrorType.SYNTAX_ERROR
         ));
         return null;
     }
 
     private Object checkVariableUsage(String varName, ParserRuleContext usageCtx, int usageLine) {
-        // Check if variable is declared (i.e., its name is in declarationOrder)
+        // Check if variable is declared
         if (!declarationOrder.containsKey(varName)) {
             errors.add(new ValidationError(
                     usageCtx.getStart().getLine(),
@@ -310,37 +408,36 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                     "Undefined variable: '" + varName + "' - variable is not declared.",
                     ErrorType.UNDEFINED_VARIABLE
             ));
-            return null; // Variable not declared, cannot proceed
+            return null; // variable not declared, cannot proceed
         }
 
-        // Check for forward reference
+        // check for forward reference
         Integer varDeclarationLine = declarationOrder.get(varName);
-        // Note: varDeclarationLine should not be null if containsKey was true, but defensive check is fine.
+        // varDeclarationLine should not be null if containsKey was true, THIS IS A DEFENSIVE CHECK.
         if (varDeclarationLine != null && varDeclarationLine > usageLine) {
             errors.add(new ValidationError(
                     usageCtx.getStart().getLine(),
                     usageCtx.getStart().getCharPositionInLine(),
                     "Forward reference error: Variable '" + varName + "' used on line " +
                             usageCtx.getStart().getLine() + " but declared later on line " + varDeclarationLine + ".",
-                    ErrorType.SEMANTIC_ERROR // Using a more specific error type if available, or SEMANTIC_ERROR
+                    ErrorType.SEMANTIC_ERROR
             ));
-            // System.out.println("Adding new Error: "); // This is for debugging, ensure the ValidationError above is what the UI uses.
-            return null; // Forward reference, treat as unusable here
+            return null;
         }
 
 
-        // Variable is declared and not a forward reference. Now check if it has been initialized (i.e., has a non-null value in 'variables').
-        // This check is crucial because Pass 1 puts null, Pass 2 might put a real value or null if RHS failed.
+        // variable is declared and not a forward reference. now check if it has been initialized.
+        // this check is crucial because Pass 1 puts null, Pass 2 might put a real value or null if RHS failed.
         Object value = variables.get(varName);
         if (value == null) {
-            // This means either it's Pass 1 (value is legitimately null),
+            // this means either it's Pass 1 (value is legitimately null),
             // or it's Pass 2 and its own initialization failed or hasn't happened yet for some reason (shouldn't be the case for valid order)
             // or it was declared but never initialized (e.g. "Distance d;")
-            // We need to distinguish "not yet processed in Pass 2" from "processed but failed or uninitialized type"
-            // The "Forward reference" check above handles usage before declaration line.
-            // If varDeclarationLine <= usageLine, it means its declaration *should* have been processed in Pass 2 if we are in Pass 2.
+            // we need to distinguish "not yet processed in Pass 2" from "processed but failed or uninitialized type"
+            // the "Forward reference" check above handles usage before declaration line.
+            // if varDeclarationLine <= usageLine, it means its declaration *should* have been processed in Pass 2 if we are in Pass 2.
             // A warning for "used before initialized" is more appropriate if it's a type that *can* be uninitialized.
-            // If it's a type that *must* be initialized (like Line), that's a different error handled elsewhere.
+            // If it's a type that *must* be initialized, that's a different error handled elsewhere.
 
             // Check if we are in the context of its own declaration's RHS.
             // If usageLine == varDeclarationLine, it's a self-reference in initializer, which is a specific kind of forward reference.
@@ -355,11 +452,11 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             }
 
 
-            // If it's not a forward reference and not a self-reference, but value is null,
+            // if it's not a forward reference and not a self-reference, but value is null,
             // it implies it was declared but either its RHS processing failed, or it's a type
             // that wasn't initialized and is now being used.
-            String varType = variableTypes.get(varName); // Should exist if declarationOrder has it
-            // Avoid warning if the variable type is DroneType and it's implicitly initialized by its name
+            String varType = variableTypes.get(varName);
+            // avoid warning if the variable type is DroneType and it's implicitly initialized by its name
             if (!(varType != null && varType.equals("DroneType") && variables.containsKey(varName) && varName.equals(variables.get(varName)))) {
                 warnings.add(new ValidationWarning(
                         usageCtx.getStart().getLine(),
@@ -367,7 +464,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                         "Variable '" + varName + "' of type '" + varType + "' is used but might not have been successfully initialized."
                 ));
             }
-            // Return null, as its value is not available/valid.
+            // return null, as its value is not available/valid.
             return null;
         }
         return value;
@@ -377,12 +474,22 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     @Override
     public Void visitVersion(figureParser.VersionContext ctx) {
         if (ctx.VERSION() != null) {
-            this.version = ctx.VERSION().getText().replace("\"", ""); // Remove quotes
+            String versionText = ctx.VERSION().getText();
+            this.version = versionText;
+
+            // Validate that it's exactly our supported version
+            if (!SUPPORTED_VERSION.equals(versionText)) {
+                errors.add(new ValidationError(
+                        ctx.getStart().getLine(),
+                        ctx.getStart().getCharPositionInLine(),
+                        "Unsupported DSL version: " + versionText + ". Only version " + SUPPORTED_VERSION + " is supported.",
+                        ErrorType.SEMANTIC_ERROR
+                ));
+            }
         }
         return null;
     }
 
-    // visitDeclaration override is REMOVED. Logic is in visitScript's two passes.
 
     private Object extractValueWithForwardRefCheck(figureParser.ValueContext ctx, int currentLine) {
         if (ctx.NUMBER() != null) {
@@ -421,22 +528,20 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
 
     private Double evaluateMathExpressionWithForwardRefCheck(figureParser.MathExprContext ctx, int currentLine) {
         try {
-            // Assuming evaluateMathExpressionRecursive is the correct entry for potentially complex expressions
             return evaluateMathExpressionRecursiveWithForwardRefCheck(ctx, currentLine);
         } catch (Exception e) {
-            errors.add(new ValidationError( // Changed to error as math evaluation failure is usually critical
+            errors.add(new ValidationError(
                     ctx.getStart().getLine(),
                     ctx.getStart().getCharPositionInLine(),
                     "Could not evaluate math expression: " + ctx.getText() + " - " + e.getMessage(),
                     ErrorType.EVALUATION_ERROR
             ));
-            return null; // Return null to indicate failure
+            return null;
         }
     }
 
     private Double evaluateMathExpressionRecursiveWithForwardRefCheck(figureParser.MathExprContext ctx, int currentLine) {
         if (ctx.mathTerm() == null || ctx.mathTerm().isEmpty()) {
-            // This case should ideally not happen if grammar enforces at least one term
             throw new IllegalArgumentException("Math expression has no terms: " + ctx.getText());
         }
 
@@ -483,14 +588,14 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                 case "/":
                     if (nextFactor == 0) {
                         errors.add(new ValidationError(ctx.mathFactor(i).getStart().getLine(), ctx.mathFactor(i).getStart().getCharPositionInLine(), "Division by zero.", ErrorType.EVALUATION_ERROR));
-                        return null; // Critical error
+                        return null;
                     }
                     result /= nextFactor;
                     break;
                 case "%":
                     if (nextFactor == 0) {
                         errors.add(new ValidationError(ctx.mathFactor(i).getStart().getLine(), ctx.mathFactor(i).getStart().getCharPositionInLine(), "Modulo by zero.", ErrorType.EVALUATION_ERROR));
-                        return null; // Critical error
+                        return null;
                     }
                     result %= nextFactor;
                     break;
@@ -516,7 +621,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             }
         } else if (ctx.VARNAME() != null) {
             String varName = ctx.VARNAME().getText();
-            Object value = checkVariableUsage(varName, ctx, currentLine); // Use checkVariableUsage
+            Object value = checkVariableUsage(varName, ctx, currentLine);
             if (value instanceof Number) {
                 return ((Number) value).doubleValue();
             } else {
@@ -528,50 +633,23 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                             ErrorType.TYPE_MISMATCH
                     ));
                 }
-                // If value is null, checkVariableUsage already logged an error (undefined, forward ref, or uninitialized)
-                return null; // Indicate failure
+                // if value is null, checkVariableUsage already logged an error
+                return null;
             }
-        } else if (ctx.CONST() != null) { // Assuming CONST for PI etc.
+        } else if (ctx.CONST() != null) { // CONST for PI
             String constant = ctx.CONST().getText();
             return evaluateConstant(constant, ctx);
         } else if (ctx.mathExpr() != null) { // Parenthesized expression
-            return evaluateMathExpressionRecursiveWithForwardRefCheck(ctx.mathExpr(), currentLine); // Corrected recursive call
+            return evaluateMathExpressionRecursiveWithForwardRefCheck(ctx.mathExpr(), currentLine);
         }
-        // Should not be reached if grammar is correct for mathFactor
         throw new IllegalArgumentException("Unknown math factor structure: " + ctx.getText());
-    }
-
-
-    private List<Object> extractArgumentsWithForwardRefCheck(figureParser.ArgsContext ctx, int currentLine) {
-        List<Object> args = new ArrayList<>();
-        boolean allArgsValid = true;
-        if (ctx.arg() != null) {
-            for (figureParser.ArgContext argCtx : ctx.arg()) {
-                Object argValue = extractArgumentValueWithForwardRefCheck(argCtx, currentLine);
-                if (argValue == null) {
-                    allArgsValid = false; // Mark that at least one argument failed to resolve
-                }
-                args.add(argValue); // Add even if null, validateConstructorArguments will handle it
-            }
-        }
-        if (!allArgsValid) {
-            // This indicates one or more arguments could not be resolved.
-            // The specific errors for those arguments are already logged.
-            // Returning a list with nulls, or null itself, signals issues to the caller.
-        }
-        return args;
-    }
-
-    private Object extractArgumentValueWithForwardRefCheck(figureParser.ArgContext ctx, int currentLine) {
-        // This is a duplicate of extractArgumentWithForwardRefCheck, ensure one is used or they are distinct
-        return extractArgumentWithForwardRefCheck(ctx, currentLine);
     }
 
     private boolean isKnownType(String type) {
         String[] knownTypes = {
-                "DroneType", "Position", "Velocity", "Distance", "Angle", // Added Angle
+                "DroneType", "Position", "Velocity", "Distance", "Angle",
                 "Line", "Rectangle", "Circle", "Circumference",
-                "Color", "Boolean", "String", "Number" // Added basic literals if they can be types
+                "Color", "Boolean", "String", "Number"
         };
         for (String knownType : knownTypes) {
             if (knownType.equals(type)) {
@@ -585,12 +663,12 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     public Void visitCommands(figureParser.CommandsContext ctx) {
         if (ctx.command() != null) {
             for (figureParser.CommandContext cmdCtx : ctx.command()) {
-                visit(cmdCtx); // This will call visitCommand
+                visit(cmdCtx); // this will call visitCommand
             }
         }
         if (ctx.block() != null) {
             for (figureParser.BlockContext blockCtx : ctx.block()) {
-                visit(blockCtx); // This will call visitBlock
+                visit(blockCtx); // this will call visitBlock
             }
         }
         return null;
@@ -604,7 +682,6 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             } else if (ctx.dslFunction() != null) {
                 processDSLFunction(ctx.dslFunction());
             }
-            // Add other command types if any (e.g., direct assignments if allowed in command section)
         } catch (Exception e) {
             // Catch unexpected runtime exceptions during command processing
             errors.add(new ValidationError(
@@ -623,13 +700,11 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
         if (blockType != null) {
             Map<String, Object> blockParams = new HashMap<>();
             blockParams.put("blockType", blockType);
-            // Potentially add drone names if specified for the block
-            // e.g., if grammar is "group (drone1, drone2) { ... }"
 
             Command blockCommand = new Command(
                     getCommandTypeForBlock(blockType),
                     blockParams,
-                    ctx.getText() // Raw text of the block
+                    ctx.getText()
             );
             commands.add(blockCommand);
 

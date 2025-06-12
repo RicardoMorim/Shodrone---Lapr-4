@@ -6,7 +6,6 @@ import lapr4.g4.generated.figure.figureBaseListener;
 import lapr4.g4.generated.figure.figureParser;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
-import org.antlr.v4.runtime.tree.TerminalNode;
 
 import java.util.ArrayList;
 import java.util.List;

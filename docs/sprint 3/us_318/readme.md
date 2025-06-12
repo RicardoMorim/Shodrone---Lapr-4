@@ -86,6 +86,31 @@ _As a CRM Manager, I want to register and manage show proposal templates. The pl
 
 Main components:
 
+- **ProposalTemplate**
+    - Domain entity representing a template for formatting show proposals. Contains key information such as name, description, content, language, and type. Includes methods for validation and updating content.
+
+- **TemplateValidator**
+    - Domain service responsible for validating the syntax of the template content using the ANTLR grammar defined in **US255**.
+
+- **ProposalTemplateRepository**
+    - Provides methods to retrieve, save, and update proposal templates. Supports querying by name and listing all templates.
+
+- **ProposalTemplateController**
+    - Authenticates the request, delegates the logic to the service layer, and returns formatted data to the UI.
+
+- **ProposalTemplateManagementService**
+    - Handles business logic for managing proposal templates. Ensures validation of content and persistence of valid templates.
+
+- **ProposalTemplateDTO & Mapper**
+    - Data transfer object returned by the controller. Includes name, description, content, language, and type fields. The mapper converts domain entities into DTOs.
+
+Persistence setup:
+
+- **JpaProposalTemplateRepository**
+    - Implements the repository interface using Spring Data JPA. Maps `ProposalTemplate` entities to the database and allows queries by name.
+
+- **Repository Factory & Context**
+    - Manages repository instantiation and ensures consistency across service and controller layers.
 
 ## 6. Integration
 

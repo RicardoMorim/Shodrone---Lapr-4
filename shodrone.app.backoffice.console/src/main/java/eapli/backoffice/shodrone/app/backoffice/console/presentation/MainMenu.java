@@ -3,6 +3,8 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ActivateDeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin.DeployDSLPluginAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin.DeployDSLPluginUI;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.AddFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.DecommissionFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.ListAllActiveFiguresAction;
@@ -111,6 +113,11 @@ public class MainMenu extends AbstractUI {
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.CRM_MANAGER)) {
             final Menu showProposalMenu = buildShowProposalMenu();
             mainMenu.addSubMenu(option++, showProposalMenu);
+        }
+
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.DRONE_TECH, ShodroneRoles.SHOW_DESIGNER)){
+            final Menu pluginMenu = buildDSLPluginMenu();
+            mainMenu.addSubMenu(option++, pluginMenu);
         }
 
         // Settings menu for admin only
@@ -232,6 +239,16 @@ public class MainMenu extends AbstractUI {
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
+        return menu;
+    }
+
+    private Menu buildDSLPluginMenu() {
+        final Menu menu = new Menu("DSL Plugin Management");
+        int option = 1;
+        menu.addItem(option++, "Deploy New DSL Plugin", new DeployDSLPluginAction());
+
+        menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
+
         return menu;
     }
 

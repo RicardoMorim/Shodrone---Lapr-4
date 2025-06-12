@@ -26,6 +26,13 @@ Test: Verify that plugins can be registered, recognized, and used to validate dr
 
 > **Answer:** Lamento, mas não estou a ver em que aspeto o que pergunta tem a ver com os requisitos dados.
 
+> **Question:** As a Drone Tech, I want to deploy and configure a plugin to be used by the system to analyse/validate a drone program."
+Caso, na validação do drone program, esta der inválida, é necessário guardar quais os erros presentes nele?
+
+> **Answer:** Não. Não quer isso dizer que não seja vantajoso mostrá-los ao utilizador. Tal como faz o seu compilador de Java, por exemplo.
+
+
+
 **Acceptance Criteria:**
 
 - US345.1: There must be a registered plugin for each drone language configured in the system.

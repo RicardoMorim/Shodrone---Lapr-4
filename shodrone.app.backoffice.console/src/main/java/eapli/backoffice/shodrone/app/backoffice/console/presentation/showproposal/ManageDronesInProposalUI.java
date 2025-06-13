@@ -1,5 +1,7 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal;
 
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.drone.DroneModelPrinter;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.util.DTOPrinter;
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
@@ -14,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-
 
 public class ManageDronesInProposalUI extends AbstractUI {
 
@@ -39,13 +40,12 @@ public class ManageDronesInProposalUI extends AbstractUI {
     protected boolean doShow() {
         ShowProposalDTO selectedProposal = selectProposal();
         if (selectedProposal == null) {
-            return false; // Mensagem já impressa em selectProposal
+            return false;
         }
 
         boolean manageThisProposal = true;
         while (manageThisProposal) {
             try {
-                // selectedProposal é atualizado abaixo após cada operação bem-sucedida
                 displayProposalInfoWithDrones(selectedProposal);
 
                 final int option = showOperationsMenu(selectedProposal);
@@ -57,13 +57,13 @@ public class ManageDronesInProposalUI extends AbstractUI {
                     case ADD_DRONE_OPTION:
                         ShowProposalDTO updatedAfterAdd = handleAddDroneModel(selectedProposal);
                         if (updatedAfterAdd != null) {
-                            selectedProposal = updatedAfterAdd; // Atualiza selectedProposal com o DTO retornado
+                            selectedProposal = updatedAfterAdd;
                         }
                         break;
                     case REMOVE_DRONE_OPTION:
                         ShowProposalDTO updatedAfterRemove = handleRemoveDroneModel(selectedProposal);
                         if (updatedAfterRemove != null) {
-                            selectedProposal = updatedAfterRemove; // Atualiza selectedProposal com o DTO retornado
+                            selectedProposal = updatedAfterRemove;
                         }
                         break;
                     default:
@@ -74,7 +74,6 @@ public class ManageDronesInProposalUI extends AbstractUI {
                 System.err.println("Selection error: " + e.getMessage());
             } catch (Exception e) {
                 System.err.println("An unexpected error occurred: " + e.getMessage());
-                
             }
         }
         return true;
@@ -83,7 +82,7 @@ public class ManageDronesInProposalUI extends AbstractUI {
     private int showOperationsMenu(ShowProposalDTO proposal) {
         System.out.println("\nManage drones in #" + proposal.id);
         System.out.println("===========================================");
-        System.out.println(ADD_DRONE_OPTION + " - Add drones to Proposal");
+        System.out.println(ADD_DRONE_OPTION + " - Add/Update drones in Proposal");
         System.out.println(REMOVE_DRONE_OPTION + " - Remove drones from Proposal");
         System.out.println(EXIT_OPTION + " - Exit to main menu");
 
@@ -93,7 +92,6 @@ public class ManageDronesInProposalUI extends AbstractUI {
     private ShowProposalDTO selectProposal() {
         Iterable<ShowProposalDTO> proposals;
         try {
-            // Pode usar addController ou removeController, ambos devem listar propostas pendentes
             proposals = addController.listProposalsForDroneAddition();
         } catch (Exception e) {
             System.err.println("Error fetching proposals: " + e.getMessage());
@@ -106,7 +104,6 @@ public class ManageDronesInProposalUI extends AbstractUI {
         }
 
         System.out.println("\nAvailable proposals:");
-        // Cabeçalho: ID, VAT Client, Total Drones, Status
         System.out.printf("%-5s %-20s %-15s %-15s%n", "ID", "VAT Client", "Total Drones", "Status");
         System.out.println("-".repeat(60));
 
@@ -122,8 +119,7 @@ public class ManageDronesInProposalUI extends AbstractUI {
             return null;
         }
 
-        final ValuePrinter<ShowProposalDTO> printer = p -> String.format("#%d - Client: %s (Total Drones: %d, Status: %s)",
-                p.id, p.customerVat, p.totalDroneCount, p.status);
+        final DTOPrinter<ShowProposalDTO> printer = new ShowProposalDTOPrinter();
 
         final SelectWidget<ShowProposalDTO> selector = new SelectWidget<>(
                 "\nSelect a proposal to update the number of drones:",
@@ -139,11 +135,11 @@ public class ManageDronesInProposalUI extends AbstractUI {
         System.out.println("\n=== Proposal details (#" + proposal.id + ") ===");
         System.out.println("Client VAT: " + proposal.customerVat);
         System.out.println("Status: " + proposal.status);
-        System.out.println("Number of drones: " + proposal.totalDroneCount); // Este valor é do DTO atualizado
-        System.out.println("Model and quantity:");
+        System.out.println("Total number of drones: " + proposal.totalDroneCount);
+        System.out.println("Drone models and quantities:");
         if (proposal.droneModelQuantities != null && !proposal.droneModelQuantities.isEmpty()) {
             proposal.droneModelQuantities.forEach((model, qty) ->
-                    System.out.println("  - " + model + ": " + qty));
+                    System.out.println("  - " + model + ": " + qty + " drones"));
         } else {
             System.out.println("  No drones assigned to this proposal yet.");
         }
@@ -161,15 +157,20 @@ public class ManageDronesInProposalUI extends AbstractUI {
             int currentQuantityInProposal = currentProposal.droneModelQuantities.getOrDefault(selectedModel.identity(), 0);
             int newTotalQuantity = inputQuantityForAdd(selectedModel, currentQuantityInProposal);
 
-            if (newTotalQuantity <= 0) {
-                System.out.println("Desired quantity must be positive. No changes made.");
+            if (newTotalQuantity < 0) {
+                System.out.println("Quantity cannot be negative. No changes made.");
                 return currentProposal;
             }
 
-            // O controlador retorna o DTO atualizado
-            ShowProposalDTO updatedProposal = addController.addDroneModelToProposal(currentProposal.id, selectedModel.identity(), newTotalQuantity);
-            System.out.println("Drones for model " + selectedModel.identity() + " updated to quantity " + newTotalQuantity + " successfully.");
-            return updatedProposal; // Retorna o DTO atualizado
+            ShowProposalDTO updatedProposal = addController.addDroneModelToProposal(
+                    currentProposal.id, selectedModel.identity(), newTotalQuantity);
+
+            if (newTotalQuantity == 0) {
+                System.out.println("Drone model " + selectedModel.identity() + " removed from proposal successfully.");
+            } else {
+                System.out.println("Drones for model " + selectedModel.identity() + " updated to quantity " + newTotalQuantity + " successfully.");
+            }
+            return updatedProposal;
 
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.err.println("Error: " + e.getMessage());
@@ -214,10 +215,10 @@ public class ManageDronesInProposalUI extends AbstractUI {
                 return currentProposal;
             }
 
-            // O controlador retorna o DTO atualizado
-            ShowProposalDTO updatedProposal = removeController.removeDroneQuantityFromProposal(currentProposal.id, modelNameToRemove, quantityToRemove);
+            ShowProposalDTO updatedProposal = removeController.removeDroneQuantityFromProposal(
+                    currentProposal.id, modelNameToRemove, quantityToRemove);
             System.out.println(quantityToRemove + " drones of model " + modelNameToRemove + " removed successfully.");
-            return updatedProposal; // Retorna o DTO atualizado
+            return updatedProposal;
 
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.err.println("Error: " + e.getMessage());
@@ -230,92 +231,72 @@ public class ManageDronesInProposalUI extends AbstractUI {
     }
 
     private void displayInventoryInfo() {
-        System.out.println("\n=== Drone Inventory ===");
-        Map<DroneModel, Integer> inventory;
-        try {
-            inventory = addController.getInventoryCount();
-        } catch (Exception e) {
-            System.err.println("Error fetching inventory: " + e.getMessage());
-            return;
-        }
+        System.out.println("\n=== DRONE INVENTORY ===");
+        Map<DroneModel, Integer> inventory = addController.getInventoryCount();
 
-        if (inventory.isEmpty()) {
-            System.out.println("No drones available in the inventory.");
-            return;
-        }
-        System.out.printf("%-25s %-15s%n", "Model", "Available Quantity");
-        System.out.println("-".repeat(45));
+        System.out.printf("%-20s %-15s%n", "Model", "Available");
+        System.out.println("-".repeat(40));
+
         for (Map.Entry<DroneModel, Integer> entry : inventory.entrySet()) {
-            System.out.printf("%-25s %-15d%n", entry.getKey().identity(), entry.getValue());
+            System.out.printf("%-20s %-15d%n",
+                    entry.getKey().identity(), entry.getValue());
         }
     }
 
     private DroneModel selectDroneModelFromInventory() {
-        Iterable<DroneModel> models;
-        try {
-            models = addController.listAvailableDroneModels();
-        } catch (Exception e) {
-            System.err.println("Error fetching drone models: " + e.getMessage());
-            return null;
-        }
+        Iterable<DroneModel> models = addController.listAvailableDroneModels();
 
-        if (!models.iterator().hasNext()) {
-            System.out.println("No drone models available in the inventory.");
-            return null;
-        }
+        DroneModelPrinter printer = new DroneModelPrinter();
         final SelectWidget<DroneModel> selector = new SelectWidget<>(
-                "\nSelect a drone model to update", models, DroneModel::identity);
+                "Select a drone model:",
+                models,
+                printer::print
+        );
+
         selector.show();
         return selector.selectedElement();
     }
 
     private String selectDroneModelFromProposal(Map<String, Integer> droneModelsInProposal) {
         List<String> modelNames = new ArrayList<>(droneModelsInProposal.keySet());
-        if (modelNames.isEmpty()){
-            System.out.println("No drone models currently in this proposal to remove.");
+
+        System.out.println("\nDrone models currently in proposal:");
+        for (int i = 0; i < modelNames.size(); i++) {
+            String modelName = modelNames.get(i);
+            int quantity = droneModelsInProposal.get(modelName);
+            System.out.println((i + 1) + ". " + modelName + " (" + quantity + " drones)");
+        }
+
+        int choice = Console.readInteger("Select a model to remove drones from (1-" + modelNames.size() + "): ");
+
+        if (choice < 1 || choice > modelNames.size()) {
+            System.out.println("Invalid choice.");
             return null;
         }
 
-        System.out.println("\nSelect a drone model to remove:");
-        final ValuePrinter<String> printer = modelName -> modelName + " (Quantity: " + droneModelsInProposal.get(modelName) + ")";
-        final SelectWidget<String> selector = new SelectWidget<>(
-                "Models in proposal:",
-                modelNames,
-                printer::print
-        );
-        selector.show();
-        return selector.selectedElement();
+        return modelNames.get(choice - 1);
     }
 
     private int inputQuantityForAdd(DroneModel model, int currentQuantityInProposal) {
         Map<DroneModel, Integer> inventory = addController.getInventoryCount();
-        int systemAvailable = inventory.getOrDefault(model, 0);
+        int available = inventory.getOrDefault(model, 0);
 
-
-        System.out.println("\nSelected model for addition: " + model.identity());
+        System.out.println("\nSelected model: " + model.identity());
+        System.out.println("Available in inventory: " + available);
         System.out.println("Currently in proposal: " + currentQuantityInProposal);
-        System.out.println("Total in the system for this model: " + systemAvailable);
 
-        if (systemAvailable == 0) {
-            System.out.println("This model is currently out of stock in the system.");
-            // A lógica do controlador irá impedir a adição se a quantidade desejada exceder a disponível.
-        }
+        String input = Console.readLine("Enter new total quantity for this model (0 to remove, max " + available + "): ");
 
-        int desiredTotalQuantity = -1;
-        while (desiredTotalQuantity < 0) {
-            String input = Console.readLine("Enter the new TOTAL quantity for model '" + model.identity() +
-                    "' in this proposal (current: " + currentQuantityInProposal + ", system available: " + systemAvailable + "): ");
-            try {
-                desiredTotalQuantity = Integer.parseInt(input);
-                if (desiredTotalQuantity < 0) {
-                    System.out.println("Quantity cannot be negative. Please enter a valid number.");
-                }
-                // A validação contra systemAvailable é feita pelo controlador.
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input. Please enter a number.");
-                desiredTotalQuantity = -1;
+        try {
+            int quantity = Integer.parseInt(input);
+            if (quantity < 0 || quantity > available) {
+                System.out.println("Invalid quantity. Must be between 0 and " + available);
+                return -1;
             }
+            return quantity;
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid number format.");
+            return -1;
         }
-        return desiredTotalQuantity;
     }
 }

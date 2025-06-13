@@ -10,7 +10,6 @@ import eapli.framework.presentation.console.SelectWidget;
 import eapli.shodrone.showproposal.application.CreateShowProposalController;
 import eapli.shodrone.showproposal.application.CreateShowProposalControllerImpl;
 import eapli.shodrone.showproposal.domain.CreatedBy;
-import eapli.shodrone.showproposal.domain.TotalDroneCount;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalCreationDTO;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
@@ -99,7 +98,7 @@ public class CreateShowProposalUI extends AbstractUI {
             return theController.listEligibleShowRequests();
         } catch (Exception e) {
             System.out.println("Error loading show requests: " + e.getMessage());
-            throw e;
+            throw e; // Re-throw to be caught by doShow
         }
     }
 
@@ -114,7 +113,7 @@ public class CreateShowProposalUI extends AbstractUI {
             return filterByCustomerVat(allEligible, customerVat);
         } catch (Exception e) {
             System.out.println("Error loading show requests for customer: " + e.getMessage());
-            throw e;
+            throw e; // Re-throw to be caught by doShow
         }
     }
 
@@ -185,11 +184,10 @@ public class CreateShowProposalUI extends AbstractUI {
             // 1. Drone Count
             System.out.println("1. DRONE COUNT");
             System.out.println("Current: " + selectedRequest.getRequestedDroneCount() + " drones");
-            String droneCount = Console.readLine("Enter drone count (press enter to keep the same): ");
+            String droneCountStr = Console.readLine("Enter drone count (press enter to keep the same): ");
             try{
-                if (droneCount != null && !droneCount.isEmpty()) {
-                    // convert drone count into an integer
-                    int newDroneCount = Integer.parseInt(droneCount);
+                if (droneCountStr != null && !droneCountStr.trim().isEmpty()) {
+                    int newDroneCount = Integer.parseInt(droneCountStr);
                     if (newDroneCount <= 0) {
                         System.out.println("Drone count must be positive. Keeping original value.");
                     } else {
@@ -201,12 +199,12 @@ public class CreateShowProposalUI extends AbstractUI {
                     }
                 }
             }catch (NumberFormatException e){
-                System.out.println("Invalid drone count entered. Keeping  original value.");
+                System.out.println("Invalid drone count entered. Keeping original value.");
             }
 
             // 2. Show Date and Time
             System.out.println("\n2. SHOW DATE AND TIME");
-            System.out.println("Current: " + formatDateTime(selectedRequest.showDateTime()));
+            System.out.println("Current: " + formatDateTime(selectedRequest.getShowDateTime()));
             String newDateTimeStr = Console.readLine("New date/time (YYYY-MM-DD HH:MM) or press Enter to keep current: ");
             if (newDateTimeStr != null && !newDateTimeStr.trim().isEmpty()) {
                 try {
@@ -224,10 +222,10 @@ public class CreateShowProposalUI extends AbstractUI {
             // 3. Duration
             System.out.println("\n3. SHOW DURATION");
             System.out.println("Current: " + selectedRequest.durationMinutes() + " minutes");
-            String duration = Console.readLine("New duration in minutes (or press Enter to keep current): ");
+            String durationStr = Console.readLine("New duration in minutes (or press Enter to keep current): ");
             try {
-                if (duration != null && !duration.isEmpty()) {
-                    int newDuration = Integer.parseInt(duration);
+                if (durationStr != null && !durationStr.trim().isEmpty()) {
+                    int newDuration = Integer.parseInt(durationStr);
                     if (newDuration <= 0) {
                         System.out.println("Duration must be positive. Keeping original value.");
                     } else {
@@ -259,13 +257,11 @@ public class CreateShowProposalUI extends AbstractUI {
                 String newZipCode = Console.readLine("New zip code (or press Enter to keep current): ");
                 String newCountry = Console.readLine("New country (or press Enter to keep current): ");
 
-                // Create new Place with updated values
-                String finalStreet = (newStreet != null && !newStreet.trim().isEmpty()) ? newStreet : selectedRequest.getPlace().street();
-                String finalCity = (newCity != null && !newCity.trim().isEmpty()) ? newCity : selectedRequest.getPlace().city();
-                String finalZipCode = (newZipCode != null && !newZipCode.trim().isEmpty()) ? newZipCode : selectedRequest.getPlace().zipCode();
-                String finalCountry = (newCountry != null && !newCountry.trim().isEmpty()) ? newCountry : selectedRequest.getPlace().country();
+                String finalStreet = (newStreet != null && !newStreet.trim().isEmpty()) ? newStreet.trim() : selectedRequest.getPlace().street();
+                String finalCity = (newCity != null && !newCity.trim().isEmpty()) ? newCity.trim() : selectedRequest.getPlace().city();
+                String finalZipCode = (newZipCode != null && !newZipCode.trim().isEmpty()) ? newZipCode.trim() : selectedRequest.getPlace().zipCode();
+                String finalCountry = (newCountry != null && !newCountry.trim().isEmpty()) ? newCountry.trim() : selectedRequest.getPlace().country();
 
-                // Create new Place object (assuming Place.valueOf exists)
                 proposalData.setPlace(Place.valueOf(finalStreet, finalCity, finalZipCode, finalCountry));
             }
 
@@ -273,9 +269,10 @@ public class CreateShowProposalUI extends AbstractUI {
             System.out.println("\n6. EXCLUSIVITY REQUIREMENTS");
             System.out.println("Current: " + formatExclusivityRequirements(selectedRequest.getExclusivityRequirements()));
             String newExclusivity = Console.readLine("New exclusivity requirements (or press Enter to keep current): ");
-            if (newExclusivity != null) {
-                proposalData.setExclusivityRequirements(newExclusivity);
+            if (newExclusivity != null) { // Allow empty string to clear requirements if desired
+                proposalData.setExclusivityRequirements(newExclusivity.trim());
             }
+
 
             // 7. Confirmation
             System.out.println("\n" + "=".repeat(60));
@@ -317,8 +314,9 @@ public class CreateShowProposalUI extends AbstractUI {
                 return null;
             }
 
-            String userEmail = currentUser.email().toString();
-            return CreatedBy.valueOf(userEmail);
+            // Assuming username is the email for CreatedBy
+            String userIdentifier = currentUser.username().toString();
+            return CreatedBy.valueOf(userIdentifier);
 
         } catch (Exception e) {
             System.out.println("Error getting authenticated user information: " + e.getMessage());
@@ -335,7 +333,6 @@ public class CreateShowProposalUI extends AbstractUI {
 
             ShowProposalDTO proposal = theController.createShowProposal(
                     showRequestId,
-                    TotalDroneCount.valueOf(proposalData.getDroneCount()),
                     createdBy,
                     proposalData
             );
@@ -349,7 +346,7 @@ public class CreateShowProposalUI extends AbstractUI {
         } catch (IllegalStateException e) {
             System.out.println("Cannot create proposal: " + e.getMessage());
             return null;
-        } catch (Exception e) {
+        } catch (Exception e) { // Catching broader exceptions from controller/domain
             System.out.println("Unexpected error creating proposal: " + e.getMessage());
             return null;
         }
@@ -377,9 +374,16 @@ public class CreateShowProposalUI extends AbstractUI {
         System.out.println("  Duration: " + formatDuration(proposal.duration));
         System.out.println("  Description: " + proposal.showDescription);
         System.out.println("  Exclusivity Contract: " + formatExclusivityContract(proposal.exclusivityContract));
+        if (proposal.droneModelQuantities != null && !proposal.droneModelQuantities.isEmpty()) {
+            System.out.println("  Drone Models & Quantities:");
+            proposal.droneModelQuantities.forEach((model, qty) ->
+                    System.out.println("    - " + model + ": " + qty)
+            );
+        } else {
+            System.out.println("  Drone Models & Quantities: Not specified in this proposal yet.");
+        }
     }
 
-    // Helper methods remain the same...
     private String formatExclusivityRequirements(Object requirementsObj) {
         if (requirementsObj == null) {
             return "No exclusivity requirements";
@@ -399,6 +403,12 @@ public class CreateShowProposalUI extends AbstractUI {
         if (timeObj == null) {
             return "N/A";
         }
+        if (timeObj instanceof LocalDateTime) {
+            return ((LocalDateTime) timeObj).format(DATETIME_FORMATTER);
+        }
+        if (timeObj instanceof eapli.shodrone.showrequest.domain.Time) {
+            return ((eapli.shodrone.showrequest.domain.Time) timeObj).dateTime().format(DATETIME_FORMATTER);
+        }
         return timeObj.toString();
     }
 
@@ -406,6 +416,7 @@ public class CreateShowProposalUI extends AbstractUI {
         if (placeObj == null) {
             return "N/A";
         }
+        // Assuming Place has a well-defined toString() method
         return placeObj.toString();
     }
 
@@ -413,6 +424,10 @@ public class CreateShowProposalUI extends AbstractUI {
         if (durationObj == null) {
             return "N/A";
         }
+        if (durationObj instanceof eapli.shodrone.showrequest.domain.Duration) {
+            return ((eapli.shodrone.showrequest.domain.Duration) durationObj).minutes() + " minutes";
+        }
+
         return durationObj.toString();
     }
 }

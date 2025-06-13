@@ -7,7 +7,7 @@ import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
 
-import eapli.shodrone.showproposal.application.AcceptShowProposalController;
+import eapli.shodrone.showproposal.application.AcceptShowProposalControllerImpl;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -19,7 +19,7 @@ public class AcceptShowProposalUI extends AbstractUI {
 
     private static final Logger LOGGER = LogManager.getLogger(AcceptShowProposalUI.class);
 
-    private final AcceptShowProposalController theController = new AcceptShowProposalController();
+    private final AcceptShowProposalControllerImpl theController = new AcceptShowProposalControllerImpl();
 
     @Override
     protected boolean doShow() {

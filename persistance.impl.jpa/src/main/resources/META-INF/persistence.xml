@@ -38,6 +38,7 @@
         <class>eapli.shodrone.showproposal.domain.CreatedBy</class>
         <class>eapli.shodrone.showproposal.domain.CreationDate</class>
         <class>eapli.shodrone.showproposal.domain.ShowProposalFigure</class>
+        <class>eapli.shodrone.showproposal.domain.ShowProposalDrone</class>
 
         <!-- Show -->
         <class>eapli.shodrone.show.domain.Show</class>
@@ -56,6 +57,10 @@
         <class>eapli.shodrone.figurecategory.domain.CategoryCode</class>
         <class>eapli.shodrone.figurecategory.domain.CategoryName</class>
         <class>eapli.shodrone.figurecategory.domain.CategoryDescription</class>
+
+        <!-- Drone -->
+        <class>eapli.shodrone.drone.domain.Drone</class>
+        <class>eapli.shodrone.drone.domain.DroneModel</class>
 
 
         <properties>

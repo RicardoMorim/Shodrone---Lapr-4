@@ -4,15 +4,12 @@ import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.VATNumber;
+import eapli.shodrone.drone.domain.DroneModel;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
+import java.util.*;
 
 /**
  * The type Show proposal.
@@ -34,15 +31,9 @@ public class ShowProposal implements AggregateRoot<Long> {
     @JoinColumn(name = "showrequest_id", nullable = false)
     private ShowRequest showRequest;
 
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProposalStatus status;
-
-
-    @Embedded
-    @AttributeOverride(name = "count", column = @Column(name = "total_drone_count"))
-    private TotalDroneCount totalDroneCount;
 
     @Embedded
     @AttributeOverride(name = "username", column = @Column(name = "created_by"))
@@ -51,7 +42,6 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Embedded
     @AttributeOverride(name = "creationDateTime", column = @Column(name = "creation_date"))
     private CreationDate creationDate;
-
 
     @Embedded
     @AttributeOverride(name = "street", column = @Column(name = "proposal_place_street"))
@@ -81,10 +71,11 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Embedded
     private VideoFile videoFile;
 
-
     @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ShowProposalFigure> figures = new ArrayList<>();
 
+    @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ShowProposalDrone> proposalDrones = new ArrayList<>();
 
     /**
      * Instantiates a new Show proposal.
@@ -94,25 +85,21 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
-     * NEW CONSTRUCTOR for US310
+     * NEW CONSTRUCTOR for US310 - Updated to remove TotalDroneCount parameter
      * Instantiates a new Show proposal.
      *
-     * @param showRequest     the show request
-     * @param totalDroneCount the total drone count
-     * @param createdBy       the user who created the proposal
+     * @param showRequest the show request
+     * @param createdBy   the user who created the proposal
      */
-    public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdBy) {
+    public ShowProposal(ShowRequest showRequest, CreatedBy createdBy) {
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
-        Preconditions.noneNull(totalDroneCount, "TotalDroneCount cannot be null");
         Preconditions.noneNull(createdBy, "CreatedBy cannot be null");
 
         this.showRequest = showRequest;
-        this.totalDroneCount = totalDroneCount;
         this.createdBy = createdBy;
         this.creationDate = CreationDate.now();
         this.status = ProposalStatus.PENDING;
         this.customerVat = showRequest.getCustomer().identity();
-
 
         // Place - create new instance
         Place originalPlace = showRequest.getPlace();
@@ -137,10 +124,10 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Secondary constructor - Updated to remove TotalDroneCount parameter
      * Instantiates a new Show proposal.
      *
      * @param showRequest     the show request
-     * @param totalDroneCount the total drone count
      * @param createdby       the createdby
      * @param place           the place
      * @param time            the time
@@ -148,20 +135,17 @@ public class ShowProposal implements AggregateRoot<Long> {
      * @param showDescription the show description
      * @param contract        the contract
      */
-    public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdby, Place place, Time time, Duration duration, ShowDescription showDescription, ExclusivityRequirements contract){
+    public ShowProposal(ShowRequest showRequest, CreatedBy createdby, Place place, Time time, Duration duration, ShowDescription showDescription, ExclusivityRequirements contract) {
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
-        Preconditions.noneNull(totalDroneCount, "TotalDroneCount cannot be null");
         Preconditions.noneNull(createdby, "CreatedBy cannot be null");
-        Preconditions.isPositive(totalDroneCount.value(), "Drone count must be positive");
         Preconditions.noneNull(place, "Place cannot be null");
+        
         this.customerVat = showRequest.getCustomer().identity();
         this.showRequest = showRequest;
-        this.totalDroneCount = totalDroneCount;
         this.createdBy = createdby;
         this.creationDate = CreationDate.now();
         this.status = ProposalStatus.PENDING;
         this.showPlace = place;
-        this.creationDate =  CreationDate.now();
         this.showTime = time;
         this.duration = duration;
         this.showDescription = showDescription;
@@ -169,11 +153,25 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Gets the total number of drones in this proposal by summing all drone model quantities.
+     * This replaces the old TotalDroneCount field.
+     *
+     * @return the total drone count
+     */
+    public int getTotalDroneCount() {
+        if (proposalDrones == null || proposalDrones.isEmpty()) {
+            return 0;
+        }
+        return proposalDrones.stream()
+                .mapToInt(ShowProposalDrone::getQuantity)
+                .sum();
+    }
+
+    /**
      * Add figure.
      *
      * @param proposalFigure the proposal figure
      */
-// For US312: Add figures to the proposal
     public void addFigure(ShowProposalFigure proposalFigure) {
         Preconditions.nonNull(proposalFigure, "Figure cannot be null");
 
@@ -187,11 +185,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         if (last.isPresent() && last.get().getFigure().identity().equals(proposalFigure.getFigure().identity())) {
             throw new IllegalArgumentException("Cannot add the same figure consecutively.");
         }
-
-        /* Rule: Mapping must be complete (implement this check in ShowProposalFigure)
-        if (!proposalFigure.isMappingComplete()) {
-            throw new IllegalArgumentException("Mapping is incomplete.");
-        } */
 
         figures.add(proposalFigure);
     }
@@ -215,8 +208,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         return Collections.unmodifiableList(figures);
     }
 
-
-
     @Override
     public Long identity() {
         return this.id;
@@ -234,7 +225,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         return identity().equals(that.identity()) &&
                 showRequest.equals(that.showRequest) &&
                 status == that.status &&
-                totalDroneCount.equals(that.totalDroneCount) &&
+                getTotalDroneCount() == that.getTotalDroneCount() && // Updated to use method
                 createdBy.equals(that.createdBy);
     }
 
@@ -297,7 +288,7 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     public void markShowCreated() {
         if (this.status != ProposalStatus.ACCEPTED) {
-            throw new IllegalStateException("Proposal can only be marked as created if it's in CREATED status.");
+            throw new IllegalStateException("Proposal can only be marked as created if it's in ACCEPTED status.");
         }
         this.status = ProposalStatus.SHOW_CREATED;
     }
@@ -305,7 +296,7 @@ public class ShowProposal implements AggregateRoot<Long> {
     /**
      * Mark as sent.
      */
-    public void markAsSent(){
+    public void markAsSent() {
         if (this.status != ProposalStatus.PENDING) {
             throw new IllegalStateException("Proposal can only be marked as sent if its pending.");
         }
@@ -320,5 +311,120 @@ public class ShowProposal implements AggregateRoot<Long> {
             throw new IllegalStateException("Proposal can only be accepted if it's in SENT status.");
         }
         this.status = ProposalStatus.ACCEPTED;
+    }
+
+    /**
+     * Adds or updates the quantity of a specific drone model in the proposal.
+     * If newTotalQuantity is 0, the drone model is removed.
+     *
+     * @param droneModel       the drone model to add/update
+     * @param newTotalQuantity the new total desired quantity for this model (0 to remove)
+     * @throws IllegalStateException if the proposal is not in PENDING status
+     */
+    public void addDroneModel(DroneModel droneModel, int newTotalQuantity) {
+        Preconditions.noneNull(droneModel);
+        Preconditions.ensure(newTotalQuantity >= 0, "Quantity cannot be negative.");
+        if (this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Drones can only be managed for PENDING proposals.");
+        }
+
+        Optional<ShowProposalDrone> existingEntry = proposalDrones.stream()
+                .filter(spd -> spd.getDroneModel().equals(droneModel))
+                .findFirst();
+
+        if (newTotalQuantity == 0) {
+            existingEntry.ifPresent(proposalDrones::remove);
+        } else {
+            if (existingEntry.isPresent()) {
+                existingEntry.get().updateQuantity(newTotalQuantity);
+            } else {
+                proposalDrones.add(new ShowProposalDrone(this, droneModel, newTotalQuantity));
+            }
+        }
+        // Remove recalculateTotalDroneCount() call since we calculate dynamically
+    }
+
+    /**
+     * Removes a specified quantity of a drone model from the proposal.
+     * If the quantity to remove is greater than or equal to the current quantity, the model is removed entirely.
+     *
+     * @param droneModelName   the name of the drone model
+     * @param quantityToRemove the quantity to remove
+     * @throws IllegalArgumentException if the drone model is not found in the proposal
+     * @throws IllegalStateException    if the proposal is not in PENDING status
+     */
+    public void removeDroneQuantity(String droneModelName, int quantityToRemove) {
+        Preconditions.nonEmpty(droneModelName, "Drone model name cannot be empty.");
+        Preconditions.ensure(quantityToRemove > 0, "Quantity to remove must be positive.");
+        if (this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Drones can only be managed for PENDING proposals.");
+        }
+
+        Optional<ShowProposalDrone> existingEntry = proposalDrones.stream()
+                .filter(spd -> spd.getDroneModel().identity().equals(droneModelName))
+                .findFirst();
+
+        if (existingEntry.isEmpty()) {
+            throw new IllegalArgumentException("Drone model '" + droneModelName + "' not found in this proposal.");
+        }
+
+        ShowProposalDrone entry = existingEntry.get();
+        if (quantityToRemove >= entry.getQuantity()) {
+            proposalDrones.remove(entry);
+        } else {
+            entry.updateQuantity(entry.getQuantity() - quantityToRemove);
+        }
+        // Remove recalculateTotalDroneCount() call since we calculate dynamically
+    }
+
+    /**
+     * Removes a drone model entirely from the proposal.
+     *
+     * @param droneModelName the name of the drone model to remove
+     * @throws IllegalStateException if the proposal is not in PENDING status
+     */
+    public void removeDroneModel(String droneModelName) {
+        Preconditions.nonEmpty(droneModelName, "Drone model name cannot be empty.");
+        if (this.status != ProposalStatus.PENDING) {
+            throw new IllegalStateException("Drones can only be managed for PENDING proposals.");
+        }
+
+        proposalDrones.removeIf(spd -> spd.getDroneModel().identity().equals(droneModelName));
+        // Remove recalculateTotalDroneCount() call since we calculate dynamically
+    }
+
+    /**
+     * Gets the quantity of a specific drone model in the proposal.
+     *
+     * @param droneModel the drone model
+     * @return the quantity, or 0 if the model is not in the proposal
+     */
+    public int getDroneQuantityForModel(DroneModel droneModel) {
+        Preconditions.noneNull(droneModel);
+        return proposalDrones.stream()
+                .filter(spd -> spd.getDroneModel().equals(droneModel))
+                .mapToInt(ShowProposalDrone::getQuantity)
+                .findFirst()
+                .orElse(0);
+    }
+
+    /**
+     * Gets a map of drone model names to their quantities in this proposal.
+     *
+     * @return an unmodifiable map of drone model names to quantities
+     */
+    public Map<String, Integer> getDroneModelQuantitiesMap() {
+        Map<String, Integer> modelQuantities = new HashMap<>();
+        for (ShowProposalDrone spd : this.proposalDrones) {
+            modelQuantities.put(spd.getDroneModel().identity(), spd.getQuantity());
+        }
+        return Collections.unmodifiableMap(modelQuantities);
+    }
+
+    /**
+     * Gets all drone models in this proposal
+     */
+    public List<ShowProposalDrone> getProposalDrones() {
+        return Collections.unmodifiableList(new ArrayList<>(proposalDrones));
     }
 }

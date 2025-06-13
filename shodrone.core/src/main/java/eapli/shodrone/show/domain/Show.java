@@ -70,7 +70,7 @@ public class Show implements AggregateRoot<Long> {
 
         // Initialize proposal fields from the request
         this.showTime = this.originatingProposal.getShowTime();
-        this.droneCount = RequestedDroneCount.valueOf(this.originatingProposal.getTotalDroneCount().value());
+        this.droneCount = RequestedDroneCount.valueOf(this.originatingProposal.getTotalDroneCount());
         this.duration = this.originatingProposal.getDuration();
         this.showDescription = this.originatingProposal.getShowDescription();
         this.exclusivityContract = this.originatingProposal.getExclusivityContract();

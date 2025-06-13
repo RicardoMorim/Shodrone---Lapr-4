@@ -1,7 +1,6 @@
 package eapli.shodrone.showproposal.application;
 
 import eapli.shodrone.showproposal.domain.CreatedBy;
-import eapli.shodrone.showproposal.domain.TotalDroneCount;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalCreationDTO;
 import eapli.shodrone.showrequest.domain.DTO.ShowRequestDTO;
@@ -21,7 +20,16 @@ public interface CreateShowProposalController {
      * Creates a new show proposal with custom values for all fields.
      * Values not specified in proposalData will use the original show request values.
      */
-    ShowProposalDTO createShowProposal(Long showRequestId, TotalDroneCount totalDroneCount, CreatedBy createdBy, ShowProposalCreationDTO proposalData);
+    ShowProposalDTO createShowProposal(Long showRequestId, CreatedBy createdBy, ShowProposalCreationDTO proposalData);
+
+    /**
+     * Creates a new show proposal based on the data from an existing show request.
+     *
+     * @param showRequestId The ID of the show request.
+     * @param createdBy The user creating the proposal.
+     * @return A DTO representing the created show proposal.
+     */
+    ShowProposalDTO createShowProposalFromRequest(Long showRequestId, CreatedBy createdBy);
 
     /**
      * Validates that a show request is eligible for proposal creation.

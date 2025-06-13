@@ -41,7 +41,7 @@ package "Drone Aggregate" <<Rectangle>> #CCFFFF {
     class SerialNumber <<ValueObject>> {
     }
 
-    Drone "1" --> "1" DroneModel
+    Drone "0...*" --> "1" DroneModel
     Drone "1" --> "1" SerialNumber
 }
 

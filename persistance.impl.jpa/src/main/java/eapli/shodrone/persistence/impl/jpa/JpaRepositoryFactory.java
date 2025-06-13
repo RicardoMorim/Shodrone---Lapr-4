@@ -13,6 +13,7 @@ import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
+import eapli.shodrone.drone.repositories.DroneInventory;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
@@ -162,5 +163,15 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public ShowRepository show() {
 		return new JpaShowRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public DroneInventory drone(final TransactionalContext autoTx) {
+		return new JpaDroneInventory(autoTx);
+	}
+
+	@Override
+	public DroneInventory drone() {
+		return new JpaDroneInventory(Application.settings().persistenceUnitName());
 	}
 }

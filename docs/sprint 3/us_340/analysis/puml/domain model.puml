@@ -1,90 +1,110 @@
 @startuml domain-model-us340
-!define RECTANGLE class
 
-title Figure Analysis Plugin - Domain Model
+title Figure DSL Analysis Module - Domain Model
 
-package "Plugin Domain" {
-    RECTANGLE FigureDescription <<Value Object>> {
-
+package "DSL Analysis Domain" {
+    class DSLValidationResult <<Value Object>> {
     }
 
-    RECTANGLE AnalysisResult <<Value Object>> {
-
+    class ParsedFigure <<Value Object>> {
     }
 
-    RECTANGLE MovementInstruction <<Value Object>> {
-
+    class ValidationError <<Value Object>> {
     }
 
-    RECTANGLE AnalysisError <<Value Object>> {
-
+    class ValidationWarning <<Value Object>> {
     }
 
-    RECTANGLE Position3D <<Value Object>> {
-
+    class Command <<Value Object>> {
     }
 
-    enum ErrorSeverity {
-
-    }
-}
-
-package "Plugin Services" {
-    RECTANGLE FigureAnalyzer <<Domain Service>> {
-
-    }
-
-    RECTANGLE SyntaxValidator <<Domain Service>> {
-    }
-
-    RECTANGLE SemanticValidator <<Domain Service>> {
+    enum CommandType {
+        MOVE
+        ROTATE
+        LIGHTS_ON
+        LIGHTS_OFF
+        MOVE_POS
+        PAUSE
+        BEFORE_BLOCK
+        GROUP_BLOCK
+        AFTER_BLOCK
     }
 
-    RECTANGLE InstructionGenerator <<Domain Service>> {
+    enum ErrorType {
+        SYNTAX_ERROR
+        SEMANTIC_ERROR
+        MISSING_PARAMETER
+        TYPE_MISMATCH
+        UNDEFINED_VARIABLE
+        FORWARD_REFERENCE
+        EVALUATION_ERROR
+        UNSUPPORTED_VERSION
     }
 }
 
-package "ANTLR Integration" {
-    RECTANGLE ParseTree <<Value Object>> {
-
+package "DSL Analysis Services" {
+    class DSLAnalyzerFacade <<Domain Service>> {
     }
 
-    RECTANGLE FigureDescriptionVisitor {
+    class FigureDSLVisitor <<Domain Service>> {
+    }
 
+    class FigureDSLListener <<Domain Service>> {
     }
 }
 
-package "Plugin Infrastructure" {
-    RECTANGLE FigureAnalysisPlugin <<Entity>> {
-
+package "Figure DSL Grammar" {
+    class FigureGrammar <<Value Object>> {
     }
 
-    RECTANGLE PluginConfiguration <<Value Object>> {
+    class DSLVariable <<Value Object>> {
+    }
 
+    class DSLPosition <<Value Object>> {
+    }
+
+    class DSLMathExpression <<Value Object>> {
+    }
+}
+
+package "Integration with Figure Domain" {
+    class Figure <<Entity>> {
+    }
+
+    class DSLCode <<Value Object>> {
+    }
+
+    class DSLVersion <<Value Object>> {
     }
 }
 
 ' Relationships
-FigureAnalysisPlugin --> FigureAnalyzer : uses
-FigureAnalyzer --> SyntaxValidator : validates with
-FigureAnalyzer --> SemanticValidator : validates with
-FigureAnalyzer --> InstructionGenerator : generates with
-FigureAnalyzer --> FigureDescription : analyzes
-FigureAnalyzer --> AnalysisResult : produces
+DSLAnalyzerFacade --> DSLValidationResult : creates
+DSLAnalyzerFacade --> FigureDSLVisitor : uses
+DSLAnalyzerFacade --> FigureDSLListener : uses
 
-SyntaxValidator --> ParseTree : creates
-SemanticValidator --> ParseTree : validates
-InstructionGenerator --> ParseTree : transforms
-InstructionGenerator --> MovementInstruction : creates
+FigureDSLVisitor --> ValidationError : creates
+FigureDSLVisitor --> ValidationWarning : creates
+FigureDSLVisitor --> Command : creates
+FigureDSLVisitor --> ParsedFigure : creates
+FigureDSLVisitor --> DSLVariable : manages
+FigureDSLVisitor --> DSLMathExpression : evaluates
 
-ParseTree --> FigureDescriptionVisitor : accepts
-FigureDescriptionVisitor --> MovementInstruction : generates
+FigureDSLListener --> ValidationError : creates
 
-AnalysisResult --> MovementInstruction : contains
-AnalysisResult --> AnalysisError : contains
-MovementInstruction --> Position3D : has
-AnalysisError --> ErrorSeverity : has
+DSLValidationResult --> ValidationError : contains
+DSLValidationResult --> ValidationWarning : contains
+DSLValidationResult --> ParsedFigure : contains
 
-FigureAnalysisPlugin --> PluginConfiguration : configured by
+ParsedFigure --> Command : contains
+Command --> CommandType : has
+ValidationError --> ErrorType : has
+
+FigureGrammar --> DSLVariable : defines
+FigureGrammar --> CommandType : defines
+
+Figure --> DSLCode : has
+Figure --> DSLVersion : has
+DSLAnalyzerFacade --> Figure : validates
 
 @enduml

@@ -3,6 +3,7 @@ package eapli.shodrone.persistence.impl.jpa;
 
 
 import eapli.framework.domain.repositories.TransactionalContext;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.authz.repositories.impl.jpa.JpaAutoTxUserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
@@ -13,6 +14,7 @@ import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
+import eapli.shodrone.customer.repositories.SystemUserRepository;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.infrastructure.persistence.RepositoryFactory;
@@ -162,5 +164,15 @@ public class JpaRepositoryFactory implements RepositoryFactory {
 	@Override
 	public ShowRepository show() {
 		return new JpaShowRepository(Application.settings().persistenceUnitName());
+	}
+
+	@Override
+	public SystemUserRepository systemUsers(final TransactionalContext autoTx) {
+		return new JpaSystemUserRepository(autoTx);
+	}
+
+	@Override
+	public SystemUserRepository systemUsers() {
+		return new JpaSystemUserRepository(Application.settings().persistenceUnitName());
 	}
 }

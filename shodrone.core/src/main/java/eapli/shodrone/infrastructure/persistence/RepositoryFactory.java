@@ -2,11 +2,13 @@ package eapli.shodrone.infrastructure.persistence;
 
 
 import eapli.framework.domain.repositories.TransactionalContext;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventConsumptionRepository;
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
+import eapli.shodrone.customer.repositories.SystemUserRepository;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
@@ -213,4 +215,12 @@ public interface RepositoryFactory {
      * @return ShowRepository instance
      */
     ShowRepository show();
+
+    SystemUserRepository systemUsers(TransactionalContext autoTx);
+    /**
+     * Repository for SystemUsers (auto-transaction mode).
+     *
+     * @return SystemUserRepository instance
+     */
+    SystemUserRepository systemUsers();
 }

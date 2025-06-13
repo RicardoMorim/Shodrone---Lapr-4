@@ -50,9 +50,8 @@ class ShowProposalVideoTest {
     }
 
     private ShowProposal createValidShowProposal() {
-        TotalDroneCount droneCount = TotalDroneCount.valueOf(15);
         CreatedBy creator = CreatedBy.valueOf("test.user@company.com");
-        return new ShowProposal(showRequest, droneCount, creator);
+        return new ShowProposal(showRequest, creator);
     }
 
     // addVideo tests

@@ -10,8 +10,6 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Optional;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,9 +23,10 @@ class ShowProposalTest {
     private ShowRequest showRequest;
     private ExclusivityRequirements exclusivityContract;
     private String createdBy;
-    private int totalDroneCount;
+    private CreatedBy createdByInstance;
 
     private static final LocalDate DUMMY_DATE = LocalDate.of(2025, 1, 1);
+    private static final String CREATED_BY_USER = "test.user@company.com";
 
     @BeforeEach
     void setUp() {
@@ -42,29 +41,26 @@ class ShowProposalTest {
         Duration duration = Duration.valueOf(60);
         ShowDescription description = ShowDescription.valueOf("Test Show");
         ExclusivityRequirements exclusivityRequirements = ExclusivityRequirements.valueOf("Standard exclusivity");
+        createdByInstance = CreatedBy.valueOf(CREATED_BY_USER);
 
         showRequest = new ShowRequest(customer, place, time, requestedDroneCount, duration, description, exclusivityRequirements);
         exclusivityContract = ExclusivityRequirements.valueOf("Standard contract terms");
         createdBy = "test.user@company.com";
-        totalDroneCount = 15;
     }
 
     private ShowProposal createValidShowProposal() {
-        TotalDroneCount droneCount = TotalDroneCount.valueOf(15);
         CreatedBy creator = CreatedBy.valueOf("test.user@company.com");
-        return new ShowProposal(showRequest, droneCount, creator);
+        return new ShowProposal(showRequest, creator);
     }
 
     // Constructor validation tests
     @Test
     void constructor_validParameters_shouldCreateInstance() {
-        TotalDroneCount droneCount = TotalDroneCount.valueOf(15);
         CreatedBy creator = CreatedBy.valueOf("user");
-        ShowProposal proposal = new ShowProposal(showRequest, droneCount, creator);
+        ShowProposal proposal = new ShowProposal(showRequest, creator);
 
         assertNotNull(proposal);
         assertEquals(showRequest, proposal.getShowRequest());
-        assertEquals(droneCount, proposal.getTotalDroneCount());
         assertEquals(creator, proposal.getCreatedBy());
         assertEquals(ProposalStatus.PENDING, proposal.getStatus());
         assertNotNull(proposal.getCreationDate());
@@ -72,37 +68,25 @@ class ShowProposalTest {
     @Test
     void constructor_nullShowRequest_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(null, TotalDroneCount.valueOf(totalDroneCount), CreatedBy.valueOf(createdBy)));
+                new ShowProposal(null, CreatedBy.valueOf(createdBy)));
     }
 
     @Test
     void constructor_nullCreatedBy_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(showRequest, TotalDroneCount.valueOf(totalDroneCount), null));
+                new ShowProposal(showRequest, null));
     }
 
     @Test
     void constructor_emptyCreatedBy_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(showRequest, TotalDroneCount.valueOf(totalDroneCount), CreatedBy.valueOf("")));
+                new ShowProposal(showRequest, CreatedBy.valueOf("")));
     }
 
     @Test
     void constructor_blankCreatedBy_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(showRequest, TotalDroneCount.valueOf(totalDroneCount), CreatedBy.valueOf("   ")));
-    }
-
-    @Test
-    void constructor_negativeDroneCount_shouldThrowIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(showRequest, TotalDroneCount.valueOf(-1), CreatedBy.valueOf(createdBy)));
-    }
-
-    @Test
-    void constructor_zeroDroneCount_shouldThrowIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new ShowProposal(showRequest, TotalDroneCount.valueOf(0), CreatedBy.valueOf(createdBy)));
+                new ShowProposal(showRequest, CreatedBy.valueOf("   ")));
     }
 
     // Value object isolation tests - KEY REQUIREMENT
@@ -176,30 +160,6 @@ class ShowProposalTest {
         assertTrue(proposal.getCreationDate().isBefore(CreationDate.valueOf(afterCreation)));
     }
 
-    // Business constraint tests for US310
-    @Test
-    void allFiguresUseAllDrones_shouldEnforceConstraint() {
-        ShowProposal proposal = createValidShowProposal();
-
-        // Verify the drone count matches the business rule requirement
-        assertEquals(totalDroneCount, proposal.getTotalDroneCount().value());
-
-        // TODO: When figure assignment is implemented, verify:
-        // - All figures in the show use exactly the total drone count
-        // - No figure uses a subset of drones
-    }
-
-    @Test
-    void validateBusinessRules_requestMustBeEligible() {
-        // Test that only eligible show requests can have proposals created
-        ShowRequest eligibleRequest = showRequest; // Should be PENDING status
-
-        assertDoesNotThrow(() -> new ShowProposal(eligibleRequest, TotalDroneCount.valueOf(totalDroneCount), CreatedBy.valueOf(createdBy)));
-
-        // If request is not PENDING, constructor should validate this
-        // (This would be implemented in the constructor)
-    }
-
     // Identity and equality tests
     @Test
     void equals_sameObject_shouldReturnTrue() {
@@ -221,16 +181,6 @@ class ShowProposalTest {
         assertEquals(hash1, hash2);
     }
 
-    // Audit trail tests
-    @Test
-    void auditFields_shouldBeProperlySet() {
-        String testUser = "audit.test@company.com";
-        ShowProposal proposal = new ShowProposal(showRequest, TotalDroneCount.valueOf(totalDroneCount), CreatedBy.valueOf(testUser));
-
-        assertEquals(testUser, proposal.getCreatedBy().value());
-        assertNotNull(proposal.getCreationDate());
-        assertTrue(proposal.getCreationDate().isAfter(CreationDate.valueOf(LocalDateTime.now().minusMinutes(1))));
-    }
 
     // Status transition tests
     @Test

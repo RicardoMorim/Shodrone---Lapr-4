@@ -28,4 +28,23 @@ public interface AddFigureController {
     FigureDTO addFigure(String code, String description, String categoryCodeStr, Set<String> keywords,
                         String dslCode, String dslVersion, FigureType figureType,
                         boolean isPublic, String exclusiveToCustomerVat);
+
+    /**
+     * Adds a new figure to the catalogue with DSL code loaded from file.
+     *
+     * @param code                   The unique code for the figure.
+     * @param description            The description of the figure.
+     * @param categoryCodeStr        The category of the figure.
+     * @param keywords               A set of keywords for the figure.
+     * @param dslFilePath            Path to file containing DSL code.
+     * @param dslVersion             The version of the DSL.
+     * @param figureType             The type of the figure (STATIC or DYNAMIC).
+     * @param isPublic               True if the figure is public, false if exclusive.
+     * @param exclusiveToCustomerVat The VAT number of the customer if the figure is exclusive.
+     * @return FigureDTO of the newly created figure.
+     * @throws IllegalArgumentException if DSL validation fails or file cannot be read.
+     */
+    FigureDTO addFigureFromFile(String code, String description, String categoryCodeStr, Set<String> keywords,
+                                String dslFilePath, String dslVersion, FigureType figureType,
+                                boolean isPublic, String exclusiveToCustomerVat);
 }

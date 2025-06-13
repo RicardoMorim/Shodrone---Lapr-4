@@ -10,6 +10,12 @@ import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.shodrone.customer.domain.Customer;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
+import eapli.shodrone.dslplugin.domain.DSLValidationResult;
+import eapli.shodrone.dslplugin.domain.ParsedFigure;
+import eapli.shodrone.dslplugin.domain.ValidationError;
+import eapli.shodrone.dslplugin.domain.ValidationWarning;
+import eapli.shodrone.dslplugin.services.DSLAnalyzerFacade;
+import eapli.shodrone.dslplugin.services.DSLAnalyzerFacadeImpl;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
 import eapli.shodrone.figure.domain.*;
@@ -25,6 +31,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -40,6 +50,7 @@ public class AddFigureControllerImpl implements AddFigureController {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final FigureDTOMapper figureDTOMapper = new FigureDTOMapper();
+    private final DSLAnalyzerFacade dslAnalyzer = new DSLAnalyzerFacadeImpl();
 
     @Override
     public FigureDTO addFigure(String codeStr, String descriptionStr, String categoryCodeStr, Set<String> keywordStrs,
@@ -47,9 +58,12 @@ public class AddFigureControllerImpl implements AddFigureController {
                                boolean isPublic, String exclusiveToCustomerVatStr)
             throws IntegrityViolationException, IllegalArgumentException, ConcurrencyException {
 
-        LOGGER.debug("Starting addFigure method with code: {}, isPublic: {}", codeStr, isPublic);
+        LOGGER.debug("Starting addFigure with DSL validation for code: {}", codeStr);
 
-        // Authorization can be outside the main DB transaction
+        // Validate DSL BEFORE creating the figure
+        validateDSLCode(dslCodeStr, dslVersionStr);
+
+        // Continue with existing figure creation logic...
         LOGGER.debug("Checking user authorization");
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.SHOW_DESIGNER, ShodroneRoles.ADMIN);
 
@@ -184,5 +198,78 @@ public class AddFigureControllerImpl implements AddFigureController {
         LOGGER.debug("AddFigure completed successfully for figure code: {}", codeStr);
 
         return dto;
+    }
+
+    @Override
+    public FigureDTO addFigureFromFile(String codeStr, String descriptionStr, String categoryCodeStr, Set<String> keywordStrs,
+                                       String dslFilePath, String dslVersionStr, FigureType figureType,
+                                       boolean isPublic, String exclusiveToCustomerVatStr)
+            throws IntegrityViolationException, IllegalArgumentException, ConcurrencyException {
+
+        LOGGER.debug("Loading DSL code from file: {}", dslFilePath);
+
+        // Read DSL code from file
+        String dslCodeStr;
+        try {
+            dslCodeStr = Files.readString(Paths.get(dslFilePath), StandardCharsets.UTF_8);
+            LOGGER.debug("Successfully loaded {} characters from DSL file", dslCodeStr.length());
+        } catch (IOException e) {
+            LOGGER.error("Failed to read DSL file: {}", dslFilePath, e);
+            throw new IllegalArgumentException("Cannot read DSL file: " + dslFilePath + ". " + e.getMessage());
+        }
+
+        // Delegate to regular addFigure method (which includes DSL validation)
+        return addFigure(codeStr, descriptionStr, categoryCodeStr, keywordStrs,
+                dslCodeStr, dslVersionStr, figureType, isPublic, exclusiveToCustomerVatStr);
+    }
+
+    /**
+     * Validates DSL code before figure creation.
+     */
+    private void validateDSLCode(String dslCode, String dslVersion) {
+        // Only debug logging allowed in controller for development/debugging
+        LOGGER.debug("Validating DSL code with version: {}", dslVersion);
+
+        try {
+            DSLValidationResult validationResult = dslAnalyzer.validateSyntax(dslCode);
+
+            if (!validationResult.isValid()) {
+                // NO user-facing logging here - just debug
+                LOGGER.debug("DSL validation failed with {} errors and {} warnings",
+                        validationResult.getErrors().size(),
+                        validationResult.getWarnings().size());
+
+                // Build error message for exception (UI will display this)
+                StringBuilder errorMsg = new StringBuilder("DSL validation failed:\n");
+
+                for (ValidationError error : validationResult.getErrors()) {
+                    errorMsg.append(String.format("  Line %d:%d - %s (%s)\n",
+                            error.getLine(), error.getColumn(),
+                            error.getMessage(), error.getErrorType()));
+                }
+
+                if (!validationResult.getWarnings().isEmpty()) {
+                    errorMsg.append("Warnings:\n");
+                    for (ValidationWarning warning : validationResult.getWarnings()) {
+                        errorMsg.append(String.format("  Line %d:%d - %s\n",
+                                warning.getLine(), warning.getColumn(),
+                                warning.getMessage()));
+                    }
+                }
+
+                // Just throw - let UI handle all user communication
+                throw new IllegalArgumentException(errorMsg.toString());
+            }
+
+            LOGGER.debug("DSL validation successful");
+
+        } catch (IllegalArgumentException e) {
+            // No logging here - just re-throw for UI to handle
+            throw e;
+        } catch (Exception e) {
+            // Only log unexpected technical errors for debugging
+            LOGGER.error("Technical error during DSL validation: {}", e.getMessage(), e);
+            throw new IllegalArgumentException("DSL validation failed due to internal error: " + e.getMessage());
+        }
     }
 }

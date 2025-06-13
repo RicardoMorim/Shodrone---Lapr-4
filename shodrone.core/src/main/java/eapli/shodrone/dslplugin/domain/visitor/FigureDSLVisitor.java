@@ -291,10 +291,11 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                                             String constructorType, int line, int charPos) {
         if (argValue == null) {
             // argument couldn't be resolved (undefined variable, forward reference, etc.)
-            // the specific error was already logged by checkVariableUsage TODO - POSSIBLE SOURCE OF DUPLICATES
-            errors.add(new ValidationError(line, charPos,
-                    constructorType + " constructor argument " + (argIndex + 1) + " could not be resolved. Expected " + expectedType + ".",
-                    ErrorType.TYPE_MISMATCH));
+            // the specific error was already logged by checkVariableUsage
+            // WARNING - MIGHT BE CAUSE OF DUPLICATION - FEAR CONFIRMED - ITS SOURCE OF DUPLICATION OF ERRORS COMMENTED ERROR JUST FOR READABILITY
+//            errors.add(new ValidationError(line, charPos,
+//                    constructorType + " constructor argument " + (argIndex + 1) + " could not be resolved. Expected " + expectedType + ".",
+//                    ErrorType.TYPE_MISMATCH));
             return;
         }
 
@@ -991,13 +992,14 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                 return;
             }
             if (objectValue == null && variables.containsKey(objectName)) { // Declared but not successfully initialized
-                // getVariableValue already adds "might be uninitialized" error TODO - MIGHT BE CAUSE OF DUPLICATION
-                errors.add(new ValidationError(
-                        ctx.getStart().getLine(),
-                        ctx.getStart().getCharPositionInLine(),
-                        "Cannot call function '" + functionName + "' on uninitialized variable '" + objectName + "'.",
-                        ErrorType.SEMANTIC_ERROR
-                ));
+                // getVariableValue already adds "might be uninitialized" error
+                // WARNING - MIGHT BE CAUSE OF DUPLICATION - FEAR CONFIRMED - ITS SOURCE OF DUPLICATION OF ERRORS COMMENTED ERROR JUST FOR READABILITY
+//                errors.add(new ValidationError(
+//                        ctx.getStart().getLine(),
+//                        ctx.getStart().getCharPositionInLine(),
+//                        "Cannot call function '" + functionName + "' on uninitialized variable '" + objectName + "'.",
+//                        ErrorType.SEMANTIC_ERROR
+//                ));
                 return;
             }
 

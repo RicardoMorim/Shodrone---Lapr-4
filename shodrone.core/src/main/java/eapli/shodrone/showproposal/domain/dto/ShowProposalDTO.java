@@ -4,6 +4,7 @@ import eapli.shodrone.showrequest.domain.Place;
 import eapli.shodrone.showrequest.domain.Time;
 import eapli.shodrone.showrequest.domain.Duration;
 import eapli.shodrone.showrequest.domain.ShowDescription;
+import java.util.Map;
 
 /**
  * Data Transfer Object for ShowProposal.
@@ -92,6 +93,13 @@ public class ShowProposalDTO {
     public boolean hasVideo;
 
     /**
+     * Map of drone models and their quantities in the proposal.
+     * Key: Drone Model Name (String)
+     * Value: Quantity (Integer)
+     */
+    public Map<String, Integer> droneModelQuantities;
+
+    /**
      * Instantiates a new Show proposal dto.
      */
     public ShowProposalDTO() {
@@ -115,6 +123,7 @@ public class ShowProposalDTO {
      * @param videoFileName        the video file name
      * @param videoFilePath        the video file path
      * @param hasVideo             whether proposal has video
+     * @param droneModelQuantities map of drone models and their quantities // Added parameter
      */
     public ShowProposalDTO(Long id, Long showRequestId, String customerName, String customerVat,
                            Integer totalDroneCount, String status, String creationDate, String createdBy,
@@ -135,10 +144,13 @@ public class ShowProposalDTO {
         this.videoFileName = videoFileName;
         this.videoFilePath = videoFilePath;
         this.hasVideo = hasVideo;
+        this.droneModelQuantities = droneModelQuantities; // Added assignment
     }    @Override
     public String toString() {
         String videoInfo = hasVideo ? String.format(", video='%s'", videoFileName) : ", no video";
-        return String.format("ShowProposalDTO{id=%d, customerVat='%s', status='%s', droneCount=%d%s}",
-                id, customerVat, status, totalDroneCount, videoInfo);
+        String droneInfo = (droneModelQuantities != null && !droneModelQuantities.isEmpty()) ?
+                String.format(", drones=%s", droneModelQuantities.toString()) : ", no drones specified";
+        return String.format("ShowProposalDTO{id=%d, customerVat='%s', status='%s', droneCount=%d%s%s}",
+                id, customerVat, status, totalDroneCount, videoInfo, droneInfo);
     }
 }

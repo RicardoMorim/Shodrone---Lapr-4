@@ -18,6 +18,8 @@
     </properties>
 
     <build>
+        <sourceDirectory>src/main/java</sourceDirectory>
+
         <plugins>
             <plugin>
                 <groupId>org.antlr</groupId>
@@ -29,19 +31,36 @@
                             <goal>antlr4</goal>
                         </goals>
                         <configuration>
-                            <!-- This tells ANTLR where to put the generated files, matching the package structure -->
                             <outputDirectory>${project.build.directory}/generated-sources/antlr4/eapli/shodrone/plugin/antlr/parser</outputDirectory>
-                            <!-- This tells ANTLR what package to declare in the generated files -->
                             <packageName>eapli.shodrone.plugin.antlr.parser</packageName>
-                            <!-- Add visitor or listener generation if needed by your validation strategy -->
-                            <!-- <visitor>true</visitor> -->
-                            <!-- <listener>true</listener> -->
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Add this plugin to include generated sources -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <id>add-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/antlr4</source>
+                            </sources>
                         </configuration>
                     </execution>
                 </executions>
             </plugin>
         </plugins>
     </build>
+
 
     <reporting>
         <plugins>

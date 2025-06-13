@@ -717,8 +717,8 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     }
 
     private Object getVariableValue(String varName, ParserRuleContext usageCtx) {
-        // This version is for use AFTER all declarations are processed (e.g., in commands)
-        // It doesn't check for forward reference in the same way, assumes declaration pass is complete.
+        // this is for use AFTER all declarations are processed
+        // it doesn't check for forward reference, assumes declaration pass is complete.
         if (!variables.containsKey(varName)) {
             errors.add(new ValidationError(
                     usageCtx.getStart().getLine(),
@@ -728,24 +728,36 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             ));
             return null;
         }
+
         Object value = variables.get(varName);
         if (value == null) {
-            // It was declared but not successfully initialized or is of a type that can be null
             String varType = variableTypes.get(varName);
-            // This now correctly adds an error, which should make the script invalid if errors are checked.
-            errors.add(new ValidationError(
-                    usageCtx.getStart().getLine(),
-                    usageCtx.getStart().getCharPositionInLine(),
-                    "Variable '" + varName + "' of type '" + varType + "' used in command but might be uninitialized or its initialization failed.",
-                    ErrorType.SEMANTIC_ERROR
-            ));
+
+            // Check if this is a type that can be uninitialized
+            if (varType != null && !requiresInitialization(varType)) {
+                // for types like DroneType that can be uninitialized,
+                // use the variable name as the implicit value
+                if ("DroneType".equals(varType)) {
+                    variables.put(varName, varName); // Set implicit value
+                    return varName;
+                }
+                // for other types that don't require initialization, return null is acceptable, this shouldnt happen as all other types require initialization
+                return null;
+            } else {
+                // it was declared but not successfully initialized
+                errors.add(new ValidationError(
+                        usageCtx.getStart().getLine(),
+                        usageCtx.getStart().getCharPositionInLine(),
+                        "Variable '" + varName + "' of type '" + varType + "' used in command but might be uninitialized or its initialization failed.",
+                        ErrorType.SEMANTIC_ERROR
+                ));
+            }
         }
         return value;
     }
 
 
     private Object extractPosition(figureParser.PositionContext ctx) {
-        // Assuming Position is always (NUMBER, NUMBER, NUMBER)
         if (ctx.NUMBER() != null && ctx.NUMBER().size() == 3) {
             Map<String, Double> position = new HashMap<>();
             try {
@@ -773,25 +785,23 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     }
 
     private List<Object> extractArguments(figureParser.ArgsContext ctx) {
-        // This is for command arguments, where forward reference isn't the primary concern
-        // as declarations are assumed to be fully processed.
+        // declarations are assumed to be fully processed.
         List<Object> args = new ArrayList<>();
         if (ctx.arg() != null) {
             for (figureParser.ArgContext argCtx : ctx.arg()) {
-                args.add(extractArgumentValue(argCtx)); // Uses the simpler extractArgumentValue
+                args.add(extractArgumentValue(argCtx));
             }
         }
         return args;
     }
 
     private Object extractArgumentValue(figureParser.ArgContext ctx) {
-        // Simpler version for command processing, uses getVariableValue (no forward ref check needed at this stage)
+        // no forward ref check needed at this stage
         if (ctx.VARNAME() != null) {
             String varName = ctx.VARNAME().getText();
-            Object value = getVariableValue(varName, ctx); // Uses the command-context variable getter
+            Object value = getVariableValue(varName, ctx);
 
-            // Optional: Validate the variable type is appropriate for function arguments
-            String varType = variableTypes.get(varName); // getObjectType might be too complex here
+            String varType = variableTypes.get(varName);
             if (varType != null && !isValidArgumentType(varType)) {
                 warnings.add(new ValidationWarning(
                         ctx.getStart().getLine(),
@@ -818,7 +828,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                 return null;
             }
         } else if (ctx.mathExpr() != null) {
-            // For commands, math expressions should use variables already defined and initialized
+            // for commands, math expressions should use variables already defined and initialized
             return evaluateMathExpression(ctx.mathExpr());
         } else if (ctx.COLOR() != null) {
             return ctx.COLOR().getText();
@@ -835,8 +845,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     }
 
     private boolean isValidArgumentType(String type) {
-        // Define which types are generally valid as function arguments
-        // This is domain-specific.
+        // define which types are generally valid as function arguments
         switch (type) {
             case "Distance":
             case "Velocity":
@@ -847,20 +856,18 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             case "String":   // String
             case "Number":   // Double
                 return true;
-            case "DroneType": // This is usually an identifier, not passed as a value itself
-            case "Line":      // These are complex objects, usually not direct args unless specific
+            case "DroneType": // this is usually an identifier, not passed as a value itself
+            case "Line":
             case "Rectangle":
             case "Circle":
             case "Circumference":
-                return false; // Or true if your functions expect these complex objects
+                return false;  // these are complex objects, usually not direct args unless specific
             default:
-                return false; // Unknown types are not valid arguments
+                return false; // unknown types are not valid arguments
         }
     }
 
     private Double evaluateMathExpression(figureParser.MathExprContext ctx) {
-        // Version for commands, uses getVariableValue (no forward ref check)
-        // It passes the current line of the math expression itself for context in checkVariableUsage
         try {
             return evaluateMathExpressionRecursive(ctx, ctx.getStart().getLine());
         } catch (Exception e) {
@@ -873,11 +880,6 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             return null;
         }
     }
-
-    // evaluateMathExpressionRecursive, evaluateMathTerm, evaluateMathFactor need to be adapted
-    // to call the correct variable lookup (checkVariableUsage with currentLine from command)
-    // The *WithForwardRefCheck versions are for declaration pass.
-    // For commands, we need versions that use getVariableValue or checkVariableUsage with command's line.
 
     private Double evaluateMathExpressionRecursive(figureParser.MathExprContext ctx, int commandLineContext) {
         if (ctx.mathTerm() == null || ctx.mathTerm().isEmpty())
@@ -948,8 +950,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             }
         } else if (ctx.VARNAME() != null) {
             String varName = ctx.VARNAME().getText();
-            // For commands, use getVariableValue or checkVariableUsage with commandLineContext
-            // checkVariableUsage is fine as it handles "not declared" and "not initialized"
+            // checkVariableUsage handles not declared and not initialized
             Object value = checkVariableUsage(varName, ctx, commandLineContext);
             if (value instanceof Number) return ((Number) value).doubleValue();
             if (value != null)
@@ -974,7 +975,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                         "Unknown constant: " + constant,
                         ErrorType.UNDEFINED_VARIABLE
                 ));
-                return null; // Indicate failure
+                return null;
         }
     }
 
@@ -983,16 +984,15 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             String objectName = ctx.VARNAME().getText();
             String functionName = extractFunctionName(ctx.functionCall());
 
-            // Validate object exists (using getVariableValue for command context)
-            // Pass ctx (ObjFunctionCallContext) as ParserRuleContext
+            // validate object exists
             Object objectValue = getVariableValue(objectName, ctx);
             if (objectValue == null && !variables.containsKey(objectName)) { // Undefined
-                // getVariableValue already adds "Undefined variable" error
+                // getVariableValue already adds Undefined variable error
                 return;
             }
             if (objectValue == null && variables.containsKey(objectName)) { // Declared but not successfully initialized
-                // getVariableValue already adds "might be uninitialized" warning
-                errors.add(new ValidationError( // Promote to error for function call
+                // getVariableValue already adds "might be uninitialized" error TODO - MIGHT BE CAUSE OF DUPLICATION
+                errors.add(new ValidationError(
                         ctx.getStart().getLine(),
                         ctx.getStart().getCharPositionInLine(),
                         "Cannot call function '" + functionName + "' on uninitialized variable '" + objectName + "'.",
@@ -1002,7 +1002,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             }
 
 
-            String objectType = variableTypes.get(objectName); // Get type from Pass 1
+            String objectType = variableTypes.get(objectName); // get type from Pass 1
             validateFunctionForObjectType(objectType, functionName, ctx);
 
             Map<String, Object> cmdParams = new HashMap<>();
@@ -1011,10 +1011,10 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
 
             List<Object> argsList = new ArrayList<>();
             if (ctx.functionCall().args() != null) {
-                argsList = extractArguments(ctx.functionCall().args()); // Uses command-specific arg extraction
+                argsList = extractArguments(ctx.functionCall().args()); // uses command-specific arg extraction
                 cmdParams.put("arguments", argsList);
             }
-            validateFunctionArguments(functionName, argsList, ctx.functionCall()); // Pass functionCall context for error reporting
+            validateFunctionArguments(functionName, argsList, ctx.functionCall()); // pass functionCall context for error reporting
 
             Command command = new Command(
                     mapFunctionToCommandType(functionName),
@@ -1028,10 +1028,9 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     private void validateFunctionForObjectType(String objectType, String functionName,
                                                figureParser.ObjFunctionCallContext ctx) {
         if (objectType == null) {
-            // This can happen if the objectName was not found in variableTypes (e.g., undeclared)
-            // An "Undefined variable" error would have been added already.
-            // Or, if TypeInferenceHelper was used and failed (not the case here with 2-pass)
-            warnings.add(new ValidationWarning( // This line might still cause an error if ValidationWarning constructor is not (int, int, String) or has other issues.
+            // this can happen if the objectName was not found in variableTypes
+            // an "Undefined variable" error would have been added already.
+            warnings.add(new ValidationWarning(
                     ctx.getStart().getLine(),
                     ctx.getStart().getCharPositionInLine(),
                     "Cannot determine type for variable '" + ctx.VARNAME().getText() + "' to validate function call. Type validation skipped."
@@ -1050,8 +1049,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     }
 
     private void validateFunctionArguments(String functionName, List<Object> args,
-                                           ParserRuleContext funcCallCtx) { // funcCallCtx is FunctionCallContext or ObjFunctionCallContext
-        // Simplified example, expand with actual type checks for each argument
+                                           ParserRuleContext funcCallCtx) {
         int line = funcCallCtx.getStart().getLine();
         int charPos = funcCallCtx.getStart().getCharPositionInLine();
 
@@ -1059,23 +1057,130 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             case "lightson":
                 if (args.size() != 1)
                     errors.add(new ValidationError(line, charPos, "Function 'lightsOn' requires 1 argument (Color).", ErrorType.MISSING_PARAMETER));
-                // else if (!(args.get(0) instanceof String representing a color)) errors.add(... TYPE_MISMATCH ...);
+                    // Validate color argument type
+                else if (!(args.get(0) instanceof String))
+                    errors.add(new ValidationError(line, charPos, "Function 'lightsOn' requires a Color argument.", ErrorType.TYPE_MISMATCH));
                 break;
+
             case "lightsoff":
-                if (args.size() != 0)
-                    warnings.add(new ValidationWarning(line, charPos, "Function 'lightsOff' takes no arguments."));
+                if (!args.isEmpty())
+                    errors.add(new ValidationError(line, charPos, "Function 'lightsOff' takes no arguments.", ErrorType.SYNTAX_ERROR));
                 break;
-            case "move": // Example: move(Position, Distance, Velocity)
+
+            case "move": // move(Position, Distance, Velocity)
                 if (args.size() != 3)
-                    errors.add(new ValidationError(line, charPos, "Function 'move' requires 3 arguments.", ErrorType.MISSING_PARAMETER));
-                // Add type checks for each arg
+                    errors.add(new ValidationError(line, charPos, "Function 'move' requires 3 arguments: move(Position, Distance, Velocity).", ErrorType.MISSING_PARAMETER));
+                else {
+                    // validate argument types
+                    validateFunctionArgType(args.get(0), "Position", 0, "move", line, charPos);
+                    validateFunctionArgType(args.get(1), "Distance", 1, "move", line, charPos);
+                    validateFunctionArgType(args.get(2), "Velocity", 2, "move", line, charPos);
+                }
                 break;
-            // Add other functions
+
+            case "rotate": // rotate(Position, Position, Number, Velocity)
+                if (args.size() != 4)
+                    errors.add(new ValidationError(line, charPos, "Function 'rotate' requires 4 arguments: rotate(centerPosition, axisPosition, angle, velocity).", ErrorType.MISSING_PARAMETER));
+                else {
+                    validateFunctionArgType(args.get(0), "Position", 0, "rotate", line, charPos);
+                    validateFunctionArgType(args.get(1), "Position", 1, "rotate", line, charPos);
+                    validateFunctionArgType(args.get(2), "Number", 2, "rotate", line, charPos);
+                    validateFunctionArgType(args.get(3), "Velocity", 3, "rotate", line, charPos);
+                }
+                break;
+
+            case "movepos": // movePos(Position, Velocity)
+                if (args.size() != 2)
+                    errors.add(new ValidationError(line, charPos, "Function 'movePos' requires 2 arguments: movePos(Position, Velocity).", ErrorType.MISSING_PARAMETER));
+                else {
+                    validateFunctionArgType(args.get(0), "Position", 0, "movePos", line, charPos);
+                    validateFunctionArgType(args.get(1), "Velocity", 1, "movePos", line, charPos);
+                }
+                break;
+
+            case "pause": // pause(Number)
+                if (args.size() != 1)
+                    errors.add(new ValidationError(line, charPos, "Function 'pause' requires 1 argument: pause(duration).", ErrorType.MISSING_PARAMETER));
+                else {
+                    validateFunctionArgType(args.get(0), "Number", 0, "pause", line, charPos);
+                }
+                break;
+
             default:
-                // Unknown function, or function with variable args not handled here
+                // Unknown function - add error
+                errors.add(new ValidationError(line, charPos, "Unknown function '" + functionName + "'. Argument validation skipped.", ErrorType.SYNTAX_ERROR));
                 break;
         }
     }
+
+    /**
+     * Validates that a function argument matches the expected type.
+     */
+    private void validateFunctionArgType(Object argValue, String expectedType, int argIndex,
+                                         String functionName, int line, int charPos) {
+        if (argValue == null) {
+            errors.add(new ValidationError(line, charPos,
+                    functionName + "() argument " + (argIndex + 1) + " could not be resolved. Expected " + expectedType + ".",
+                    ErrorType.TYPE_MISMATCH));
+            return;
+        }
+
+        boolean isValidType = false;
+        String actualType = "unknown";
+
+        switch (expectedType) {
+            case "Position":
+                // position is represented as Map<String, Double> with x, y, z keys
+                if (argValue instanceof Map) {
+                    Map<?, ?> posMap = (Map<?, ?>) argValue;
+                    if (posMap.containsKey("x") && posMap.containsKey("y") && posMap.containsKey("z")) {
+                        isValidType = true;
+                        actualType = "Position";
+                    } else {
+                        actualType = "incomplete Position";
+                    }
+                } else {
+                    actualType = argValue.getClass().getSimpleName();
+                }
+                break;
+
+            case "Distance":
+            case "Velocity":
+            case "Number":
+                // these are represented as Numbers
+                if (argValue instanceof Number) {
+                    double value = ((Number) argValue).doubleValue();
+                    if (expectedType.equals("Distance") && value < 0) {
+                        actualType = "negative " + expectedType;
+                    } else {
+                        isValidType = true;
+                        actualType = expectedType;
+                    }
+                } else {
+                    actualType = argValue.getClass().getSimpleName();
+                }
+                break;
+
+            case "Color":
+                // color is represented as a String
+                if (argValue instanceof String) {
+                    // color names are verified in the grammar
+                    isValidType = true;
+                    actualType = "Color";
+                } else {
+                    actualType = argValue.getClass().getSimpleName();
+                }
+                break;
+        }
+
+        if (!isValidType) {
+            errors.add(new ValidationError(line, charPos,
+                    functionName + "() argument " + (argIndex + 1) + " has invalid type. Expected " +
+                            expectedType + " but got " + actualType + ".",
+                    ErrorType.TYPE_MISMATCH));
+        }
+    }
+
 
     private void processDSLFunction(figureParser.DslFunctionContext ctx) {
         if (ctx.functionCall() != null) {
@@ -1085,11 +1190,11 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
 
             List<Object> arguments = new ArrayList<>();
             if (ctx.functionCall().args() != null) {
-                arguments = extractArguments(ctx.functionCall().args()); // Uses command-specific arg extraction
+                arguments = extractArguments(ctx.functionCall().args());
                 cmdParams.put("arguments", arguments);
             }
 
-            validateFunctionArguments(functionName, arguments, ctx.functionCall()); // Validate args
+            validateFunctionArguments(functionName, arguments, ctx.functionCall());
 
             Command command = new Command(
                     mapFunctionToCommandType(functionName),
@@ -1104,7 +1209,7 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
         if (ctx.FNAME() != null) {
             return ctx.FNAME().getText();
         }
-        return "unknownFunction"; // Should not happen if grammar is correct
+        return "unknownFunction"; // should not happen
     }
 
     private CommandType mapFunctionToCommandType(String functionName) {
@@ -1123,14 +1228,12 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                 return CommandType.MOVE_POS;
             default:
                 warnings.add(new ValidationWarning(0, 0, "Unknown DSL function '" + functionName + "' mapped to default command type."));
-                return CommandType.UNKNOWN; // Or a specific default/error type
+                return CommandType.UNKNOWN;
         }
     }
 
     private String determineBlockType(figureParser.BlockContext ctx) {
-        // Check for the presence of the starting token of each block alternative.
         // T__13 corresponds to 'before', T__15 to 'group', and T__17 to 'after'
-        // as per the generated figureParser.java from our grammar.
         if (ctx.getToken(figureParser.T__13, 0) != null) {
             return "before";
         }
@@ -1140,51 +1243,44 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
         if (ctx.getToken(figureParser.T__17, 0) != null) {
             return "after";
         }
-        // Add other block types if defined in grammar
-        return null; // Unknown block type
+        return null;
     }
 
     private CommandType getCommandTypeForBlock(String blockType) {
         if (blockType == null) return CommandType.UNKNOWN;
-        switch (blockType) {
-            case "before":
-                return CommandType.BEFORE_BLOCK;
-            case "group":
-                return CommandType.GROUP_BLOCK;
-            case "after":
-                return CommandType.AFTER_BLOCK;
-            default:
-                return CommandType.UNKNOWN;
-        }
+        return switch (blockType) {
+            case "before" -> CommandType.BEFORE_BLOCK;
+            case "group" -> CommandType.GROUP_BLOCK;
+            case "after" -> CommandType.AFTER_BLOCK;
+            default -> CommandType.UNKNOWN;
+        };
     }
 
     private void validateTypeDeclaration(String type, String varName, Object value,
                                          figureParser.DeclarationContext ctx, boolean isInitializedByRHS) {
-        // This is called in Pass 2, 'value' is the result of RHS processing.
-        // 'isInitializedByRHS' means an RHS (value or constructor) was present.
-        // The actual success of that initialization depends on 'value' not being null
-        // (if null, errors during RHS processing were already logged).
+        // this is called in Pass 2, 'value' is the result of RHS processing
+        // isInitializedByRHS means an RHS (value or constructor) was present.
+        // the actual success of that initialization depends on 'value' not being null
+        // (if null, errors during RHS processing were already logged)
 
         int line = ctx.getStart().getLine();
         int charPos = ctx.getStart().getCharPositionInLine();
 
         switch (type) {
             case "DroneType":
-                if (!isInitializedByRHS) { // No explicit initializer like "DroneType dt = someValue;"
-                    variables.put(varName, varName); // Its name is its implicit value
+                if (!isInitializedByRHS) { // no explicit initializer
+                    variables.put(varName, varName); // its name is its implicit value
                 } else if (value != null && !(value instanceof String)) {
-                    // If it WAS initialized by RHS (e.g., "DroneType dt = someOtherVar;")
+                    // if it WAS initialized by RHS
                     // and that someOtherVar resolved to something not a string, it could be a type mismatch.
-                    // errors.add(new ValidationError(line, charPos, "DroneType variable '" + varName + "' initialized with a non-string value.", ErrorType.TYPE_MISMATCH));
+                    errors.add(new ValidationError(line, charPos, "DroneType variable '" + varName + "' initialized with a non-string value.", ErrorType.TYPE_MISMATCH));
                 }
-                // If isInitializedByRHS and value is null, it means the RHS (e.g., another variable) failed to resolve;
-                // an error for that (e.g., undefined variable used in RHS) should have already been logged.
                 break;
             case "Position":
-                if (isInitializedByRHS && value != null && !(value instanceof Map)) { // Assuming Position is Map<String,Double>
+                if (isInitializedByRHS && value != null && !(value instanceof Map)) { // Position is Map<String,Double>
                     errors.add(new ValidationError(line, charPos, "Position variable '" + varName + "' must be initialized with position coordinates (e.g., (1,2,3)) or another Position variable.", ErrorType.TYPE_MISMATCH));
                 } else if (isInitializedByRHS && value instanceof Map) {
-                    Map<?,?> posMap = (Map<?,?>) value;
+                    Map<?, ?> posMap = (Map<?, ?>) value;
                     if (!posMap.containsKey("x") || !posMap.containsKey("y") || !posMap.containsKey("z")) {
                         errors.add(new ValidationError(line, charPos, "Position data for '" + varName + "' is incomplete.", ErrorType.SEMANTIC_ERROR));
                     }
@@ -1192,15 +1288,22 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                 break;
             case "Distance":
             case "Velocity":
-            case "Angle": // Added Angle
+            case "Angle":
                 if (isInitializedByRHS && value != null && !(value instanceof Number)) {
                     errors.add(new ValidationError(line, charPos, type + " variable '" + varName + "' must be initialized with a numeric value or expression.", ErrorType.TYPE_MISMATCH));
                 } else if (value instanceof Number) {
-                    double numValue = ((Number)value).doubleValue();
+                    double numValue = ((Number) value).doubleValue();
+
                     if (type.equals("Distance") && numValue < 0) {
                         errors.add(new ValidationError(line, charPos, "Distance cannot be negative: " + numValue, ErrorType.SEMANTIC_ERROR));
+                    } else if (type.equals("Velocity") && numValue <= 0) {
+                        errors.add(new ValidationError(line, charPos, "Velocity must be positive: " + numValue, ErrorType.SEMANTIC_ERROR));
+                    } else if (type.equals("Angle")) {
+                        // angles can be negative, but warn if more than 360 deg
+                        if (Math.abs(numValue) > (2 * Math.PI) || Math.abs(numValue) < (-2* Math.PI)) {
+                            warnings.add(new ValidationWarning(line, charPos, "Angle value " + numValue + " is very large (modulo >" + (2 * Math.PI) + " radians). Consider using a smaller equivalent angle."));
+                        }
                     }
-                    // Add other range checks, e.g., for Velocity, Angle
                 }
                 break;
             case "Line":
@@ -1208,17 +1311,40 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
             case "Circle":
             case "Circumference":
                 if (isInitializedByRHS && value == null) {
-                    // Initialization was attempted via constructor but failed (error for specific arg already logged by extractConstructor/checkVariableUsage).
-                    // Add a specific error for this object's failed initialization.
+                    // initialization was attempted via constructor but failed (error for specific arg already logged by extractConstructor/checkVariableUsage).
+                    // add a specific error for this object's failed initialization.
                     errors.add(new ValidationError(line, charPos, "Initialization of " + type + " variable '" + varName + "' failed due to issues with its constructor arguments.", ErrorType.SEMANTIC_ERROR));
-                } else if (isInitializedByRHS && (!(value instanceof Map) || !((Map<?,?>)value).getOrDefault("type", null).equals(type))) {
-                    // Check if the value is a map representing the constructor call, and type matches
-                    // This case might be hit if constructor returned something unexpected but not null
+                } else if (isInitializedByRHS && (!(value instanceof Map) || !((Map<?, ?>) value).getOrDefault("type", null).equals(type))) {
+                    // check if the value is a map representing the constructor call, and type matches
+                    // this case might be hit if constructor returned something unexpected but not null
                     errors.add(new ValidationError(line, charPos, type + " variable '" + varName + "' must be initialized with a " + type + " constructor; received incompatible type.", ErrorType.TYPE_MISMATCH));
                 }
-                // The requiresInitialization check (if !isInitializedByRHS && requiresInitialization(type)) is handled in visitScript's Pass 2 loop.
                 break;
-            // Add cases for Color, Boolean, String, Number if they are explicit types
+            case "Color":
+                if (isInitializedByRHS && value != null && !(value instanceof String)) {
+                    errors.add(new ValidationError(line, charPos, "Color variable '" + varName + "' must be initialized with a color name (e.g., RED, GREEN, BLUE, YELLOW).", ErrorType.TYPE_MISMATCH));
+                }
+                break;
+
+            case "Boolean":
+                if (isInitializedByRHS && value != null && !(value instanceof Boolean)) {
+                    errors.add(new ValidationError(line, charPos, "Boolean variable '" + varName + "' must be initialized with true or false.", ErrorType.TYPE_MISMATCH));
+                }
+                break;
+
+            case "String":
+                if (isInitializedByRHS && value != null && !(value instanceof String)) {
+                    errors.add(new ValidationError(line, charPos, "String variable '" + varName + "' must be initialized with a string literal.", ErrorType.TYPE_MISMATCH));
+                }
+                break;
+
+            case "Number":
+                if (isInitializedByRHS && value != null && !(value instanceof Number)) {
+                    errors.add(new ValidationError(line, charPos, "Number variable '" + varName + "' must be initialized with a numeric value or expression.", ErrorType.TYPE_MISMATCH));
+                }
+                break;
+
+                break;
             default:
                 // Unknown type error already added in Pass 1
                 break;

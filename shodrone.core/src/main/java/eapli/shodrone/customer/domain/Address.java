@@ -28,7 +28,7 @@ public class Address implements ValueObject {
      * @param country the country
      */
 // Constructor with validation
-    protected Address(String street, String city, String zipCode, String country) {
+    public Address(String street, String city, String zipCode, String country) {
         this.street = street;
         this.city = city;
         this.zipCode = zipCode;

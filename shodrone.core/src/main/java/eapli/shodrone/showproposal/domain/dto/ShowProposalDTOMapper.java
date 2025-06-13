@@ -40,24 +40,25 @@ public class ShowProposalDTOMapper {
             videoFilePath = video.getFilePath();
         }
 
-        return new ShowProposalDTO(
-                proposal.identity(),
-                proposal.getShowRequest().identity(),
-                customerName,
-                customerVat,
-                proposal.getTotalDroneCount().value(),
-                proposal.getStatus().toString(),
-                proposal.getCreationDate().toString(),
-                proposal.getCreatedBy().value(),
-                proposal.getShowPlace(),
-                proposal.getShowTime(),
-                proposal.getDuration(),
-                proposal.getShowDescription(),
-                exclusivityDetails,
-                videoFileName,
-                videoFilePath,
-                hasVideo
-        );
+    return new ShowProposalDTO(
+            proposal.getId(),
+            proposal.getShowRequest().identity(),
+            customerName,
+            customerVat,
+            proposal.getTotalDroneCount(), 
+            proposal.getStatus().toString(),
+            proposal.getCreationDate().toString(),
+            proposal.getCreatedBy().value(),
+            proposal.getShowPlace(),
+            proposal.getShowTime(),
+            proposal.getDuration(),
+            proposal.getShowDescription(),
+            exclusivityDetails,
+            videoFileName,
+            videoFilePath,
+            hasVideo,
+            proposal.getDroneModelQuantitiesMap() 
+    );
     }
 
     /**
@@ -72,7 +73,7 @@ public class ShowProposalDTOMapper {
         if (proposals != null) {
             for (ShowProposal proposal : proposals) {
                 ShowProposalDTO dto = toDTO(proposal);
-                dtoList.add(dto); // Add even if null for consistency with other mappers
+                dtoList.add(dto);
             }
         }
 

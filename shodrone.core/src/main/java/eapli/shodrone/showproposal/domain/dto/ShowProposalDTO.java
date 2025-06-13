@@ -4,6 +4,8 @@ import eapli.shodrone.showrequest.domain.Place;
 import eapli.shodrone.showrequest.domain.Time;
 import eapli.shodrone.showrequest.domain.Duration;
 import eapli.shodrone.showrequest.domain.ShowDescription;
+
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -92,10 +94,8 @@ public class ShowProposalDTO {
      */
     public boolean hasVideo;
 
-    /**
-     * Map of drone models and their quantities in the proposal.
-     * Key: Drone Model Name (String)
-     * Value: Quantity (Integer)
+     /**
+     * Map of drone model names to their quantities
      */
     public Map<String, Integer> droneModelQuantities;
 
@@ -123,12 +123,14 @@ public class ShowProposalDTO {
      * @param videoFileName        the video file name
      * @param videoFilePath        the video file path
      * @param hasVideo             whether proposal has video
-     * @param droneModelQuantities map of drone models and their quantities // Added parameter
+     * @param droneModelQuantities map of drone models and their quantities 
      */
     public ShowProposalDTO(Long id, Long showRequestId, String customerName, String customerVat,
                            Integer totalDroneCount, String status, String creationDate, String createdBy,
                            Place showPlace, Time showTime, Duration duration, ShowDescription showDescription,
-                           String exclusivityContract, String videoFileName, String videoFilePath, boolean hasVideo) {        this.id = id;
+                           String exclusivityContract, String videoFileName, String videoFilePath, 
+                           boolean hasVideo, Map<String, Integer> droneModelQuantities) {
+        this.id = id;
         this.showRequestId = showRequestId;
         this.customerName = customerName;
         this.customerVat = customerVat;
@@ -144,8 +146,9 @@ public class ShowProposalDTO {
         this.videoFileName = videoFileName;
         this.videoFilePath = videoFilePath;
         this.hasVideo = hasVideo;
-        this.droneModelQuantities = droneModelQuantities; // Added assignment
-    }    @Override
+        this.droneModelQuantities = droneModelQuantities != null ? droneModelQuantities : new HashMap<>();
+    }
+    @Override
     public String toString() {
         String videoInfo = hasVideo ? String.format(", video='%s'", videoFileName) : ", no video";
         String droneInfo = (droneModelQuantities != null && !droneModelQuantities.isEmpty()) ?

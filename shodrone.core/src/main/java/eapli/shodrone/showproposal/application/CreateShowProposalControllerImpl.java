@@ -6,10 +6,11 @@ import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import eapli.shodrone.drone.domain.DroneModel;
+import eapli.shodrone.drone.repositories.DroneInventory;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showproposal.domain.CreatedBy;
 import eapli.shodrone.showproposal.domain.ShowProposal;
-import eapli.shodrone.showproposal.domain.TotalDroneCount;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalCreationDTO;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTOMapper;
@@ -29,6 +30,7 @@ import java.util.Optional;
 /**
  * Implementation of CreateShowProposalController for US310.
  * Enhanced to support custom field values when creating proposals.
+ * Updated to remove TotalDroneCount dependency and use dynamic calculation.
  *
  * @UseCaseController annotation indicates this is an application service
  */
@@ -40,6 +42,7 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
     private final AuthorizationService authzRegistry = AuthzRegistry.authorizationService();
     private final ShowRequestRepository showRequestRepository = PersistenceContext.repositories().showRequests();
     private final ShowProposalRepository showProposalRepository = PersistenceContext.repositories().showProposals();
+    private final DroneInventory droneRepository = PersistenceContext.repositories().drone();
     private final ShowRequestDTOMapper showRequestMapper = new ShowRequestDTOMapper();
     private final ShowProposalDTOMapper showProposalMapper = new ShowProposalDTOMapper();
 
@@ -72,11 +75,11 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
     }
 
     @Override
-    public ShowProposalDTO createShowProposal(Long showRequestId, TotalDroneCount totalDroneCount, CreatedBy createdBy, ShowProposalCreationDTO proposalData) {
+    public ShowProposalDTO createShowProposal(Long showRequestId, CreatedBy createdBy, ShowProposalCreationDTO proposalData) {
         LOGGER.info("Creating show proposal with custom data for request ID: {} by user: {}", showRequestId, createdBy.value());
 
         ensureUserHasPermission();
-        validateInputs(showRequestId, totalDroneCount, createdBy);
+        validateInputs(showRequestId, createdBy);
 
         TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
         boolean committed = false;
@@ -85,25 +88,30 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
             txCtx.beginTransaction();
 
             // Fetch and validate show request
-            ShowRequest showRequest = findAndValidateShowRequest(showRequestId);
+            ShowRequest showRequest = findAndValidateShowRequest(showRequestId, txCtx);
 
             // Create new proposal with custom values
-            ShowProposal proposal = createProposalWithCustomValues(showRequest, totalDroneCount, createdBy, proposalData);
+            ShowProposal proposal = createProposalWithCustomValues(showRequest, createdBy, proposalData);
+
+            // Initialize drone models based on the original request's drone count
+            initializeDroneModels(proposal, showRequest, txCtx);
 
             // Save the proposal
-            ShowProposal savedProposal = showProposalRepository.save(proposal);
+            ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals(txCtx);
+            ShowProposal savedProposal = proposalRepo.save(proposal);
 
             // Update show request status to SUBMITTED
             showRequest.markProposalCreated();
-            showRequestRepository.save(showRequest);
+            ShowRequestRepository requestRepo = PersistenceContext.repositories().showRequests(txCtx);
+            requestRepo.save(showRequest);
 
             ShowProposalDTO dto = showProposalMapper.toDTO(savedProposal);
 
             txCtx.commit();
             committed = true;
 
-            LOGGER.info("Successfully created proposal with ID: {} for request: {}",
-                    savedProposal.identity(), showRequestId);
+            LOGGER.info("Successfully created proposal with ID: {} for request: {} with {} total drones",
+                    savedProposal.identity(), showRequestId, savedProposal.getTotalDroneCount());
 
             return dto;
 
@@ -121,6 +129,66 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
                 try {
                     txCtx.rollback();
                     LOGGER.debug("Transaction rolled back for request: {}", showRequestId);
+                } catch (Exception rollbackException) {
+                    LOGGER.warn("Error during rollback for request: {}", showRequestId, rollbackException);
+                }
+            }
+            try {
+                txCtx.close();
+            } catch (Exception e) {
+                LOGGER.warn("Error closing transaction context", e);
+            }
+        }
+    }
+
+    @Override
+    public ShowProposalDTO createShowProposalFromRequest(Long showRequestId, CreatedBy createdBy) {
+        LOGGER.info("Creating show proposal from request data for request ID: {} by user: {}", showRequestId, createdBy.value());
+
+        ensureUserHasPermission();
+        validateInputs(showRequestId, createdBy);
+
+        TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
+        boolean committed = false;
+
+        try {
+            txCtx.beginTransaction();
+
+            // Fetch and validate show request
+            ShowRequest showRequest = findAndValidateShowRequest(showRequestId, txCtx);
+
+            // Create new proposal using request data
+            ShowProposal proposal = new ShowProposal(showRequest, createdBy);
+
+            // Initialize drone models based on the original request's drone count
+            initializeDroneModels(proposal, showRequest, txCtx);
+
+            // Save the proposal
+            ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals(txCtx);
+            ShowProposal savedProposal = proposalRepo.save(proposal);
+
+            // Update show request status
+            showRequest.markProposalCreated();
+            ShowRequestRepository requestRepo = PersistenceContext.repositories().showRequests(txCtx);
+            requestRepo.save(showRequest);
+
+            ShowProposalDTO dto = showProposalMapper.toDTO(savedProposal);
+
+            txCtx.commit();
+            committed = true;
+
+            LOGGER.info("Successfully created proposal with ID: {} from request: {} with {} total drones",
+                    savedProposal.identity(), showRequestId, savedProposal.getTotalDroneCount());
+
+            return dto;
+
+        } catch (Exception e) {
+            LOGGER.error("Error creating proposal from request: {}", showRequestId, e);
+            throw new RuntimeException("Failed to create show proposal from request", e);
+        } finally {
+            if (!committed && txCtx.isActive()) {
+                try {
+                    txCtx.rollback();
                 } catch (Exception rollbackException) {
                     LOGGER.warn("Error during rollback for request: {}", showRequestId, rollbackException);
                 }
@@ -161,27 +229,67 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
         }
     }
 
-    /**
-     * Creates a ShowProposal with custom values from the DTO.
-     * Uses reused Value Objects from the showrequest domain for consistency.
-     */
-    private ShowProposal createProposalWithCustomValues(ShowRequest originalRequest, TotalDroneCount totalDroneCount,
-                                                        CreatedBy createdBy, ShowProposalCreationDTO proposalData) {
+    private void initializeDroneModels(ShowProposal proposal, ShowRequest originalRequest, TransactionalContext txCtx) {
+        try {
+            DroneInventory droneRepo = PersistenceContext.repositories().drone(txCtx);
+            List<DroneModel> availableModels = new ArrayList<>();
+            droneRepo.findAllAvailableModels().forEach(availableModels::add);
 
-        Place customPlace = Place.valueOf(proposalData.getPlace().street(), proposalData.getPlace().city(), proposalData.getPlace().zipCode(), proposalData.getPlace().country());
+            if (!availableModels.isEmpty()) {
+                int requestedCount = originalRequest.getRequestedDroneCount().value();
+                DroneModel primaryModel = availableModels.get(0);
+
+                int availableFromPrimary = droneRepo.countActiveDronesByModel(primaryModel);
+                int fromPrimary = Math.min(requestedCount, availableFromPrimary);
+
+                if (fromPrimary > 0) {
+                    proposal.addDroneModel(primaryModel, fromPrimary);
+                    LOGGER.debug("Added {} drones of model {} to proposal", fromPrimary, primaryModel.identity());
+                }
+
+                int remaining = requestedCount - fromPrimary;
+                if (remaining > 0 && availableModels.size() > 1) {
+                    for (int i = 1; i < availableModels.size() && remaining > 0; i++) {
+                        DroneModel additionalModel = availableModels.get(i);
+                        int additionalAvailable = droneRepo.countActiveDronesByModel(additionalModel);
+                        int additionalToUse = Math.min(remaining, additionalAvailable);
+
+                        if (additionalToUse > 0) {
+                            proposal.addDroneModel(additionalModel, additionalToUse);
+                            remaining -= additionalToUse;
+                            LOGGER.debug("Added {} drones of model {} to proposal", additionalToUse, additionalModel.identity());
+                        }
+                    }
+                }
+
+                if (remaining > 0) {
+                    LOGGER.warn("Could not allocate all requested drones. Missing: {} drones", remaining);
+                }
+            } else {
+                LOGGER.warn("No drone models available for proposal initialization");
+            }
+        } catch (Exception e) {
+            LOGGER.warn("Error initializing drone models for proposal: {}", e.getMessage());
+        }
+    }
+
+    private ShowProposal createProposalWithCustomValues(ShowRequest originalRequest, CreatedBy createdBy,
+                                                        ShowProposalCreationDTO proposalData) {
+
+        Place customPlace = Place.valueOf(
+                proposalData.getPlace().street(),
+                proposalData.getPlace().city(),
+                proposalData.getPlace().zipCode(),
+                proposalData.getPlace().country()
+        );
 
         Time customTime = Time.valueOf(proposalData.getShowDateTime());
-
         Duration customDuration = Duration.valueOf(proposalData.getDurationMinutes());
-
         ShowDescription customDescription = ShowDescription.valueOf(proposalData.getShowDescription());
-
         ExclusivityRequirements customExclusivity = ExclusivityRequirements.valueOf(proposalData.getExclusivityRequirements());
 
-        // Create the proposal with custom constructor that accepts individual Value Objects
         return new ShowProposal(
                 originalRequest,
-                totalDroneCount,
                 createdBy,
                 customPlace,
                 customTime,
@@ -191,9 +299,6 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
         );
     }
 
-    /**
-     * Ensures the current user has permission to create proposals.
-     */
     private void ensureUserHasPermission() {
         authzRegistry.ensureAuthenticatedUserHasAnyOf(
                 ShodroneRoles.CRM_COLLABORATOR,
@@ -201,26 +306,19 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
         );
     }
 
-    /**
-     * Validates input parameters for proposal creation.
-     */
-    private void validateInputs(Long showRequestId, TotalDroneCount totalDroneCount, CreatedBy createdBy) {
+    private void validateInputs(Long showRequestId, CreatedBy createdBy) {
         if (showRequestId == null || showRequestId <= 0) {
             throw new IllegalArgumentException("Show request ID must be positive");
-        }
-        if (totalDroneCount == null) {
-            throw new IllegalArgumentException("Total drone count cannot be null");
         }
         if (createdBy == null) {
             throw new IllegalArgumentException("Created by cannot be null");
         }
     }
 
-    /**
-     * Finds and validates a show request for proposal creation.
-     */
-    private ShowRequest findAndValidateShowRequest(Long showRequestId) {
-        Optional<ShowRequest> requestOpt = showRequestRepository.ofIdentity(showRequestId);
+    private ShowRequest findAndValidateShowRequest(Long showRequestId, TransactionalContext txCtx) {
+        ShowRequestRepository requestRepo = PersistenceContext.repositories().showRequests(txCtx);
+        Optional<ShowRequest> requestOpt = requestRepo.ofIdentity(showRequestId);
+
         if (requestOpt.isEmpty()) {
             throw new IllegalArgumentException("Show request not found with ID: " + showRequestId);
         }
@@ -233,16 +331,14 @@ public class CreateShowProposalControllerImpl implements CreateShowProposalContr
             );
         }
 
-        if (showProposalRepository.existsByShowRequestId(showRequestId)) {
+        ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals(txCtx);
+        if (proposalRepo.existsByShowRequestId(showRequestId)) {
             throw new IntegrityViolationException("Proposal already exists for show request ID: " + showRequestId);
         }
 
         return showRequest;
     }
 
-    /**
-     * Checks if a show request is eligible for proposal creation.
-     */
     private boolean isShowRequestEligible(ShowRequest request) {
         if (request == null) {
             return false;

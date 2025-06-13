@@ -11,7 +11,6 @@ import lombok.Getter;
 
 import java.util.*;
 
-
 /**
  * The type Show proposal.
  */
@@ -32,15 +31,9 @@ public class ShowProposal implements AggregateRoot<Long> {
     @JoinColumn(name = "showrequest_id", nullable = false)
     private ShowRequest showRequest;
 
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProposalStatus status;
-
-
-    @Embedded
-    @AttributeOverride(name = "count", column = @Column(name = "total_drone_count"))
-    private TotalDroneCount totalDroneCount;
 
     @Embedded
     @AttributeOverride(name = "username", column = @Column(name = "created_by"))
@@ -49,7 +42,6 @@ public class ShowProposal implements AggregateRoot<Long> {
     @Embedded
     @AttributeOverride(name = "creationDateTime", column = @Column(name = "creation_date"))
     private CreationDate creationDate;
-
 
     @Embedded
     @AttributeOverride(name = "street", column = @Column(name = "proposal_place_street"))
@@ -93,25 +85,21 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
-     * NEW CONSTRUCTOR for US310
+     * NEW CONSTRUCTOR for US310 - Updated to remove TotalDroneCount parameter
      * Instantiates a new Show proposal.
      *
-     * @param showRequest     the show request
-     * @param totalDroneCount the total drone count
-     * @param createdBy       the user who created the proposal
+     * @param showRequest the show request
+     * @param createdBy   the user who created the proposal
      */
-    public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdBy) {
+    public ShowProposal(ShowRequest showRequest, CreatedBy createdBy) {
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
-        Preconditions.noneNull(totalDroneCount, "TotalDroneCount cannot be null");
         Preconditions.noneNull(createdBy, "CreatedBy cannot be null");
 
         this.showRequest = showRequest;
-        this.totalDroneCount = totalDroneCount;
         this.createdBy = createdBy;
         this.creationDate = CreationDate.now();
         this.status = ProposalStatus.PENDING;
         this.customerVat = showRequest.getCustomer().identity();
-
 
         // Place - create new instance
         Place originalPlace = showRequest.getPlace();
@@ -136,10 +124,10 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Secondary constructor - Updated to remove TotalDroneCount parameter
      * Instantiates a new Show proposal.
      *
      * @param showRequest     the show request
-     * @param totalDroneCount the total drone count
      * @param createdby       the createdby
      * @param place           the place
      * @param time            the time
@@ -147,20 +135,17 @@ public class ShowProposal implements AggregateRoot<Long> {
      * @param showDescription the show description
      * @param contract        the contract
      */
-    public ShowProposal(ShowRequest showRequest, TotalDroneCount totalDroneCount, CreatedBy createdby, Place place, Time time, Duration duration, ShowDescription showDescription, ExclusivityRequirements contract) {
+    public ShowProposal(ShowRequest showRequest, CreatedBy createdby, Place place, Time time, Duration duration, ShowDescription showDescription, ExclusivityRequirements contract) {
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
-        Preconditions.noneNull(totalDroneCount, "TotalDroneCount cannot be null");
         Preconditions.noneNull(createdby, "CreatedBy cannot be null");
-        Preconditions.isPositive(totalDroneCount.value(), "Drone count must be positive");
         Preconditions.noneNull(place, "Place cannot be null");
+        
         this.customerVat = showRequest.getCustomer().identity();
         this.showRequest = showRequest;
-        this.totalDroneCount = totalDroneCount;
         this.createdBy = createdby;
         this.creationDate = CreationDate.now();
         this.status = ProposalStatus.PENDING;
         this.showPlace = place;
-        this.creationDate = CreationDate.now();
         this.showTime = time;
         this.duration = duration;
         this.showDescription = showDescription;
@@ -168,11 +153,25 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Gets the total number of drones in this proposal by summing all drone model quantities.
+     * This replaces the old TotalDroneCount field.
+     *
+     * @return the total drone count
+     */
+    public int getTotalDroneCount() {
+        if (proposalDrones == null || proposalDrones.isEmpty()) {
+            return 0;
+        }
+        return proposalDrones.stream()
+                .mapToInt(ShowProposalDrone::getQuantity)
+                .sum();
+    }
+
+    /**
      * Add figure.
      *
      * @param proposalFigure the proposal figure
      */
-// For US312: Add figures to the proposal
     public void addFigure(ShowProposalFigure proposalFigure) {
         Preconditions.nonNull(proposalFigure, "Figure cannot be null");
 
@@ -186,11 +185,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         if (last.isPresent() && last.get().getFigure().identity().equals(proposalFigure.getFigure().identity())) {
             throw new IllegalArgumentException("Cannot add the same figure consecutively.");
         }
-
-        /* Rule: Mapping must be complete (implement this check in ShowProposalFigure)
-        if (!proposalFigure.isMappingComplete()) {
-            throw new IllegalArgumentException("Mapping is incomplete.");
-        } */
 
         figures.add(proposalFigure);
     }
@@ -214,7 +208,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         return Collections.unmodifiableList(figures);
     }
 
-
     @Override
     public Long identity() {
         return this.id;
@@ -232,7 +225,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         return identity().equals(that.identity()) &&
                 showRequest.equals(that.showRequest) &&
                 status == that.status &&
-                totalDroneCount.equals(that.totalDroneCount) &&
+                getTotalDroneCount() == that.getTotalDroneCount() && // Updated to use method
                 createdBy.equals(that.createdBy);
     }
 
@@ -255,7 +248,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         }
         this.status = ProposalStatus.SENT;
     }
-
 
     /**
      * Adds a video file to this proposal.
@@ -299,7 +291,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public void markShowCreated() {
         if (this.status != ProposalStatus.ACCEPTED) {
-            throw new IllegalStateException("Proposal can only be marked as created if it's in CREATED status.");
+            throw new IllegalStateException("Proposal can only be marked as created if it's in ACCEPTED status.");
         }
         this.status = ProposalStatus.SHOW_CREATED;
     }
@@ -322,15 +314,6 @@ public class ShowProposal implements AggregateRoot<Long> {
             throw new IllegalStateException("Proposal can only be accepted if it's in SENT status.");
         }
         this.status = ProposalStatus.ACCEPTED;
-    }
-    private void recalculateTotalDroneCount() {
-        int currentTotal = 0;
-        if (this.proposalDrones != null) {
-            for (ShowProposalDrone spd : this.proposalDrones) {
-                currentTotal += spd.getQuantity();
-            }
-        }
-        this.totalDroneCount = TotalDroneCount.valueOf(currentTotal);
     }
 
     /**
@@ -361,9 +344,8 @@ public class ShowProposal implements AggregateRoot<Long> {
                 proposalDrones.add(new ShowProposalDrone(this, droneModel, newTotalQuantity));
             }
         }
-        recalculateTotalDroneCount();
+        // Remove recalculateTotalDroneCount() call since we calculate dynamically
     }
-
 
     /**
      * Removes a specified quantity of a drone model from the proposal.
@@ -395,9 +377,8 @@ public class ShowProposal implements AggregateRoot<Long> {
         } else {
             entry.updateQuantity(entry.getQuantity() - quantityToRemove);
         }
-        recalculateTotalDroneCount();
+        // Remove recalculateTotalDroneCount() call since we calculate dynamically
     }
-
 
     /**
      * Removes a drone model entirely from the proposal.
@@ -412,7 +393,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         }
 
         proposalDrones.removeIf(spd -> spd.getDroneModel().identity().equals(droneModelName));
-        recalculateTotalDroneCount();
+        // Remove recalculateTotalDroneCount() call since we calculate dynamically
     }
 
     /**
@@ -442,7 +423,6 @@ public class ShowProposal implements AggregateRoot<Long> {
         }
         return Collections.unmodifiableMap(modelQuantities);
     }
-
 
     /**
      * Gets all drone models in this proposal

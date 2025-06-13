@@ -11,6 +11,9 @@ import lombok.Getter;
 
 import java.util.Objects;
 
+/**
+ * The type Show.
+ */
 @Getter
 @Entity
 public class Show implements AggregateRoot<Long> {
@@ -61,7 +64,7 @@ public class Show implements AggregateRoot<Long> {
     /**
      * Instantiates a new Show.
      *
-     * @param originatingProposal         the originating proposal
+     * @param originatingProposal the originating proposal
      */
     public Show(ShowProposal originatingProposal) {
         Preconditions.noneNull(originatingProposal);
@@ -82,6 +85,42 @@ public class Show implements AggregateRoot<Long> {
         return this.id;
     }
 
+
+    /**
+     * Location string.
+     *
+     * @return the string
+     */
+    public String location() {
+        return this.place != null ? this.place.toString() : "";
+    }
+
+    /**
+     * Show date java . time . local date.
+     *
+     * @return the java . time . local date
+     */
+    public java.time.LocalDate showDate() {
+        return this.showTime != null ? this.showTime.dateTime().toLocalDate() : null;
+    }
+
+    /**
+     * Show time java . time . local time.
+     *
+     * @return the java . time . local time
+     */
+    public java.time.LocalTime showTime() {
+        return this.showTime != null ? this.showTime.dateTime().toLocalTime() : null;
+    }
+
+    /**
+     * Duration string.
+     *
+     * @return the string
+     */
+    public String duration() {
+        return this.duration != null ? this.duration.toString() : "";
+    }
     @Override
     public boolean sameAs(Object other) {
         if (!(other instanceof Show)) {

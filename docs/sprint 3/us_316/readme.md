@@ -32,50 +32,96 @@ In this user story, the CRM Collaborator sends a show proposal to the customer. 
 
 ## 3. Analysis
 
-![Domain Model]("Domain Model")
-
+![Domain Model](3.analysis/svg/domain-model-excerpt-us316.svg "Domain Model")
 
 ## 4. Design
 
 ### 4.1. Realization
 
-![Class Diagram]("Class Diagram")
+![Class Diagram](4.design/svg/class-diagram-us316.svg "Class Diagram")
 
-![Sequence Diagram]( "Sequence Diagram")
+![Sequence Diagram]( 4.design/svg/sequence-diagram-us316.svg "Sequence Diagram")
 
 ### 4.2. Applied Patterns
 
-
 #### GRASP Patterns
 
-- **Information Expert**:
-- **Controller**:
-- **Low Coupling**:
-- **High Cohesion**:
-- **Creator**:
+- **Information Expert**: SendProposalControllerImpl is responsible for managing the logic of sending proposals, as it has access to the repository and services required for the operation. ProposalFormatterService is the expert for formatting proposals.
+- **Controller**: SendProposalControllerImpl acts as the controller, coordinating between the UI, domain, and persistence layers.
+- **Low Coupling**: Dependencies between layers (UI, Application, Domain, Persistence) are minimized using interfaces and services (ShowProposalRepository, ProposalFormatterService).
+- **High Cohesion**: Each class has a focused responsibility, such as SendProposalUI for user interaction and ProposalFormatterService for formatting.
+- **Creator**: The SendProposalControllerImpl creates instances of domain objects and interacts with repositories.
 
 #### GoF Patterns
 
-- **Factory Method**:
-- **Abstract Factory**:
-- **Builder**:
-- **Observer**:
-- **Facade**:
-
+- **Factory Method**: RepositoryFactory is used to create repository instances dynamically.
+- **Builder**: The proposal document is constructed using the ProposalFormatterService.
+- **Facade**: SendProposalControllerImpl acts as a facade, simplifying interactions between the UI and the domain/persistence layers.
 
 #### Architecture & Other Patterns
 
-- **Layered Architecture**:
-- **Ports and Adapters**:
-
+- **Layered Architecture**: The system is divided into Presentation, Application, Domain, and Persistence layers.
+- **Ports and Adapters**: Interfaces like ShowProposalRepository and SendProposalController abstract the implementation details, enabling flexibility and adaptability.
 
 ### 4.3. Acceptance Tests
 
+*Test 1:* Send a valid show proposal to the customer.
 
+    @Test
+    void sendToClient_fromPendingStatus_shouldChangeStatusToSent() {
+        ShowProposal proposal = createValidShowProposal();
+        assertEquals(ProposalStatus.PENDING, proposal.getStatus());
+
+        proposal.sendToClient();
+
+        assertEquals(ProposalStatus.SENT, proposal.getStatus());
+    }
+
+*Test 2:* Send a show proposal with an invalid template should throw an exception.
+
+    @Test
+    void sendToClient_fromNonPendingStatus_shouldThrowIllegalStateException() {
+        ShowProposal proposal = createValidShowProposal();
+        proposal.markAsSent(); // Now it's SENT
+
+        assertThrows(IllegalStateException.class, () -> proposal.sendToClient());
+    }
 
 ## 5. Implementation
 
 Main components:
+
+- **ShowProposal**
+    - Domain entity representing a proposal for a show. Contains key information such as show details, video preview link, and proposal status. Includes methods for status transitions (e.g., `markAsSent()`).
+
+- **Customer**
+    - Represents the customer associated with the show proposal. Ensures that proposals are sent to the correct customer.
+
+- **ShowProposalRepository**
+    - Provides methods to retrieve and update show proposals. Supports filtering by status (e.g., `PENDING`) and saving updated proposals.
+
+- **SendProposalController**
+    - Authenticates the request, delegates the logic to the service layer, and returns formatted data to the UI.
+
+- **ProposalFormatterService**
+    - Handles business logic for formatting the proposal document. Ensures the document adheres to the predefined template and includes all required details.
+
+- **SendProposalUI**
+    - Presentation layer component that interacts with the CRM Collaborator. Allows the user to select and send proposals.
+
+- **ProposalDTO & Mapper**
+    - Data transfer object returned by the controller. Includes show details, video preview link, and formatted proposal content. The mapper converts domain entities into DTOs.
+
+Persistence setup:
+
+- **JpaShowProposalRepository**
+    - Implements the repository interface using Spring Data JPA. Maps `ShowProposal` entities to the database and allows queries by status.
+
+- **JpaCustomerRepository**
+    - Provides access to customer data needed to associate proposals with the correct customer.
+
+- **Repository Factory & Context**
+    - Manages repository instantiation and ensures consistency across service and controller layers.
 
 ## 6. Integration/Demonstration
 
@@ -89,6 +135,27 @@ Main components:
 3. Confirm that the proposal has passed testing.
 4. Verify that the proposal document is sent to the customer's email address
 
-## 7. Observations
+## 7. Thought Process
+
+The first step was to understand the user story requirements: 
+- The CRM Collaborator needs to send a show proposal to the customer, which must include show details and a video preview link. 
+- The proposal must be formatted using a predefined template and can only be sent if the show has passed testing. 
+- Clarified whether the proposal should be sent via email or made available in the Customer App. Based on client feedback, it was decided that the proposal would be made available in the app.
+
+Implementation:
+
+- **Initial Focus**:  
+  - Focused on retrieving pending proposals and validating their status.
+  - Ensured the proposal document was formatted correctly using the predefined template.
+
+- **Refinements**:  
+  - Added validation to ensure the proposal could only be sent if it was marked as sent and had passed testing.
+  - Improved error handling for invalid operations, such as attempting to send a non-pending proposal.
+
+- **Finalization**:
+  - Integrated the UI with the controller to allow the CRM Collaborator to select and send proposals.
+  - Verified the end-to-end flow through integration tests.
+
+## 8. Observations
 
 - N/A

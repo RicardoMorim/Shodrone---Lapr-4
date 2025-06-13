@@ -20,6 +20,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * The type Add figure to proposal controller.
+ */
 @UseCaseController
 public class AddFigureToProposalControllerImpl implements AddFigureToProposalController {
 

@@ -1,0 +1,76 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as User
+participant "SendProposalUI" as UI <<presentation>>
+participant "SendProposalControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowProposalRepository" as SPR <<repository>>
+participant "ProposalFormatterService" as PFS <<service>>
+
+activate User
+
+    User -> UI: Requests to send a show proposal
+    activate UI
+
+        UI -> CTRL: listPendingProposals()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: showProposals()
+            activate RF
+                RF --> CTRL: showProposalRepository
+            deactivate RF
+
+            CTRL -> SPR: findPendingProposals()
+            activate SPR
+                SPR --> CTRL: Iterable<ShowProposal>
+            deactivate SPR
+
+        deactivate CTRL
+
+        UI --> User: Displays pending proposals
+        User -> UI: Selects a proposal to send
+
+        UI -> CTRL: getProposalByIndex(proposals, index)
+        activate CTRL
+            CTRL --> UI: ShowProposal
+        deactivate CTRL
+
+        UI -> CTRL: sendProposalToCustomer(proposal)
+        activate CTRL
+
+            alt Proposal status is PENDING
+                CTRL -> PFS: formatProposal(proposal, format)
+                activate PFS
+                    PFS --> CTRL: FormattedProposal
+                deactivate PFS
+
+                CTRL -> SPR: save(proposal)
+                activate SPR
+                    SPR --> CTRL: void
+                deactivate SPR
+
+                CTRL --> UI: Success message
+            else Proposal status is not PENDING
+                CTRL --> UI: Error message
+            end
+
+        deactivate CTRL
+
+    UI --> User: Displays result message
+deactivate UI
+
+deactivate User
+@enduml

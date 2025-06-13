@@ -1,0 +1,67 @@
+@startuml
+!theme vibrant
+
+package "Presentation" {
+  class SendProposalUI
+}
+
+package "Application" {
+  class SendProposalController {
+    + listPendingProposals(): Iterable<ShowProposal>
+    + getProposalByIndex(proposals: Iterable<ShowProposal>, index: int): ShowProposal
+    + sendProposalToCustomer(proposal: ShowProposal): void
+  }
+
+  class SendProposalControllerImpl implements SendProposalController
+}
+
+package "Domain" {
+  class ShowProposal <<AggregateRoot>> {
+    - id: ProposalId
+    - details: ProposalDetails
+    - videoPreviewLink: String
+    - status: ProposalStatus
+    + markAsSent(): void
+    + sendToClient(): void
+  }
+
+  class ProposalFormatterService <<DomainService>> {
+    + formatProposal(proposal: ShowProposal, format: Format): String
+  }
+
+  enum ProposalStatus {
+    PENDING
+    SENT
+    ACCEPTED
+    SHOW_CREATED
+  }
+
+  class ProposalDetails <<ValueObject>> {
+    + description: String
+    + customer: Customer
+    + videoLink: String
+  }
+}
+
+package "Persistence" {
+  interface ShowProposalRepository {
+    + findPendingProposals(): Iterable<ShowProposal>
+    + save(proposal: ShowProposal): void
+  }
+
+  class JpaShowProposalRepository implements ShowProposalRepository
+}
+
+SendProposalUI ..> SendProposalController
+
+SendProposalController ..> ShowProposalRepository
+SendProposalController ..> ProposalFormatterService
+SendProposalController ..> ShowProposal : uses
+
+ProposalFormatterService ..> ShowProposal : formats
+ShowProposal "1" *-- "1" ProposalDetails : contains
+ShowProposal ..> ProposalStatus : uses
+
+JpaShowProposalRepository ..> ShowProposal
+
+@enduml

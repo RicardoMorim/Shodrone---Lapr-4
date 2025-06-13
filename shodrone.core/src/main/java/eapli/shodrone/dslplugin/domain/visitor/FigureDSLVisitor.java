@@ -1344,7 +1344,6 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
                 }
                 break;
 
-                break;
             default:
                 // Unknown type error already added in Pass 1
                 break;

@@ -7,6 +7,7 @@ import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.
 import eapli.framework.infrastructure.pubsub.impl.simplepersistent.repositories.EventRecordRepository;
 import eapli.shodrone.customer.repositories.CustomerRepositoryInterface;
 import eapli.shodrone.customer.repositories.CustomerRepresentativeRepositoryInterface;
+import eapli.shodrone.customer.repositories.SystemUserRepository;
 import eapli.shodrone.drone.repositories.DroneInventory;
 import eapli.shodrone.figure.repositories.FigureLibrary;
 import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
@@ -221,4 +222,12 @@ public interface RepositoryFactory {
      */
 
     DroneInventory drone();
+
+    SystemUserRepository systemUsers(TransactionalContext autoTx);
+    /**
+     * Repository for SystemUsers (auto-transaction mode).
+     *
+     * @return SystemUserRepository instance
+     */
+    SystemUserRepository systemUsers();
 }

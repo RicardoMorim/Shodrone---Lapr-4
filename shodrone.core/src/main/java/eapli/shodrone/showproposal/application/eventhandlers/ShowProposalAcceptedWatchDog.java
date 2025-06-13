@@ -17,7 +17,7 @@ public class ShowProposalAcceptedWatchDog implements EventHandler {
 
     @Override
     public void onEvent(DomainEvent domainevent) {
-        LOGGER.info("ShowProposalAcceptedWatchDog received event: {}", domainevent.getClass().getSimpleName());
+        LOGGER.debug("ShowProposalAcceptedWatchDog received event: {}", domainevent.getClass().getSimpleName());
 
         ShowProposalAcceptedEvent event;
         if (domainevent instanceof ShowProposalAcceptedEvent) {
@@ -27,7 +27,7 @@ public class ShowProposalAcceptedWatchDog implements EventHandler {
             return;
         }
 
-        LOGGER.info("Processing ShowProposalAcceptedEvent for proposal ID: {}", event.getShowProposal().id);
+        LOGGER.debug("Processing ShowProposalAcceptedEvent for proposal ID: {}", event.getShowProposal().id);
 
         // Use proper transaction management
         TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
@@ -48,18 +48,18 @@ public class ShowProposalAcceptedWatchDog implements EventHandler {
             ShowProposal proposal = proposalRepository.ofIdentity(event.getShowProposal().id)
                 .orElseThrow(() -> new IllegalStateException("ShowProposal with ID " + event.getShowProposal().id + " not found"));
 
-            LOGGER.info("Found proposal: {}, Status: {}", proposal.identity(), proposal.getStatus());
+            LOGGER.debug("Found proposal: {}, Status: {}", proposal.identity(), proposal.getStatus());
 
             // Create the show
             Show newShow = new Show(proposal);
-            LOGGER.info("Created new Show entity");
+            LOGGER.debug("Created new Show entity");
 
             // Save the show
             Show savedShow = showRepository.save(newShow);
-            LOGGER.info("Saved Show with ID: {}", savedShow.identity());
+            LOGGER.debug("Saved Show with ID: {}", savedShow.identity());
 
             txCtx.commit();
-            LOGGER.info("Successfully created Show for proposal ID: {}", event.getShowProposal().id);
+            LOGGER.debug("Successfully created Show for proposal ID: {}", event.getShowProposal().id);
 
         } catch (Exception e) {
             LOGGER.error("Error creating Show for proposal ID: {}", event.getShowProposal().id, e);

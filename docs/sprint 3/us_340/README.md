@@ -18,6 +18,7 @@ This module provides DSL analysis capabilities for the Figure DSL language defin
 **Dependencies/References:**
 
 - US341 - Validate Figure Description (depends on this DSL analysis functionality)
+
 ## 3. Analysis
 
 [Domain Model](3.analysis/domain-model-us340.svg)

@@ -18,6 +18,8 @@
         <module>persistance.impl.jpa</module>
         <module>shodrone.bootstrappers</module>
         <module>plugin.antlr</module>
+        <module>shodrone.app.customer.console</module>
+        <module>shodrone.server</module>
 
     </modules>
     <version>0.1.0</version>

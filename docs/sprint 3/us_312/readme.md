@@ -30,6 +30,15 @@ Test: Check that the same figure cannot be added twice in a row, and that all dr
 
 > **Answer:** A associação é feita pelo CRM Collaborator. Não vejo nada escrito sobre restrições a modelos específicos. Acho que está a inventar.
 
+> **Question:** Temos uma dúvida em relação ao requisito sobre a adição de figuras ao show proposal (US312). Gostaríamos de confirmar se alguma das opções seguintes se enquadra nos objetivos deste requisito:
+
+    Cada figura precisa obrigatoriamente utilizar todos os drone models definidos no show proposal (ou seja, cada drone type da figura poderia estar associado a mais de um drone model)?
+    O conjunto completo das figuras no show proposal é que, no final, devem cobrir todos os drone models?
+    Ou então isto nem sequer se aplica no contexto do show...
+
+> **Answer:** Os requisitos são claros: qualquer figura do show usa TODOS os drones desse mesmo show. Não podem ficar drones de fora.
+Quanto à relação entre tipo de drone numa figura e o modelo de drone, não parece sensato que um tipo de drone numa figura possa ser implementado por mais do que um modelo de drone. Era uma confusão...
+
 
 **Acceptance Criteria:**
 

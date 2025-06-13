@@ -6,6 +6,12 @@ import eapli.framework.infrastructure.repositories.impl.jpa.JpaAutoTxRepository;
 import eapli.shodrone.Application;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * The type Jpa shodrone user repository.
@@ -37,4 +43,5 @@ class JpaShodroneUserRepository
     public Iterable<ShodroneUser> findAllActive() {
         return match("e.systemUser.active = true");
     }
+
 }

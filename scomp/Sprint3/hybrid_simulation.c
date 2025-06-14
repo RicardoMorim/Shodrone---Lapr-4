@@ -26,6 +26,7 @@ void setup_hybrid_signal_handlers(void) {
 }
 
 HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time) {
+    // Reduced logging - only essential messages
     
     HybridSimulationEnv* env = malloc(sizeof(HybridSimulationEnv));
     if (!env) {
@@ -77,7 +78,7 @@ HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time)
     // Setup signal handlers
     setup_hybrid_signal_handlers();
     
-    // Fork drone processes 
+    // Fork drone processes (silently)
     for (int i = 0; i < num_drones; i++) {
         pid_t pid = fork();
         if (pid == -1) {
@@ -89,11 +90,11 @@ HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time)
             cleanup_hybrid_environment(env);
             return NULL;
         } else if (pid == 0) {
-            // Child process 
+            // Child process (silent)
             hybrid_child_process_routine(i, env->shared_data);
             exit(0);
         } else {
-            // Parent process 
+            // Parent process (no logging per child)
             env->child_pids[i] = pid;
         }
     }
@@ -121,7 +122,7 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
     env->thread_data.abort_simulation = abort_simulation;
     env->thread_data.abort_time = abort_time;
     
-    // Create dedicated threads 
+    // Create dedicated threads (silently)
     env->threads_active = true;
     
     if (pthread_create(&env->collision_detection_thread, NULL, collision_detection_thread_func, &env->thread_data) != 0) {
@@ -210,7 +211,7 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
         }
     }
     
-    // Signal threads to terminate 
+    // Signal threads to terminate (silently)
     env->threads_active = false;
     env->simulation_running = false;
     
@@ -228,7 +229,7 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
     pthread_join(env->report_coordination_thread, NULL);
 }
 
-// Thread implementations 
+// Thread implementations (reduced logging)
 void* collision_detection_thread_func(void* arg) {
     ThreadData* data = (ThreadData*)arg;
     
@@ -239,29 +240,29 @@ void* collision_detection_thread_func(void* arg) {
         
         int current_time = data->env->shared_data->current_time;
         
-        // Collision detection logic - use existing calculate_distance from utils.h
+        // Collision detection logic with proper differentiation
         pthread_mutex_lock(&data->env->shared_data->collision_mutex);
         
-        // Check all pairs of drones for collisions
+        // Check all pairs of drones for collisions and proximity warnings
         for (int i = 0; i < data->num_drones; i++) {
             for (int j = i + 1; j < data->num_drones; j++) {
                 DroneData* drone1 = &data->env->shared_data->drone_positions[i];
                 DroneData* drone2 = &data->env->shared_data->drone_positions[j];
                 
                 if (drone1->is_valid && drone2->is_valid) {
+                    // Use existing calculate_distance function from utils.h
                     double distance = calculate_distance(drone1->pos, drone2->pos);
                     
-                    if (distance < COLLISION_THRESHOLD) {
-                        printf("COLLISION WARNING: Drone %d & %d too close (%.2f) at time %d\n", 
+                    // Check for hard collision first (most severe)
+                    if (distance < HARD_COLLISION_THRESHOLD) {
+                        printf("HARD COLLISION: Drone %d & %d collided (%.2f) at time %d\n", 
                                i, j, distance, current_time);
                         
-                        // Mark drones as having warnings
-                        data->warning_flags[i] = true;
-                        data->warning_flags[j] = true;
+                        // Mark drones as having hard collisions
+                        data->hard_collision_flags[i] = true;
+                        data->hard_collision_flags[j] = true;
                         
-                        (*data->collision_count)++;
-                        
-                        // Add event record
+                        // Add hard collision event record
                         if (*data->events_count < *data->events_capacity || *data->events_capacity == 0) {
                             if (*data->events_capacity == 0) {
                                 *data->events_capacity = 10;
@@ -274,15 +275,49 @@ void* collision_detection_thread_func(void* arg) {
                             event->d2 = j;
                             event->pos1 = drone1->pos;
                             event->pos2 = drone2->pos;
-                            event->is_hard = false; 
+                            event->is_hard = true; // Hard collision
                             (*data->events_count)++;
                         }
                         
+                        // Increment collision count for hard collisions
+                        (*data->collision_count)++;
+                        
+                        // Hard collisions always trigger abort check
                         if (*data->collision_count >= MAX_COLLISIONS_BEFORE_ABORT) {
                             data->env->shared_data->abort_simulation = true;
                             *data->abort_simulation = true;
                             *data->abort_time = current_time;
                         }
+                    }
+                    // Check for proximity warning (less severe than collision)
+                    else if (distance < COLLISION_THRESHOLD) {
+                        printf("COLLISION WARNING: Drone %d & %d too close (%.2f) at time %d\n", 
+                               i, j, distance, current_time);
+                        
+                        // Mark drones as having proximity warnings (not hard collisions)
+                        data->warning_flags[i] = true;
+                        data->warning_flags[j] = true;
+                        
+                        // Add proximity warning event record
+                        if (*data->events_count < *data->events_capacity || *data->events_capacity == 0) {
+                            if (*data->events_capacity == 0) {
+                                *data->events_capacity = 10;
+                                *data->events = malloc(*data->events_capacity * sizeof(EventRecord));
+                            }
+                            
+                            EventRecord* event = &(*data->events)[*data->events_count];
+                            event->time = current_time;
+                            event->d1 = i;
+                            event->d2 = j;
+                            event->pos1 = drone1->pos;
+                            event->pos2 = drone2->pos;
+                            event->is_hard = false; // Proximity warning, not hard collision
+                            (*data->events_count)++;
+                        }
+                        
+                        // Don't increment collision_count for warnings - only for hard collisions
+                        // Check abort condition only if we have actual hard collisions
+                        // (This logic may need adjustment based on requirements)
                     }
                 }
             }
@@ -358,7 +393,7 @@ void hybrid_child_process_routine(int drone_id, SharedSimulationData* shared_dat
 void cleanup_hybrid_environment(HybridSimulationEnv* env) {
     if (!env) return;
     
-    // Signal all children to terminate 
+    // Signal all children to terminate (silently)
     for (int i = 0; i < env->num_drones; i++) {
         if (env->child_pids[i] > 0) {
             kill(env->child_pids[i], SIGTERM);

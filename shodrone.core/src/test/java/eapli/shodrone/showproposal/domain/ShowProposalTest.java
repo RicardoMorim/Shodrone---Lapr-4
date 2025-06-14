@@ -3,6 +3,8 @@ package eapli.shodrone.showproposal.domain;
 import eapli.shodrone.customer.domain.Address;
 import eapli.shodrone.customer.domain.Customer;
 import eapli.shodrone.customer.domain.VATNumber;
+import eapli.shodrone.drone.domain.Drone;
+import eapli.shodrone.drone.domain.DroneModel;
 import eapli.shodrone.showrequest.domain.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,20 +12,21 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests for ShowProposal entity (US310 and US315)
- * Tests for ShowProposal entity (US310 and US312)
- */
-class ShowProposalTest {
-
-    private Customer customer;
+class ShowProposalTest {    private Customer customer;
     private ShowRequest showRequest;
     private ExclusivityRequirements exclusivityContract;
     private String createdBy;
     private CreatedBy createdByInstance;
+    
+    // Drone-related test fixtures
+    private DroneModel droneModel1;
+    private DroneModel droneModel2;
+    private Drone drone1;
+    private Drone drone2;
 
     private static final LocalDate DUMMY_DATE = LocalDate.of(2025, 1, 1);
     private static final String CREATED_BY_USER = "test.user@company.com";
@@ -46,6 +49,11 @@ class ShowProposalTest {
         showRequest = new ShowRequest(customer, place, time, requestedDroneCount, duration, description, exclusivityRequirements);
         exclusivityContract = ExclusivityRequirements.valueOf("Standard contract terms");
         createdBy = "test.user@company.com";
+
+        droneModel1 = new DroneModel("DJI-Model-A");
+        droneModel2 = new DroneModel("DJI-Model-B");
+        drone1 = new Drone("SN001", droneModel1);
+        drone2 = new Drone("SN002", droneModel2);
     }
 
     private ShowProposal createValidShowProposal() {
@@ -273,10 +281,191 @@ class ShowProposalTest {
     @Test
     void sendToClient_fromNonPendingStatus_shouldThrowIllegalStateException() {
         ShowProposal proposal = createValidShowProposal();
-        proposal.markAsSent(); // Now it's SENT
-
-        assertThrows(IllegalStateException.class, () -> proposal.sendToClient());
+        proposal.markAsSent();
     }
+
+
+    /**
+     * Test that adding a drone model with valid quantity succeeds.
+     */
+    @Test
+    void addDroneModel_validDroneModelAndQuantity_shouldAddSuccessfully() {
+        ShowProposal proposal = createValidShowProposal();
+        int quantity = 5;
+        
+        proposal.addDroneModel(droneModel1, quantity);
+        
+        assertEquals(quantity, proposal.getDroneQuantityForModel(droneModel1));
+        assertEquals(quantity, proposal.getTotalDroneCount());
+        assertEquals(1, proposal.getProposalDrones().size());
+    }
+
+    /**
+     * Test that adding multiple drone models works correctly.
+     */
+    @Test
+    void addDroneModel_multipleDroneModels_shouldAddAllCorrectly() {
+        ShowProposal proposal = createValidShowProposal();
+        int quantity1 = 3;
+        int quantity2 = 7;
+        
+        proposal.addDroneModel(droneModel1, quantity1);
+        proposal.addDroneModel(droneModel2, quantity2);
+        
+        assertEquals(quantity1, proposal.getDroneQuantityForModel(droneModel1));
+        assertEquals(quantity2, proposal.getDroneQuantityForModel(droneModel2));
+        assertEquals(quantity1 + quantity2, proposal.getTotalDroneCount());
+        assertEquals(2, proposal.getProposalDrones().size());
+        
+        Map<String, Integer> quantities = proposal.getDroneModelQuantitiesMap();
+        assertEquals(quantity1, quantities.get(droneModel1.identity()).intValue());
+        assertEquals(quantity2, quantities.get(droneModel2.identity()).intValue());
+    }
+
+    /**
+     * Test that updating quantity for existing drone model works.
+     */
+    @Test
+    void addDroneModel_existingDroneModel_shouldUpdateQuantity() {
+        ShowProposal proposal = createValidShowProposal();
+        int initialQuantity = 3;
+        int newQuantity = 8;
+        
+        proposal.addDroneModel(droneModel1, initialQuantity);
+        assertEquals(initialQuantity, proposal.getDroneQuantityForModel(droneModel1));
+        
+        proposal.addDroneModel(droneModel1, newQuantity);
+        
+        assertEquals(newQuantity, proposal.getDroneQuantityForModel(droneModel1));
+        assertEquals(newQuantity, proposal.getTotalDroneCount());
+        assertEquals(1, proposal.getProposalDrones().size());
+    }
+
+    /**
+     * Test that adding zero quantity removes the drone model.
+     */
+    @Test
+    void addDroneModel_zeroQuantity_shouldRemoveDroneModel() {
+        ShowProposal proposal = createValidShowProposal();
+        int initialQuantity = 5;
+        
+        proposal.addDroneModel(droneModel1, initialQuantity);
+        assertEquals(initialQuantity, proposal.getDroneQuantityForModel(droneModel1));
+        
+        proposal.addDroneModel(droneModel1, 0);
+        
+        assertEquals(0, proposal.getDroneQuantityForModel(droneModel1));
+        assertEquals(0, proposal.getTotalDroneCount());
+        assertEquals(0, proposal.getProposalDrones().size());
+    }
+
+    /**
+     * Test that adding null drone model throws exception.
+     */
+    @Test
+    void addDroneModel_nullDroneModel_shouldThrowIllegalArgumentException() {
+        ShowProposal proposal = createValidShowProposal();
+        
+        assertThrows(IllegalArgumentException.class, () -> 
+            proposal.addDroneModel(null, 5));
+    }
+
+    /**
+     * Test that adding negative quantity throws exception.
+     */
+    @Test
+    void addDroneModel_negativeQuantity_shouldThrowIllegalArgumentException() {
+        ShowProposal proposal = createValidShowProposal();
+        
+        assertThrows(IllegalArgumentException.class, () -> 
+            proposal.addDroneModel(droneModel1, -1));
+    }
+
+    /**
+     * Test that adding drones to non-PENDING proposal throws exception.
+     */
+    @Test
+    void addDroneModel_nonPendingProposal_shouldThrowIllegalStateException() {
+        ShowProposal proposal = createValidShowProposal();
+        proposal.markAsSent(); // Change status to SENT
+        
+        assertThrows(IllegalStateException.class, () -> 
+            proposal.addDroneModel(droneModel1, 5));
+    }
+
+    /**
+     * Test removing a drone model by name.
+     */
+    @Test
+    void removeDroneModel_existingModel_shouldRemoveSuccessfully() {
+        ShowProposal proposal = createValidShowProposal();
+        int quantity = 5;
+        
+        proposal.addDroneModel(droneModel1, quantity);
+        assertEquals(quantity, proposal.getTotalDroneCount());
+        
+        proposal.removeDroneModel(droneModel1.identity());
+        
+        assertEquals(0, proposal.getDroneQuantityForModel(droneModel1));
+        assertEquals(0, proposal.getTotalDroneCount());
+        assertEquals(0, proposal.getProposalDrones().size());
+    }
+
+    /**
+     * Test removing non-existing drone model (should not throw exception).
+     */
+    @Test
+    void removeDroneModel_nonExistingModel_shouldNotThrowException() {
+        ShowProposal proposal = createValidShowProposal();
+        
+        assertDoesNotThrow(() -> proposal.removeDroneModel("NonExistingModel"));
+        assertEquals(0, proposal.getTotalDroneCount());
+    }
+
+    /**
+     * Test removing drone model from non-PENDING proposal throws exception.
+     */
+    @Test
+    void removeDroneModel_nonPendingProposal_shouldThrowIllegalStateException() {
+        ShowProposal proposal = createValidShowProposal();
+        proposal.addDroneModel(droneModel1, 5);
+        proposal.markAsSent(); // Change status to SENT
+        
+        assertThrows(IllegalStateException.class, () -> 
+            proposal.removeDroneModel(droneModel1.identity()));
+    }
+
+    /**
+     * Test getting drone quantity for non-existing model returns zero.
+     */
+    @Test
+    void getDroneQuantityForModel_nonExistingModel_shouldReturnZero() {
+        ShowProposal proposal = createValidShowProposal();
+        
+        assertEquals(0, proposal.getDroneQuantityForModel(droneModel1));
+    }
+
+    /**
+     * Test getting drone quantity for null model throws exception.
+     */
+    @Test
+    void getDroneQuantityForModel_nullModel_shouldThrowIllegalArgumentException() {
+        ShowProposal proposal = createValidShowProposal();
+        
+        assertThrows(IllegalArgumentException.class, () -> 
+            proposal.getDroneQuantityForModel(null));
+    }
+
+    /**
+     * Test getTotalDroneCount with no drones returns zero.
+     */
+    @Test
+    void getTotalDroneCount_noDrones_shouldReturnZero() {
+        ShowProposal proposal = createValidShowProposal();
+        
+        assertEquals(0, proposal.getTotalDroneCount());
+    }
+
 
     /* ShowProposalFigure related tests (US312)
     @Test

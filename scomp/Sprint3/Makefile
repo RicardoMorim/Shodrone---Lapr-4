@@ -1,14 +1,14 @@
 CC=gcc
 CFLAGS=-Wall -g
-LDFLAGS=-lm
+LDFLAGS=-lm -lpthread
 # CUnit library
 LCUNIT=-lcunit
 
-# Target executable
+# Target executable (now uses hybrid implementation)
 TARGET=./simulation
 
-# Source files for the main simulation
-SRCS = main.c csv_parser.c drone_logic.c utils.c process_manager.c simulation_loop.c reporting.c
+# Source files for the hybrid simulation
+SRCS = main.c csv_parser.c utils.c reporting.c shared_memory.c hybrid_simulation.c
 OBJS = $(SRCS:.c=.o)
 
 # Source files for the test executable
@@ -33,7 +33,6 @@ $(TEST_TARGET): $(TEST_MAIN_OBJ) $(TEST_MODULE_OBJS)
 	$(CC) $(CFLAGS) -o $(TEST_TARGET) $(TEST_MAIN_OBJ) $(TEST_MODULE_OBJS) $(LDFLAGS) $(LCUNIT)
 
 # Rule to compile .c files into .o files (generic)
-# This rule will be used for all .c files, including test_simulation.c
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 

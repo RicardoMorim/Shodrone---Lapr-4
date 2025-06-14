@@ -1,9 +1,0 @@
-Simulation Report
-Total Drones: 15
-Hard Collision Events: 0
-Proximity Warning Events: 1
-
-Event Details:
-TIME 0: WARNING between Drone 12 and 13 at positions (12.34, 0.35, 1.18) & (12.88, 0.16, 1.93)
-
-Simulation PASS

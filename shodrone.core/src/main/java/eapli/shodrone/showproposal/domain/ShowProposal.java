@@ -5,6 +5,9 @@ import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.drone.domain.DroneModel;
+import eapli.shodrone.showproposal.domain.dto.GeneratedDocumentDTO;
+import eapli.shodrone.showproposal.services.ProposalDocumentGenerator;
+import eapli.shodrone.showproposaltemplate.domain.ProposalTemplate;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -426,5 +429,20 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public List<ShowProposalDrone> getProposalDrones() {
         return Collections.unmodifiableList(new ArrayList<>(proposalDrones));
+    }
+
+    /**
+     * Generates a proposal document using the provided template and document generator.
+     * This method delegates to the document generator service to create a formatted document
+     * with all proposal data resolved in the template placeholders.
+     *
+     * @param template the validated template to use for document generation
+     * @param documentGenerator the service responsible for generating the document
+     * @return the generated document as a DTO
+     * @throws IllegalArgumentException if template or generator is null, or template is invalid
+     */
+    public GeneratedProposalDocument generateDocument(ProposalTemplate template, ProposalDocumentGenerator documentGenerator) {
+        Preconditions.noneNull(template, documentGenerator, "Template and DocumentGenerator cannot be null");
+        return documentGenerator.generateAndSaveDocument(this, template);
     }
 }

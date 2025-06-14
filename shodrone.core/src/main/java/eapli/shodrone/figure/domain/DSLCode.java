@@ -28,8 +28,9 @@ public class DSLCode implements ValueObject, Comparable<DSLCode> {
     }
 
     private DSLCode(final String code) {
-        Preconditions.ensure(code != null && !code.isBlank() && code.matches("[A-Za-z0-9_\\s-]+"),
-                "Figure code cannot be null, blank, and must be alphanumeric (can include _ and -)");
+        // no need to validate as the controller will validate against the grammar and visitor
+        // defensive check only if its empty
+        Preconditions.nonEmpty(code, "DSL code cannot be null or empty");
         this.code = code;
     }
 

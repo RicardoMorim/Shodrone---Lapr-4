@@ -138,6 +138,16 @@ public interface droneListener extends ParseTreeListener {
 	 */
 	void exitInstruction(droneParser.InstructionContext ctx);
 	/**
+	 * Enter a parse tree produced by {@link droneParser#errorRecovery}.
+	 * @param ctx the parse tree
+	 */
+	void enterErrorRecovery(droneParser.ErrorRecoveryContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link droneParser#errorRecovery}.
+	 * @param ctx the parse tree
+	 */
+	void exitErrorRecovery(droneParser.ErrorRecoveryContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link droneParser#functionCall}.
 	 * @param ctx the parse tree
 	 */

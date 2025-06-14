@@ -1,5 +1,5 @@
 // Generated from C:/Users/Ricar/Desktop/sprint3Lapr4/sem4pi-2024-2025-sem4pi_2024_2025_g02/plugin.antlr/src/main/java/lapr4/g4/drone.g4 by ANTLR 4.13.2
-package lapr4.g4.generated.drone;
+package lapr4.g4;
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
 /**
@@ -88,6 +88,12 @@ public interface droneVisitor<T> extends ParseTreeVisitor<T> {
 	 * @return the visitor result
 	 */
 	T visitInstruction(droneParser.InstructionContext ctx);
+	/**
+	 * Visit a parse tree produced by {@link droneParser#errorRecovery}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitErrorRecovery(droneParser.ErrorRecoveryContext ctx);
 	/**
 	 * Visit a parse tree produced by {@link droneParser#functionCall}.
 	 * @param ctx the parse tree

@@ -173,6 +173,18 @@ public class droneBaseListener implements droneListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
+	@Override public void enterErrorRecovery(droneParser.ErrorRecoveryContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitErrorRecovery(droneParser.ErrorRecoveryContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
 	@Override public void enterFunctionCall(droneParser.FunctionCallContext ctx) { }
 	/**
 	 * {@inheritDoc}

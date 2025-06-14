@@ -26,17 +26,32 @@ _As a Show Designer, I want to validate the syntax of the figure description (DS
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us341.svg "Domain Model for US341")
+![Domain Model](3.analysis/svg/domain-model-excerpt-us341.svg "Domain Model for US341")
 
 ## 4. Design
 
-![Sequence Diagram](4.design/svg/sequence-diagram-us341.svg "Sequence Diagram")
+![Sequence Diagram](4.design/svg/sequence_diagram_us341.svg "Sequence Diagram")
 
 ![Class Diagram](4.design/svg/class-diagram-us341.svg "Class Diagram")
 
 ### 4.2. Applied Patterns
 
+#### GRASP Patterns
 
+- **Information Expert**: The DSLAnalyzerFacade is the information expert for validating and parsing DSL code. It encapsulates the logic and knowledge required to perform these operations, ensuring that the validation process is centralized and reusable.
+- **Controller**: The AddFigureController acts as the controller for coordinating the validation and registration of figure descriptions. It handles the interaction between the UI and the domain logic, ensuring that the validation process is properly executed.
+- **Low Coupling**: The use of interfaces like DSLAnalyzerFacade and DTOs ensures low coupling between components, making the system easier to maintain and extend.
+- **High Cohesion**: Each class in the system has a focused responsibility, such as DSLAnalyzerFacade for validation, AddFigureController for coordination, and FigureDTOMapper for data transformation. This promotes high cohesion within the system.
+- **Creator**: The FigureBuilder is responsible for creating Figure objects, ensuring that all required properties are set before the object is instantiated. This aligns with the Creator pattern.
+
+#### GoF Patterns
+
+- **Builder**: The FigureBuilder is used to construct Figure objects step-by-step, ensuring that all required properties are set before the object is created.
+- **Facade**: The DSLAnalyzerFacade provides a simplified interface for validating and parsing DSL code, hiding the complexity of ANTLR-generated classes and visitor/listener implementations.
+
+#### Architecture & Other Patterns
+
+- **Layered Architecture**: The system is organized into distinct layers (UI, application, domain, and infrastructure), promoting separation of concerns and maintainability.
 
 ### 4.3. Acceptance Tests
 
@@ -45,6 +60,35 @@ _As a Show Designer, I want to validate the syntax of the figure description (DS
 ## 5. Implementation
 
 Main components:
+
+- **AddFigureController**
+    - Interface defining the validation contract (e.g., `validateFigureDescription(String dslCode)`).
+
+- **AddFigureControllerImpl**
+    - Implements `AddFigureController` and uses the `DSLAnalyzerFacade` to validate figure descriptions.
+
+- **DSLAnalyzerFacade**
+    - Provides methods for syntax validation (`validateSyntax(String dslCode)`) and parsing (`parseFigure(String dslCode)`) of DSL code.
+
+- **DSLAnalyzerFacadeImpl**
+    - Implements `DSLAnalyzerFacade` and uses ANTLR-generated parser and lexer to validate and parse DSL code.
+
+- **DSLValidationResult & Mapper**
+    - Represents the validation result, including errors and warnings. The mapper converts the result into a DTO for UI communication.
+
+- **AddFigureUI**
+    - Console interface allowing Show Designers to input and validate figure descriptions written in DSL syntax.
+
+- **ANTLR Grammar (DSL)**
+    - A `.g4` file defining the syntax of the figure description DSL. ANTLR generates Java parser classes from this grammar.
+
+Persistence Setup
+
+- **JpaFigureRepository**
+    - Stores validated figures and their descriptions in the system.
+
+- **Repository Factory & Context**
+    - Creates and manages access to repositories. Ensures proper transaction management for figure-related operations.
 
 ## 6. Integration
    

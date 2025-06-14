@@ -1,0 +1,130 @@
+@startuml
+package application {
+    interface AddFigureController {
+        + validateFigureDescription(dslCode: String): DSLValidationResultDTO
+    }
+
+    class AddFigureControllerImpl {
+        - dslAnalyzerFacade: DSLAnalyzerFacade
+        + validateFigureDescription(dslCode: String): DSLValidationResultDTO
+    }
+}
+
+package dslplugin {
+    package domain {
+        package services {
+            interface DSLAnalyzerFacade {
+                + validateSyntax(dslCode: String): DSLValidationResult
+                + parseFigure(dslCode: String): ParsedFigure
+            }
+
+            class DSLAnalyzerFacadeImpl {
+                - visitor: FigureDSLVisitor
+                - listener: FigureDSLListener
+                + validateSyntax(dslCode: String): DSLValidationResult
+                + parseFigure(dslCode: String): ParsedFigure
+            }
+        }
+
+        package visitor {
+            class FigureDSLVisitor {
+                - errors: List<ValidationError>
+                - warnings: List<ValidationWarning>
+                + visitScript(ctx: ScriptContext): Void
+                + getErrors(): List<ValidationError>
+                + getWarnings(): List<ValidationWarning>
+            }
+
+            class FigureDSLListener {
+                - errors: List<ValidationError>
+                + visitErrorNode(node: ErrorNode): void
+                + getErrors(): List<ValidationError>
+            }
+        }
+
+        package valueobjects {
+            class DSLValidationResult {
+                - isValid: boolean
+                - errors: List<ValidationError>
+                - warnings: List<ValidationWarning>
+                + DSLValidationResult(isValid, errors, warnings)
+                + isValid(): boolean
+                + getErrors(): List<ValidationError>
+                + getWarnings(): List<ValidationWarning>
+            }
+
+            class ValidationError {
+                - line: int
+                - charPositionInLine: int
+                - message: String
+                + ValidationError(line, charPos, message)
+                + getLine(): int
+                + getCharPositionInLine(): int
+                + getMessage(): String
+            }
+
+            class ValidationWarning {
+                - line: int
+                - charPositionInLine: int
+                - message: String
+                + ValidationWarning(line, charPos, message)
+                + getLine(): int
+                + getCharPositionInLine(): int
+                + getMessage(): String
+            }
+        }
+    }
+
+    package dto {
+        class DSLValidationResultDTO {
+            + isValid: boolean
+            + errors: List<String>
+            + warnings: List<String>
+        }
+
+        class DSLValidationResultDTOMapper {
+            + toDTO(DSLValidationResult): DSLValidationResultDTO
+        }
+    }
+}
+
+package antlr {
+    class figureParser {
+        + script(): ScriptContext
+    }
+
+    class figureLexer {
+        + tokenize(input: String): CommonTokenStream
+    }
+
+    class figureBaseVisitor {
+        + visit(tree: ParseTree): T
+        + visitScript(ctx: ScriptContext): T
+    }
+
+    class figureBaseListener {
+        + enterEveryRule(ctx: ParserRuleContext): void
+        + exitEveryRule(ctx: ParserRuleContext): void
+    }
+}
+
+' Relationships
+AddFigureControllerImpl ..|> AddFigureController
+AddFigureControllerImpl --> DSLAnalyzerFacade
+AddFigureControllerImpl --> DSLValidationResultDTOMapper
+
+DSLAnalyzerFacadeImpl ..|> DSLAnalyzerFacade
+DSLAnalyzerFacadeImpl --> FigureDSLVisitor
+DSLAnalyzerFacadeImpl --> FigureDSLListener
+DSLAnalyzerFacadeImpl --> figureParser
+DSLAnalyzerFacadeImpl --> figureLexer
+
+FigureDSLVisitor --|> figureBaseVisitor
+FigureDSLListener --|> figureBaseListener
+
+DSLValidationResult --> ValidationError
+DSLValidationResult --> ValidationWarning
+
+DSLValidationResultDTOMapper --> DSLValidationResultDTO
+
+@enduml

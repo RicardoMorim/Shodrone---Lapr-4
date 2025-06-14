@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+    <persistence-unit name="eapli.shodronePU">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+
+        <class>eapli.framework.infrastructure.pubsub.impl.simplepersistent.model.EventRecord</class>
+        <class>eapli.framework.infrastructure.pubsub.impl.simplepersistent.model.EventConsumption</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.SystemUser</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.Role</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.RoleSet</class>
+        <class>eapli.framework.infrastructure.authz.domain.model.RoleAssignment</class>
+
+        <!-- Users-->
+        <class>eapli.shodrone.shodroneusermanagement.domain.ShodroneUser</class>
+        <class>eapli.shodrone.shodroneusermanagement.domain.SignupRequest</class>
+
+        <!-- Customers -->
+        <class>eapli.shodrone.customer.domain.Customer</class>
+        <class>eapli.shodrone.customer.domain.CustomerRepresentative</class>
+
+        <!-- Show Request -->
+        <class>eapli.shodrone.showrequest.domain.ShowRequest</class>
+        <class>eapli.shodrone.showrequest.domain.ShowRequestCode</class>
+        <class>eapli.shodrone.showrequest.domain.Place</class>
+        <class>eapli.shodrone.showrequest.domain.Time</class>
+        <class>eapli.shodrone.showrequest.domain.RequestedDroneCount</class>
+        <class>eapli.shodrone.showrequest.domain.Duration</class>
+        <class>eapli.shodrone.showrequest.domain.ShowDescription</class>
+        <class>eapli.shodrone.showrequest.domain.ExclusivityRequirements</class>
+
+        <!-- Show Proposal -->
+        <class>eapli.shodrone.showproposal.domain.ShowProposal</class>
+        <class>eapli.shodrone.showproposal.domain.CreatedBy</class>
+        <class>eapli.shodrone.showproposal.domain.CreationDate</class>
+        <class>eapli.shodrone.showproposal.domain.ShowProposalFigure</class>
+        <class>eapli.shodrone.showproposal.domain.ShowProposalDrone</class>
+
+        <!-- Show -->
+        <class>eapli.shodrone.show.domain.Show</class>
+
+        <!-- Figure -->
+        <class>eapli.shodrone.figure.domain.Figure</class>
+        <class>eapli.shodrone.figure.domain.FigureCode</class>
+        <class>eapli.shodrone.figure.domain.FigureDescription</class>
+        <class>eapli.shodrone.figure.domain.Keyword</class>
+        <class>eapli.shodrone.figure.domain.DSLCode</class>
+        <class>eapli.shodrone.figure.domain.DSLVersion</class>
+        <class>eapli.shodrone.figure.domain.FigureStatus</class>
+
+        <!-- Figure Category -->
+        <class>eapli.shodrone.figurecategory.domain.FigureCategory</class>
+        <class>eapli.shodrone.figurecategory.domain.CategoryCode</class>
+        <class>eapli.shodrone.figurecategory.domain.CategoryName</class>
+        <class>eapli.shodrone.figurecategory.domain.CategoryDescription</class>
+
+        <!-- Drone -->
+        <class>eapli.shodrone.drone.domain.Drone</class>
+        <class>eapli.shodrone.drone.domain.DroneModel</class>
+
+
+        <properties>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:tcp://localhost/C:/db/lapr/db"/>
+            <!--
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:~/ecafeteria;AUTO_SERVER=true;" />
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:~/ecafeteria" />
+            -->
+
+            <property name="jakarta.persistence.jdbc.user" value="lapr"/>
+            <property name="jakarta.persistence.jdbc.password" value="lapr"/>
+            <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+
+            <!-- <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/> -->
+
+            <!-- <property name="eclipselink.logging.level" value="FINE"/> -->
+            <!-- <property name = "hibernate.show_sql" value = "true" /> -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/>
+
+            <!-- Hibernate C3PO Connection Pooling -->
+            <property name="hibernate.connection.provider_class"
+                      value="org.hibernate.c3p0.internal.C3P0ConnectionProvider"/>
+            <property name="hibernate.c3p0.min_size" value="5"/>
+            <property name="hibernate.c3p0.max_size" value="200"/>
+            <property name="hibernate.c3p0.timeout" value="300"/>
+            <property name="hibernate.c3p0.max_statements" value="200"/>
+            <property name="hibernate.c3p0.idle_test_period" value="120"/>
+            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+        </properties>
+    </persistence-unit>
+</persistence>

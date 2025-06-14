@@ -6,45 +6,75 @@ skinparam shadowing false
 autonumber
 
 actor "Customer" as CUST
-participant "ListScheduledShowsUI" as UI <<presentation>>
-participant "ScheduledShowsControllerImpl" as CTRL <<application>>
+participant "CheckShowsDatesUI" as UI <<presentation>>
+participant "CustomerApp" as APP <<app>>
+participant "ShodroneServer" as SERVER <<server>>
+participant "ShodroneProtocolMessageParser" as PARSER <<server>>
+participant "CheckShowsDatesRequest" as REQ <<server>>
+participant "CheckShowDatesController" as CTRL <<application>>
 participant "PersistenceContext" as PS <<persistence>>
-participant "RepositoryFactory" as RF <<factory>>
-database "ScheduledShowRepository" as SSR <<repository>>
-participant "ScheduledShow" as SS <<domain>>
+database "ShowRepository" as SHOWREP <<repository>>
+database "CustomerRepresentativeRepositoryInterface" as REPOR <<repository>>
+database "SystemUserRepository" as USERREP <<repository>>
+participant "ShowDTOMapper" as MAPPER <<domain>>
 
 activate CUST
 
-    CUST -> UI: Selects "My Shows"
+    CUST -> UI: Selects "Check My Show Dates"
     activate UI
 
-        UI -> CTRL: listScheduledShows()
-        activate CTRL
+        UI -> APP: send CHECK_SHOWS_DATES;username=...
+        activate APP
 
-            group Ensure user is authenticated
-                CTRL -> CTRL: ensureAuthenticatedCustomer()
-            end group
+            APP -> SERVER: connect and send request
+            activate SERVER
 
-            CTRL -> PS: repositories()
-            activate PS
-                PS -> RF: create()
-                PS --> CTRL: factory
-            deactivate PS
+                SERVER -> PARSER: parse(request)
+                activate PARSER
 
-            CTRL -> RF: scheduledShows()
-            activate RF
-                RF --> CTRL: scheduledShowRepository
-            deactivate RF
+                    PARSER -> REQ: new CheckShowsDatesRequest(params)
+                    activate REQ
 
-            CTRL -> SSR: findByCustomerId(customerId)
-            activate SSR
-                SSR --> CTRL: List<ScheduledShow>
-            deactivate SSR
+                        REQ -> CTRL: checkShowDates(username)
+                        activate CTRL
 
-            CTRL -> CTRL: mapToDTO(List<ScheduledShow>)
-            CTRL --> UI: List<ScheduledShowDTO>
-        deactivate CTRL
+                            CTRL -> USERREP: findByUsername(username)
+                            activate USERREP
+                                USERREP --> CTRL: SystemUser
+                            deactivate USERREP
 
-        UI -> CUST: Shows scheduled shows (date, time, location)
-    deactivate UI
+                            CTRL -> REPOR: findByEmail(user.email)
+                            activate REPOR
+                                REPOR --> CTRL: CustomerRepresentative
+                            deactivate REPOR
+
+                            CTRL -> SHOWREP: findByCustomerVat(vatNumber)
+                            activate SHOWREP
+                                SHOWREP --> CTRL: Iterable<Show>
+                            deactivate SHOWREP
+
+                            CTRL -> MAPPER: toDTOList(shows)
+                            activate MAPPER
+                                MAPPER --> CTRL: List<ShowDTO>
+                            deactivate MAPPER
+
+                            CTRL --> REQ: List<ShowDTO>
+                        deactivate CTRL
+
+                        REQ -> REQ: format response string
+                        REQ --> PARSER: response
+                    deactivate REQ
+
+                PARSER --> SERVER: response
+            deactivate PARSER
+
+            SERVER --> APP: response
+        deactivate SERVER
+
+        APP --> UI: response
+    deactivate APP
+
+    UI -> CUST: Display list of shows (date, time, location, duration)
+deactivate UI
+
 @enduml

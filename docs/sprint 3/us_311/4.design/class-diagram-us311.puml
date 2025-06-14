@@ -1,0 +1,229 @@
+@startuml AddDroneToProposal
+
+!define ENTITY class
+!define VALUE_OBJECT class
+!define SERVICE class
+!define REPOSITORY interface
+
+' Presentation Layer
+package presentation {
+    class ManageDronesInProposalUI {
+        - addController: AddDroneToProposalController
+        - removeController: RemoveDroneFromProposalController
+        + doShow(): boolean
+        - selectProposal(): ShowProposalDTO
+        - handleAddDroneModel(ShowProposalDTO): ShowProposalDTO
+        - handleRemoveDroneModel(ShowProposalDTO): ShowProposalDTO
+        - displayInventoryInfo(): void
+        - selectDroneModelFromInventory(): DroneModel
+        - inputQuantityForAdd(DroneModel, int): int
+    }
+}
+
+' Application Layer
+package application {
+    interface AddDroneToProposalController {
+        + addDroneModelToProposal(Long proposalId, String modelName, int quantity): ShowProposalDTO
+        + listProposalsForDroneAddition(): Iterable<ShowProposalDTO>
+        + listAvailableDroneModels(): Iterable<DroneModel>
+        + getInventoryCount(): Map<DroneModel, Integer>
+    }
+
+    class AddDroneToProposalControllerImpl {
+        - authz: AuthorizationService
+        - dtoMapper: ShowProposalDTOMapper
+        + addDroneModelToProposal(Long proposalId, String modelName, int quantity): ShowProposalDTO
+        + listProposalsForDroneAddition(): Iterable<ShowProposalDTO>
+        + listAvailableDroneModels(): Iterable<DroneModel>
+        + getInventoryCount(): Map<DroneModel, Integer>
+    }
+}
+
+' Show Proposal Aggregate
+package showproposal {
+    package domain {
+        ENTITY ShowProposal {
+            - id: Long
+            - showRequest: ShowRequest
+            - customerVat: VATNumber
+            - status: ProposalStatus
+            - creationDate: CreationDate
+            - createdBy: CreatedBy
+            - proposalDrones: List<ShowProposalDrone>
+            - showPlace: Place
+            - showTime: Time
+            - duration: Duration
+            - showDescription: ShowDescription
+            + addDroneModel(DroneModel droneModel, int quantity): void
+            + removeDroneModel(String droneModelName): void
+            + getDroneQuantityForModel(DroneModel droneModel): int
+            + getTotalDroneCount(): int
+            + getProposalDrones(): List<ShowProposalDrone>
+            + getDroneModelQuantitiesMap(): Map<String, Integer>
+            + identity(): Long
+        }
+
+        ENTITY ShowProposalDrone {
+            - id: Long
+            - showProposal: ShowProposal
+            - droneModel: DroneModel
+            - quantity: Integer
+            + updateQuantity(Integer newQuantity): void
+            + getQuantity(): Integer
+            + getDroneModel(): DroneModel
+        }
+
+        VALUE_OBJECT ProposalStatus <<enumeration>> {
+            PENDING
+            SENT
+            ACCEPTED
+            REJECTED
+            SHOW_CREATED
+        }
+    }
+
+    package repositories {
+        REPOSITORY ShowProposalRepository {
+            + findByStatus(ProposalStatus status): Iterable<ShowProposal>
+            + save(ShowProposal proposal): ShowProposal
+            + ofIdentity(Long id): Optional<ShowProposal>
+            + findAll(): Iterable<ShowProposal>
+        }
+    }
+
+    package "domain.dto" {
+        VALUE_OBJECT ShowProposalDTO {
+            + id: Long
+            + showRequestId: Long
+            + customerName: String
+            + customerVat: String
+            + totalDroneCount: Integer
+            + status: String
+            + creationDate: String
+            + createdBy: String
+            + showPlace: Place
+            + showTime: Time
+            + duration: Duration
+            + showDescription: ShowDescription
+            + droneModelQuantities: Map<String, Integer>
+        }
+
+        SERVICE ShowProposalDTOMapper {
+            + toDTO(ShowProposal proposal): ShowProposalDTO
+            + toDTOList(Iterable<ShowProposal> proposals): List<ShowProposalDTO>
+        }
+    }
+}
+
+' Drone Aggregate
+package drone {
+    package domain {
+        ENTITY Drone {
+            - id: Long
+            - serialNumber: String
+            - model: DroneModel
+            + getModel(): DroneModel
+            + identity(): Long
+        }
+
+        ENTITY DroneModel {
+            - id: Long
+            - name: String
+            + identity(): String
+            + getName(): String
+        }
+    }
+
+    package repositories {
+        REPOSITORY DroneRepository {
+            + findModelByName(String modelName): Optional<DroneModel>
+            + findAllAvailableModels(): Iterable<DroneModel>
+            + countActiveDronesByModel(DroneModel model): int
+            + findByModel(DroneModel model): Iterable<Drone>
+        }
+    }
+}
+
+' Persistence Layer
+package persistence {
+    package jpa {
+        class JpaShowProposalRepository {
+            + findByStatus(ProposalStatus status): Iterable<ShowProposal>
+            + save(ShowProposal proposal): ShowProposal
+            + ofIdentity(Long id): Optional<ShowProposal>
+        }
+
+        class JpaDroneRepository {
+            + findModelByName(String modelName): Optional<DroneModel>
+            + findAllAvailableModels(): Iterable<DroneModel>
+            + countActiveDronesByModel(DroneModel model): int
+            + findAllActive(): Iterable<Drone>
+        }
+
+        class JpaRepositoryFactory {
+            + showProposals(): ShowProposalRepository
+            + showProposals(TransactionalContext): ShowProposalRepository
+            + drones(): DroneRepository
+            + drones(TransactionalContext): DroneRepository
+        }
+    }
+
+    class PersistenceContext {
+        + {static} repositories(): RepositoryFactory
+    }
+
+    interface RepositoryFactory {
+        + showProposals(): ShowProposalRepository
+        + showProposals(TransactionalContext): ShowProposalRepository
+        + drones(): DroneRepository
+        + drones(TransactionalContext): DroneRepository
+    }
+}
+
+' Framework Layer (EAPLI)
+package framework {
+    package infrastructure.authz {
+        interface AuthorizationService {
+            + ensureAuthenticatedUserHasAnyOf(Role... roles): void
+        }
+
+        class AuthzRegistry {
+            + {static} authorizationService(): AuthorizationService
+        }
+    }
+}
+
+' Relationships - Presentation Layer
+ManageDronesInProposalUI --> AddDroneToProposalController : uses
+
+' Relationships - Application Layer
+AddDroneToProposalController <.. AddDroneToProposalControllerImpl : implements
+
+AddDroneToProposalControllerImpl --> AuthorizationService : uses
+AddDroneToProposalControllerImpl --> ShowProposalDTOMapper : uses
+
+' Relationships - Controllers to Repositories
+AddDroneToProposalControllerImpl ..> PersistenceContext : accesses
+AddDroneToProposalControllerImpl --> ShowProposalRepository : uses
+AddDroneToProposalControllerImpl --> DroneRepository : uses
+
+' Relationships - Domain Aggregates
+ShowProposal *-- ShowProposalDrone : contains
+ShowProposalDrone --> DroneModel : references
+ShowProposal --> ProposalStatus : has
+Drone --> DroneModel : has
+
+' Relationships - Persistence
+PersistenceContext ..> RepositoryFactory : provides
+RepositoryFactory <.. JpaRepositoryFactory : implements
+ShowProposalRepository <.. JpaShowProposalRepository : implements
+DroneRepository <.. JpaDroneRepository : implements
+
+' Relationships - DTO Mapping
+ShowProposalDTOMapper ..> ShowProposal : maps from
+ShowProposalDTOMapper ..> ShowProposalDTO : creates
+
+' Relationships - Authorization
+AuthzRegistry ..> AuthorizationService : provides
+
+@enduml

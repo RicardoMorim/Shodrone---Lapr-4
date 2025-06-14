@@ -1,0 +1,110 @@
+@startuml sequence-diagram-us341
+title DSL Validation - Validate Figure Description Sequence Diagram
+
+actor "Show Designer" as User
+participant "AddFigureUI" as UI
+participant "AddFigureController" as CTRL
+participant "DSLAnalyzerFacade" as FACADE
+participant "FigureDSLVisitor" as VISITOR
+participant "FigureDSLListener" as LISTENER
+participant "figureParser" as PARSER
+participant "figureLexer" as LEXER
+participant "DSLValidationResult" as RESULT
+participant "DSLValidationResultDTOMapper" as MAPPER
+participant "Console" as CONSOLE
+
+activate User
+User -> UI : selectsMenuOption()
+activate UI
+UI -> UI : headline()
+
+UI -> CONSOLE : readLine("Enter Figure Description DSL code:")
+activate CONSOLE
+CONSOLE --> UI : dslCode
+deactivate CONSOLE
+
+UI -> CTRL : create()
+activate CTRL
+deactivate CTRL
+
+UI -> CTRL : validateFigureDescription(dslCode)
+activate CTRL
+
+CTRL -> FACADE : validateSyntax(dslCode)
+activate FACADE
+
+' Lexical Analysis
+FACADE -> LEXER : create(dslCode)
+activate LEXER
+LEXER --> FACADE : tokenStream
+deactivate LEXER
+
+' Syntax Analysis
+FACADE -> PARSER : create(tokenStream)
+activate PARSER
+PARSER --> FACADE : parseTree
+deactivate PARSER
+
+' Create visitor and listener
+FACADE -> VISITOR : create()
+activate VISITOR
+deactivate VISITOR
+
+FACADE -> LISTENER : create()
+activate LISTENER
+deactivate LISTENER
+
+' Semantic Analysis
+FACADE -> VISITOR : extractFigure(parseTree)
+activate VISITOR
+
+' Visitor performs semantic validation
+VISITOR -> VISITOR : visitScript()
+VISITOR -> VISITOR : visitDeclaration()
+VISITOR -> VISITOR : visitCommand()
+VISITOR -> VISITOR : visitBlock()
+
+VISITOR --> FACADE : parsedFigure
+deactivate VISITOR
+
+' Collect errors and warnings
+FACADE -> VISITOR : getErrors()
+activate VISITOR
+VISITOR --> FACADE : errors
+deactivate VISITOR
+
+FACADE -> VISITOR : getWarnings()
+activate VISITOR
+VISITOR --> FACADE : warnings
+deactivate VISITOR
+
+FACADE -> LISTENER : getErrors()
+activate LISTENER
+LISTENER --> FACADE : syntaxErrors
+deactivate LISTENER
+
+' Create validation result
+FACADE -> RESULT : create(isValid, allErrors, warnings, parsedFigure)
+activate RESULT
+deactivate RESULT
+
+FACADE --> CTRL : dslValidationResult
+deactivate FACADE
+
+' Convert to DTO
+CTRL -> MAPPER : toDTO(dslValidationResult)
+activate MAPPER
+MAPPER --> CTRL : dslValidationResultDTO
+deactivate MAPPER
+
+CTRL --> UI : dslValidationResultDTO
+deactivate CTRL
+
+' Display results
+UI -> UI : displayValidationResults(dslValidationResultDTO)
+
+UI --> User : displays validation results\n(errors, warnings, commands)
+deactivate UI
+deactivate User
+
+@enduml

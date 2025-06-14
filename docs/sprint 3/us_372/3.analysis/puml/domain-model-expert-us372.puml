@@ -26,7 +26,13 @@ skinparam groupInheritance 2
 
 ' ======= Show Management Aggregate =======
 package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
-    class ScheduledShow <<Entity>> <<Root>> {
+    class Show <<Entity>> <<Root>> {
+        +identity(): Long
+        +showDate(): LocalDate
+        +showTime(): LocalTime
+        +location(): String
+        +duration(): String
+        +customerVat(): VATNumber
     }
     class ShowDate <<ValueObject>> {
     }
@@ -34,34 +40,55 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     }
     class ShowLocation <<ValueObject>> {
     }
-    class CustomerId <<ValueObject>> {
+    class VATNumber <<ValueObject>> {
+        -value: String
     }
 
-    ScheduledShow "1" --> "1" ShowDate
-    ScheduledShow "1" --> "1" ShowTime
-    ScheduledShow "1" --> "1" ShowLocation
-    ScheduledShow "1" --> "1" CustomerId
+    Show "1" --> "1" ShowDate
+    Show "1" --> "1" ShowTime
+    Show "1" --> "1" ShowLocation
+    Show "1" --> "1" VATNumber
 }
 
 ' ======= Customer Management Aggregate =======
 package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     class Customer <<Entity>> <<Root>> {
+        +getVatNumber(): VATNumber
     }
-    class CustomerId <<ValueObject>> {
+    class CustomerRepresentative <<Entity>> {
+        +getCustomer(): Customer
     }
-    Customer "1" --> "1" CustomerId
+    class RepresentativeEmail <<ValueObject>> {
+        -value: String
+    }
+    class SystemUser <<Entity>> {
+        +email(): String
+        +username(): Username
+    }
+    class Username <<ValueObject>> {
+        -value: String
+    }
+
+    Customer "1" --> "1" VATNumber
+    CustomerRepresentative "1" --> "1" Customer
 }
 
 ' ======= Repository Interfaces =======
-interface ScheduledShowRepository <<Interface>> {
+interface ShowRepository <<Interface>> {
+    +findByCustomerVat(VATNumber): Iterable<Show>
 }
-interface CustomerRepository <<Interface>> {
+interface CustomerRepresentativeRepositoryInterface <<Interface>> {
+    +findByEmail(RepresentativeEmail): Optional<CustomerRepresentative>
+}
+interface SystemUserRepository <<Interface>> {
+    +findByUsername(Username): Optional<SystemUser>
 }
 
-ScheduledShowRepository --> "0..*" ScheduledShow
-CustomerRepository --> "0..*" Customer
+ShowRepository --> "0..*" Show
+CustomerRepresentativeRepositoryInterface --> "0..*" CustomerRepresentative
+SystemUserRepository --> "0..*" SystemUser
 
 ' ======= Relationships =======
-Customer "1" --> "0..*" ScheduledShow : "has scheduled"
+Customer "1" --> "0..*" Show : "has scheduled"
 
 @enduml

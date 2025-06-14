@@ -2,9 +2,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin;
 
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
-import eapli.shodrone.dslplugin.application.DSLPluginController;
-import eapli.shodrone.dslplugin.application.DSLPluginControllerImpl;
-import eapli.shodrone.dslplugin.domain.dto.DSLValidationResultDTO;
+import eapli.shodrone.figureanalysisdslplugin.application.DSLPluginController;
+import eapli.shodrone.figureanalysisdslplugin.application.DSLPluginControllerImpl;
+import eapli.shodrone.figureanalysisdslplugin.domain.dto.DSLValidationResultDTO;
 
 import java.io.File;
 import java.io.IOException;

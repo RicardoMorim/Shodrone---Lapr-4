@@ -34,7 +34,7 @@ public class RegisterCustomerControllerEventfulImpl implements RegisterCustomerC
     private final EventPublisher dispatcher;
 
     @Override
-    public Customer registerCustomerAndRepresentative(
+    public Customer registerCustomerAndRepresentative(final String customerName,
             final String customerVat, final String customerStreet, final String customerCity,
             final String customerZipCode, final String customerCountry,
             final String repFirstName, final String repLastName, final String repEmail, final String repPosition,
@@ -45,11 +45,12 @@ public class RegisterCustomerControllerEventfulImpl implements RegisterCustomerC
 
         try {
             // 1. Create Customer Value Objects
+            final CustomerName customerNameVO = CustomerName.valueOf(customerName);
             final VATNumber vat = VATNumber.valueOf(customerVat);
             final Address address = Address.valueOf(customerStreet, customerCity, customerZipCode, customerCountry);
 
             // 2. Create Customer Entity
-            final Customer newCustomer = new Customer(vat, address);
+            final Customer newCustomer = new Customer(vat, address, customerNameVO);
 
             // 3. Create Representative Value Objects
             final RepresentativeName repName = RepresentativeName.valueOf(repFirstName, repLastName);
@@ -97,7 +98,7 @@ public class RegisterCustomerControllerEventfulImpl implements RegisterCustomerC
 
 
     @Override
-    public Customer registerCustomerAndRepresentative(
+    public Customer registerCustomerAndRepresentative( final String customerName,
             final String customerVat, final String customerStreet, final String customerCity,
             final String customerZipCode, final String customerCountry)
             throws IllegalArgumentException, IllegalStateException, IntegrityViolationException, ConcurrencyException {
@@ -106,11 +107,12 @@ public class RegisterCustomerControllerEventfulImpl implements RegisterCustomerC
 
         try {
             // 1. Create Customer Value Objects
+            final CustomerName customerNameVO = CustomerName.valueOf(customerName);
             final VATNumber vat = VATNumber.valueOf(customerVat);
             final Address address = Address.valueOf(customerStreet, customerCity, customerZipCode, customerCountry);
 
             // 2. Create Customer Entity
-            final Customer newCustomer = new Customer(vat, address);
+            final Customer newCustomer = new Customer(vat, address, customerNameVO);
 
             // 3. Create auto-generated Representative Value Objects
             // Generate a standardized name based on VAT

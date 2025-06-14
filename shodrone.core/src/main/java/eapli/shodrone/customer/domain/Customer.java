@@ -26,6 +26,9 @@ public class Customer implements AggregateRoot<VATNumber> {
     @Embedded
     private Address address;
 
+    @Embedded
+    private CustomerName name;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CustomerStatus status;
@@ -47,12 +50,13 @@ public class Customer implements AggregateRoot<VATNumber> {
      * @param vatNumber the vat number
      * @param address   the address
      */
-    public Customer(final VATNumber vatNumber, final Address address) {
+    public Customer(final VATNumber vatNumber, final Address address, final CustomerName name) {
         Preconditions.nonNull(vatNumber, "VAT Number cannot be null");
         Preconditions.nonNull(address, "Address cannot be null");
         this.vatNumber = vatNumber;
         this.address = address;
         this.status = CustomerStatus.CREATED; // Default status
+        this.name = name;
     }
 
     @Override

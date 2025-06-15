@@ -7,6 +7,9 @@ import eapli.shodrone.showproposal.domain.GeneratedProposalDocument;
 import eapli.shodrone.showproposal.repositories.GeneratedProposalDocumentRepository;
 import jakarta.persistence.TypedQuery;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * JPA implementation of the GeneratedProposalDocumentRepository.
  */
@@ -47,5 +50,20 @@ class JpaGeneratedProposalDocumentRepository
                 "SELECT COUNT(gpd) FROM GeneratedProposalDocument gpd WHERE gpd.showProposal.id = :showProposalId", Long.class);
         query.setParameter("showProposalId", showProposalId);
         return query.getSingleResult() > 0;
+    }
+
+
+    @Override
+    public Optional<GeneratedProposalDocument> findLatestByProposalId(Long proposalId) {
+        final TypedQuery<GeneratedProposalDocument> query = entityManager().createQuery(
+                "SELECT doc FROM GeneratedProposalDocument doc " +
+                        "WHERE doc.showProposal.id = :proposalId " +
+                        "ORDER BY doc.generatedAt DESC",
+                GeneratedProposalDocument.class);
+        query.setParameter("proposalId", proposalId);
+        query.setMaxResults(1);
+
+        List<GeneratedProposalDocument> results = query.getResultList();
+        return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
     }
 }

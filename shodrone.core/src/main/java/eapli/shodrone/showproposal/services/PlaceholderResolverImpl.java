@@ -76,19 +76,18 @@ public class PlaceholderResolverImpl implements PlaceholderResolver {
                 return formatAddress(showProposal.getShowPlace());
 
             case "gps coordinates of the location":
-                // Since we have address, not GPS, we'll format the address
                 return formatAddressAsLocation(showProposal.getShowPlace());
 
             // CRM Manager
             case "crm manager name":
                 return showProposal.getCreatedBy().toString();
 
-            // Link to simulation video (if available)
+            // Link to simulation video
             case "link to show's simulation video":
                 return showProposal.getVideoFile().isPresent() ?
                     showProposal.getVideoFile().toString() : "Video not available";
 
-            // Insurance value (placeholder for now)
+            // Insurance value
             case "valor do seguro":
                 return String.valueOf(calculateEnsurance(showProposal));
 

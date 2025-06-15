@@ -6,6 +6,8 @@ import eapli.framework.validations.Preconditions;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showproposal.domain.GeneratedProposalDocument;
 import eapli.shodrone.showproposal.domain.ShowProposal;
+import eapli.shodrone.showproposal.domain.ShowProposalFigure;
+import eapli.shodrone.showproposal.domain.VideoFile;
 import eapli.shodrone.showproposal.repositories.GeneratedProposalDocumentRepository;
 import eapli.shodrone.showproposaltemplate.domain.ProposalTemplate;
 import com.itextpdf.kernel.pdf.PdfDocument;
@@ -25,7 +27,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ProposalDocumentGeneratorImpl implements ProposalDocumentGenerator {
@@ -149,42 +153,218 @@ public class ProposalDocumentGeneratorImpl implements ProposalDocumentGenerator 
         }
     }
 
+    
     @Override
     public String resolvePlaceholders(String templateContent, ShowProposal showProposal) {
-        Map<String, String> placeholders = createPlaceholderMap(showProposal);
-
+        // Step 1: Handle simple placeholders first
+        Map<String, String> simplePlaceholders = createPlaceholderMap(showProposal);
         String resolvedContent = templateContent;
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+        
+        for (Map.Entry<String, String> entry : simplePlaceholders.entrySet()) {
             resolvedContent = resolvedContent.replace(entry.getKey(), entry.getValue());
         }
-
+        
+        // Step 2: Handle list expansions (remove "..." and expand lists)
+        resolvedContent = expandLists(resolvedContent, showProposal);
+        
         return resolvedContent;
     }
+    
+    /**
+     * Handles list expansion where "..." indicates repeated content.
+     */
+    private String expandLists(String content, ShowProposal showProposal) {
+        StringBuilder result = new StringBuilder();
+        String[] lines = content.split("\n");
+        
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            
+            // Detect list patterns that need expansion
+            if (isListHeader(line)) {
+                result.append(line).append("\n");
+                
+                // Look for the next line to see if it contains a list template
+                if (i + 1 < lines.length) {
+                    String nextLine = lines[i + 1];
+                    
+                    if (isListTemplatePattern(nextLine)) {
+                        // Expand the list based on the type
+                        String expandedList = expandListContent(line, nextLine, showProposal);
+                        result.append(expandedList);
+                        
+                        // Skip the template line since we've processed it
+                        i++;
+                        continue;
+                    }
+                }
+            } else if (isListTemplatePattern(line)) {
+                // This is a standalone list template line - skip it if not already processed
+                // (it should have been handled by the list header above)
+                continue;
+            } else {
+                // Regular line - keep as is
+                result.append(line).append("\n");
+            }
+        }
+        
+        return result.toString();
+    }
+    
+    /**
+     * Checks if a line is a list header (starts with #).
+     */
+    private boolean isListHeader(String line) {
+        String trimmed = line.trim();
+        return trimmed.startsWith("#Lista de") || 
+               trimmed.startsWith("#List of") ||
+               trimmed.startsWith("#Drone") ||
+               trimmed.startsWith("#Figure");
+    }
+    
+    /**
+     * Checks if a line contains a list template pattern with "..." or repeatable placeholders.
+     */
+    private boolean isListTemplatePattern(String line) {
+        // Look for patterns like "[position] – [figure name]" or similar
+        return line.contains("...") || 
+               (line.contains("[") && line.contains("]") && line.contains("–"));
+    }
+    
+    /**
+     * Expands list content based on the actual data from the proposal.
+     */
+    private String expandListContent(String headerLine, String templateLine, ShowProposal showProposal) {
+        StringBuilder expandedContent = new StringBuilder();
+        
+        // Remove "..." from template line
+        String cleanTemplate = templateLine.replace("...", "").trim();
+        
+        if (isDroneList(headerLine)) {
+            expandedContent.append(expandDroneList(cleanTemplate, showProposal));
+        } else if (isFigureList(headerLine)) {
+            expandedContent.append(expandFigureList(cleanTemplate, showProposal));
+        } else {
+            // Unknown list type - return the template as-is but cleaned
+            expandedContent.append(cleanTemplate).append("\n");
+        }
+        
+        return expandedContent.toString();
+    }
+    
+    /**
+     * Checks if this is a drone list.
+     */
+    private boolean isDroneList(String headerLine) {
+        return headerLine.toLowerCase().contains("drone") || 
+               headerLine.toLowerCase().contains("utilizados") ||
+               headerLine.toLowerCase().contains("used");
+    }
+    
+    /**
+     * Checks if this is a figure list.
+     */
+    private boolean isFigureList(String headerLine) {
+        return headerLine.toLowerCase().contains("figura") || 
+               headerLine.toLowerCase().contains("figure");
+    }
+    
+    /**
+     * Expands drone list based on actual proposal data.
+     */
+    private String expandDroneList(String template, ShowProposal showProposal) {
+        StringBuilder result = new StringBuilder();
 
+        Map<String, Integer> droneUsage = getDroneUsageFromProposal(showProposal);
+        
+        for (Map.Entry<String, Integer> entry : droneUsage.entrySet()) {
+            String droneModel = entry.getKey();
+            Integer quantity = entry.getValue();
+            
+            // Replace placeholders in template
+            String expandedLine = template
+                .replace("[model]", droneModel)
+                .replace("[quantity]", quantity.toString());
+
+            result.append(expandedLine).append("\n");
+        }
+        
+        return result.toString();
+    }
+    
+    /**
+     * Expands figure list based on actual proposal data.
+     */
+    private String expandFigureList(String template, ShowProposal showProposal) {
+        StringBuilder result = new StringBuilder();
+        
+        // Get actual figure data from the proposal
+        List<String> figures = getFiguresFromProposal(showProposal);
+        
+        for (int i = 0; i < figures.size(); i++) {
+            String figureName = figures.get(i);
+            
+            // Replace placeholders in template
+            String expandedLine = template
+                .replace("[position in show]", String.valueOf(i + 1))
+                .replace("[figure name]", figureName)
+                .replace("[1]", String.valueOf(i + 1))
+                .replace("[Corporate Logo]", figureName);
+            
+            result.append(expandedLine).append("\n");
+        }
+        
+        return result.toString();
+    }
+    
+    /**
+     * Gets drone usage data from the proposal.
+     * Replace this with actual data access from your domain model.
+     */
+    private Map<String, Integer> getDroneUsageFromProposal(ShowProposal showProposal) {
+
+        return showProposal.getDroneModelQuantitiesMap();
+    }
+    
+    /**
+     * Gets figure list from the proposal.
+     * Replace this with actual data access from your domain model.
+     */
+    private List<String> getFiguresFromProposal(ShowProposal showProposal) {
+        List<ShowProposalFigure> figures = showProposal.getFigures().stream().sorted(Comparator.comparingInt(ShowProposalFigure::getPosition)).toList();
+
+        return figures.stream().map(f -> f.getFigure().code().toString()).toList();
+    }
+    
+    /**
+     * Creates (non-list) placeholders.
+     */
     private Map<String, String> createPlaceholderMap(ShowProposal showProposal) {
         Map<String, String> placeholders = new HashMap<>();
-
+        
         // Customer data
-        placeholders.put("[Company name]",
-                showProposal.getShowRequest().getCustomer().getName().toString());
-        placeholders.put("[Customer Representative Name]",
-                showProposal.getShowRequest().getCustomer().getName().toString()); // Same as company for now
-        placeholders.put("[VAT Number]",
-                showProposal.getShowRequest().getCustomer().getVatNumber().toString());
-
-        // Address using Place fields (not GPS coordinates)
+        placeholders.put("[Company name]", showProposal.getShowRequest().getCustomer().getName().toString());
+        placeholders.put("[VAT Number]", showProposal.getShowRequest().getCustomer().getVatNumber().toString());
+            
+        //  Customer representative name
+        placeholders.put("[customer representative name]", showProposal.getShowRequest().getCustomer().getRepresentatives().iterator().next().toString());
+    
+        // Address
         String address = String.format("%s, %s %s, %s",
                 showProposal.getShowRequest().getPlace().street(),
                 showProposal.getShowRequest().getPlace().zipCode(),
                 showProposal.getShowRequest().getPlace().city(),
                 showProposal.getShowRequest().getPlace().country());
         placeholders.put("[Address with postal code and country]", address);
+        placeholders.put("[address with postal code and country]", address);
         placeholders.put("[GPS coordinates of the location]", address);
+
+        placeholders.put("[CRM Manager Name]", showProposal.getCreatedBy().toString());
 
         // Proposal data
         placeholders.put("[proposal number]", showProposal.identity().toString());
-        placeholders.put("[show proposal number]", showProposal.identity().toString());
         placeholders.put("[date]", LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+        placeholders.put("[show proposal number]", showProposal.identity().toString());
 
         // Event data
         placeholders.put("[date of the event]",
@@ -193,25 +373,26 @@ public class ProposalDocumentGeneratorImpl implements ProposalDocumentGenerator 
                 showProposal.getShowTime().dateTime().toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm")));
         placeholders.put("[duration]", String.valueOf(showProposal.getDuration().minutes()));
 
-        // Business placeholders
-        placeholders.put("[valor do seguro]", String.valueOf(PlaceholderResolverImpl.calculateEnsurance(showProposal)));
-        placeholders.put("[insurance amount]", String.valueOf(PlaceholderResolverImpl.calculateEnsurance(showProposal)));
-        placeholders.put("[link to show's simulation video]",
-                "https://shodrone.com/simulations/" + showProposal.identity() + ".mp4");
-        placeholders.put("[link to show video]", // Alternative placeholder name
-                "https://shodrone.com/simulations/" + showProposal.identity() + ".mp4");
-        placeholders.put("[CRM Manager Name]", "CRM Manager");
+        // insurance
+        String insuranceValue = String.valueOf(PlaceholderResolverImpl.calculateEnsurance(showProposal));
+        placeholders.put("[valor do seguro]", insuranceValue);
+        placeholders.put("[insurance amount]", insuranceValue);
 
-        // Drone and figure data - Build actual lists based on proposal
-        placeholders.put("[model]", "DroneX Pro 500"); // This should come from actual proposal data
-        placeholders.put("[quantity]", String.valueOf(showProposal.getTotalDroneCount()));
-
-        // Figure data - should be built from actual proposal figures
-        placeholders.put("[position in show] – [figure name]",
-                "1 - " + showProposal.getShowDescription().value());
-
+        // Video links
+        if (showProposal.hasVideo()) {
+            VideoFile video = showProposal.getVideoFile().get();
+            placeholders.put("[link to show's simulation video]", video.getServingUrl(showProposal.identity()));
+        } else {
+            placeholders.put("[link to show's simulation video]", "No video available");
+        }
+        
+        // PDF links
+        String pdfUrl = String.format("http://localhost:8080/api/proposals/%d/pdf", showProposal.identity());
+        placeholders.put("[link to proposal document]", pdfUrl);
+        
         return placeholders;
     }
+
 
     private String createFileName(ShowProposal showProposal) {
         String timestamp = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));

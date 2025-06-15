@@ -20,38 +20,38 @@ public class GenerateProposalDocumentUI extends AbstractUI {
         try {
             // Ask for proposal ID
             final Long proposalId = Console.readLong("\nEnter the Show Proposal ID: ");
-            
+
             // Get available templates
             Iterable<ProposalTemplateDTO> templates = controller.listValidatedTemplates();
-            
+
             // Check if there are any validated templates
             if (!templates.iterator().hasNext()) {
                 System.out.println("No validated templates available for document generation.");
                 return false;
             }
-            
+
             // Let user select a template
             final SelectWidget<ProposalTemplateDTO> selector = new SelectWidget<>("Select a template:", templates,
                     new ShowProposalTemplateSelectPrinter());
             selector.show();
             final ProposalTemplateDTO selectedTemplate = selector.selectedElement();
-            
+
             if (selectedTemplate == null) {
                 System.out.println("No template selected. Operation cancelled.");
                 return false;
             }
-            
+
 
             // Generate the document
             System.out.println("\nGenerating proposal document...");
 
             GeneratedDocumentDTO generatedDocument = controller.generateProposalDocument(proposalId, selectedTemplate.getName());
-            
+
             // Display the generated document
             displayGeneratedDocument(generatedDocument);
-            
+
             return true;
-            
+
         } catch (Exception e) {
             System.err.println("Error generating proposal document: " + e.getMessage());
             e.printStackTrace();
@@ -76,26 +76,7 @@ public class GenerateProposalDocumentUI extends AbstractUI {
         System.out.println(document.getContent());
         System.out.println();
         System.out.println("=".repeat(80));
-        
-        // Ask if user wants to save or copy the document
-        final boolean saveDocument = Console.readBoolean("Would you like to save this document to a file? (y/n): ");
-        if (saveDocument) {
-            String filename = Console.readLine("Enter filename (without extension): ");
-            saveDocumentToFile(document, filename);
-        }
-    }
 
-    /**
-     * Saves the document to a file (simple text file implementation).
-     */
-    private void saveDocumentToFile(GeneratedDocumentDTO document, String filename) {
-        try {
-            java.nio.file.Path path = java.nio.file.Paths.get(filename + ".txt");
-            java.nio.file.Files.write(path, document.getContent().getBytes());
-            System.out.printf("Document saved to: %s%n", path.toAbsolutePath());
-        } catch (Exception e) {
-            System.err.println("Error saving document: " + e.getMessage());
-        }
     }
 
     @Override

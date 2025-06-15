@@ -7,56 +7,51 @@ autonumber
 
 actor "Drone Tech" as DT
 participant "RegisterDroneLanguagePluginUI" as UI <<presentation>>
-participant "DroneLanguagePluginControllerImpl" as CTRL <<application>>
-participant "PersistenceContext" as PS <<persistence>>
-participant "RepositoryFactory" as RF <<factory>>
-database "DroneLanguagePluginRepository" as PR <<repository>>
-participant "DroneLanguagePlugin" as PLG <<domain>>
+participant "DroneDSLPluginControllerImpl" as CTRL <<application>>
+participant "DroneDSLAnalyzerFacadeImpl" as FACADE <<services>>
+participant "DroneDSLVisitor" as VISITOR <<domain.visitor>>
+participant "DroneErrorListener" as ERRL <<domain.listener>>
+participant "DroneDSLListener" as DSLIST <<domain.listener>>
+participant "DroneValidationResult" as RESULT <<domain>>
+participant "DroneDTOMapper" as MAPPER <<domain.dto>>
 
 activate DT
 
-    DT -> UI: Selects "Register Drone Language Plugin"
+    DT -> UI: Selects "Test Drone DSL Code"
     activate UI
 
-        UI -> DT: Requests language, plugin name, implementation
-        DT -> UI: Provides language, plugin name, implementation
+        UI -> DT: Requests DSL code
+        DT -> UI: Provides DSL code
 
-        UI -> CTRL: registerPlugin(language, name, implementation)
+        UI -> CTRL: testDroneDSLCode(dslCode)
         activate CTRL
 
             group Ensure user has correct role
-                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(DroneTech)
+                CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(roles)
             end group
 
-            CTRL -> PS: repositories()
-            activate PS
-                PS -> RF: create()
-                PS --> CTRL: factory
-            deactivate PS
+            CTRL -> FACADE: validateSyntax(dslCode)
+            activate FACADE
 
-            CTRL -> RF: droneLanguagePlugins()
-            activate RF
-                RF --> CTRL: droneLanguagePluginRepository
-            deactivate RF
+                FACADE -> ERRL: new DroneErrorListener(errors)
+                FACADE -> DSLIST: new DroneDSLListener()
+                FACADE -> VISITOR: new DroneDSLVisitor()
+                FACADE -> FACADE: Parse DSL code (ANTLR)
+                FACADE -> VISITOR: extractDroneScript(parseTree)
+                VISITOR --> FACADE: ParsedDroneScript
+                FACADE -> ERRL: getErrors()
+                FACADE -> DSLIST: getErrors()
+                FACADE -> DSLIST: getParseInfo()
+                FACADE -> RESULT: new DroneValidationResult(valid, errors, warnings, parsedScript)
+                FACADE --> CTRL: DroneValidationResult
+            deactivate FACADE
 
-            CTRL -> PR: findByLanguage(language)
-            alt Plugin for language exists
-                PR --> CTRL: Optional<DroneLanguagePlugin>
-                CTRL --> UI: Error: Plugin already registered for language
-            else No plugin for language
-                PR --> CTRL: Optional.empty
-                CTRL -> PLG: new DroneLanguagePlugin(name, language, implementation)
-                activate PLG
-                    PLG --> CTRL: droneLanguagePlugin
-                deactivate PLG
-                CTRL -> PR: save(droneLanguagePlugin)
-                activate PR
-                    PR --> CTRL: droneLanguagePlugin
-                deactivate PR
-                CTRL --> UI: Success (DroneLanguagePluginDTO)
-            end
+            CTRL -> MAPPER: mapToDTO(DroneValidationResult)
+            MAPPER --> CTRL: DroneValidationResultDTO
+
+            CTRL --> UI: DroneValidationResultDTO
         deactivate CTRL
 
-        UI -> DT: Shows result (success/error)
+        UI -> DT: Shows validation result (success/errors/warnings)
     deactivate UI
 @enduml

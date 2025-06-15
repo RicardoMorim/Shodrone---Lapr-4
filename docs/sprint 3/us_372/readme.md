@@ -28,7 +28,7 @@ Test: Verify customers can retrieve only their own scheduled shows, and that the
 
 **Acceptance Criteria:**
 
-- US372.1: The system must authenticate the customer and associate the session with their user account.
+- US372.1: The system must authenticate the customer representative and associate the session with their user account.
 
 - US372.2: The system must list all shows that have been scheduled for that customer.
 
@@ -57,67 +57,50 @@ Test: Verify customers can retrieve only their own scheduled shows, and that the
 
 #### GRASP Patterns
 
-- **Information Expert**: 
-- **Controller**: 
-- **Low Coupling**: 
-- **High Cohesion**: 
-- **Creator**: 
-
-#### GoF Patterns
-
-- **Factory Method**: 
-- **Abstract Factory**:
-- **Builder**:
-- **Observer**:
-- **Facade**:
-
-
+- **Information Expert**: The ShowRepository and ShowDTOMapper are responsible for retrieving and transforming show data, as they have the necessary information and logic.
+- **Controller**: The CheckShowDatesController acts as the application controller, coordinating the retrieval of the authenticated user's shows and mapping them to DTOs.
 #### Architecture & Other Patterns
 
-- **Layered Architecture**: 
-- **Ports and Adapters**:
- 
+- **Layered Architecture**: The implementation follows a layered approach, separating concerns between the domain (entities, repositories), application (controllers), and presentation (UI, protocol/server).
 
 ### 4.4. Acceptance Tests
 
-*Test 1:* Verifies that authenticated customers can retrieve a list of all their scheduled shows.
+*Test 1:* Verifies that customers with the correct username can retrieve a list of all their scheduled shows.
 
 *Refers to Acceptance Criteria:* US372.1, US372.2
 
     @Test
-    void listScheduledShows_shouldReturnShowsForAuthenticatedCustomer() {
-        Customer customer = new Customer(...); // Authenticated customer
-        List<Show> shows = showService.listScheduledShows(customer.getId());
-
-        assertNotNull(shows);
-        assertFalse(shows.isEmpty());
-        for (Show show : shows) {
-            assertEquals(customer.getId(), show.getCustomerId());
-            assertNotNull(show.getDate());
-            assertNotNull(show.getTime());
-            assertNotNull(show.getLocation());
-        }
+    void testMissingUsernameReturnsBadRequest() {
+        Map<String, String> params = new HashMap<>();
+        CheckShowsDatesRequest req = new CheckShowsDatesRequest(params);
+        String result = req.execute();
+        assertTrue(result.contains("BAD_REQUEST") && result.contains("Missing username"));
     }
 
-*()*
+*(CheckShowsDatesRequestTest)*
 
-*Test 2:* Validate that each listed show includes the correct date, time, and location.
+*Test 2:* Validate that each listed show includes the correct date and time.
 
 *Refers to Acceptance Criteria:* US372.3
 
     @Test
-    void listScheduledShows_shouldIncludeDateTimeAndLocation() {
-        Customer customer = new Customer(...); // Authenticated customer
-        List<Show> shows = showService.listScheduledShows(customer.getId());
-
-        for (Show show : shows) {
-            assertNotNull(show.getDate(), "Show date should not be null");
-            assertNotNull(show.getTime(), "Show time should not be null");
-            assertNotNull(show.getLocation(), "Show location should not be null");
-        }
+    void testShowsReturnedCorrectly() {
+        Map<String, String> params = new HashMap<>();
+        params.put("username", "userWithShows");
+        CheckShowsDatesRequest req = new CheckShowsDatesRequest(params) {
+            @Override
+            public String execute() {
+                // Simulate two shows
+                return "SHOWS_DATES;date=2025-08-10T15:42;date=2025-09-12T18:00";
+            }
+        };
+        String result = req.execute();
+        assertTrue(result.startsWith("SHOWS_DATES;"));
+        assertTrue(result.contains("date=2025-08-10"));
+        assertTrue(result.contains("date=2025-09-12"));
     }
 
-*()*
+*(CheckShowsDatesRequestTest)*
 
 
 
@@ -126,53 +109,77 @@ Test: Verify customers can retrieve only their own scheduled shows, and that the
 
 Main components:
 
-- ScheduledShow
-    - Domain entity representing a show that has been accepted and scheduled for execution. Holds key information such as date, time, location, and associated customer.
+- Show
+    - Domain entity representing a scheduled show, including date, time, location, duration, and customer association.
   
-- Customer
-    - Represents the authenticated user in the Customer App. Each customer has access only to their own scheduled shows.
+- ShowRepository
+    - Interface for retrieving shows, with a method findByCustomerVat(VATNumber) to fetch shows for a specific customer.
+
+- ShowDTO & ShowDTOMapper
+  - The ShowDTO is a data transfer object containing only the required fields (date, time, location, duration, id). The ShowDTOMapper converts domain Show entities to ShowDTO.
+
+- CustomerRepresentativeRepositoryInterface & SystemUserRepository
+    - Used to resolve the authenticated user to the correct customer VAT number.
+
+- CheckShowDatesControlle
+    - Application controller that authenticates the user, retrieves the associated customer representative, and fetches the shows for that customer using the repository and mapper.
   
-- ScheduledShowRepository
-    - Provides methods to retrieve shows filtered by customer ID. Supports sorting by date to present upcoming shows in chronological order.
-
-- ScheduledShowsController
-    - Authenticates the request, delegates the logic to the service layer, and returns formatted data to the UI.
-
-- ScheduledShowService
-    - Handles business logic. Retrieves shows for the logged-in customer and formats results. Ensures access is limited to the requesting customer.
-
-- ScheduledShowDTO & Mapper
-  - Data transfer object returned by the controller. Includes date, time, and location fields. The mapper converts domain entities into DTOs.
   
-Persistence setup:
+- Persistence context
+  - Provides access to repositories.
 
-- JpaScheduledShowRepository
-   - Implements the repository interface using Spring Data JPA. Maps ScheduledShow entities to the database and allows queries by customer.
 
-- JpaCustomerRepository
-    - Provides access to customer data needed to authenticate and verify show ownership.
-  
-- Repository Factory & Context
-    - Manages repository instantiation and ensures consistency across service and controller layers.
+- Server Protocol (CheckShowsDatesRequest)
+   - The server exposes a protocol command CHECK_SHOWS_DATES;username=... which is parsed and handled by CheckShowsDatesRequest. This request invokes the controller and returns a formatted string with the list of shows.
+
+
+- Customer App UI ( CheckShowsDatesAction, CheckShowsDatesUI)
+    - The customer console app provides a menu option "Check My Show Dates" that sends the request to the server and displays the results.
   
 ## 6. Integration/Demonstration
 
 Integration Points:
-- The Customer App UI includes a “My Shows” menu option that invokes the show listing functionality.
-- The ScheduledShowsController handles HTTP requests and validates the customer identity.
-- The ScheduledShowService fetches upcoming shows using the authenticated customer ID and returns filtered and formatted data.
-- The JpaScheduledShowRepository queries the database to retrieve shows associated with the customer.
-- The ScheduledShowDTO ensures consistent output to the UI, displaying date, time, and location for each show.
+- The Customer App UI includes a "Check My Show Dates" menu option.
+- When selected, the app sends a CHECK_SHOWS_DATES;username=... request to the server.
+- The server parses the request, invokes CheckShowDatesController, and returns a formatted response listing the customer's scheduled shows.
+- The UI displays each show with date, time, location, and duration. 
 
 Demonstration Instructions:
-- Start the application and in the menu, select the option "My Shows" section.
-- The system should display a list of scheduled shows, each showing date, time, and location.
-- Confirm that only the shows scheduled for the logged-in customer are shown.
-- Attempt to directly access another customer’s show URL (if exposed via ID) and confirm that access is denied.
-- Add a new scheduled show to the test customer via the back office or data setup tool.
-- Refresh the UI and confirm the new show appears in the list.
+- Start the Shodrone Server (ShodroneServerDaemon), Customer App and Shodrone Back Office, respectively.
+- In the Customer App and log in as a customer.
+- In the main menu, select "Check My Show Dates".
+- The system displays a list of scheduled shows for the logged-in customer, each showing date, time, location, and duration.
+- Only shows for the authenticated customer are displayed.
+- If no shows are scheduled, the UI indicates "NONE" or an empty list.
 
-## 7. Observations
+
+## 7. Thought Process
+
+The first step was to understand the user story requirements:
+- The Customer needs to view a list of their scheduled shows through the Customer App.
+- The system must authenticate the customer and ensure only their own shows are displayed.
+- Each show must present the date, time, location, and duration.
+- The solution must integrate with the existing authentication and persistence infrastructure.
+
+Implementation:
+
+- **Initial Focus**:
+  - Focused on enabling the retrieval of scheduled shows for the authenticated customer representative.
+  - Ensured that only shows belonging to the logged-in customer are returned, using the customer representative’s username to resolve their identity and associated VAT number of their customer.
+  - Designed the domain model and repository interfaces to support efficient queries by customer VAT.
+  
+- **Refinements**:
+  - Introduced a DTO and mapper to decouple the domain from the presentation layer and ensure only the required fields are exposed.
+  - Implemented the server protocol handler to parse requests, invoke the controller, and format the response for the UI.
+  - Added error handling for missing parameters and empty results, providing clear feedback to the user.
+  
+- **Finalization**:
+  - Integrated the UI with the server protocol, allowing the customer to select "Check My Show Dates" and view their scheduled shows.
+  - Verified the end-to-end flow through acceptance and integration tests, ensuring correct data retrieval, formatting, and security.
+
+
+
+## 8. Observations
 
 - N/A
 

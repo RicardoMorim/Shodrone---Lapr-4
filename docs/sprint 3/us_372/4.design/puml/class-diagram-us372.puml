@@ -1,111 +1,113 @@
 @startuml
 package presentation {
-    class ListScheduledShowsUI {
+    class CheckShowsDatesUI {
     }
 }
 
-package scheduledshow {
+package show {
 
     package domain {
 
-        class ShowDate {
-            - date: LocalDate
-        }
-
-        class ShowTime {
-            - time: LocalTime
-        }
-
-        class ShowLocation {
-            - location: String
-        }
-
-        class CustomerId {
-            - id: String
-        }
-
-        class ScheduledShow {
+        class Show {
             - id: Long
-            - date: ShowDate
-            - time: ShowTime
-            - location: ShowLocation
-            - customerId: CustomerId
+            - showDate: LocalDate
+            - showTime: LocalTime
+            - location: String
+            - duration: String
+            - customerVat: VATNumber
 
-            + getDate(): ShowDate
-            + getTime(): ShowTime
-            + getLocation(): ShowLocation
-            + getCustomerId(): CustomerId
+            + identity(): Long
+            + showDate(): LocalDate
+            + showTime(): LocalTime
+            + location(): String
+            + duration(): String
+            + customerVat(): VATNumber
         }
 
         package repositories {
-            interface ScheduledShowRepository {
-                + findByCustomerId(CustomerId): List<ScheduledShow>
+            interface ShowRepository {
+                + findByCustomerVat(VATNumber): Iterable<Show>
             }
         }
     }
 
     package domain.dto {
-        class ScheduledShowDTO {
+        class ShowDTO {
+            + id: Long
             + date: String
             + time: String
             + location: String
+            + duration: String
         }
 
-        class ScheduledShowDTOMapper {
-            + toDTO(ScheduledShow): ScheduledShowDTO
-            + toDTOList(List<ScheduledShow>): List<ScheduledShowDTO>
+        class ShowDTOMapper {
+            + toDTO(Show): ShowDTO
+            + toDTOList(Iterable<Show>): List<ShowDTO>
+        }
+    }
+}
+
+package customer {
+
+    package domain {
+        class CustomerRepresentative {
+            + getCustomer(): Customer
+        }
+        class Customer {
+            + getVatNumber(): VATNumber
+        }
+        class VATNumber {
+            - value: String
+        }
+        class RepresentativeEmail {
+            - value: String
+        }
+    }
+
+    package repositories {
+        interface CustomerRepresentativeRepositoryInterface {
+            + findByEmail(RepresentativeEmail): Optional<CustomerRepresentative>
+        }
+        interface SystemUserRepository {
+            + findByUsername(Username): Optional<SystemUser>
         }
     }
 }
 
 package application {
-    interface ScheduledShowsController {
-        + listScheduledShows(): List<ScheduledShowDTO>
+    class CheckShowDatesController {
+        + checkShowDates(String): List<ShowDTO>
     }
-
-    class ScheduledShowsControllerImpl {
-        + listScheduledShows(): List<ScheduledShowDTO>
-    }
-
-    ScheduledShowsControllerImpl ..|> ScheduledShowsController
 }
 
 package persistence {
-
-    package jpa {
-        class JpaScheduledShowRepository {
-            + findByCustomerId(CustomerId): List<ScheduledShow>
-        }
-
-        class JpaRepositoryFactory {
-            + scheduledShows(): JpaScheduledShowRepository
-        }
-    }
-
     class PersistenceContext {
         + repositories(): RepositoryFactory
     }
-
     interface RepositoryFactory {
-        + scheduledShows(): ScheduledShowRepository
+        + show(): ShowRepository
+        + customerRepresentatives(): CustomerRepresentativeRepositoryInterface
+        + systemUsers(): SystemUserRepository
     }
 }
 
-ListScheduledShowsUI --> ScheduledShowsControllerImpl
-ScheduledShowsControllerImpl ...> PersistenceContext
-ScheduledShowsControllerImpl ...> RepositoryFactory
-ScheduledShowsControllerImpl --> ScheduledShowRepository
+CheckShowsDatesUI --> CheckShowDatesController
+CheckShowDatesController ...> PersistenceContext
+CheckShowDatesController ...> RepositoryFactory
+CheckShowDatesController --> ShowRepository
+CheckShowDatesController --> CustomerRepresentativeRepositoryInterface
+CheckShowDatesController --> SystemUserRepository
+CheckShowDatesController --> ShowDTOMapper
 
-ScheduledShowRepository <|.. JpaScheduledShowRepository
+ShowRepository <|.. RepositoryFactory
+CustomerRepresentativeRepositoryInterface <|.. RepositoryFactory
+SystemUserRepository <|.. RepositoryFactory
 
 PersistenceContext --> RepositoryFactory
 
-JpaRepositoryFactory ..> JpaScheduledShowRepository
+ShowDTOMapper --> ShowDTO
+Show --> VATNumber
+CustomerRepresentative --> Customer
+Customer --> VATNumber
 
-ScheduledShow --> ShowDate
-ScheduledShow --> ShowTime
-ScheduledShow --> ShowLocation
-ScheduledShow --> CustomerId
-
-ScheduledShowDTOMapper --> ScheduledShowDTO
 @enduml

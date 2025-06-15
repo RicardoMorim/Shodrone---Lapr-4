@@ -10,6 +10,7 @@ import eapli.framework.infrastructure.authz.domain.repositories.UserRepository;
 import eapli.framework.strings.util.Strings;
 import eapli.framework.validations.Invariants;
 import eapli.shodrone.infrastructure.bootstrapers.demo.ShodroneDemoBootstrapper;
+import eapli.shodrone.infrastructure.bootstrapers.demo.ShowBootstrapper;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUserBuilder;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
@@ -41,8 +42,11 @@ public class ShodroneBootstrapper implements Action {
 
     @Override
     public boolean execute() {
-        // declare bootstrap actions
-        final Action[] actions = { new MasterUsersBootstrapper(), new ShodroneDemoBootstrapper()};
+        final Action[] actions = {
+                new MasterUsersBootstrapper(),
+                new ShodroneDemoBootstrapper(),
+                new ShowBootstrapper() // Add ShowBootstrapper here
+        };
 
         registerPowerUser(userRepository, PersistenceContext.repositories().shodroneUsers());
         authenticateForBootstrapping();

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accept/Reject Proposal - Shodrone</title>
+    <link rel="stylesheet" href="../../../public/styles/styles.css">
+</head>
+<body>
+<div class="page-container">
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>✅ Accept/Reject Proposal</h1>
+                <p>Make decisions on your show proposals</p>
+                <div class="user-info">
+                    <span>Welcome, <span id="loggedInUser">User</span></span>
+                    <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+            <nav class="breadcrumb">
+                <a href="../../index.html">🏠 Dashboard</a>
+                <span class="separator">›</span>
+                <span class="current">Accept/Reject Proposal</span>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Search Section -->
+            <div class="search-section">
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="proposalCode">Proposal Code/Link:</label>
+                        <input type="text" id="proposalCode" placeholder="Enter proposal ID or access code" />
+                    </div>
+                    <button id="searchBtn" class="btn btn-primary">
+                        🔍 Load Proposal
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-section hidden">
+                <div class="loading-spinner"></div>
+                <p>Loading proposal information...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error-section hidden">
+                <div class="error-icon">⚠️</div>
+                <h3 id="errorTitle">Error</h3>
+                <p id="errorMessage">Something went wrong.</p>
+                <button id="retryBtn" class="btn btn-secondary">Try Again</button>
+            </div>
+
+            <!-- Proposal Details -->
+            <div id="proposalDetails" class="proposal-section hidden">
+                <div class="proposal-header">
+                    <h2>Proposal #<span id="proposalId"></span></h2>
+                    <div class="proposal-status">
+                        <span id="proposalStatus" class="status-badge"></span>
+                    </div>
+                </div>
+
+                <div class="proposal-content">
+                    <!-- Proposal Summary -->
+                    <div class="summary-section">
+                        <h3>📋 Proposal Summary</h3>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <strong>Status:</strong>
+                                <span id="summaryStatus"></span>
+                            </div>
+                            <div class="summary-item">
+                                <strong>Has Video:</strong>
+                                <span id="summaryVideo"></span>
+                            </div>
+                            <div class="summary-item">
+                                <strong>Has PDF:</strong>
+                                <span id="summaryPdf"></span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Access to Proposal Content -->
+                        <div class="quick-access-buttons">
+                            <button id="viewProposalBtn" class="btn btn-info" disabled>
+                                👁️ View Proposal Details
+                            </button>
+                            <button id="viewPdfBtn" class="btn btn-info" disabled>
+                                📄 View PDF
+                            </button>
+                            <button id="viewVideoBtn" class="btn btn-info" disabled>
+                                🎬 Watch Video
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Decision Section -->
+                    <div id="decisionSection" class="decision-section">
+                        <h3>🤔 Make Your Decision</h3>
+                        <p class="decision-intro">
+                            Please review the proposal and make your decision. You can provide optional feedback with your decision.
+                        </p>
+
+                        <!-- Feedback Form -->
+                        <div class="feedback-form">
+                            <div class="form-group">
+                                <label for="customerFeedback">Feedback (Optional):</label>
+                                <textarea
+                                        id="customerFeedback"
+                                        rows="4"
+                                        placeholder="Provide any comments, suggestions, or reasons for your decision..."
+                                        maxlength="1000"
+                                ></textarea>
+                                <div class="character-count">
+                                    <span id="charCount">0</span>/1000 characters
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Decision Buttons -->
+                        <div class="decision-buttons">
+                            <button id="acceptBtn" class="btn btn-success">
+                                ✅ Accept Proposal
+                            </button>
+                            <button id="rejectBtn" class="btn btn-danger">
+                                ❌ Reject Proposal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Already Decided Section -->
+                    <div id="alreadyDecidedSection" class="already-decided-section hidden">
+                        <div class="decision-status">
+                            <div class="decision-icon" id="decisionIcon"></div>
+                            <h3 id="decisionTitle"></h3>
+                            <p id="decisionMessage"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirmation Modal -->
+            <div id="confirmationModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="confirmationTitle">Confirm Decision</h3>
+                    </div>
+                    <div class="modal-body">
+                        <p id="confirmationMessage"></p>
+                        <div id="confirmationFeedback" class="feedback-preview hidden">
+                            <strong>Your feedback:</strong>
+                            <div id="feedbackPreview"></div>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="confirmDecisionBtn" class="btn btn-primary">Confirm</button>
+                        <button id="cancelDecisionBtn" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Shodrone Customer App. All rights reserved.</p>
+        </div>
+    </footer>
+</div>
+
+<script src="../../../public/js/index.js"></script>
+<script src="../../../public/js/accept-reject-proposal.js"></script>
+</body>
+</html>

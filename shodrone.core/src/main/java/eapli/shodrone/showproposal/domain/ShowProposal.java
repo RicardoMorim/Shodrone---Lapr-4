@@ -328,6 +328,13 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ProposalStatus.ACCEPTED;
     }
 
+    public void markShowRejected() {
+        if (this.status != ProposalStatus.SENT) {
+            throw new IllegalStateException("Proposal can only be rejected if it's in SENT status.");
+        }
+        this.status = ProposalStatus.REJECTED;
+    }
+
     /**
      * Adds or updates the quantity of a specific drone model in the proposal.
      * If newTotalQuantity is 0, the drone model is removed.

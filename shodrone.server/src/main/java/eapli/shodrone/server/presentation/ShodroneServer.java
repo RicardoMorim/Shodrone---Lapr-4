@@ -9,7 +9,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 /**
- * Enhanced Shodrone Server:
+ * Shodrone Server:
  * - Port 12345: Original TCP server with protocol parsing
  * - Port 8080: HTTP REST API
  */

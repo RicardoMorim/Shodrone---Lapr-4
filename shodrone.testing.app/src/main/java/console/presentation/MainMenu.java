@@ -1,6 +1,8 @@
 package console.presentation;
 
 
+import console.presentation.tests.RunTestAction;
+import console.presentation.tests.ShowTestLauncherAction;
 import eapli.framework.actions.menu.Menu;
 import eapli.framework.actions.menu.MenuItem;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
@@ -58,9 +60,9 @@ public class MainMenu extends TestingAppUI {
 
         mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
 
-        mainMenu.addItem(ANALYSE_PROPOSAL_OPTION, "", new AnalyseShowProposalAction());
+        mainMenu.addItem(ANALYSE_PROPOSAL_OPTION, "", new ShowTestLauncherAction());
 
-        mainMenu.addItem(CONNECT, "Accept Show Proposal", new AcceptShowProposalAction());
+        mainMenu.addItem(CONNECT, "Accept Show Proposal", new RunTestAction());
 
 
         mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAndExitAction("Bye, Bye"));

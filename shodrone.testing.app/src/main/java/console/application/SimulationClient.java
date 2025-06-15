@@ -5,20 +5,15 @@ import console.domain.SimulationResult;
 
 import java.io.*;
 import java.net.Socket;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 /**
  * TCP client for communicating with the C simulation engine.
  * Sends CSV data and receives simulation results.
  */
 public class SimulationClient {
-
+    
     private static final String SIMULATION_HOST = "localhost";
-    private static final int SIMULATION_PORT = 9999;
+    private static final int SIMULATION_PORT = 8080; // Updated to match C server
     private static final int TIMEOUT_MS = 300000; // 5 minutes
 
     /**
@@ -31,113 +26,131 @@ public class SimulationClient {
      */
     public SimulationResult runSimulation(String csvData, int droneCount) throws Exception {
 
-        // Save CSV to temporary file for C program
-        Path tempCsvFile = saveCsvToTempFile(csvData);
-
         try (Socket socket = new Socket(SIMULATION_HOST, SIMULATION_PORT);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
 
             socket.setSoTimeout(TIMEOUT_MS);
 
-            // Send simulation command
-            System.out.println("📡 Sending simulation data to C engine...");
+            // Send simulation command - updated protocol
+            System.out.println("📡 Sending simulation request to C engine...");
 
-            // Protocol: SIMULATE;CSV_FILE:path;DRONE_COUNT:count
-            String command = String.format("SIMULATE;CSV_FILE:%s;DRONE_COUNT:%d",
-                    tempCsvFile.toAbsolutePath().toString(), droneCount);
+            // Protocol: SIMULATE;DRONE_COUNT:count
+            String command = String.format("SIMULATE;DRONE_COUNT:%d", droneCount);
             out.println(command);
 
-            // Monitor progress
+            // Wait for acknowledgment
+            String response = in.readLine();
+            if (response == null || !response.equals("REQUEST_RECEIVED;READY_FOR_CSV")) {
+                throw new RuntimeException("Server did not acknowledge request: " + response);
+            }
+
+            // Send CSV data directly
+            System.out.println("📊 Sending CSV data...");
+            out.print(csvData);
+            out.flush();
+
+            // Wait for CSV confirmation
+            response = in.readLine();
+            if (response == null || !response.equals("CSV_RECEIVED;PROCESSING")) {
+                throw new RuntimeException("Server did not acknowledge CSV data: " + response);
+            }
+
+            System.out.println("🔄 Simulation running...");
+
+            // Process simulation results
             SimulationResult.Builder resultBuilder = new SimulationResult.Builder();
-            String response;
-
+            StringBuilder reportContent = new StringBuilder();
+            
             while ((response = in.readLine()) != null) {
-                System.out.println("📊 " + response);
-
-                if (response.startsWith("PROGRESS:")) {
-                    int progress = Integer.parseInt(response.substring(9));
-                    displayProgress(progress);
-
-                } else if (response.startsWith("RESULT:")) {
-                    String status = response.substring(7);
-                    resultBuilder.success("SUCCESS".equals(status));
-
-                } else if (response.startsWith("COLLISIONS:")) {
-                    int collisions = Integer.parseInt(response.substring(11));
-                    resultBuilder.collisionCount(collisions);
-
-                } else if (response.startsWith("WARNINGS:")) {
-                    int warnings = Integer.parseInt(response.substring(9));
-                    resultBuilder.warningCount(warnings);
-
-                } else if (response.startsWith("EXECUTION_TIME:")) {
-                    long time = Long.parseLong(response.substring(15));
-                    resultBuilder.executionTimeMs(time);
-
-                } else if (response.startsWith("TIME_STEPS:")) {
-                    int steps = Integer.parseInt(response.substring(11));
-                    resultBuilder.timeSteps(steps);
-
-                } else if (response.startsWith("REPORT_PATH:")) {
-                    String reportPath = response.substring(12);
-                    resultBuilder.reportPath(reportPath);
-
+                if (response.startsWith("SIMULATION_COMPLETE;SIZE:")) {
+                    // Parse the size and read the report content
+                    int size = Integer.parseInt(response.substring(26));
+                    
+                    // Read the report content
+                    char[] reportBuffer = new char[size];
+                    int totalRead = 0;
+                    while (totalRead < size) {
+                        int read = in.read(reportBuffer, totalRead, size - totalRead);
+                        if (read == -1) break;
+                        totalRead += read;
+                    }
+                    
+                    String reportText = new String(reportBuffer, 0, totalRead);
+                    
+                    // Parse report to extract summary information
+                    parseReportData(reportText, resultBuilder);
+                    
+                    resultBuilder.success(true)
+                               .droneCount(droneCount)
+                               .reportContent(reportText);
+                    break;
+                    
                 } else if (response.startsWith("ERROR:")) {
                     String error = response.substring(6);
-                    resultBuilder.success(false).errorMessage(error);
-
-                } else if (response.equals("SIMULATION_COMPLETE")) {
+                    resultBuilder.success(false)
+                               .errorMessage(error)
+                               .droneCount(droneCount);
                     break;
                 }
             }
 
-            resultBuilder.droneCount(droneCount);
             return resultBuilder.build();
+        }    }
 
-        } finally {
-            // Clean up temporary file
-            try {
-                Files.deleteIfExists(tempCsvFile);
-            } catch (IOException e) {
-                System.err.println("⚠️  Could not delete temporary file: " + tempCsvFile);
+    /**
+     * Parses the simulation report to extract key metrics.
+     */
+    private void parseReportData(String reportText, SimulationResult.Builder resultBuilder) {
+        // Extract basic metrics from the report text
+        int collisionCount = 0;
+        int warningCount = 0;
+        int timeSteps = 0;
+        
+        String[] lines = reportText.split("\n");
+        for (String line : lines) {
+            line = line.trim();
+            
+            // Look for collision information
+            if (line.contains("Hard Collisions:")) {
+                try {
+                    String[] parts = line.split(":");
+                    if (parts.length > 1) {
+                        collisionCount = Integer.parseInt(parts[1].trim());
+                    }
+                } catch (NumberFormatException e) {
+                    // Ignore parsing errors
+                }
+            }
+            
+            // Look for warning information  
+            if (line.contains("Proximity Warnings:")) {
+                try {
+                    String[] parts = line.split(":");
+                    if (parts.length > 1) {
+                        warningCount = Integer.parseInt(parts[1].trim());
+                    }
+                } catch (NumberFormatException e) {
+                    // Ignore parsing errors
+                }
+            }
+            
+            // Look for time step information
+            if (line.contains("Time Steps:") || line.contains("Total Time:")) {
+                try {
+                    String[] parts = line.split(":");
+                    if (parts.length > 1) {
+                        timeSteps = Integer.parseInt(parts[1].trim());
+                    }
+                } catch (NumberFormatException e) {
+                    // Ignore parsing errors
+                }
             }
         }
-    }
-
-    private Path saveCsvToTempFile(String csvData) throws IOException {
-        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
-        String filename = "show_simulation_" + timestamp + ".csv";
-
-        Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"), "shodrone_simulations");
-        if (!Files.exists(tempDir)) {
-            Files.createDirectories(tempDir);
-        }
-
-        Path csvFile = tempDir.resolve(filename);
-        Files.write(csvFile, csvData.getBytes());
-
-        System.out.println("💾 Saved simulation data to: " + csvFile.toAbsolutePath());
-        return csvFile;
-    }
-
-    private void displayProgress(int progress) {
-        int barLength = 50;
-        int filled = (progress * barLength) / 100;
-        StringBuilder bar = new StringBuilder("[");
-
-        for (int i = 0; i < barLength; i++) {
-            if (i < filled) {
-                bar.append("█");
-            } else {
-                bar.append("░");
-            }
-        }
-        bar.append("] ").append(progress).append("%");
-
-        System.out.printf("\r🔄 Simulation Progress: %s", bar.toString());
-        if (progress == 100) {
-            System.out.println(); // New line when complete
-        }
+        
+        resultBuilder.collisionCount(collisionCount)
+                    .warningCount(warningCount)
+                    .timeSteps(timeSteps)
+                    .executionTimeMs(System.currentTimeMillis()); // Placeholder
     }
 }

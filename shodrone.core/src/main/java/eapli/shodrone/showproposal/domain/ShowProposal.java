@@ -5,7 +5,6 @@ import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.drone.domain.DroneModel;
-import eapli.shodrone.showproposal.domain.dto.GeneratedDocumentDTO;
 import eapli.shodrone.showproposal.services.ProposalDocumentGenerator;
 import eapli.shodrone.showproposaltemplate.domain.ProposalTemplate;
 import eapli.shodrone.showrequest.domain.*;
@@ -89,6 +88,9 @@ public class ShowProposal implements AggregateRoot<Long> {
     @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ShowProposalDrone> proposalDrones = new ArrayList<>();
 
+    @Column(name = "total_drone_count")
+    private int totalDroneCount;
+
     /**
      * Instantiates a new Show proposal.
      */
@@ -107,11 +109,12 @@ public class ShowProposal implements AggregateRoot<Long> {
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
         Preconditions.noneNull(createdBy, "CreatedBy cannot be null");
 
-        this.showRequest = showRequest;
+        this.showRequest = showRequest;       
         this.createdBy = createdBy;
         this.creationDate = CreationDate.now();
         this.status = ProposalStatus.PENDING;
         this.customerVat = showRequest.getCustomer().identity();
+        this.totalDroneCount = 0; // Initialize to zero
 
         // Place - create new instance
         Place originalPlace = showRequest.getPlace();
@@ -153,8 +156,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         Preconditions.noneNull(showRequest, "ShowRequest cannot be null");
         Preconditions.noneNull(createdby, "CreatedBy cannot be null");
         Preconditions.noneNull(place, "Place cannot be null");
-        
-        this.customerVat = showRequest.getCustomer().identity();
+          this.customerVat = showRequest.getCustomer().identity();
         this.showRequest = showRequest;
         this.createdBy = createdby;
         this.creationDate = CreationDate.now();
@@ -165,19 +167,23 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.showDescription = showDescription;
         this.exclusivityContract = contract;
         this.videoFile = null;
-    }
-
-    /**
-     * Gets the total number of drones in this proposal by summing all drone model quantities.
-     * This replaces the old TotalDroneCount field.
+        this.totalDroneCount = 0; // Initialize to zero
+    }    /**
+     * Gets the total number of drones in this proposal.
+     * Uses the cached value stored in the database for efficiency.
      *
      * @return the total drone count
      */
     public int getTotalDroneCount() {
-        if (proposalDrones == null || proposalDrones.isEmpty()) {
-            return 0;
-        }
-        return proposalDrones.stream()
+        return this.totalDroneCount;
+    }
+
+    /**
+     * Recalculates and updates the total drone count from all drone models.
+     * Call this method whenever drone quantities change.
+     */
+    private void recalculateTotalDroneCount() {
+        this.totalDroneCount = proposalDrones.stream()
                 .mapToInt(ShowProposalDrone::getQuantity)
                 .sum();
     }
@@ -345,9 +351,7 @@ public class ShowProposal implements AggregateRoot<Long> {
 
         Optional<ShowProposalDrone> existingEntry = proposalDrones.stream()
                 .filter(spd -> spd.getDroneModel().equals(droneModel))
-                .findFirst();
-
-        if (newTotalQuantity == 0) {
+                .findFirst();        if (newTotalQuantity == 0) {
             existingEntry.ifPresent(proposalDrones::remove);
         } else {
             if (existingEntry.isPresent()) {
@@ -356,7 +360,9 @@ public class ShowProposal implements AggregateRoot<Long> {
                 proposalDrones.add(new ShowProposalDrone(this, droneModel, newTotalQuantity));
             }
         }
-        // Remove recalculateTotalDroneCount() call since we calculate dynamically
+        
+        // Update the total count
+        recalculateTotalDroneCount();
     }
 
     /**
@@ -381,15 +387,15 @@ public class ShowProposal implements AggregateRoot<Long> {
 
         if (existingEntry.isEmpty()) {
             throw new IllegalArgumentException("Drone model '" + droneModelName + "' not found in this proposal.");
-        }
-
-        ShowProposalDrone entry = existingEntry.get();
+        }        ShowProposalDrone entry = existingEntry.get();
         if (quantityToRemove >= entry.getQuantity()) {
             proposalDrones.remove(entry);
         } else {
             entry.updateQuantity(entry.getQuantity() - quantityToRemove);
         }
-        // Remove recalculateTotalDroneCount() call since we calculate dynamically
+        
+        // Update the total count
+        recalculateTotalDroneCount();
     }
 
     /**
@@ -402,10 +408,10 @@ public class ShowProposal implements AggregateRoot<Long> {
         Preconditions.nonEmpty(droneModelName, "Drone model name cannot be empty.");
         if (this.status != ProposalStatus.PENDING) {
             throw new IllegalStateException("Drones can only be managed for PENDING proposals.");
-        }
-
-        proposalDrones.removeIf(spd -> spd.getDroneModel().identity().equals(droneModelName));
-        // Remove recalculateTotalDroneCount() call since we calculate dynamically
+        }        proposalDrones.removeIf(spd -> spd.getDroneModel().identity().equals(droneModelName));
+        
+        // Update the total count
+        recalculateTotalDroneCount();
     }
 
     /**

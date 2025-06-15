@@ -10,6 +10,7 @@ import eapli.framework.presentation.console.ExitWithMessageAction;
 import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
+import eapli.shodrone.app.user.console.presentation.myProposals.AnalyseShowProposalAction;
 import eapli.shodrone.app.user.console.presentation.myshows.CheckShowsDatesAction;
 
 /**
@@ -60,7 +61,7 @@ public class MainMenu extends CustomerShodroneUI {
 
         mainMenu.addItem(MenuItem.separator(SEPARATOR_LABEL));
 
-        //mainMenu.addItem(ANALYSE_PROPOSAL_OPTION, "Analyse Show Proposal", new AnalyseShowProposalAction());
+        mainMenu.addItem(ANALYSE_PROPOSAL_OPTION, "Analyse Show Proposal", new AnalyseShowProposalAction());
 
         //mainMenu.addItem(ACCEPT_SHOW_PROPOSAL_OPTION, "Accept Show Proposal", new AcceptShowProposalAction());
 

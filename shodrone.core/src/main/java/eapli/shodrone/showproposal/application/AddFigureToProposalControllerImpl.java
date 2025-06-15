@@ -4,6 +4,8 @@ import eapli.framework.application.UseCaseController;
 import eapli.framework.domain.repositories.TransactionalContext;
 import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
+import eapli.shodrone.drone.domain.DroneModel;
+import eapli.shodrone.drone.domain.DroneType;
 import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.figure.repositories.FigureLibrary;
@@ -14,11 +16,10 @@ import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTOMapper;
 import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * The type Add figure to proposal controller.
@@ -26,15 +27,19 @@ import java.util.Optional;
 @UseCaseController
 public class AddFigureToProposalControllerImpl implements AddFigureToProposalController {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AddFigureToProposalControllerImpl.class);
+
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
-    private final ShowProposalDTOMapper proposalMapper = new ShowProposalDTOMapper();
+    private final ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals();
+    private final FigureLibrary figureRepo = PersistenceContext.repositories().figures();
+    private final ShowProposalDTOMapper dtoMapper = new ShowProposalDTOMapper();
 
     @Override
     public Iterable<ShowProposalDTO> listAvailableProposalsForFigureAddition() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
         List<ShowProposalDTO> result = new ArrayList<>();
-        for (ShowProposal proposal : PersistenceContext.repositories().showProposals().findByStatus(eapli.shodrone.showproposal.domain.ProposalStatus.PENDING)) {
-            result.add(proposalMapper.toDTO(proposal));
+        for (ShowProposal proposal : proposalRepo.findByStatus(eapli.shodrone.showproposal.domain.ProposalStatus.PENDING)) {
+            result.add(dtoMapper.toDTO(proposal));
         }
         return result;
     }
@@ -42,43 +47,82 @@ public class AddFigureToProposalControllerImpl implements AddFigureToProposalCon
     @Override
     public Iterable<Figure> listActiveFigures() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
-        return PersistenceContext.repositories().figures().findAllActive();
+        List<Figure> result = new ArrayList<>();
+        for (Figure figure : figureRepo.findAllActive()) {
+            if (figure.isActive()) {
+                result.add(figure);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public Set<DroneType> getRequiredDroneTypesForFigure(FigureCode figureCode) {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
+        Figure figure = figureRepo.findByCode(figureCode)
+                .orElseThrow(() -> new IllegalArgumentException("Figure not found: " + figureCode));
+        return figure.droneTypes();
+    }
+
+    @Override
+    public Iterable<DroneModel> listAvailableDroneModels() {
+        authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
+        return PersistenceContext.repositories().drone().findAllAvailableModels();
     }
 
     @Override
     public ShowProposalDTO addFigureToProposal(Long proposalId, FigureCode figureCode, Map<String, String> droneTypeToModelMapping) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
 
-        TransactionalContext tx = PersistenceContext.repositories().newTransactionalContext();
-        ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals(tx);
-        FigureLibrary figureRepo = PersistenceContext.repositories().figures(tx);
+        if (proposalId == null || figureCode == null || droneTypeToModelMapping == null || droneTypeToModelMapping.isEmpty()) {
+            throw new IllegalArgumentException("Proposal, figure, and mapping must be provided.");
+        }
 
+        final TransactionalContext tx = PersistenceContext.repositories().newTransactionalContext();
         try {
             tx.beginTransaction();
+            final ShowProposalRepository proposalRepoTx = PersistenceContext.repositories().showProposals(tx);
+            final FigureLibrary figureRepoTx = PersistenceContext.repositories().figures(tx);
 
-            Optional<ShowProposal> proposalOpt = proposalRepo.ofIdentity(proposalId);
-            if (proposalOpt.isEmpty()) {
-                throw new IllegalArgumentException("Proposal not found.");
+            ShowProposal proposal = proposalRepoTx.ofIdentity(proposalId)
+                    .orElseThrow(() -> new IllegalArgumentException("Proposal not found with ID: " + proposalId));
+            if (proposal.getStatus() != eapli.shodrone.showproposal.domain.ProposalStatus.PENDING) {
+                throw new IllegalStateException("Only pending proposals can be modified.");
             }
-            ShowProposal proposal = proposalOpt.get();
 
-            Optional<Figure> figureOpt = figureRepo.findByCode(figureCode);
-            if (figureOpt.isEmpty() || !figureOpt.get().isActive()) {
-                throw new IllegalArgumentException("Figure not found or inactive.");
+            Figure figure = figureRepoTx.findByCode(figureCode)
+                    .orElseThrow(() -> new IllegalArgumentException("Figure not found: " + figureCode));
+            if (!figure.isActive()) {
+                throw new IllegalArgumentException("Figure is not active.");
             }
-            Figure figure = figureOpt.get();
 
-            // STEP: Business rules: no consecutive duplicates, mapping completeness, etc.
-            //ShowProposalFigure proposalFigure = new ShowProposalFigure(figure, proposal.getFigures().size() + 1, droneTypeToModelMapping);
-            //proposal.addFigure(proposalFigure);
+            // Validate mapping covers all required drone types
+            Set<String> requiredTypes = new HashSet<>();
+            figure.droneTypes().forEach(dt -> requiredTypes.add(dt.toString()));
+            if (!droneTypeToModelMapping.keySet().containsAll(requiredTypes)) {
+                throw new IllegalArgumentException("Mapping must cover all required drone types: " + requiredTypes);
+            }
 
-            proposalRepo.save(proposal);
+            // Determine position (next in sequence)
+            int position = proposal.getFigures().size() + 1;
+
+            ShowProposalFigure proposalFigure = ShowProposalFigure.valueOf(figure, position, droneTypeToModelMapping);
+            proposal.addFigure(proposalFigure);
+
+            ShowProposal savedProposal = proposalRepoTx.save(proposal);
             tx.commit();
 
-            return proposalMapper.toDTO(proposal);
+            LOGGER.info("Added figure {} to proposal {}", figureCode, proposalId);
+            return dtoMapper.toDTO(savedProposal);
+
         } catch (Exception e) {
-            tx.rollback();
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            LOGGER.error("Error adding figure {} to proposal {}: {}", figureCode, proposalId, e.getMessage(), e);
             throw e;
+        } finally {
+            tx.close();
         }
     }
 }

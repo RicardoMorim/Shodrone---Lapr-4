@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Show Dates - Shodrone</title>
+    <link rel="stylesheet" href="../../../public/styles/styles.css">
+</head>
+<body>
+<div class="page-container">
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>📅 Check Show Dates</h1>
+                <p>View your scheduled drone shows</p>
+                <div class="user-info">
+                    <span>Welcome, <span id="loggedInUser">User</span></span>
+                    <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+            <nav class="breadcrumb">
+                <a href="../../index.html">🏠 Dashboard</a>
+                <span class="separator">›</span>
+                <span class="current">Check Show Dates</span>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-section">
+                <div class="loading-spinner"></div>
+                <p>Loading your scheduled shows...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error-section hidden">
+                <div class="error-icon">⚠️</div>
+                <h3>Unable to Load Shows</h3>
+                <p id="errorMessage">Something went wrong while loading your shows.</p>
+                <button id="retryBtn" class="btn btn-primary">🔄 Try Again</button>
+            </div>
+
+            <!-- No Shows State -->
+            <div id="noShowsState" class="no-content-section hidden">
+                <div class="no-content-icon">📅</div>
+                <h3>No Scheduled Shows</h3>
+                <p>You don't have any shows scheduled at the moment.</p>
+                <p>Once show proposals are accepted and scheduled, they will appear here.</p>
+                <a href="../../index.html" class="btn btn-primary">🏠 Back to Dashboard</a>
+            </div>
+
+            <!-- Shows List -->
+            <div id="showsContainer" class="shows-section hidden">
+                <div class="section-header">
+                    <h2>🎪 Your Scheduled Shows</h2>
+                    <p>Here are all your upcoming drone shows</p>
+                </div>
+
+                <div class="shows-grid" id="showsGrid">
+                    <!-- Shows will be dynamically inserted here -->
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="shows-summary" id="showsSummary">
+                    <div class="summary-card">
+                        <div class="summary-icon">📊</div>
+                        <div class="summary-content">
+                            <h4>Total Shows</h4>
+                            <span id="totalShows" class="summary-number">0</span>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">⏰</div>
+                        <div class="summary-content">
+                            <h4>Next Show</h4>
+                            <span id="nextShow" class="summary-text">None scheduled</span>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">📍</div>
+                        <div class="summary-content">
+                            <h4>Locations</h4>
+                            <span id="uniqueLocations" class="summary-number">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Shodrone Customer App. All rights reserved.</p>
+        </div>
+    </footer>
+</div>
+
+<script src="../../../public/js/index.js"></script>
+<script src="../../../public/js/check-show-dates.js"></script>
+</body>
+</html>

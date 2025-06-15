@@ -3,7 +3,6 @@ package eapli.shodrone.show.domain;
 import eapli.framework.domain.model.AggregateRoot;
 import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
-import eapli.shodrone.showproposal.domain.CreationDate;
 import eapli.shodrone.showproposal.domain.ShowProposal;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
@@ -53,6 +52,9 @@ public class Show implements AggregateRoot<Long> {
     @Embedded
     private ExclusivityRequirements exclusivityContract;
 
+    @Column(name = "total_drone_count")
+    private int totalDroneCount;
+
     /**
      * Instantiates a new Show.
      */
@@ -67,9 +69,7 @@ public class Show implements AggregateRoot<Long> {
      * @param originatingProposal the originating proposal
      */
     public Show(ShowProposal originatingProposal) {
-        Preconditions.noneNull(originatingProposal);
-
-        this.originatingProposal = originatingProposal;
+        Preconditions.noneNull(originatingProposal);        this.originatingProposal = originatingProposal;
 
         // Initialize proposal fields from the request
         this.showTime = this.originatingProposal.getShowTime();
@@ -78,6 +78,9 @@ public class Show implements AggregateRoot<Long> {
         this.showDescription = this.originatingProposal.getShowDescription();
         this.exclusivityContract = this.originatingProposal.getExclusivityContract();
         this.place = this.originatingProposal.getShowPlace();
+        
+        // Set the total drone count from the proposal
+        this.totalDroneCount = this.originatingProposal.getTotalDroneCount();
     }
 
     @Override
@@ -93,6 +96,15 @@ public class Show implements AggregateRoot<Long> {
      */
     public String location() {
         return this.place != null ? this.place.toString() : "";
+    }
+
+    /**
+     * Gets the total number of drones in this show.
+     *
+     * @return the total drone count
+     */
+    public int getTotalDroneCount() {
+        return this.totalDroneCount;
     }
 
     /**

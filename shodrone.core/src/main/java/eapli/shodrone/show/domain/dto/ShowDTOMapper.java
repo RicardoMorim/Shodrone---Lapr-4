@@ -1,15 +1,19 @@
 package eapli.shodrone.show.domain.dto;
 
 import eapli.shodrone.show.domain.Show;
+import eapli.shodrone.showproposal.domain.ShowProposal;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
 
 public class ShowDTOMapper {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
+    // For US372 (simple info)
     public ShowDTO toDTO(Show show) {
         if (show == null) return null;
         return new ShowDTO(
@@ -18,6 +22,33 @@ public class ShowDTOMapper {
                 show.showTime() != null ? show.showTime().format(TIME_FORMAT) : "",
                 show.location(),
                 show.duration()
+        );
+    }
+
+    // For US373 (detailed info)
+    public ShowDTO toDetailedDTO(Show show) {
+        if (show == null) return null;
+        ShowProposal proposal = show.getOriginatingProposal();
+
+        // Get all unique drone model names
+        List<String> droneModels = proposal.getProposalDrones().stream()
+                .map(d -> d.getDroneModel().identity())
+                .distinct()
+                .collect(Collectors.toList());
+
+        // Get all figure codes (or descriptions)
+        List<String> figures = proposal.getFigures().stream()
+                .map(f -> f.getFigure().identity().toString())
+                .collect(Collectors.toList());
+
+        return new ShowDTO(
+                show.identity(),
+                show.showDate() != null ? show.showDate().format(DATE_FORMAT) : "",
+                show.showTime() != null ? show.showTime().format(TIME_FORMAT) : "",
+                show.location(),
+                show.duration(),
+                droneModels,
+                figures
         );
     }
 

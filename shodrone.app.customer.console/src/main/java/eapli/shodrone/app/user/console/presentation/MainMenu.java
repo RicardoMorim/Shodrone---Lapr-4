@@ -12,6 +12,7 @@ import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import eapli.shodrone.app.user.console.presentation.myProposals.AnalyseShowProposalAction;
 import eapli.shodrone.app.user.console.presentation.myshows.CheckShowsDatesAction;
+import eapli.shodrone.app.user.console.presentation.myshows.GetShowInformationAction;
 
 /**
  * @author Paulo Gandra Sousa
@@ -33,7 +34,7 @@ public class MainMenu extends CustomerShodroneUI {
 
     private static final int CHECK_SHOWS_DATES_OPTION = 5;
 
-    private static final int GET_SHOW_INFO_LABEL = 6;
+    private static final int GET_SHOW_INFO_OPTION = 6;
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
 
@@ -69,7 +70,7 @@ public class MainMenu extends CustomerShodroneUI {
 
         mainMenu.addItem(CHECK_SHOWS_DATES_OPTION, "Check My Show Dates", new CheckShowsDatesAction());
 
-        //mainMenu.addItem(GET_SHOW_INFO_LABEL, "Get Show Information", new GetShowInformationAction());
+        mainMenu.addItem(GET_SHOW_INFO_OPTION, "Get Show Information", new GetShowInformationAction());
 
         mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Bye, Bye"));
 

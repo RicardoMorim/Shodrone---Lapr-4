@@ -129,7 +129,7 @@ public class ShowProposalDTO {
                            Integer totalDroneCount, String status, String creationDate, String createdBy,
                            Place showPlace, Time showTime, Duration duration, ShowDescription showDescription,
                            String exclusivityContract, String videoFileName, String videoFilePath, 
-                           boolean hasVideo, Map<String, Integer> droneModelQuantities) {
+                           boolean hasVideo, Map<String, Integer> droneModelQuantities, String position) {
         this.id = id;
         this.showRequestId = showRequestId;
         this.customerName = customerName;
@@ -147,6 +147,7 @@ public class ShowProposalDTO {
         this.videoFilePath = videoFilePath;
         this.hasVideo = hasVideo;
         this.droneModelQuantities = droneModelQuantities != null ? droneModelQuantities : new HashMap<>();
+        this.position = position;
     }
     @Override
     public String toString() {

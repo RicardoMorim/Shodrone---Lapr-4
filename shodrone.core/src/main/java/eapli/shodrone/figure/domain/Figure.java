@@ -20,6 +20,9 @@ import eapli.shodrone.drone.domain.DroneType;
 @Entity
 public class Figure implements AggregateRoot<FigureCode> {
 
+    @Version
+    private Long version;
+
     @EmbeddedId
     private FigureCode code; // "a figure has a code"
 
@@ -59,7 +62,11 @@ public class Figure implements AggregateRoot<FigureCode> {
     private Customer exclusiveCustomer; // Null if public
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "Figure_DroneTypes", joinColumns = @JoinColumn(name = "figure_code"))
+    @CollectionTable(
+            name = "Figure_DroneTypes",
+            joinColumns = @JoinColumn(name = "figure_code")
+    )
+    @AttributeOverride(name = "type", column = @Column(name = "drone_type"))
     private Set<DroneType> droneTypes = new HashSet<>();
 
     // Fields for search optimization ONLY TO BE USED FOR SEARCH

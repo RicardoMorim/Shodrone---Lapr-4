@@ -4,12 +4,12 @@ import eapli.shodrone.server.protocol.requests.AnalyseProposalRequest;
 import eapli.shodrone.server.protocol.requests.ShodroneProtocolRequest;
 import eapli.shodrone.server.protocol.requests.UnknownRequest;
 import eapli.shodrone.server.protocol.requests.CheckShowsDatesRequest;
+import eapli.shodrone.server.protocol.requests.LoginRequest;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class ShodroneProtocolMessageParser {
-
 
     public ShodroneProtocolRequest parse(String inputLine) {
         if (inputLine == null || inputLine.trim().isEmpty()) {
@@ -31,6 +31,8 @@ public class ShodroneProtocolMessageParser {
         }
 
         switch (command) {
+            case "LOGIN":
+                return new LoginRequest(params);
             case "ANALYSE_PROPOSAL":
                 return new AnalyseProposalRequest(params);
             case "ACCEPT_PROPOSAL":
@@ -49,5 +51,4 @@ public class ShodroneProtocolMessageParser {
         }
         return new UnknownRequest(inputLine);
     }
-
 }

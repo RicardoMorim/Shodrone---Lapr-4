@@ -51,7 +51,7 @@ public class AnalyseProposalRequest extends ShodroneProtocolRequest {
             System.err.println("[SERVER] [AnalyseProposalRequest] Invalid VAT format: " + customerVat + " - " + e.getMessage());
             return buildBadRequest("Invalid VAT format: " + e.getMessage());
         } catch (Exception e) {
-            System.err.println("[SERVER] [AnalyseProposalRequest] Error fetching proposals for VAT " + customerVat + ": " + e.getMessage());
+            System.err.println("[SERVER] [wAnalyseProposalRequest] Error fetching proposals for VAT " + customerVat + ": " + e.getMessage());
             e.printStackTrace();
             return buildServerError("Error fetching proposals: " + e.getMessage());
         }

@@ -54,12 +54,13 @@ public class AddFigureToProposalUI extends AbstractUI {
             }
 
             // 5. Get required drone types for the selected figure
+            System.out.println("getting types");
             Set<DroneType> requiredDroneTypes = controller.getRequiredDroneTypesForFigure(selectedFigure.code());
             if (requiredDroneTypes.isEmpty()) {
                 System.out.println("Selected figure does not require any drone types.");
                 return false;
             }
-
+            System.out.println("Listing availalbeModels");
             // 6. List available drone models
             Iterable<DroneModel> availableModels = controller.listAvailableDroneModels();
 
@@ -90,7 +91,14 @@ public class AddFigureToProposalUI extends AbstractUI {
             }
 
             ShowProposalDTO result = controller.addFigureToProposal(selectedProposal.id, selectedFigure.code(), mapping);
-            System.out.println("Figure added successfully at position: " + result.position);
+
+            int position = Integer.parseInt(result.position) ;
+
+            System.out.println("✅ Figure added successfully!");
+            System.out.println("Figure: " + selectedFigure.code() + " (" + selectedFigure.description() + ")");
+            System.out.println("Added to proposal: " + result.id);
+            System.out.println("Position in sequence: " + position);
+
 
         } catch (Exception e) {
             System.out.println("Error adding figure to proposal: " + e.getMessage());

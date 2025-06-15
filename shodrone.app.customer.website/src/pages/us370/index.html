@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyse Proposal - Shodrone</title>
+    <link rel="stylesheet" href="../../../public/styles/styles.css">
+</head>
+<body>
+<div class="page-container">
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>📋 Analyse Proposal</h1>
+                <p>Review and access your show proposals</p>
+                <div class="user-info">
+                    <span>Welcome, <span id="loggedInUser">User</span></span>
+                    <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+            <nav class="breadcrumb">
+                <a href="../../index.html">🏠 Dashboard</a>
+                <span class="separator">›</span>
+                <span class="current">Analyse Proposal</span>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Search Section -->
+            <div class="search-section">
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="proposalCode">Proposal Code:</label>
+                        <input type="text" id="proposalCode" placeholder="Enter proposal ID" />
+                    </div>
+                    <button id="searchBtn" class="btn btn-primary">
+                        🔍 Access Proposal
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-section hidden">
+                <div class="loading-spinner"></div>
+                <p>Loading proposal information...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error-section hidden">
+                <div class="error-icon">⚠️</div>
+                <h3>Proposal Not Found</h3>
+                <p id="errorMessage">The proposal you're looking for could not be found.</p>
+                <button id="retryBtn" class="btn btn-secondary">Try Again</button>
+            </div>
+
+            <!-- Proposal Details -->
+            <div id="proposalDetails" class="proposal-section hidden">
+                <div class="proposal-header">
+                    <h2>Proposal #<span id="proposalId"></span></h2>
+                    <div class="proposal-status">
+                        <span id="proposalStatus" class="status-badge"></span>
+                    </div>
+                </div>
+
+                <div class="proposal-content">
+                    <!-- PDF Section -->
+                    <div class="media-section">
+                        <div class="media-card pdf-card">
+                            <div class="media-header">
+                                <h3>📄 Proposal Document</h3>
+                                <div id="pdfStatus" class="media-status"></div>
+                            </div>
+                            <div class="media-content">
+                                <div id="pdfInfo" class="media-info">
+                                    <p>Loading PDF information...</p>
+                                </div>
+                                <div class="media-actions">
+                                    <button id="viewPdfBtn" class="btn btn-primary" disabled>
+                                        👁️ View PDF
+                                    </button>
+                                    <button id="downloadPdfBtn" class="btn btn-secondary" disabled>
+                                        📥 Download PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Video Section -->
+                    <div class="media-section">
+                        <div class="media-card video-card">
+                            <div class="media-header">
+                                <h3>🎬 Proposal Video</h3>
+                                <div id="videoStatus" class="media-status"></div>
+                            </div>
+                            <div class="media-content">
+                                <div id="videoInfo" class="media-info">
+                                    <p>Loading video information...</p>
+                                </div>
+                                <div class="media-actions">
+                                    <button id="viewVideoBtn" class="btn btn-primary" disabled>
+                                        ▶️ Watch Video
+                                    </button>
+                                    <button id="downloadVideoBtn" class="btn btn-secondary" disabled>
+                                        📥 Download Video
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Access Links -->
+                <div class="quick-access">
+                    <h3>Quick Access Links</h3>
+                    <div class="link-grid">
+                        <div class="link-card" id="pdfLinkCard">
+                            <div class="link-icon">📄</div>
+                            <div class="link-content">
+                                <h4>PDF Document</h4>
+                                <p id="pdfLink">Not available</p>
+                                <button class="copy-link-btn" data-type="pdf" disabled>📋 Copy Link</button>
+                            </div>
+                        </div>
+                        <div class="link-card" id="videoLinkCard">
+                            <div class="link-icon">🎬</div>
+                            <div class="link-content">
+                                <h4>Video File</h4>
+                                <p id="videoLink">Not available</p>
+                                <button class="copy-link-btn" data-type="video" disabled>📋 Copy Link</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Shodrone Customer App. All rights reserved.</p>
+        </div>
+    </footer>
+</div>
+
+<script src="../../../public/js/index.js"></script>
+<script src="../../../public/js/analyse-proposal.js"></script>
+</body>
+</html>

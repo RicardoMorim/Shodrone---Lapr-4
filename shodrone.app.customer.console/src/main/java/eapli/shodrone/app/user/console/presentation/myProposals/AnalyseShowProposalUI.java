@@ -120,30 +120,12 @@ public class AnalyseShowProposalUI extends AbstractUI {
 
 
 private void generateDownloadLink(String proposalId) {
-    try (Socket socket = new Socket("localhost", 12345);
-         PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-         BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-
-        
-        out.println("GENERATE_DOWNLOAD_TOKEN;proposalId=" + proposalId);
-        String response = in.readLine();
-
-        if (response != null && response.startsWith("DOWNLOAD_TOKEN")) {
-            String token = response.replaceFirst("DOWNLOAD_TOKEN;", "");
-            String downloadLink = String.format("http://localhost:8080/api/proposals/%s/pdf?token=%s", 
-                                               proposalId, token);
-            
-            System.out.println("\n=== Download Information ===");
-            System.out.println("Download Link: " + downloadLink);
-            System.out.println("Note: This link is valid for 30 days");
-            
-        } else {
-            System.out.println("Error generating download link: " + response);
-        }
-
-    } catch (Exception e) {
-        System.out.println("Error generating download link: " + e.getMessage());
-    }
+    // Generate simple download link by replacing {id} with actual proposal ID
+    String downloadLink = String.format("http://localhost:8080/api/proposals/%s/pdf", proposalId);
+    
+    System.out.println("\n=== Download Information ===");
+    System.out.println("Download Link: " + downloadLink);
+    System.out.println("Note: Click or copy this link to download the proposal PDF");
 }
 
     @Override

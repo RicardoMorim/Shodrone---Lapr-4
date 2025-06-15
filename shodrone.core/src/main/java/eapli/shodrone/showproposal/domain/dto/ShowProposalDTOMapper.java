@@ -1,6 +1,7 @@
 package eapli.shodrone.showproposal.domain.dto;
 
 import eapli.shodrone.showproposal.domain.ShowProposal;
+import eapli.shodrone.showproposal.domain.ShowProposalFigure;
 import eapli.shodrone.showproposal.domain.VideoFile;
 
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ public class ShowProposalDTOMapper {
         String videoFileName = null;
         String videoFilePath = null;
         boolean hasVideo = false;
-        
+
         if (proposal.getVideoFile().isPresent()) {
             hasVideo = true;
             VideoFile video = proposal.getVideoFile().get();
@@ -40,25 +41,28 @@ public class ShowProposalDTOMapper {
             videoFilePath = video.getFilePath();
         }
 
-    return new ShowProposalDTO(
-            proposal.getId(),
-            proposal.getShowRequest().identity(),
-            customerName,
-            customerVat,
-            proposal.getTotalDroneCount(), 
-            proposal.getStatus().toString(),
-            proposal.getCreationDate().toString(),
-            proposal.getCreatedBy().value(),
-            proposal.getShowPlace(),
-            proposal.getShowTime(),
-            proposal.getDuration(),
-            proposal.getShowDescription(),
-            exclusivityDetails,
-            videoFileName,
-            videoFilePath,
-            hasVideo,
-            proposal.getDroneModelQuantitiesMap() 
-    );
+        ShowProposalFigure lastFigure = proposal.getLastFigure().orElse(null);
+        int position = lastFigure != null ? lastFigure.getPosition() : 0;
+        return new ShowProposalDTO(
+                proposal.getId(),
+                proposal.getShowRequest().identity(),
+                customerName,
+                customerVat,
+                proposal.getTotalDroneCount(),
+                proposal.getStatus().toString(),
+                proposal.getCreationDate().toString(),
+                proposal.getCreatedBy().value(),
+                proposal.getShowPlace(),
+                proposal.getShowTime(),
+                proposal.getDuration(),
+                proposal.getShowDescription(),
+                exclusivityDetails,
+                videoFileName,
+                videoFilePath,
+                hasVideo,
+                proposal.getDroneModelQuantitiesMap(),
+                String.valueOf(position)
+        );
     }
 
     /**

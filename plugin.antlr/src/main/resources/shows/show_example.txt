@@ -47,7 +47,7 @@ Show {
     }
 
     Figure "EfeitoCascata" {
-        Duration 8; // minutos
+        Duration 8;
         Type DYNAMIC;
 
         Line cascade1(initialPos, 50, droneTypeA);

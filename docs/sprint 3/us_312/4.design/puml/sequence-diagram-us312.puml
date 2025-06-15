@@ -12,7 +12,7 @@ participant "PersistenceContext" as PS <<persistence>>
 participant "RepositoryFactory" as RF <<factory>>
 database "ProposalRepository" as PR <<repository>>
 database "FigureRepository" as FR <<repository>>
-participant "Proposal" as P <<domain>>
+participant "ShowProposal" as P <<domain>>
 participant "Figure" as F <<domain>>
 
 activate CRM
@@ -20,59 +20,63 @@ activate CRM
     CRM -> UI: Selects "Add Figure to Proposal"
     activate UI
 
-        UI -> CRM: Requests proposal, figure, mapping
-        CRM -> UI: Provides proposal, figure, mapping
+        UI -> CTRL: listAvailableProposalsForFigureAddition()
+        activate CTRL
+            CTRL -> PS: repositories()
+            PS -> RF: create()
+            PS --> CTRL: factory
+            CTRL -> RF: proposals()
+            RF --> CTRL: proposalRepository
+            CTRL -> PR: findPendingProposals()
+            PR --> CTRL: proposals
+            CTRL --> UI: proposals
+        deactivate CTRL
+        UI -> CRM: Shows proposals
 
-        UI -> CTRL: addFigureToProposal(proposalId, figureId, mapping)
+        UI -> CTRL: listActiveFigures()
+        activate CTRL
+            CTRL -> RF: figures()
+            RF --> CTRL: figureRepository
+            CTRL -> FR: findActiveFigures()
+            FR --> CTRL: figures
+            CTRL --> UI: figures
+        deactivate CTRL
+        UI -> CRM: Shows figures
+
+        UI -> CRM: Requests mapping for each drone type
+
+        UI -> CTRL: addFigureToProposal(proposalId, figureCode, mapping)
         activate CTRL
 
             group Ensure user has correct role
                 CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRM)
             end group
 
-            CTRL -> PS: repositories()
-            activate PS
-                PS -> RF: create()
-                PS --> CTRL: factory
-            deactivate PS
+            CTRL -> PR: findById(proposalId)
+            PR --> CTRL: proposal
 
-            CTRL -> RF: proposals()
-            activate RF
-                RF --> CTRL: proposalRepository
-            deactivate RF
+            CTRL -> FR: findByCode(figureCode)
+            FR --> CTRL: figure
 
-            CTRL -> RF: figures()
-            activate RF
-                RF --> CTRL: figureRepository
-            deactivate RF
-
-            CTRL -> FR: findActiveById(figureId)
             alt Figure not found or inactive
-                FR --> CTRL: null
                 CTRL --> UI: Error: Inactive or non-existent figure
-            else Active figure found
-                FR --> CTRL: Figure
-                CTRL -> PR: findById(proposalId)
-                PR --> CTRL: Proposal
-
-                CTRL -> P: canAddFigure(figure)
-                alt Figure repeated consecutively
-                    P --> CTRL: false
-                    CTRL --> UI: Error: Figure repeated
-                else Can add figure
-                    P --> CTRL: true
-
-                    CTRL -> P: addFigure(figure, mapping)
+            else
+                CTRL -> P: getLastFigure()
+                P --> CTRL: lastFigure
+                alt Same as last figure
+                    CTRL --> UI: Error: Figure cannot be added consecutively
+                else
+                    CTRL -> F: requiredDroneTypes()
+                    F --> CTRL: droneTypes
+                    CTRL -> CTRL: validateMapping(mapping, droneTypes)
                     alt Mapping incomplete/invalid
-                        P --> CTRL: throw Exception
                         CTRL --> UI: Error: Invalid mapping
-                    else Mapping valid
+                    else
+                        CTRL -> P: addFigure(figure, position, mapping)
                         P --> CTRL: OK
-
                         CTRL -> PR: save(proposal)
                         PR --> CTRL: updated proposal
-
-                        CTRL --> UI: Success
+                        CTRL --> UI: Success (ShowProposalDTO)
                     end
                 end
             end

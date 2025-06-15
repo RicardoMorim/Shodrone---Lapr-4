@@ -75,25 +75,30 @@ Quanto à relação entre tipo de drone numa figura e o modelo de drone, não pa
 
 #### GRASP Patterns
 
-- **Information Expert**: 
-- **Controller**: 
-- **Low Coupling**: 
-- **High Cohesion**: 
-- **Creator**: 
+- **Information Expert**:The `ShowProposal` aggregate is responsible for managing its own figures and enforcing business rules (e.g., no consecutive duplicates), as it has the necessary information.
+
+- **Controller**: The `AddFigureToProposalControllerImpl` class acts as the application controller, coordinating the process of adding a figure to a proposal and enforcing business logic.
+
+- **Low Coupling**:The controller interacts with repositories and DTO mappers via interfaces, minimizing dependencies between layers.
+
+- **High Cohesion**:Each class has a focused responsibility: `ShowProposal` manages proposal state, `ShowProposalFigure` encapsulates the figure-to-proposal relation, and the controller coordinates the use case.
+
+- **Creator**:`ShowProposal` creates and manages its own `ShowProposalFigure` instances, as it aggregates them.
 
 #### GoF Patterns
 
-- **Factory Method**: 
-- **Abstract Factory**:
-- **Builder**:
-- **Observer**:
-- **Facade**:
+- **Factory Method**:The static `valueOf` method in `ShowProposalFigure` is a factory method for creating new instances.
+
+- **Builder**:The `ShowProposalDTO` and `DroneModelDTO` classes use constructors to build DTOs, and the `ShowProposalDTOMapper` acts as a builder/adapter for DTO creation.
+
+- **Facade**: The controller (`AddFigureToProposalController`) provides a simplified interface for the UI to interact with the domain logic.
 
 
 #### Architecture & Other Patterns
 
-- **Layered Architecture**: 
-- **Ports and Adapters**:
+- **Layered Architecture**: The solution is structured in layers: Presentation (UI), Application (Controller), Domain (Entities/Aggregates), and Persistence (Repositories).
+
+- **Ports and Adapters**: Repositories and DTO mappers act as adapters between the domain and infrastructure/application layers, supporting decoupling and testability.
  
 
 ### 4.4. Acceptance Tests
@@ -103,36 +108,30 @@ Quanto à relação entre tipo de drone numa figura e o modelo de drone, não pa
 *Refers to Acceptance Criteria:* US312.1, US312.2, US312.3
 
     @Test
-    void addFigure_validFigure_shouldAddSuccessfully() {
-        Proposal proposal = new Proposal(...); // Create a proposal with necessary details
-        Figure figure = new Figure(...); // Create a valid figure
-        DroneModelMapping mapping = new DroneModelMapping(...); // Create a valid mapping
-        
-        boolean result = proposal.addFigure(figure, mapping);
-        
-        assertTrue(result);
-        assertTrue(proposal.getFigures().contains(figure));
-        assertEquals(mapping, proposal.getDroneModelMapping(figure));
+    void constructor_validParameters_shouldCreateInstance() {
+        ShowProposalFigure spf = new ShowProposalFigure(activeFigure, 1, validMapping);
+        assertNotNull(spf);
+        assertEquals(activeFigure, spf.getFigure());
+        assertEquals(1, spf.getPosition());
+        assertEquals(validMapping, spf.getDroneTypeToModelMapping());
     }
 
-*()*
+*(ShowProposalFigureTest)*
 
 *Test 2:* Verifies that the system prevents adding a figure to a proposal if the figure is decommissioned or inactive.
 
 *Refers to Acceptance Criteria:* US312.1
 
     @Test
-    void addInactiveFigure_shouldThrowException() {
-        Proposal proposal = new Proposal(...);
-        Figure inactiveFigure = new Figure(...);
-        inactiveFigure.decommission(); // Mark the figure as inactive
-        Map<DroneType, DroneModel> validMapping = Map.of(...);
-
-        assertThrows(InactiveFigureException.class,
-            () -> proposal.addFigure(inactiveFigure, validMapping));
+    void addFigure_withInactiveFigure_throwsException() {
+        ShowProposal proposal = createValidShowProposal();
+        assertThrows(IllegalArgumentException.class, () -> {
+            ShowProposalFigure fig = createInactiveFigure("F2");
+            proposal.addFigure(fig); // This line will not be reached
+        });
     }
 
-*()*
+*(ShowProposalTest)*
 
 
 *Test 3:* Verifies that the system prevents adding the same figure in two consecutive positions within the same proposal.
@@ -140,28 +139,34 @@ Quanto à relação entre tipo de drone numa figura e o modelo de drone, não pa
 *Refers to Acceptance Criteria:* US312.2
 
     @Test
-      void addSameFigureTwiceConsecutively_shouldFail() {
-          proposal.addFigure(figure, validMapping);
-          Exception ex = assertThrows(InvalidFigureOrderException.class,
-          () -> proposal.addFigure(figure, validMapping));
+    void addFigure_withConsecutiveDuplicate_throwsException() {
+        ShowProposal proposal = createValidShowProposal();
+        ShowProposalFigure fig1 = createActiveFigure("F3");
+        ShowProposalFigure fig2 = createActiveFigure("F3");
+        proposal.addFigure(fig1);
+        assertThrows(IllegalArgumentException.class, () -> proposal.addFigure(fig2));
     }
 
 
-*()*
+*(ShowProposalTest)*
 
 *Test 4:* Verifies that the system requires a complete mapping of drone types to models for each figure added to the proposal.
 
 *Refers to Acceptance Criteria:* US312.3
 
     @Test
-    void addFigureWithIncompleteMapping_shouldThrowException() {
-        Proposal proposal = new Proposal(...);
-        Figure figure = new Figure(...);
-        Map<DroneType, DroneModel> incompleteMapping = Map.of(); // Empty mapping
-        
-        assertThrows(IncompleteMappingException.class,
-            () -> proposal.addFigure(figure, incompleteMapping));
+    void constructor_nullMapping_shouldThrow() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ShowProposalFigure(activeFigure, 0, null));
     }
+
+    @Test
+    void constructor_emptyMapping_shouldThrow() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new ShowProposalFigure(activeFigure, 0, Map.of()));
+    }
+
+*(ShowProposalFigureTest)*
 
 
 ## 5. Implementation
@@ -169,53 +174,58 @@ Quanto à relação entre tipo de drone numa figura e o modelo de drone, não pa
 Main components:
 
 - ShowProposal
-    - The core domain entity that holds the list of figures, their positions, and the drone type-to-model mappings. Enforces rules such as no consecutive duplicates and complete mapping.
+    - The core domain entity representing a show proposal. Maintains an ordered list of ShowProposalFigure objects, each with its position and a mapping from required drone types to selected drone models. Enforces business rules: only active figures can be added, and the same figure cannot be added in consecutive positions.
   
 - Figure
-    - Represents an individual figure available in the catalogue. Must be active (not decommissioned) to be eligible for proposals.
+    - Represents a figure available in the catalogue. Only figures with FigureStatus.ACTIVE can be added to proposals. Each figure specifies the set of required DroneType instances.
   
-- DroneTypeMapping
-    - Maps figure-level drone types to real models for simulation.
-
-- ProposalRepository
-    - Handles saving and retrieving proposals by ID, including their list of assigned figures and associated drone mappings.
-
+- ShowProposalFigure
+    - Value object that associates a Figure with its position in the proposal and a mapping from each required drone type (as a string) to a selected drone model (as a string). Ensures the mapping is complete for all required drone types.
+  
+- ShowProposalRepository
+    - Handles persistence and retrieval of ShowProposal entities, including their associated figures and drone mappings.
+  
+- FigureLibrary
+    - Repository for accessing figures, supporting queries for all active figures and lookups by code.
+  
 - AddFigureToProposalController
-    - Coordinates UI input with domain and application logic. Validates figure status and mapping completeness, then delegates to the proposal entity for rule enforcement and updates.
+    - Controller that coordinates the process of adding a figure to a proposal. Validates user permissions, figure status, and mapping completeness, then delegates to the domain model for rule enforcement and updates.
   
 - AddFigureToProposalUI
-    - Console interface that allows the CRM Collaborator to select a proposal, pick valid figures, enter mapping information, and receive success or error messages.
+  - Console UI that allows the CRM Collaborator to select a pending proposal, choose an active figure, provide the required drone type-to-model mapping, and receive feedback on the operation.
   
-- AddFigureToProposalDTO & Mapper
-  - Simple data transfer object used to receive figure selection, position, and mapping information from the UI. The mapper converts this DTO into domain operations (e.g., validated mapping objects).
+- ShowProposalDTO & ShowProposalDTOMapper
+  - Data transfer object and mapper used to present proposal data in the UI, including the list of figures and their positions.
   
 Persistence setup:
 
-- JpaProposalRepository
-   - JPA implementation for storing proposals and their associated figure mappings. Ensures persistence of order and references to figures and drone models.
-
+- JpaShowProposalRepository
+   - JPA implementation for storing ShowProposal entities, including their ordered list of ShowProposalFigure objects and associated drone mappings.
+  
 - JpaFigureRepository
-    - Provides access to active figures in the catalogue, supporting lookups by code and filtering by status.
+    - JPA repository for accessing figures, supporting filtering by status and lookups by code.
   
 - Repository Factory & Context
-    - Abstracts creation and configuration of repositories. Manages transaction boundaries when modifying proposals.
-  
+    - Abstracts repository creation and manages transactional boundaries for proposal modifications.
+
 ## 6. Integration/Demonstration
 
 Integration Points:
-- The UI form (AddFigureToProposalUI) allows the CRM Collaborator to select a proposal, choose figures from the catalogue, and input drone type-to-model mappings.
-- The controller (AddFigureToProposalController) validates that the figure is active, not duplicated in sequence, and that the drone mapping is complete and valid. It then delegates the addition to the Proposal entity.
-- The repository (ProposalRepository via JpaProposalRepository) saves the updated proposal with its figure list and associated drone model mappings.
-- Listing a proposal's figures (e.g., through a UI option or report) immediately reflects added figures and their assigned positions.
+- The UI form (`AddFigureToProposalUI`) enables the CRM Collaborator to select a pending show proposal, pick an active figure from the catalogue, and provide a mapping between each required drone type and a drone model available in the proposal.
+- The controller (`AddFigureToProposalController`) enforces business rules: it checks that the selected figure is active, that the same figure is not added in two consecutive positions, and that the mapping covers all required drone types for the figure. If all validations pass, the controller delegates the addition to the proposal entity.
+- The repository (`ShowProposalRepository` via `JpaShowProposalRepository`) persists the updated proposal, including the new figure and its drone type-to-model mapping.
+- Listing a proposal's figures (e.g., via a UI option or report) immediately shows the updated sequence of figures and their assigned positions.
 
 Demonstration Instructions:
-- Start the application and in the menu, select the option to edit an existing show proposal.
-- Choose a valid proposal from the list.
-- Select a figure from the active catalogue and enter the required drone type-to-model mappings.
+- Start the application and navigate to the "Show Proposal" menu.
+- Select the option to "Add Figure to Show Proposal".
+- Choose a pending proposal from the list.
+- Select an active figure from the catalogue.
+- For each required drone type in the figure, select a corresponding drone model from those available in the proposal.
 - Submit the form.
-- Confirm that the figure is added to the proposal successfully (success message shown in the UI).
-- Attempt to add the same figure in the next position and verify that the system prevents this with an error message.
-- Attempt to submit an incomplete mapping and confirm that an appropriate validation error is shown.
+- Verify that a success message is displayed and the figure is added to the proposal.
+- Try to add the same figure again in the next position; the system should prevent this and display an error message.
+- Try to submit the form without providing a mapping for all required drone types; the system should display a validation error.
 
 ## 7. Observations
 

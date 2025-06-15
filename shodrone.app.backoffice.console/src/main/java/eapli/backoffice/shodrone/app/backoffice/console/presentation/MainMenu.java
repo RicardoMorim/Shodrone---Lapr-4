@@ -3,6 +3,7 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ActivateDeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.dronealaysisdslplugin.TestDroneDSLPluginAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figureanalysisdslplugin.TestDSLPluginAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.AddFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.DecommissionFigureAction;
@@ -244,7 +245,7 @@ public class MainMenu extends AbstractUI {
         final Menu menu = new Menu("DSL Plugin Management");
         int option = 1;
         menu.addItem(option++, "Test Figure DSL Code", new TestDSLPluginAction());
-        // TODO - UNCOMMENT menu.addItem(option++, "Test Drone DSL code", new TestDroneDSLPluginAction());
+        menu.addItem(option++, "Test Drone DSL code", new TestDroneDSLPluginAction());
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
 

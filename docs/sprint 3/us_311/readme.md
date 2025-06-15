@@ -24,7 +24,20 @@ Test: Check that the drones were correctly added and the number of drones of a g
 
 **From the client clarifications:**
 
-- None
+> **Question:** Boa tarde,
+Uma maneira de configurar a lista de drones num proposal seria, por exemplo, pedir ao utilizador o modelo do drone e em seguida pedir o número de drones para esse mesmo modelo, continuando assim para todos os modelos que ele quiser. Acha correto?
+
+> **Answer:**
+Boa tarde,
+Pode ser. Tenha em atenção que "the number of drones of a given type in a proposal cannot exceed the total number of active drones of that type in the inventory."
+
+>**Question:** Boa tarde,
+Queria confirmar algo, para não estar a assumir erradamente, sobre uma relação entre a US310 e a US311.
+Na US310, é referido que um número total de drones será incluído no show proposal, e que todas as figuras irão utilizar esses drones. Assim, ao configurar a lista de modelos de drones num show proposal, devo ter em atenção que a soma do número de drones de cada modelo não deve ultrapassar o número total de drones associado ao show proposal, correto?
+
+> **Answer:** Boa tarde,
+Claro...
+ 
 
 **Acceptance Criteria:**
 

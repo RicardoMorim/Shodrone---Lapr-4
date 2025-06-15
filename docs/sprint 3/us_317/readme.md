@@ -67,39 +67,134 @@ Angelo Martins
 
 ### 4.1. Realization
 
-### 4.3. Applied Patterns
+![Class Diagram](4.design/class-diagram-us317.svg "Class Diagram")
+
+![Sequence Diagram](4.design/sequence-diagram-us317.svg "Sequence Diagram")
+
+### 4.2. Applied Patterns
 
 #### GRASP Patterns
 
-- **Information Expert**: The `ShowProposal` class is responsible for managing its own status changes and validation logic. 
+- **Information Expert**: The ShowProposal class is responsible for managing its own status changes and validation logic. 
 
-- **Controller**: The `AcceptShowProposalController` coordinates the acceptance operation between the UI layer and the domain layers.
+- **Controller**: The AcceptShowProposalController coordinates the acceptance operation between the UI layer and the domain layers.
 
-- **Creator**: The `ShowProposalAcceptedWatchDog` is responsible for creating new `Show` entities when a proposal is accepted, as it has the necessary information and context to instantiate a show from an accepted proposal.
+- **Creator**: The ShowProposalAcceptedWatchDog is responsible for creating new Show entities when a proposal is accepted, as it has the necessary information and context to instantiate a show from an accepted proposal.
 
-- **Low Coupling**: The system uses interfaces like `ShowProposalRepository` and `ShowRepository` to separate the controller from specific persistence implementations.
+- **Low Coupling**: The system uses interfaces like ShowProposalRepository and ShowRepository to separate the controller from specific persistence implementations.
 
 - **High Cohesion**: Each class has a focused responsibility.
 
-- **Indirection**: The `EventPublisher` provides indirection between the proposal acceptance logic and the show creation logic, allowing them to remain decoupled while maintaining coordination through events.
+- **Indirection**: The EventPublisher provides indirection between the proposal acceptance logic and the show creation logic, allowing them to remain decoupled while maintaining coordination through events.
 
 - **Protected Variations**: The repository interfaces protect the system from changes in persistence implementation, while the event-driven architecture protects against changes in how show creation is triggered after proposal acceptance.
 
 #### GoF Patterns
 
-- **Observer**: The domain events system implements the Observer pattern where `ShowProposalAcceptedEvent` notifies the `ShowProposalAcceptedWatchDog` when a proposal is accepted. 
+- **Observer**: The domain events system implements the Observer pattern where ShowProposalAcceptedEvent notifies the ShowProposalAcceptedWatchDog when a proposal is accepted. 
 
-- **Factory Method**: Repository creation uses factory methods through `PersistenceContext.repositories()` to create specific repository implementations without exposing concrete classes to the client code.
+- **Factory Method**: Repository creation uses factory methods through PersistenceContext.repositories() to create specific repository implementations without exposing concrete classes to the client code.
 
-- **Strategy**: The `ShowProposalAcceptedWatchDog` can be seen as implementing a strategy for handling proposal acceptance events, allowing different handling strategies without modifying the core event publishing logic.
+- **Strategy**: The ShowProposalAcceptedWatchDog can be seen as implementing a strategy for handling proposal acceptance events, allowing different handling strategies without modifying the core event publishing logic.
 
 #### Architecture & Other Patterns
 
-- **Layered Architecture**: Clear separation between presentation (UI), application (Controller), domain (ShowProposal, Show), and persistence (Repository) layers with well-defined dependencies flowing downward.
+- **Layered Architecture**: The system is divided into Presentation, Application, Domain, and Persistence layers.
 
-- **Event-Driven Architecture**: The acceptance process triggers events that are handled asynchronously by event handlers, allowing for loose coupling between proposal acceptance and show creation while maintaining business process integrity.
+### 4.3. Acceptance Tests
 
-- **Model-View-Controller (MVC)**: The controller handles proposal acceptance requests from the UI and coordinates with domain objects to execute the business workflow.
+*Test 1: * Accepting a valid Show Proposal
+    
+    @Test
+    void constructor_validProposal_shouldCreateInstanceAndCopyFields() {
+    Show show = new Show(validProposal);
+        assertNotNull(show);
+        assertEquals(validProposal, show.getOriginatingProposal());
+        assertEquals(validProposal.getShowPlace(), show.getPlace());
+        assertEquals(validProposal.getShowTime(), show.getShowTime());
+        assertEquals(validProposal.getTotalDroneCount(), show.getDroneCount().value());
+        assertEquals(validProposal.getDuration(), show.getDuration());
+        assertEquals(validProposal.getShowDescription(), show.getShowDescription());
+        assertEquals(validProposal.getExclusivityContract(), show.getExclusivityContract());
+    }
 
-- **Role-Based Authorization**: The system enforces that only CRM Collaborators and Admins can accept proposals, implementing security at the application service layer through `AuthorizationService`.
+*Test 2: * Tests the transition of a show proposal through its lifecycle, ensuring that the status changes correctly and that the business rules are enforced.
+
+    @Test
+    void statusTransitionWorkflow_fullFlow_shouldWorkCorrectly() {
+        ShowProposal proposal = createValidShowProposal();
+
+        // Initial state
+        assertEquals(ProposalStatus.PENDING, proposal.getStatus());
+
+        // PENDING -> SENT
+        proposal.markAsSent();
+        assertEquals(ProposalStatus.SENT, proposal.getStatus());
+
+        // SENT -> ACCEPTED
+        proposal.markShowAccepted();
+        assertEquals(ProposalStatus.ACCEPTED, proposal.getStatus());
+
+        // ACCEPTED -> SHOW_CREATED
+        proposal.markShowCreated();
+        assertEquals(ProposalStatus.SHOW_CREATED, proposal.getStatus());
+    }
+
+## 5. Implementation
+
+Main components:
+- **AcceptShowProposalUI**: User interface for CRM Collaborators to accept show proposals.
+
+- **ShowProposal**: Represents a proposal for a show, including its status and associated details.
+ 
+- **ShowProposalRepository**: Interface for accessing and managing show proposals in the persistence layer.
+
+- **ShowProposalAcceptedWatchDog**: Monitors accepted proposals and triggers show creation.
+ 
+- **AcceptShowProposalController**: Coordinates the acceptance of show proposals, ensuring business rules are followed.
+ 
+- **Show**: Represents a show created from an accepted proposal, encapsulating all necessary details.
+
+- **ShowRepository**: Interface for managing shows in the persistence layer.
+
+Persistence setup:
+
+- **PersistenceContext**: Configures repositories and manages database connections.
+
+- **JPA Repositories**: Implementations of ShowProposalRepository and ShowRepository for database operations.
+
+# 6. Integration/Demonstration
+
+**Integration Points**:
+- The UI allows the CRM Collaborator to select an ACCEPTED show proposal and accept it.
+- The controller validates the proposal's status (ACCEPTED), changes the status of the show proposal and creates the show.
+
+**Demonstration Instructions**:
+1. Start the application and select to accept a show proposal.
+2. Give the VAT of the customer and select the show proposal to accept.
+3. Select the proposal and click "Accept".
+4. Verify that the proposal status changes to ACCEPTED and a new show is created.
+
+## 7. Thought Process
+The first step was to understand the user story requirements:
+- The CRM Collaborator needs to mark a show proposal as accepted after it has been accepted by a Customer Representative.
+- Only one proposal can be accepted per show request, and all others must be marked as rejected.
+- When a proposal is accepted, a show must be created.
+
+Implementation:
+- **Initial Focus**: 
+- The initial focus was on the domain model, ensuring that the ShowProposal class encapsulated all necessary logic for status transitions and validations.
+- Create the show domain to represent the show created from an accepted proposal.
+
+- **Refinements**:
+- Refined the acceptance logic to ensure that only proposals with the status ACCEPTED can be marked as such by the CRM Collaborator.
+
+- **Finalization**:
+- Finalized the integration with the UI, ensuring that the acceptance process is seamless and that all business rules are enforced.
+- Added tests to cover the acceptance workflow and status transitions.
+- Ensured that the system is robust against invalid state transitions and that the show creation logic is triggered correctly.
+
+## 8. Observations
+
+- N/A
 

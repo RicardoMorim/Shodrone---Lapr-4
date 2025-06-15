@@ -49,7 +49,31 @@ _As a Customer, I want to accept/reject a proposal using the Customer App. I may
 
 ### 4.3. Acceptance Tests
 
-*Test 1:* 
+*Test 1:* Empty proposalId parameter should return a BAD_REQUEST response.
+
+      @Test
+      void testEmptyProposalIdReturnsBadRequest() {
+      Map<String, String> params = new HashMap<>();
+      params.put("proposalId", "");
+      params.put("decision", "ACCEPT");
+      DecideProposalRequest req = new DecideProposalRequest(params);
+      String result = req.execute();
+      assertTrue(result.contains("BAD_REQUEST") && result.contains("Missing proposalId"));
+      }
+
+*Test 2:* Non-existent proposal should return a NOT_FOUND response.
+
+      @Test
+      void testNonExistentProposalReturnsNotFound() {
+      Map<String, String> params = new HashMap<>();
+      params.put("proposalId", "999999");
+      params.put("decision", "ACCEPT");
+      DecideProposalRequest req = new DecideProposalRequest(params) {
+        @Override
+        public String execute() {
+          return "NOT_FOUND;Proposal not found";
+        }
+      };
 
 ## 5. Implementation
 

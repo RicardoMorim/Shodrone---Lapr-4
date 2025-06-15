@@ -55,4 +55,4 @@ int detach_shared_memory(SharedSimulationData* shared_data);
 int initialize_shared_memory(SharedSimulationData* shared_data, int max_time, int num_drones);
 void cleanup_shared_memory(SharedSimulationData* shared_data);
 
-#endif // SHARED_MEMORY_H
+#endif 

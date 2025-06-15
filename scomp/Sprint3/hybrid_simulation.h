@@ -66,5 +66,7 @@ void* synchronization_thread_func(void* arg);
 
 // Helper functions
 void generate_comprehensive_report(ThreadData* data);
+bool record_collision_event(ThreadData* data, int drone1_id, int drone2_id, 
+                           DroneData* drone1, DroneData* drone2, int time, bool is_hard);
 
 #endif // HYBRID_SIMULATION_H

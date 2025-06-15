@@ -1,115 +1,165 @@
-# US365 - Generate and store final simulation report
+# US365 - Generate and Store Final Simulation Report
 
 ## 1. Context
 
-This user story is part of the simulation system that validates drone figures and shows through real-time testing and analysis. US365 focuses on compiling the results of a simulation session — including drone execution statuses and any collision events — into a comprehensive report that can be reviewed for safety validation.
+This user story completes the simulation framework by implementing **final reporting capabilities** that consolidate and persist simulation outcomes. Building on the real-time reporting and event tracking system from US361 through US364, this story enables the **report generation thread** to synthesize all collected data into a comprehensive post-simulation report.
 
-This US builds upon the shared memory and multithreaded architecture set in US361 and US362, and it is directly triggered by collision detection updates.
+The final report provides **drone technicians** with clear, actionable insight into each simulation run by summarizing drone statuses, detailing collision/warning events, and confirming validation results. The report is output both to the **console** and to a **persistent file** (`simulation_report.txt`) for archival and review purposes.
 
-### 1.1 List of issues
+### 1.1 List of Issues
 
-Analysis: Identify the simulation data (e.g., drone status, collisions) to be collected and define how it should be structured in the report.
-
-Design: Decide the format and fields for the simulation report and define how data is collected across threads.
-
-Implement: Aggregate data from shared memory and other sources; write the report to a persistent file once the simulation ends.
-
-Test: Simulate various scenarios (with/without collisions) and validate the completeness and accuracy of the report.
+* **Analysis**: Identify all data sources needed for report aggregation.
+* **Design**: Define the report layout, structure, and output mechanisms.
+* **Implementation**: Ensure thread-safe aggregation and real-time updates.
+* **Testing**: Validate consistency across simulation types and data integrity.
 
 ## 2. Requirements
 
-**US 365** As a system user, I want a comprehensive report that details the simulation outcomes — including drone execution statuses, collision events (with timestamps and positions), and overall validation results — So that I can assess the safety and performance of the figure post - simulation.
+**US365** As a Drone Tech, I want a comprehensive report that details the simulation outcomes — including drone execution statuses, collision events (with timestamps and positions), and overall validation results — so that I can assess the safety and performance of the figure post-simulation.
 
-**Acceptance Criteria:**
+### Acceptance Criteria
 
-- US365.1: The report generation thread aggregates data from the shared memory once the simulation concludes
+* **US365.1**: The report generation thread aggregates simulation data from shared memory at simulation end.
+* **US365.2**: The report includes drone statuses, total drones, and detailed event logs (timestamped and positional).
+* **US365.3**: A clear PASS/FAIL/ABORTED validation status is included in the output.
+* **US365.4**: The final report is saved to a file in a structured format for reference.
 
-- US365.2: The report includes the total number of drones, individual execution statuses, and detailed collision events.
+### Dependencies / References
 
-- US365.3: The final validation result (pass/fail) is clearly indicated.
-
-- US365.4: The complete report is saved to a file for future reference.
-
-**Dependencies/References:**
-
-- There is a dependency on US362 - provides the report generation thread.
-
-- There is a dependency on US363 - triggers updates via condition variables on collision events.
+* Depends on shared memory system from US361.
+* Extends reporting thread logic from US362 and US363.
+* Coordinates with data synchronization logic introduced in US364.
 
 ## 3. Analysis
 
-The system must compile simulation data into a structured, persistent file once all drone processes have terminated. The report serves as the final validation tool and must include complete metadata on the simulation session.
+The report generation functionality must:
 
-The report thread must remain synchronized with collision detection and drone processes to ensure accurate, up-to-date information. Proper concurrency control is necessary to avoid data races or partial updates.
+* **Aggregate Real-Time Data**: Accumulate data during and after simulation using the report thread.
+* **Consolidate Multiple Data Types**: Merge event records, drone statuses, timing information, and abort flags.
+* **Support Multiple Formats**: Output report to both console and `simulation_report.txt`.
+* **Ensure Data Integrity**: Use mutexes for thread-safe access to shared data structures.
+* **Handle All Simulation Outcomes**: Clean runs, warnings, hard collisions, and aborts.
+
+Key concerns:
+
+* Avoid race conditions during final report generation.
+* Ensure all events are captured, including those just before simulation ends.
+* Maintain readable, informative formatting for both stakeholders and testers.
 
 ## 4. Design
 
-### 4.1. Realization
+### 4.1 Realization
 
-*Report Generation Thread:*
+**Report Generation Thread**:
 
-- Waits for simulation completion signal and monitors condition variables for collision events.
+* Listens for event notifications during simulation (via `collision_event_cond`).
+* At simulation end, calls `generate_comprehensive_report()` to aggregate and format all data.
+* Delegates persistent output to `generate_report_file()`.
 
-- Collects:
- 
-  - Total number of drones;
-  - Execution status of each drone;
-  - Timestamped collision logs;
-  - Overall validation result (pass/fail)
+**Data Sources**:
 
-- Writes report in structured text or JSON format to a file
+* `EventRecord` array for all proximity warnings and hard collisions.
+* `warning_flags` and `hard_collision_flags` arrays for per-drone statuses.
+* Abort/termination flags from `SharedSimulationData`.
 
-*Shared Memory/Data Sources:*
+**Report Output**:
 
-- Drones final positions and statuses.
-- Collision records updated by the collision detection thread.
-- Optionally, environmental influence data.
-
-*Synchronization:*
-
-- Uses mutexes for shared data protection.
-
-- Uses condition variables to wait for collision updates or simulation completion.
-
-### 4.3. Applied Patterns
-
-- N/A
-
-### 4.4. Acceptance Tests
-
-- N/A
+* **Console Summary**: Real-time formatted status output for simulation monitoring.
+* **File Report**: Persistent `.txt` report capturing all events and validation outcome.
 
 ## 5. Implementation
 
-- Language: C
-- Mechanisms used: pthread, fopen(), fprintf(), shared memory, condition variables, mutexes.
+Language: **C**
 
-Artifacts:
+Mechanisms used:
 
-- report_thread.c: Implements logic for gathering and writing simulation results.
+* **Thread Synchronization**:
 
-- report_writer.h: Header for report format definitions.
+  * `pthread_mutex_lock()` / `pthread_mutex_unlock()` for shared memory protection
+  * `pthread_cond_timedwait()` for real-time collision event handling
 
-- simulation_report.txt: Output file (or JSON if structured logging is implemented).
+* **File I/O**:
 
+  * `fopen()`, `fprintf()`, `fclose()` for generating `simulation_report.txt`
 
-## 6. Integration/Demonstration
+* **Report Functions**:
 
-- Integrates directly with the threads initialized.
+  * `report_generation_thread_func()`
+  * `generate_comprehensive_report()`
+  * `generate_report_file()`
 
-- Demonstration steps:
+## 6. Integration / Demonstration
 
-  - Run the full simulation.
+### Key Code Locations
 
-  - Observe the creation and content of the simulation report file.
-  
-  - Verify consistency with drone behavior and collision logs.
+**Event Aggregation and Final Report Trigger**:
+`report_generation_thread_func()`
 
+```c
+printf("[REPORT THREAD] Generating final report\n");
+generate_comprehensive_report(data);
+```
+
+**Console Report Generation**:
+`generate_comprehensive_report()`
+
+```c
+printf("Hard Collisions: %d\n", *data->collision_count);
+printf("Proximity Warnings: %d\n", proximity_warnings);
+printf("Drone Status Summary:\n");
+...
+```
+
+**File Report Writing**:
+`generate_report_file()` 
+
+```c
+fprintf(report_file, "TIME %d: HARD COLLISION between Drone %d and %d...\n");
+...
+fprintf(report_file, "Simulation %s\n", simulation_failed ? "FAIL" : "PASS");
+```
+
+**Run Instructions**:
+
+```bash
+make
+./simulation files/big_colision.csv
+```
+
+**Console Output Example**:
+
+```console
+=== COMPREHENSIVE SIMULATION REPORT ===
+Total Events Recorded: 3
+Hard Collisions: 1
+Proximity Warnings: 2
+
+Drone Status Summary:
+- Drone 0: CLEAN
+- Drone 1: COLLIDED
+- Drone 2: PROXIMITY WARNINGS
+...
+
+Simulation Status: FAIL
+=== END REPORT ===
+```
+
+**Generated File: `simulation_report.txt`**:
+
+```
+Simulation Report
+Total Drones: 15
+Hard Collision Events: 1
+Proximity Warning Events: 2
+
+Event Details:
+TIME 2: HARD COLLISION between Drone 1 and 3 at ...
+TIME 1: WARNING between Drone 2 and 4 at ...
+...
+
+Simulation FAIL
+```
 
 ## 7. Observations
 
 - N/A
-
-
-
-

@@ -8,98 +8,148 @@ package dronelanguageplugin {
 
     package domain {
 
-        class PluginName {
-            - name: String
+        class DroneType {
+            - dslName: String
+            - expectedVersion: String
+            + getDslName(): String
+            + getExpectedVersion(): String
+            + fromDslName(String): DroneType
+            + isValidVersion(String): boolean
         }
 
-        class DroneLanguage {
-            - language: String
+        class DroneCommandType {
+            - dslName: String
+            + getDslName(): String
+            + fromDslName(String): DroneCommandType
         }
 
-        class PluginImplementation {
-            - implementation: Object
+        class DroneCommand {
+            - type: DroneCommandType
+            - parameters: Map<String, Object>
+            - originalText: String
+            - lineNumber: int
+            + getType(): DroneCommandType
+            + getParameters(): Map<String, Object>
+            + getParameter(String): Object
+            + getOriginalText(): String
+            + getLineNumber(): int
         }
 
-        class DroneLanguagePlugin {
-            - name: PluginName
-            - language: DroneLanguage
-            - implementation: PluginImplementation
-
-            + DroneLanguagePlugin(PluginName, DroneLanguage, PluginImplementation)
-            + validate(program: String): boolean
+        class DroneValidationResult {
+            - isValid: boolean
+            - errors: List<ValidationError>
+            - warnings: List<ValidationWarning>
+            - parsedScript: ParsedDroneScript
+            + isValid(): boolean
+            + getErrors(): List<ValidationError>
+            + getWarnings(): List<ValidationWarning>
+            + getParsedScript(): ParsedDroneScript
         }
 
-        interface DroneLanguagePluginRepository {
-            + save(DroneLanguagePlugin): DroneLanguagePlugin
-            + findByLanguage(DroneLanguage): Optional<DroneLanguagePlugin>
-            + findAll(): Iterable<DroneLanguagePlugin>
+        class ParsedDroneScript {
+            - droneType: DroneType
+            - version: String
+            - commands: List<DroneCommand>
+            - variables: Map<String, Object>
+            - variableTypes: Map<String, DroneVariableType>
+        }
+
+        interface DroneVersionStrategy {
+            + isValidType(String): boolean
+            + isValidFunction(String): boolean
+            + validateFunctionCall(String, List<Object>, int, int): List<ValidationError>
+            + getSupportedFunctions(): Set<String>
+            + getSupportedTypes(): Set<String>
+            + getExpectedVersion(): String
+            + getDroneType(): DroneType
+            + validateTypeAssignment(String, Object, int, int): List<ValidationError>
+        }
+
+        class DroneOneStrategy
+        class DroneTwoStrategy
+
+        class DroneVersionStrategyFactory {
+            + createStrategy(DroneType): DroneVersionStrategy
         }
     }
 
-    package domain.dto {
-        class DroneLanguagePluginDTO {
-            + name: String
-            + language: String
+    package domain.visitor {
+        class DroneDSLVisitor {
+            - droneType: DroneType
+            - version: String
+            - versionStrategy: DroneVersionStrategy
+            - commands: List<DroneCommand>
+            - variables: Map<String, Object>
+            - variableTypes: Map<String, DroneVariableType>
+            - errors: List<ValidationError>
+            - warnings: List<ValidationWarning>
+            + extractDroneScript(ParseTree): ParsedDroneScript
+            + getErrors(): List<ValidationError>
+            + getWarnings(): List<ValidationWarning>
         }
+    }
 
-        class DroneLanguagePluginDTOMapper {
-            + toDTO(DroneLanguagePlugin): DroneLanguagePluginDTO
-            + toDTOList(Iterable<DroneLanguagePlugin>): List<DroneLanguagePluginDTO>
-        }
+    package domain.listener {
+        class DroneErrorListener
+        class DroneDSLListener
     }
 }
 
 package application {
-    interface DroneLanguagePluginController {
-        + registerPlugin(String, String, Object): DroneLanguagePluginDTO
-        + listRegisteredPlugins(): Iterable<DroneLanguagePluginDTO>
-        + validateProgram(String, String): boolean
+    interface DroneDSLPluginController {
+        + testDroneDSLCode(String): DroneValidationResultDTO
     }
 
-    class DroneLanguagePluginControllerImpl {
-        + registerPlugin(String, String, Object): DroneLanguagePluginDTO
-        + listRegisteredPlugins(): Iterable<DroneLanguagePluginDTO
-        + validateProgram(String, String): boolean
+    class DroneDSLPluginControllerImpl {
+        + testDroneDSLCode(String): DroneValidationResultDTO
     }
 
-    DroneLanguagePluginControllerImpl ..|> DroneLanguagePluginController
+    DroneDSLPluginControllerImpl ..|> DroneDSLPluginController
 }
 
-package persistence {
-
-    package jpa {
-        class JpaDroneLanguagePluginRepository {
-            + save(DroneLanguagePlugin): DroneLanguagePlugin
-        }
-
-        class JpaRepositoryFactory {
-            + droneLanguagePlugins(): JpaDroneLanguagePluginRepository
-        }
+package services {
+    interface DroneDSLAnalyzerFacade {
+        + validateSyntax(String): DroneValidationResult
     }
 
-    class PersistenceContext {
-        + repositories(): RepositoryFactory
+    class DroneDSLAnalyzerFacadeImpl {
+        + validateSyntax(String): DroneValidationResult
     }
 
-    interface RepositoryFactory {
-        + droneLanguagePlugins(): DroneLanguagePluginRepository
-    }
+    DroneDSLAnalyzerFacadeImpl ..|> DroneDSLAnalyzerFacade
 }
 
-RegisterDroneLanguagePluginUI --> DroneLanguagePluginControllerImpl
-DroneLanguagePluginControllerImpl ...> PersistenceContext
-DroneLanguagePluginControllerImpl ...> RepositoryFactory
-DroneLanguagePluginControllerImpl --> DroneLanguagePluginRepository
+package domain.dto {
+    class DroneValidationResultDTO
+    class DroneDTOMapper {
+        + toValidationResultDTO(DroneValidationResult): DroneValidationResultDTO
+    }
+    DroneDTOMapper --> DroneValidationResultDTO
+}
 
-DroneLanguagePluginRepository <|.. JpaDroneLanguagePluginRepository
+presentation.RegisterDroneLanguagePluginUI --> application.DroneDSLPluginControllerImpl
+application.DroneDSLPluginControllerImpl --> services.DroneDSLAnalyzerFacade
+services.DroneDSLAnalyzerFacadeImpl ..|> services.DroneDSLAnalyzerFacade
 
-PersistenceContext --> RepositoryFactory
+services.DroneDSLAnalyzerFacadeImpl --> dronelanguageplugin.domain.visitor.DroneDSLVisitor
+services.DroneDSLAnalyzerFacadeImpl --> dronelanguageplugin.domain.listener.DroneErrorListener
+services.DroneDSLAnalyzerFacadeImpl --> dronelanguageplugin.domain.listener.DroneDSLListener
 
-JpaRepositoryFactory ..> JpaDroneLanguagePluginRepository
+dronelanguageplugin.domain.visitor.DroneDSLVisitor --> dronelanguageplugin.domain.ParsedDroneScript
+dronelanguageplugin.domain.ParsedDroneScript --> dronelanguageplugin.domain.DroneCommand
+dronelanguageplugin.domain.ParsedDroneScript --> dronelanguageplugin.domain.DroneType
 
-DroneLanguagePlugin --> PluginName
-DroneLanguagePlugin --> DroneLanguage
-DroneLanguagePlugin --> PluginImplementation
+dronelanguageplugin.domain.DroneValidationResult --> dronelanguageplugin.domain.ParsedDroneScript
+dronelanguageplugin.domain.DroneValidationResult --> dronelanguageplugin.domain.ValidationError
+dronelanguageplugin.domain.DroneValidationResult --> dronelanguageplugin.domain.ValidationWarning
 
-DroneLanguagePluginDTOMapper --> DroneLanguagePluginDTO
+dronelanguageplugin.domain.DroneCommand --> dronelanguageplugin.domain.DroneCommandType
+
+dronelanguageplugin.domain.DroneOneStrategy ..|> dronelanguageplugin.domain.DroneVersionStrategy
+dronelanguageplugin.domain.DroneTwoStrategy ..|> dronelanguageplugin.domain.DroneVersionStrategy
+
+dronelanguageplugin.domain.DroneVersionStrategyFactory --> dronelanguageplugin.domain.DroneVersionStrategy
+
+domain.dto.DroneDTOMapper --> dronelanguageplugin.domain.DroneValidationResult
+
 @enduml

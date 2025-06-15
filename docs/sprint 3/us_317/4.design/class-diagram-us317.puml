@@ -1,0 +1,145 @@
+@startuml
+
+package presentation {
+    class AcceptShowProposalUI {
+        - theController: AcceptShowProposalControllerImpl
+        + doShow(): boolean
+        + headline(): String
+    }
+
+}
+
+package application {
+    interface AcceptShowProposalController {
+        + listAcceptedProposals(): Iterable<ShowProposalDTO>
+        + listAcceptedShowRequestsByClient(number: String): Iterable<ShowProposalDTO>
+        + initiateShowCreationFromShowPoposal(showProposalDTO: ShowProposalDTO): void
+    }
+
+    class AcceptShowProposalControllerImpl implements AcceptShowProposalController {
+        - authz: AuthorizationService
+        - proposalMapper: ShowProposalDTOMapper
+        - eventPublisher: EventPublisher
+        + listAcceptedProposals(): Iterable<ShowProposalDTO>
+        + listAcceptedShowRequestsByClient(number: String): Iterable<ShowProposalDTO>
+        + initiateShowCreationFromShowPoposal(showProposalDTO: ShowProposalDTO): void
+    }
+}
+
+package showProposal {
+    package domain {
+        enum ProposalStatus {
+            PENDING
+            SENT
+            ACCEPTED
+            REJECTED
+            SHOW_CREATED
+        }
+
+        class ShowProposal {
+            - id: Long
+            - status: ProposalStatus
+            - customerVat: VATNumber
+            - showDescription: String
+            - creationDate: CreationDate
+            + markShowCreated(): void
+            + getStatus(): ProposalStatus
+        }
+
+    }
+
+    package dto {
+        class ShowProposalDTO {
+            + id: Long
+            + customerVat: String
+            + showDescription: String
+            + status: String
+        }
+
+        class ShowProposalDTOMapper {
+            + toDTO(showProposal: ShowProposal): ShowProposalDTO
+            + toDTOList(showProposals: Iterable<ShowProposal>): List<ShowProposalDTO>
+        }
+    }
+
+    package repositories {
+        interface ShowProposalRepository {
+            + findByShowProposalId(id: Long): Optional<ShowProposal>
+            + findByAcceptedCustomerVat(customerVat: VATNumber): Iterable<ShowProposal>
+            + findByStatus(status: ProposalStatus): Iterable<ShowProposal>
+            + save(entity: ShowProposal): ShowProposal
+        }
+    }
+}
+
+package show {
+    package domain {
+        class Show {
+            - id: Long
+            - showDate: LocalDate
+            - showTime: LocalTime
+            - location: String
+            - duration: String
+            - originatingProposal: ShowProposal
+        }
+    }
+
+    package dto {
+        class ShowDTO {
+            + id: Long
+            + date: String
+            + time: String
+            + location: String
+            + duration: String
+        }
+
+        class ShowDTOMapper {
+            + toDTO(show: Show): ShowDTO
+            + toDTOList(shows: Iterable<Show>): List<ShowDTO>
+        }
+    }
+
+    package repositories {
+        interface ShowRepository {
+            + save(entity: Show): Show
+            + findByCustomerVat(customerVat: VATNumber): Iterable<Show>
+        }
+    }
+}
+
+package persistence {
+    class JpaShowProposalRepository implements ShowProposalRepository {
+        + findByShowProposalId(id: Long): Optional<ShowProposal>
+        + findByAcceptedCustomerVat(customerVat: VATNumber): Iterable<ShowProposal>
+        + findByStatus(status: ProposalStatus): Iterable<ShowProposal>
+        + save(entity: ShowProposal): ShowProposal
+    }
+
+    class JpaShowRepository implements ShowRepository {
+        + save(entity: Show): Show
+        + findByCustomerVat(customerVat: VATNumber): Iterable<Show>
+    }
+
+    class PersistenceContext {
+        + {static} repositories(): RepositoryFactory
+    }
+}
+
+
+
+
+
+AcceptShowProposalUI --> AcceptShowProposalControllerImpl : uses
+
+
+AcceptShowProposalControllerImpl --> ShowProposalDTOMapper : uses
+AcceptShowProposalControllerImpl ..> ShowProposalDTO : publishes
+ShowProposal --> ProposalStatus : has
+Show --> ShowProposal : originatesFrom
+ShowProposalDTOMapper ..> ShowProposalDTO : creates
+ShowDTOMapper ..> ShowDTO : creates
+PersistenceContext ..> JpaShowProposalRepository : provides
+PersistenceContext ..> JpaShowRepository : provides
+AcceptShowProposalController --> PersistenceContext : accesses
+
+@enduml

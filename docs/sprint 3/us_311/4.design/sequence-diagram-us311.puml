@@ -1,0 +1,100 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as collaborator
+participant "ManageDronesInProposalUI" as UI <<presentation>>
+participant "AddDroneToProposalController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowProposalRepository" as SR <<repository>>
+database "DroneInventory" as DR <<repository>>
+participant "ShowProposal" as SHOW <<domain>>
+
+activate collaborator
+
+    collaborator -> UI: Asks to add drones to a show proposal
+    activate UI
+
+        UI -> CTRL**: create()
+        activate CTRL
+            CTRL -> CTRL: ensureAuthenticatedUserHasAnyOf(CRM)
+
+            CTRL -> PS: repositories()
+            activate PS
+
+                PS -> RF**: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: proposals()
+            activate RF
+                RF --> CTRL: ShowProposalRepository
+            deactivate RF
+
+             CTRL -> RF : drones()
+
+            activate RF
+            RF --> CTRL: DroneInventory
+            deactivate RF
+            CTRL -> SR: findByStatus(PENDING)
+            activate SR
+                SR --> CTRL: pendingProposalsList
+            deactivate SR
+
+
+            CTRL -> UI: Iterable<ShowProposalDTO>
+
+        deactivate CTRL
+
+
+        UI --> collaborator: Displays list of pending proposals
+
+
+    collaborator -> UI: Selects a proposal
+
+
+            UI -> CTRL: getInventoryCount()
+            activate CTRL
+            CTRL -> DR : findAllActive()
+            activate DR
+                DR --> CTRL: activeDronesIterable
+            deactivate DR
+            CTRL --> UI: Map<DroneModel, Integer> inventoryCount
+            deactivate CTRL
+            UI -> CTRL: listAvailableDroneModels()
+
+        activate CTRL
+            CTRL -> DR: findAllAvailableModels()
+            activate DR
+                DR --> CTRL: availableDroneModelsIterable
+            deactivate DR
+            CTRL --> UI: Iterable<DroneModel>
+        deactivate CTRL
+        UI --> collaborator: Displays inventory and available drone models
+
+    collaborator -> UI: Selects DroneModel and enters quantity
+
+        UI -> CTRL: addDroneToProposal(proposalId, selectedModelName, quantity)
+
+        activate CTRL
+            CTRL -> SHOW: addDroneModel(droneModel, quantity)
+            activate SHOW
+                SHOW -> CTRL: ShowProposal
+            deactivate SHOW
+            CTRL -> SR : save(proposal)
+            activate SR
+                SR --> CTRL: savedShowProposal
+            deactivate SR
+
+            CTRL --> UI: showProposal
+
+        deactivate CTRL
+        UI --> collaborator: Shows success message
+    deactivate UI
+
+deactivate collaborator
+@enduml

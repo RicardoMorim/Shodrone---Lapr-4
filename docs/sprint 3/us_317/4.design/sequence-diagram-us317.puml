@@ -1,0 +1,84 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "CRM Collaborator" as User
+participant "AcceptShowProposalUI" as UI <<presentation>>
+participant "AcceptProposalControllerImpl" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+participant "RepositoryFactory" as RF <<factory>>
+database "ShowProposalRepository" as SPR <<repository>>
+database "ShowRepository" as SR <<repository>>
+participant "ShowFactory" as SF <<factory>>
+
+activate User
+
+    User -> UI: Requests to accept a show proposal
+    activate UI
+
+        UI -> CTRL: listAcceptedProposals()
+        activate CTRL
+
+            CTRL -> PS: repositories()
+            activate PS
+                PS -> RF: create()
+                PS --> CTRL: factory
+            deactivate PS
+
+            CTRL -> RF: showProposals()
+            activate RF
+                RF --> CTRL: showProposalRepository
+            deactivate RF
+
+            CTRL -> SPR: findAcceptedProposals()
+            activate SPR
+                SPR --> CTRL: Iterable<ShowProposal>
+            deactivate SPR
+            CTRL -> UI: ShowProposals(proposals)
+
+        deactivate CTRL
+
+        UI --> User: Displays accepted proposals
+        User -> UI: Selects a proposal to accept
+
+
+
+        UI -> CTRL: acceptProposal(proposal)
+        activate CTRL
+
+            alt Proposal status is ACCEPTED
+                CTRL -> RF: shows()
+                activate RF
+                    RF --> CTRL: showRepository
+                deactivate RF
+
+                CTRL -> SF: createShowFromProposal(proposal)
+                activate SF
+                    SF --> CTRL: Show
+                deactivate SF
+
+                CTRL -> SR: save(show)
+                activate SR
+                    SR --> CTRL: void
+                deactivate SR
+
+                CTRL -> SPR: save(proposal)
+                activate SPR
+                    SPR --> CTRL: void
+                deactivate SPR
+
+                CTRL --> UI: Success message
+            else Proposal status is not ACCEPTED
+                CTRL --> UI: Error message
+            end
+
+        deactivate CTRL
+
+    UI --> User: Displays result message
+deactivate UI
+
+deactivate User
+@enduml

@@ -1,44 +1,133 @@
-@startuml
+@startuml domain-model-us345
 
-skinparam dpi 300
-skinparam linetype ortho
-skinparam nodesep 100
-skinparam ranksep 120
-skinparam padding 5
-skinparam packageStyle rectangle
-skinparam packagePadding 12
-
-skinparam ArrowColor #666666
-skinparam ArrowThickness 1.2
-skinparam ClassBackgroundColor white
-skinparam ClassBorderColor #999999
-skinparam ClassBorderThickness 1.5
-skinparam ClassFontSize 12
-
-skinparam wrapWidth 200
-skinparam defaultTextAlignment center
-skinparam maxMessageSize 150
-skinparam shadowing false
-
-skinparam pathHoverColor blue
-skinparam svgLinkTarget _top
-skinparam groupInheritance 2
-
-' ======= Drone Language Plugin Aggregate =======
-package "Drone Language Plugin Aggregate" <<Rectangle>> #CCFFFF {
-
-    class DroneLanguagePlugin <<Entity>> <<Root>> {
-    }
-    class PluginName <<ValueObject>> {
-    }
-    class DroneLanguage <<ValueObject>> {
-    }
-    class PluginImplementation <<ValueObject>> {
+package "Drone DSL Analysis Domain" {
+    class DroneValidationResult <<Value Object>> {
     }
 
-    DroneLanguagePlugin "1" --> "1" PluginName
-    DroneLanguagePlugin "1" --> "1" DroneLanguage
-    DroneLanguagePlugin "1" --> "1" PluginImplementation
+    class ParsedDroneScript <<Value Object>> {
+    }
+
+    class ValidationError <<Value Object>> {
+    }
+
+    class ValidationWarning <<Value Object>> {
+    }
+
+    class DroneCommand <<Value Object>> {
+    }
+
+    enum DroneCommandType {
+        TAKEOFF
+        LAND
+        MOVE
+        MOVE_PATH
+        MOVE_CIRCLE
+        HOOVER
+        LIGHTS_ON
+        LIGHTS_OFF
+        BLINK
+        UNKNOWN
+    }
+
+    enum ErrorType {
+        SYNTAX_ERROR
+        SEMANTIC_ERROR
+        MISSING_PARAMETER
+        TYPE_MISMATCH
+        UNDEFINED_VARIABLE
+        FORWARD_REFERENCE
+        EVALUATION_ERROR
+        UNSUPPORTED_FUNCTION
+        INVALID_COMMAND
+        INVALID_PARAMETER_COUNT
+        INVALID_DRONE_TYPE
+        INVALID_VARIABLE_TYPE
+        VERSION_MISMATCH
+    }
 }
+
+package "DSL Analysis Services" {
+    class DroneDSLAnalyzerFacade <<Domain Service>> {
+    }
+
+    class DroneDSLAnalyzerFacadeImpl <<Domain Service>> {
+    }
+
+    class DroneDSLVisitor <<Domain Service>> {
+    }
+
+    class DroneDSLListener <<Domain Service>> {
+    }
+
+    class DroneErrorListener <<Domain Service>> {
+    }
+}
+
+package "Drone DSL Grammar & Strategy" {
+    class DroneVersionStrategy <<Interface>> {
+    }
+
+    class DroneOneStrategy <<Strategy>> {
+    }
+
+    class DroneTwoStrategy <<Strategy>> {
+    }
+
+    class DroneVersionStrategyFactory <<Factory>> {
+    }
+
+    class DroneType <<Enum>> {
+    }
+}
+
+package "Integration with Drone Domain" {
+    class Drone <<Entity>> {
+    }
+
+    class DroneModel <<Value Object>> {
+    }
+
+    class DSLCode <<Value Object>> {
+    }
+
+    class DSLVersion <<Value Object>> {
+    }
+}
+
+' Relationships
+DroneDSLAnalyzerFacade --> DroneValidationResult : creates
+DroneDSLAnalyzerFacade --> DroneDSLVisitor : uses
+DroneDSLAnalyzerFacade --> DroneDSLListener : uses
+
+DroneDSLVisitor --> ValidationError : creates
+DroneDSLVisitor --> ValidationWarning : creates
+DroneDSLVisitor --> DroneCommand : creates
+DroneDSLVisitor --> ParsedDroneScript : creates
+
+DroneDSLListener --> ValidationError : creates
+
+DroneErrorListener --> ValidationError : creates
+
+DroneValidationResult --> ValidationError : contains
+DroneValidationResult --> ValidationWarning : contains
+DroneValidationResult --> ParsedDroneScript : contains
+
+ParsedDroneScript --> DroneCommand : contains
+DroneCommand --> DroneCommandType : has
+ValidationError --> ErrorType : has
+
+DroneVersionStrategyFactory --> DroneVersionStrategy : creates
+DroneVersionStrategy <|.. DroneOneStrategy
+DroneVersionStrategy <|.. DroneTwoStrategy
+
+DroneOneStrategy ..> DroneCommandType
+DroneTwoStrategy ..> DroneCommandType
+
+DroneType --> DroneVersionStrategy : selects
+
+Drone --> DroneModel : has
+DroneModel --> DSLCode : has
+DroneModel --> DSLVersion : has
+DroneDSLAnalyzerFacade --> Drone : validates
 
 @enduml

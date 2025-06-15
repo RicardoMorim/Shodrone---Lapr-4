@@ -67,25 +67,23 @@ Caso, na validação do drone program, esta der inválida, é necessário guarda
 
 #### GRASP Patterns
 
-- **Information Expert**: 
-- **Controller**: 
-- **Low Coupling**: 
-- **High Cohesion**: 
-- **Creator**: 
+- **Information Expert**: The `DroneDSLVisitor` and `ParsedDroneScript` classes are Information Experts, as they encapsulate the logic and data for parsing and representing drone scripts, respectively.
+- **Controller**: The `DroneDSLPluginControllerImpl` class acts as the Controller, coordinating the validation and analysis of drone DSL code and delegating to the appropriate services.
+- **Low Coupling**: The use of interfaces (`DroneDSLAnalyzerFacade`, `DroneVersionStrategy`) and separation of concerns (visitor, listener, strategies) ensures low coupling between components.
+- **High Cohesion**: Each class has a focused responsibility, such as parsing (`DroneDSLVisitor`), error listening (`DroneErrorListener`), or strategy logic (`DroneOneStrategy`, `DroneTwoStrategy`).
+- **Creator**: The `DroneVersionStrategyFactory` is responsible for creating the appropriate strategy objects for each drone type.
 
 #### GoF Patterns
 
-- **Factory Method**: 
-- **Abstract Factory**:
-- **Builder**:
-- **Observer**:
-- **Facade**:
+- **Factory Method**: The `DroneVersionStrategyFactory.createStrategy()` method implements the Factory Method pattern to instantiate the correct strategy for a given drone type.
+- **Abstract Factory**: The combination of `DroneVersionStrategyFactory` and the `DroneVersionStrategy` interface provides an Abstract Factory for creating families of related strategy objects.
+- **Facade**: The `DroneDSLAnalyzerFacadeImpl` class provides a Facade for all drone DSL analysis operations, hiding the complexity of parsing, validation, and interpretation.
 
 
 #### Architecture & Other Patterns
 
-- **Layered Architecture**: 
-- **Ports and Adapters**:
+- **Layered Architecture**: The solution is organized in layers, separating domain logic, parsing, and plugin interfaces.
+- **Ports and Adapters**: The plugin system and the use of interfaces (facade, strategy) follow the Ports and Adapters (Hexagonal) architecture, allowing different drone language plugins to be integrated easily.
  
 
 ### 4.4. Acceptance Tests
@@ -153,53 +151,53 @@ Caso, na validação do drone program, esta der inválida, é necessário guarda
 
 Main components:
 
-- DroneLanguagePlugin
-    - Interface defining the validation contract (e.g., validate(String program)).
-  
-- DroneLanguagePluginImpl
-    - Implements DroneLanguagePlugin and uses the ANTLR-generated parser and lexer to validate drone programs.
-  
-- DroneLanguagePluginRegistry
-    - Manages registration and retrieval of plugins indexed by drone language name. Used to fetch the correct plugin during validation.
-  
-- DroneLanguagePluginDTO & Mapper
-    - Used to send and receive plugin information between the system and the user interface. The mapper converts DTOs into internal plugin structures.
+- DroneDSLAnalyzerFacade
+  - Interface defining the contract for validating, parsing, and interpreting drone DSL code.
 
-- DroneLanguagePluginController
-    - Coordinates plugin registration, retrieval, and validation requests from the application or UI.
+- DroneDSLAnalyzerFacadeImpl
+  - Implements DroneDSLAnalyzerFacade. Uses ANTLR-generated parser/lexer and custom visitor/listener for syntax and semantic validation of drone programs.
 
-- RegisterDroneLanguagePluginUI
-    - Console interface allowing Drone Techs to upload/register a plugin associated with a drone language.
+- DroneDSLPluginControllerImpl
+  - Implements DroneDSLPluginController. Handles authorization and delegates DSL code validation and analysis to the analyzer facade, returning results as DTOs.
   
-- ANTLR Grammar (per language)
-    - A .g4 file defining the syntax of a specific drone language. ANTLR generates Java parser classes from this grammar.
+- DroneVersionStrategy & Factory
+  - Strategy interface and factory for version-specific validation logic (e.g., DroneOneStrategy, DroneTwoStrategy).
 
-Persistence setup:
+- DroneCommand, DroneCommandType, ParsedDroneScript
+  - Domain value objects representing parsed commands, command types, and the overall parsed script structure.
 
-- JpaDroneLanguagePluginConfigRepository
-   - Stores the associations between drone models and their programming languages, as configured before.
-  
-- Repository Factory & Context
-    - Creates and manages access to repositories. Ensures proper transaction management for plugin-related operations.
-  
+- DroneValidationResult
+  - Encapsulates the result of validation, including errors, warnings, and parsed data.
+
+- DroneDSLVisitor & DroneDSLListener
+  - Custom ANTLR visitor and listener for semantic analysis, error collection, and extraction of domain objects from the parse tree.
+
+- DroneErrorListener
+  - Enhanced ANTLR error listener for user-friendly syntax error messages.
+
+- ANTLR Grammar (per drone language)
+  - `.g4` grammar file defines the syntax for each drone language. ANTLR generates Java parser and lexer classes.
+
+
 ## 6. Integration/Demonstration
 
 Integration Points:
-- The UI (RegisterDroneLanguagePluginUI) allows the Drone Tech to register a new plugin for a given drone language, possibly after compiling ANTLR grammar into a plugin.
-- The controller (DroneLanguagePluginController) validates and stores the plugin, ensuring it conforms to the required interface.
-- The plugin registry (DroneLanguagePluginRegistry) provides access to the correct plugin for validation based on the drone language configured for a model.
-- The ANTLR-generated validator inside each plugin handles drone program parsing and syntax validation.
-- The validation system (in US346) calls the appropriate plugin to validate the drone program before a simulation or deployment.
+- The UI (`RegisterDroneLanguagePluginUI`) enables the Drone Tech to register a new drone language plugin, which includes the ANTLR grammar-based parser and validator.
+- The controller (`DroneDSLPluginController`) is responsible for validating the uploaded plugin and ensuring it implements the required `DroneDSLAnalyzerFacade` interface.
+- The plugin registry (`DroneLanguagePluginRegistry`) manages all registered plugins and provides the correct plugin for drone program validation based on the drone model's configured language.
+- Each plugin contains an ANTLR-generated parser and a domain-specific implementation (e.g., `DroneDSLAnalyzerFacadeImpl`) that uses the `DroneDSLVisitor` and `DroneDSLListener` for syntax and semantic analysis.
+- The validation system (see US346) invokes the appropriate plugin via the registry to validate drone programs before simulation or deployment, using the `DroneValidationResult` to report errors and warnings.
 
 Demonstration Instructions:
-- Start the application and select the option to register a new drone language plugin.
-- Provide the language name and upload or select a compiled plugin that includes the ANTLR grammar-based parser.
-- Submit the form – confirm the plugin is registered successfully (message shown in the UI).
-- Use a drone model configured with that language.
+- Start the application and navigate to the plugin registration section.
+- Select the option to register a new drone language plugin.
+- Enter the language name and upload the compiled plugin JAR, which must include the ANTLR grammar and the implementation of `DroneDSLAnalyzerFacade`.
+- Submit the form and verify that a success message confirms the plugin registration.
+- Configure a drone model to use the registered language.
 - Input or select a drone program and request validation.
-- Confirm that the plugin is used and that valid code passes without errors.
-- Try using a drone language without a registered plugin – confirm that the system raises a plugin-not-found error.
-
+- Confirm that the correct plugin is used, and that valid code is accepted without errors or warnings.
+- Attempt to validate a drone program for a language without a registered plugin and confirm that the system reports a plugin-not-found error.
+- 
 ## 7. Observations
 
 - N/A

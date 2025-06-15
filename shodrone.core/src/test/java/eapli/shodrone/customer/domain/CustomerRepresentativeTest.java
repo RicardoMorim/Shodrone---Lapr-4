@@ -21,7 +21,7 @@ class CustomerRepresentativeTest {
     @BeforeEach
     void setUp() {
         // Using a real Customer for basic tests, can be mocked for more complex interactions
-        mockCustomer = new Customer(VATNumber.valueOf("PT500100200"), Address.valueOf("Street", "City", "Zip", "Country"));
+        mockCustomer = new Customer(VATNumber.valueOf("PT500100200"), Address.valueOf("Street", "City", "Zip", "Country"), CustomerName.valueOf("Test Customer"));
         name = RepresentativeName.valueOf("John", "Doe");
         email = RepresentativeEmail.valueOf("john.doe@example.com");
         position = Position.valueOf("Manager");
@@ -82,7 +82,7 @@ class CustomerRepresentativeTest {
      */
     @Test
     void sameAsReturnsFalseForDifferentCustomer() {
-        Customer otherCustomer = new Customer(VATNumber.valueOf("PT500100201"), Address.valueOf("Street2", "City2", "Zip2", "Country2"));
+        Customer otherCustomer = new Customer(VATNumber.valueOf("PT500100201"), Address.valueOf("Street2", "City2", "Zip2", "Country2"), CustomerName.valueOf("Other Customer"));
         CustomerRepresentative rep1 = new CustomerRepresentative(mockCustomer, name, email, position);
         CustomerRepresentative rep2 = new CustomerRepresentative(otherCustomer, name, email, position);
         assertFalse(rep1.sameAs(rep2));

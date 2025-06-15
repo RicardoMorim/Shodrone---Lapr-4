@@ -2,6 +2,7 @@ package eapli.shodrone.showproposal.domain;
 
 import eapli.shodrone.customer.domain.Address;
 import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.CustomerName;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.drone.domain.Drone;
 import eapli.shodrone.drone.domain.DroneModel;
@@ -35,7 +36,8 @@ class ShowProposalTest {    private Customer customer;
     void setUp() {
         customer = new Customer(
                 VATNumber.valueOf("PT123456789"),
-                Address.valueOf("Street", "City", "1234-567", "Country")
+                Address.valueOf("Street", "City", "1234-567", "Country"),
+                CustomerName.valueOf("Test")
         );
 
         Place place = Place.valueOf("Test Street", "Test City", "1234-567", "Test Country");

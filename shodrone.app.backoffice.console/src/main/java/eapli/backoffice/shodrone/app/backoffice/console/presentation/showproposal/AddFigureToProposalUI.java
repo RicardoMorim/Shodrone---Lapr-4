@@ -1,17 +1,18 @@
 package eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal;
 
-
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 import eapli.framework.presentation.console.SelectWidget;
+import eapli.shodrone.drone.domain.DroneModel;
+import eapli.shodrone.drone.domain.DroneType;
 import eapli.shodrone.figure.domain.Figure;
-import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showproposal.application.AddFigureToProposalController;
 import eapli.shodrone.showproposal.application.AddFigureToProposalControllerImpl;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 
-
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The type Add figure to proposal ui.
@@ -52,11 +53,35 @@ public class AddFigureToProposalUI extends AbstractUI {
                 return false;
             }
 
-            /* 5. Input mapping (simulate with a placeholder, adapt as needed)
-            Map<String, String> mapping = controller.inputDroneTypeToModelMapping(selectedFigure, selectedProposal);
-            */
+            // 5. Get required drone types for the selected figure
+            Set<DroneType> requiredDroneTypes = controller.getRequiredDroneTypesForFigure(selectedFigure.code());
+            if (requiredDroneTypes.isEmpty()) {
+                System.out.println("Selected figure does not require any drone types.");
+                return false;
+            }
 
-            // 6. Confirm and add
+            // 6. List available drone models
+            Iterable<DroneModel> availableModels = controller.listAvailableDroneModels();
+
+            // 7. Prompt user to map each drone type to a model
+            Map<String, String> mapping = new HashMap<>();
+            for (DroneType droneType : requiredDroneTypes) {
+                System.out.println("\nSelect a drone model for drone type: " + droneType.type());
+                SelectWidget<DroneModel> modelSelector = new SelectWidget<>(
+                        "Available Models:",
+                        availableModels,
+                        m -> System.out.println("Model: " + m.identity())
+                );
+                modelSelector.show();
+                DroneModel selectedModel = modelSelector.selectedElement();
+                if (selectedModel == null) {
+                    System.out.println("No model selected for type " + droneType.type() + ". Operation cancelled.");
+                    return false;
+                }
+                mapping.put(droneType.type(), selectedModel.identity());
+            }
+
+            // 8. Confirm and add
             System.out.println("You are about to add figure " + selectedFigure.code() + " to proposal " + selectedProposal.id);
             boolean confirm = Console.readBoolean("Proceed? (y/n): ");
             if (!confirm) {
@@ -64,8 +89,8 @@ public class AddFigureToProposalUI extends AbstractUI {
                 return false;
             }
 
-            //ShowProposalDTO result = controller.addFigureToProposal(selectedProposal.id, selectedFigure.code(), mapping);
-            //System.out.println("Figure added successfully at position: " + result.position);
+            ShowProposalDTO result = controller.addFigureToProposal(selectedProposal.id, selectedFigure.code(), mapping);
+            System.out.println("Figure added successfully at position: " + result.position);
 
         } catch (Exception e) {
             System.out.println("Error adding figure to proposal: " + e.getMessage());

@@ -44,6 +44,20 @@ typedef struct {
     // Timing and performance metrics
     struct timespec last_time_step;
     int time_step_duration_ms;
+    
+    // True lockstep barrier synchronization
+    sem_t step_start_sem;            
+    sem_t step_barrier_sem;          
+    sem_t barrier_release_sem;       
+    
+    // Barrier coordination state
+    int drones_at_barrier;          
+    int expected_active_drones;      
+    bool barrier_released;          
+    int barrier_sequence;            
+    
+    // Step phase tracking
+    int current_step_phase;          
 } SharedSimulationData;
 
 // Function declarations with correct signatures
@@ -55,4 +69,4 @@ int detach_shared_memory(SharedSimulationData* shared_data);
 int initialize_shared_memory(SharedSimulationData* shared_data, int max_time, int num_drones);
 void cleanup_shared_memory(SharedSimulationData* shared_data);
 
-#endif 
+#endif

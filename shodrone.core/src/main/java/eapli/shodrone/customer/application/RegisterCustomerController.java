@@ -32,7 +32,7 @@ public interface RegisterCustomerController {
      * @throws ConcurrencyException        if data was modified concurrently.
      */
     Customer registerCustomerAndRepresentative(
-            String customerVat, String customerStreet, String customerCity,
+            String name, String customerVat, String customerStreet, String customerCity,
             String customerZipCode, String customerCountry,
             String repFirstName, String repLastName, String repEmail, String repPosition,
             String repUsername, String repPassword)
@@ -53,7 +53,7 @@ public interface RegisterCustomerController {
      * @throws ConcurrencyException        the concurrency exception
      */
     Customer registerCustomerAndRepresentative(
-            String customerVat, String customerStreet, String customerCity,
+            String name, String customerVat, String customerStreet, String customerCity,
             String customerZipCode, String customerCountry)
             throws IllegalArgumentException, IllegalStateException, IntegrityViolationException, ConcurrencyException;
 }

@@ -7,6 +7,11 @@ public enum ErrorType {
     INVALID_COMMAND("Invalid Command"),
     TYPE_MISMATCH("Type Mismatch"),
     EVALUATION_ERROR("Invalid Evaluation"),
+    VERSION_MISMATCH("Version Mismatch"),
+    INVALID_VARIABLE_TYPE("Invalid Variable Type"),
+    UNSUPPORTED_FUNCTION("Unsupported Function"),
+    INVALID_PARAMETER_COUNT("Invalid Parameter Count"),
+    INVALID_DRONE_TYPE("Invalid Drone Type"),
     UNDEFINED_VARIABLE("Undefined Variable");
 
     private final String description;

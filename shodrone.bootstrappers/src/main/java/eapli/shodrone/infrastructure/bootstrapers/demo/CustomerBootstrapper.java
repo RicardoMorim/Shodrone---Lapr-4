@@ -19,11 +19,11 @@ public class CustomerBootstrapper implements Action {
     @Override
     public boolean execute() {
         // Add sample customer registrations
-        registerCustomer("PT500111222", "Rua das Flores 123", "Porto", "4000-123", "Portugal",
+        registerCustomer("ricardo", "PT500111222", "Rua das Flores 123", "Porto", "4000-123", "Portugal",
                 "Ana", "Silva", "ana.silva@customer1.com", "Main Contact",
                 "anarep", "AnaPass1");
 
-        registerCustomer("ES999888777", "Calle Sol 45", "Madrid", "28001", "Spain",
+        registerCustomer("xavier", "ES999888777", "Calle Sol 45", "Madrid", "28001", "Spain",
                 "Carlos", "Gomez", "carlos.gomez@customer2.es", "Purchasing Manager",
                 "carlosrep", "CarlosPass2");
 
@@ -31,12 +31,12 @@ public class CustomerBootstrapper implements Action {
         return true;
     }
 
-    private void registerCustomer(String vat, String street, String city, String zipCode, String country,
+    private void registerCustomer(String name, String vat, String street, String city, String zipCode, String country,
                                   String repFName, String repLName, String repEmail, String repPos,
                                   String repUser, String repPwd) {
         try {
             // Call the controller method created earlier
-            controller.registerCustomerAndRepresentative(vat, street, city, zipCode, country,
+            controller.registerCustomerAndRepresentative(name, vat, street, city, zipCode, country,
                     repFName, repLName, repEmail, repPos, repUser, repPwd);
             LOGGER.debug("»»» Registered Customer with VAT: {}", vat);
         } catch (final IntegrityViolationException | ConcurrencyException | IllegalStateException e) {

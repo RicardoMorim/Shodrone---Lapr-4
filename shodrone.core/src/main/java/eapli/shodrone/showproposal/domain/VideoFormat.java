@@ -1,56 +1,67 @@
 package eapli.shodrone.showproposal.domain;
 
-import java.util.Arrays;
-
-/**
- * Enumeration representing supported video formats for simulation videos.
- */
 public enum VideoFormat {
-    MP4("mp4"),
-    AVI("avi"), 
-    MOV("mov");
+    MP4("mp4", "video/mp4"),
+    AVI("avi", "video/x-msvideo"),
+    MOV("mov", "video/quicktime");
 
     private final String extension;
+    private final String mimeType;
 
-    VideoFormat(String extension) {
+    VideoFormat(String extension, String mimeType) {
         this.extension = extension;
+        this.mimeType = mimeType;
     }
 
     public String getExtension() {
         return extension;
     }
 
-    /**
-     * Checks if the given file extension is supported.
-     *
-     * @param extension the file extension to check
-     * @return true if the format is supported, false otherwise
-     */
-    public static boolean isSupported(String extension) {
-        if (extension == null || extension.trim().isEmpty()) {
-            return false;
-        }
-        String cleanExtension = extension.toLowerCase().replace(".", "");
-        return Arrays.stream(values())
-                .anyMatch(format -> format.extension.equals(cleanExtension));
+    public String getMimeType() {
+        return mimeType;
     }
 
-    /**
-     * Gets the VideoFormat from a file extension.
-     *
-     * @param extension the file extension
-     * @return the corresponding VideoFormat
-     * @throws IllegalArgumentException if the extension is not supported
-     */
-    public static VideoFormat fromExtension(String extension) {
-        if (extension == null || extension.trim().isEmpty()) {
-            throw new IllegalArgumentException("Extension cannot be null or empty");
+    public static VideoFormat fromFileName(String fileName) {
+        if (fileName == null || fileName.trim().isEmpty()) {
+            throw new IllegalArgumentException("File name cannot be null or empty");
         }
-        
-        String cleanExtension = extension.toLowerCase().replace(".", "");
-        return Arrays.stream(values())
-                .filter(format -> format.extension.equals(cleanExtension))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unsupported video format: " + extension));
+
+        String lowerFileName = fileName.toLowerCase();
+        for (VideoFormat format : values()) {
+            if (lowerFileName.endsWith("." + format.extension)) {
+                return format;
+            }
+        }
+
+        throw new IllegalArgumentException("Unsupported video format for file: " + fileName);
+    }
+
+    public static boolean isSupported(String fileExtension) {
+        if (fileExtension == null || fileExtension.trim().isEmpty()) {
+            throw new IllegalArgumentException("File extension cannot be null or empty");
+        }
+
+        String lowerFileExtension = fileExtension.toLowerCase();
+        for (VideoFormat format : values()) {
+            if (lowerFileExtension.contains(format.extension)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static VideoFormat fromExtension(String fileExtension) {
+        if (fileExtension == null || fileExtension.trim().isEmpty()) {
+            throw new IllegalArgumentException("File extension cannot be null or empty");
+        }
+
+        String lowerFileExtension = fileExtension.toLowerCase();
+        for (VideoFormat format : values()) {
+            if (lowerFileExtension.contains(format.extension)) {
+                return format;
+            }
+        }
+        return null;
     }
 }

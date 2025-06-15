@@ -1,4 +1,4 @@
-package eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin;
+package eapli.backoffice.shodrone.app.backoffice.console.presentation.figureanalysisdslplugin;
 
 import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;

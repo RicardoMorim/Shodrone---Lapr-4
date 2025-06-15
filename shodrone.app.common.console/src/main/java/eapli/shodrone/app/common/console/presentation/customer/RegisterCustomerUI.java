@@ -21,6 +21,7 @@ public class RegisterCustomerUI extends AbstractUI {
     @Override
     protected boolean doShow() {
         System.out.println("== Customer Details ==");
+        final String name = Console.readLine("Name:");
         final String vat = Console.readLine("VAT Number:");
         final String street = Console.readLine("Street:");
         final String city = Console.readLine("City:");
@@ -33,7 +34,7 @@ public class RegisterCustomerUI extends AbstractUI {
             System.out.println("The customer representative user account will be generated automatically.");
             // Call the controller method (works for both implementations)
             try {
-                this.theController.registerCustomerAndRepresentative(vat, street, city, zipCode, country);
+                this.theController.registerCustomerAndRepresentative(name, vat, street, city, zipCode, country);
                 System.out.println("\nCustomer registration initiated successfully!");
                 if (!Application.settings().useEventfulControllers()) {
                     System.out.println("Representative user account created.");
@@ -63,7 +64,7 @@ public class RegisterCustomerUI extends AbstractUI {
         try {
             // Call the controller method (works for both implementations)
             this.theController.registerCustomerAndRepresentative(
-                    vat, street, city, zipCode, country,
+                    name, vat, street, city, zipCode, country,
                     repFirstName, repLastName, repEmail, repPosition,
                     repUsername, repPassword);
 

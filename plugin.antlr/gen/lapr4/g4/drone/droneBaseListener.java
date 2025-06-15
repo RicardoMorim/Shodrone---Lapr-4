@@ -1,5 +1,5 @@
 // Generated from C:/Users/Ricar/Desktop/sprint3Lapr4/sem4pi-2024-2025-sem4pi_2024_2025_g02/plugin.antlr/src/main/java/lapr4/g4/drone.g4 by ANTLR 4.13.2
-package lapr4.g4.generated.drone;
+package lapr4.g4;
 
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
@@ -168,6 +168,18 @@ public class droneBaseListener implements droneListener {
 	 * <p>The default implementation does nothing.</p>
 	 */
 	@Override public void exitInstruction(droneParser.InstructionContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void enterErrorRecovery(droneParser.ErrorRecoveryContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitErrorRecovery(droneParser.ErrorRecoveryContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *

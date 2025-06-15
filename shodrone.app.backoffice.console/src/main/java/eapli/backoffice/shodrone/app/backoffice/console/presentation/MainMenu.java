@@ -3,7 +3,8 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ActivateDeactivateUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.AddUserAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.authz.ListUsersAction;
-import eapli.backoffice.shodrone.app.backoffice.console.presentation.dslplugin.TestDSLPluginAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.dronealaysisdslplugin.TestDroneDSLPluginAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.figureanalysisdslplugin.TestDSLPluginAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.AddFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.DecommissionFigureAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figure.ListAllActiveFiguresAction;
@@ -110,7 +111,8 @@ public class MainMenu extends AbstractUI {
             mainMenu.addSubMenu(option++, showProposalMenu);
         }
 
-        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.DRONE_TECH, ShodroneRoles.SHOW_DESIGNER)){
+
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.DRONE_TECH)){
             final Menu pluginMenu = buildDSLPluginMenu();
             mainMenu.addSubMenu(option++, pluginMenu);
         }
@@ -232,6 +234,7 @@ public class MainMenu extends AbstractUI {
             menu.addItem(option++, "Send Show Proposal to Customer", new SendProposalAction()); // us 316
             menu.addItem(option++, "Accept Show Proposal for the creation of a show", new AcceptShowProposalAction()); // us 317
             menu.addItem(option++, "Create New Show Proposal Template", new RegisterProposalTemplateAction()); // us 318
+            menu.addItem(option++, "Generate Show Proposal Document", new GenerateProposalDocumentAction());
         }
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
@@ -241,7 +244,8 @@ public class MainMenu extends AbstractUI {
     private Menu buildDSLPluginMenu() {
         final Menu menu = new Menu("DSL Plugin Management");
         int option = 1;
-        menu.addItem(option++, "Test DSL Code", new TestDSLPluginAction());
+        menu.addItem(option++, "Test Figure DSL Code", new TestDSLPluginAction());
+        menu.addItem(option++, "Test Drone DSL code", new TestDroneDSLPluginAction());
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
 

@@ -1,0 +1,17 @@
+DroneOne programming language version 0.86
+
+Position aPosition = (0, 1, 1.5);
+Vector aDirection = (0,0,1)-(0,1,0);
+LinearVelocity aVelocity = 6.2;
+AngularVelocity rotVelocity = PI/10;
+Position arrayOfPositions = ((0, 0, 0), (0, 0, 20), (0, 20, 20), (0, 30, 20), (-10, 50, 25));
+
+takeOff(5.0, 1.5);
+land(1.0);
+move(aPosition, aVelocity);
+move(aDirection, aVelocity, 5000);
+movePath(arrayOfPositions, aVelocity);
+hoover(3000);
+lightsOn();
+lightsOff();
+blink(1000);

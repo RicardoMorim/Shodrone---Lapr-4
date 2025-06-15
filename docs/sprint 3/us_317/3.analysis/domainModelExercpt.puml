@@ -13,7 +13,7 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     }
     class ShowTime <<ValueObject>> {
     }
-    class DroneCount <<ValueObject>> {
+    class ShowProposalDrone <<ValueObject>> {
     }
     class Duration <<ValueObject>> {
     }
@@ -26,7 +26,7 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
 
     ShowProposal --> "1" ProposalStatus
     ShowProposal --> "1" ShowTime
-    ShowProposal --> "1" DroneCount
+    ShowProposal --> "1" ShowProposalDrone
     ShowProposal --> "1" Duration
     ShowProposal --> "1" ShowDescription
     ShowProposal --> "1" ExclusivityContract
@@ -41,7 +41,7 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     }
     class ShowTime <<ValueObject>> {
     }
-    class DroneCount <<ValueObject>> {
+    class ShowProposalDrone <<ValueObject>> {
     }
     class Duration <<ValueObject>> {
     }
@@ -53,7 +53,7 @@ package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     }
 
     Show --> "1" ShowTime
-    Show --> "1" DroneCount
+    Show --> "1" ShowProposalDrone
     Show --> "1" Duration
     Show --> "1" ShowDescription
     Show --> "1" ExclusivityContract

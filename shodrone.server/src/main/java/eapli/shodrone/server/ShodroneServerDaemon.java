@@ -8,7 +8,8 @@ import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 
 public final class ShodroneServerDaemon {
 
-    private static final int SERVER_PORT = 12345; // Change as needed
+    private static final int TCP_SERVER_PORT = 12345;
+    private static final int HTTP_PORT = 8080;
 
     private ShodroneServerDaemon() {
         // Prevent instantiation
@@ -24,8 +25,9 @@ public final class ShodroneServerDaemon {
                 new PlainTextEncoder()
         );
 
-        System.out.println("Starting Shodrone Server on port " + SERVER_PORT);
-        final ShodroneServer server = new ShodroneServer(SERVER_PORT);
+        System.out.println("Starting TCP Server on port " + TCP_SERVER_PORT);
+        System.out.println("Serving HTTP on port " + HTTP_PORT);
+        final ShodroneServer server = new ShodroneServer(TCP_SERVER_PORT, HTTP_PORT);
         server.start();
 
         System.out.println("Exiting Shodrone Server Daemon.");

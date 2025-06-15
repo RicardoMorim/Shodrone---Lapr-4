@@ -5,6 +5,9 @@ import eapli.framework.domain.model.DomainEntities;
 import eapli.framework.validations.Preconditions;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.drone.domain.DroneModel;
+import eapli.shodrone.showproposal.domain.dto.GeneratedDocumentDTO;
+import eapli.shodrone.showproposal.services.ProposalDocumentGenerator;
+import eapli.shodrone.showproposaltemplate.domain.ProposalTemplate;
 import eapli.shodrone.showrequest.domain.*;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -69,6 +72,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     private ExclusivityRequirements exclusivityContract;
 
     @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name = "fileName", column = @Column(name = "video_filename")),
+        @AttributeOverride(name = "filePath", column = @Column(name = "video_file_path")),
+        @AttributeOverride(name = "fileFormat", column = @Column(name = "video_file_format")),
+        @AttributeOverride(name = "fileSize", column = @Column(name = "video_file_size")),
+        @AttributeOverride(name = "uploadTimestamp", column = @Column(name = "video_upload_timestamp")),
+        @AttributeOverride(name = "videoContent", column = @Column(name = "video_content")),
+        @AttributeOverride(name = "mimeType", column = @Column(name = "video_mime_type"))
+    })
     private VideoFile videoFile;
 
     @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
@@ -118,6 +130,8 @@ public class ShowProposal implements AggregateRoot<Long> {
         Duration originalDuration = showRequest.getDuration();
         this.duration = Duration.valueOf(originalDuration.minutes());
 
+        this.videoFile = null;
+
         // ShowDescription - create new instance
         ShowDescription originalDescription = showRequest.getDescription();
         this.showDescription = ShowDescription.valueOf(originalDescription.value());
@@ -150,6 +164,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.duration = duration;
         this.showDescription = showDescription;
         this.exclusivityContract = contract;
+        this.videoFile = null;
     }
 
     /**
@@ -426,5 +441,20 @@ public class ShowProposal implements AggregateRoot<Long> {
      */
     public List<ShowProposalDrone> getProposalDrones() {
         return Collections.unmodifiableList(new ArrayList<>(proposalDrones));
+    }
+
+    /**
+     * Generates a proposal document using the provided template and document generator.
+     * This method delegates to the document generator service to create a formatted document
+     * with all proposal data resolved in the template placeholders.
+     *
+     * @param template the validated template to use for document generation
+     * @param documentGenerator the service responsible for generating the document
+     * @return the generated document as a DTO
+     * @throws IllegalArgumentException if template or generator is null, or template is invalid
+     */
+    public GeneratedProposalDocument generateDocument(ProposalTemplate template, ProposalDocumentGenerator documentGenerator) {
+        Preconditions.noneNull(template, documentGenerator, "Template and DocumentGenerator cannot be null");
+        return documentGenerator.generateAndSaveDocument(this, template);
     }
 }

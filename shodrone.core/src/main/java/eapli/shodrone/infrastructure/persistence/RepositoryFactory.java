@@ -14,6 +14,7 @@ import eapli.shodrone.figurecategory.repositories.FigureCategoryRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.ShodroneUserRepository;
 import eapli.shodrone.shodroneusermanagement.repositories.SignupRequestRepository;
 import eapli.shodrone.show.repositories.ShowRepository;
+import eapli.shodrone.showproposal.repositories.GeneratedProposalDocumentRepository;
 import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showproposaltemplate.repositories.ProposalTemplateRepository;
 import eapli.shodrone.showrequest.repositories.ShowRequestRepository;
@@ -230,4 +231,12 @@ public interface RepositoryFactory {
      * @return SystemUserRepository instance
      */
     SystemUserRepository systemUsers();
+
+
+    /**
+     * Repository for Generated Proposal Documents.
+     */
+    GeneratedProposalDocumentRepository generatedProposalDocuments(TransactionalContext autoTx);
+    GeneratedProposalDocumentRepository generatedProposalDocuments();
 }
+

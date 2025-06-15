@@ -1,0 +1,85 @@
+@startuml
+' Layout principal
+
+skinparam dpi 300
+skinparam linetype ortho
+skinparam nodesep 100
+skinparam ranksep 120
+skinparam padding 5
+skinparam packageStyle rectangle
+skinparam packagePadding 12
+
+' Melhorias para a legibilidade
+skinparam ArrowColor #666666
+skinparam ArrowThickness 1.2
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor #999999
+skinparam ClassBorderThickness 1.5
+skinparam ClassFontSize 12
+
+' Melhorias de espaçamento e layout
+skinparam wrapWidth 200
+skinparam defaultTextAlignment center
+skinparam maxMessageSize 150
+skinparam shadowing false
+
+' Configurações específicas para relações
+skinparam pathHoverColor blue
+skinparam svgLinkTarget _top
+
+' Minimize cruzamentos
+skinparam groupInheritance 2
+
+' ======= Show Proposal Management Aggregate =======
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
+    class ShowProposal <<Entity>> <<Root>> {
+    }
+    enum ProposalStatus <<Enum>> {
+      PENDING
+      SENT
+      ACCEPTED
+      REJECTED
+      SHOW_CREATED
+      CANCELLED
+
+    }
+    class ShowTime <<ValueObject>> {
+    }
+    class ShowProposalDrone <<ValueObject>> {
+    }
+    class Duration <<ValueObject>> {
+    }
+    class ShowDescription <<ValueObject>> {
+    }
+    class ExclusivityContract <<ValueObject>> {
+    }
+    class Place <<ValueObject>> {
+    }
+
+    ShowProposal --> "1" ProposalStatus
+    ShowProposal --> "1" ShowTime
+    ShowProposal --> "1" ShowProposalDrone
+    ShowProposal --> "1" Duration
+    ShowProposal --> "1" ShowDescription
+    ShowProposal --> "1" ExclusivityContract
+    ShowProposal --> "1" Place
+
+}
+
+skinparam groupInheritance 2
+
+' ======= Drone Inventory Aggregate =======
+package "Drone Aggregate" <<Rectangle>> #CCFFFF {
+
+    class Drone <<Entity>> <<Root>> {
+    }
+    class DroneModel <<ValueObject>> {
+    }
+
+    Drone "0...*" --> "1" DroneModel
+
+}
+
+ShowProposalDrone --> "0...*" Drone
+
+@enduml

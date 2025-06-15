@@ -38,6 +38,8 @@
         <class>eapli.shodrone.showproposal.domain.CreationDate</class>
         <class>eapli.shodrone.showproposal.domain.ShowProposalFigure</class>
         <class>eapli.shodrone.showproposal.domain.ShowProposalDrone</class>
+        <class>eapli.shodrone.showproposaltemplate.domain.ProposalTemplate</class>
+        <class>eapli.shodrone.showproposal.domain.GeneratedProposalDocument</class>
 
         <!-- Show -->
         <class>eapli.shodrone.show.domain.Show</class>

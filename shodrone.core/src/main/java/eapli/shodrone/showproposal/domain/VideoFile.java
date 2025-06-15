@@ -2,178 +2,94 @@ package eapli.shodrone.showproposal.domain;
 
 import eapli.framework.domain.model.ValueObject;
 import eapli.framework.validations.Preconditions;
-import jakarta.persistence.*;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Column;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 
-/**
- * Value object representing a video file associated with a show proposal.
- */
-@Getter
 @Embeddable
+@EqualsAndHashCode
+@Getter
 public class VideoFile implements ValueObject {
 
     private static final long serialVersionUID = 1L;
-    private static final long MAX_FILE_SIZE_MB = 500; // 500MB limit
-    private static final long MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
-    @Column(name = "video_file_name")
+    // File metadata
+    @Column(name = "video_filename", nullable = false)
     private String fileName;
 
     @Column(name = "video_file_path")
-    private String filePath;
+    private String filePath; // Keep for backward compatibility
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "video_file_format")
+    @Column(name = "video_file_format", nullable = false)
     private VideoFormat fileFormat;
 
-    @Column(name = "video_file_size")
+    @Column(name = "video_file_size", nullable = false)
     private Long fileSize;
 
-    @Column(name = "video_upload_timestamp")
+    @Column(name = "video_upload_timestamp", nullable = false)
     private LocalDateTime uploadTimestamp;
 
-    /**
-     * Default constructor for ORM.
-     */
+    // NEW: Store actual video content in database
+    @Lob
+    @Column(name = "video_content", nullable = false)
+    private byte[] videoContent;
+
+    @Column(name = "video_mime_type")
+    private String mimeType;
+
     protected VideoFile() {
         // for ORM
     }
 
     /**
-     * Creates a new VideoFile.
-     *
-     * @param fileName   the original file name
-     * @param filePath   the stored file path
-     * @param fileFormat the video format
-     * @param fileSize   the file size in bytes
+     * Creates a VideoFile with content stored in database.
      */
-    public VideoFile(String fileName, String filePath, VideoFormat fileFormat, Long fileSize) {
-        Preconditions.nonEmpty(fileName, "File name cannot be null or empty");
-        Preconditions.nonEmpty(filePath, "File path cannot be null or empty");
-        Preconditions.noneNull(fileFormat, "File format cannot be null");
-        Preconditions.noneNull(fileSize, "File size cannot be null");
+    public VideoFile(String fileName, String filePath, VideoFormat fileFormat,
+                     Long fileSize, byte[] videoContent) {
+        Preconditions.noneNull(fileName, fileFormat, fileSize, videoContent);
+        Preconditions.ensure(!fileName.trim().isEmpty(), "File name cannot be empty");
+        Preconditions.ensure(fileSize > 0, "File size must be positive");
+        Preconditions.ensure(videoContent.length > 0, "Video content cannot be empty");
 
-        validateFileFormat(fileName);
-        validateFileSize(fileSize);
-
-        this.fileName = fileName;
+        this.fileName = fileName.trim();
         this.filePath = filePath;
         this.fileFormat = fileFormat;
         this.fileSize = fileSize;
+        this.videoContent = videoContent.clone(); // Defensive copy
         this.uploadTimestamp = LocalDateTime.now();
+        this.mimeType = fileFormat.getMimeType();
     }
 
     /**
-     * Creates a VideoFile from file information.
-     *
-     * @param fileName the file name
-     * @param filePath the file path
-     * @param fileSize the file size in bytes
-     * @return a new VideoFile instance
+     * Factory method to create VideoFile from file.
      */
-    public static VideoFile valueOf(String fileName, String filePath, Long fileSize) {
-        String extension = extractFileExtension(fileName);
-        VideoFormat format = VideoFormat.fromExtension(extension);
-        return new VideoFile(fileName, filePath, format, fileSize);
+    public static VideoFile valueOf(String fileName, String filePath, Long fileSize, byte[] content) {
+        VideoFormat format = VideoFormat.fromFileName(fileName);
+        return new VideoFile(fileName, filePath, format, fileSize, content);
     }
 
     /**
-     * Validates if the file format is supported.
-     *
-     * @return true if format is valid
-     */
-    public boolean isValidFormat() {
-        return fileFormat != null && VideoFormat.isSupported(fileFormat.getExtension());
-    }
-
-    /**
-     * Validates if the file size is within limits.
-     *
-     * @return true if size is valid
-     */
-    public boolean isValidSize() {
-        return fileSize != null && fileSize > 0 && fileSize <= MAX_FILE_SIZE_BYTES;
-    }
-
-    /**
-     * Validates the file format from filename.
-     *
-     * @param fileName the file name
-     * @throws IllegalArgumentException if format is not supported
-     */
-    private void validateFileFormat(String fileName) {
-        String extension = extractFileExtension(fileName);
-        if (!VideoFormat.isSupported(extension)) {
-            throw new IllegalArgumentException("Unsupported video format: " + extension + 
-                ". Supported formats: MP4, AVI, MOV");
-        }
-    }
-
-    /**
-     * Validates the file size.
-     *
-     * @param size the file size in bytes
-     * @throws IllegalArgumentException if size is invalid
-     */
-    private void validateFileSize(Long size) {
-        if (size <= 0) {
-            throw new IllegalArgumentException("File size must be positive");
-        }
-        if (size > MAX_FILE_SIZE_BYTES) {
-            throw new IllegalArgumentException("File size exceeds maximum limit of " + MAX_FILE_SIZE_MB + "MB");
-        }
-    }
-
-    /**
-     * Extracts file extension from filename.
-     *
-     * @param fileName the file name
-     * @return the file extension
-     */
-    private static String extractFileExtension(String fileName) {
-        if (fileName == null || fileName.trim().isEmpty()) {
-            throw new IllegalArgumentException("File name cannot be null or empty");
-        }
-        
-        int lastDotIndex = fileName.lastIndexOf('.');
-        if (lastDotIndex == -1 || lastDotIndex == fileName.length() - 1) {
-            throw new IllegalArgumentException("File name must have a valid extension");
-        }
-        
-        return fileName.substring(lastDotIndex + 1);
-    }
-
-    /**
-     * Gets the file size in megabytes.
-     *
-     * @return file size in MB
+     * Gets the file size in MB.
      */
     public double getFileSizeMB() {
         return fileSize / (1024.0 * 1024.0);
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        VideoFile videoFile = (VideoFile) o;
-        return Objects.equals(fileName, videoFile.fileName) &&
-                Objects.equals(filePath, videoFile.filePath) &&
-                fileFormat == videoFile.fileFormat &&
-                Objects.equals(fileSize, videoFile.fileSize);
+    /**
+     * Gets a copy of the video content.
+     */
+    public byte[] getVideoContent() {
+        return videoContent != null ? videoContent.clone() : new byte[0];
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(fileName, filePath, fileFormat, fileSize);
-    }
-
-    @Override
-    public String toString() {
-        return String.format("VideoFile{fileName='%s', format=%s, size=%.2fMB}", 
-                fileName, fileFormat, getFileSizeMB());
+    /**
+     * Generates a serving URL for this video.
+     */
+    public String getServingUrl(Long proposalId) {
+        return String.format("http://localhost:8080/api/proposals/%d/video", proposalId);
     }
 }

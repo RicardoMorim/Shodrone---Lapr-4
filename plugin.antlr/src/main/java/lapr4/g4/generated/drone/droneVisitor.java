@@ -89,6 +89,12 @@ public interface droneVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitInstruction(droneParser.InstructionContext ctx);
 	/**
+	 * Visit a parse tree produced by {@link droneParser#errorRecovery}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitErrorRecovery(droneParser.ErrorRecoveryContext ctx);
+	/**
 	 * Visit a parse tree produced by {@link droneParser#functionCall}.
 	 * @param ctx the parse tree
 	 * @return the visitor result

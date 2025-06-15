@@ -3,7 +3,7 @@ package eapli.shodrone.showproposaltemplate.domain.dto;
 import eapli.framework.representations.dto.DTO;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor; // For frameworks that might need it
+import lombok.NoArgsConstructor;
 
 @DTO
 @Getter

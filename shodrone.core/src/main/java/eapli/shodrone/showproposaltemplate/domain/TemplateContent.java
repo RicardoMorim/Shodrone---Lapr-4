@@ -8,6 +8,9 @@ import jakarta.persistence.Lob;
 import lombok.EqualsAndHashCode;
 
 
+/**
+ * The type Template content.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class TemplateContent implements ValueObject {
@@ -16,6 +19,9 @@ public class TemplateContent implements ValueObject {
     @Lob // For potentially large template strings
     private String content;
 
+    /**
+     * Instantiates a new Template content.
+     */
     protected TemplateContent() {
         // for ORM
     }
@@ -26,10 +32,21 @@ public class TemplateContent implements ValueObject {
         this.content = content;
     }
 
+    /**
+     * Value of template content.
+     *
+     * @param content the content
+     * @return the template content
+     */
     public static TemplateContent valueOf(String content) {
         return new TemplateContent(content);
     }
 
+    /**
+     * Content string.
+     *
+     * @return the string
+     */
     public String content() {
         return this.content;
     }

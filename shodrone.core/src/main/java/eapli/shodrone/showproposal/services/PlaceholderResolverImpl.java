@@ -96,6 +96,12 @@ public class PlaceholderResolverImpl implements PlaceholderResolver {
         }
     }
 
+    /**
+     * Calculate ensurance double.
+     *
+     * @param showProposal the show proposal
+     * @return the double
+     */
     public static double calculateEnsurance(ShowProposal showProposal) {
         // get number of drones
         int numberOfDrones = 0;

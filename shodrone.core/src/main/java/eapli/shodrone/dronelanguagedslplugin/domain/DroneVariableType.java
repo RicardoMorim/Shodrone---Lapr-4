@@ -5,12 +5,33 @@ package eapli.shodrone.dronelanguagedslplugin.domain;
  * Handles version-specific type differences (Position vs Point).
  */
 public enum DroneVariableType {
+    /**
+     * Position drone variable type.
+     */
     POSITION("Position"),    // DroneOne only
-    POINT("Point"),         // DroneTwo only  
+    /**
+     * Point drone variable type.
+     */
+    POINT("Point"),         // DroneTwo only
+    /**
+     * Vector drone variable type.
+     */
     VECTOR("Vector"),       // Both versions
+    /**
+     * Linear velocity drone variable type.
+     */
     LINEAR_VELOCITY("LinearVelocity"),   // Both versions
+    /**
+     * Angular velocity drone variable type.
+     */
     ANGULAR_VELOCITY("AngularVelocity"), // Both versions
+    /**
+     * Distance drone variable type.
+     */
     DISTANCE("Distance"),   // Both versions
+    /**
+     * Time drone variable type.
+     */
     TIME("Time");          // Both versions
 
     private final String dslName;
@@ -19,6 +40,11 @@ public enum DroneVariableType {
         this.dslName = dslName;
     }
 
+    /**
+     * Gets dsl name.
+     *
+     * @return the dsl name
+     */
     public String getDslName() {
         return dslName;
     }

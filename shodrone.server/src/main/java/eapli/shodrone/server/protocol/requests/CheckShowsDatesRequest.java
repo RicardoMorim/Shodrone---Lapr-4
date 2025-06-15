@@ -7,9 +7,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * The type Check shows dates request.
+ */
 public class CheckShowsDatesRequest extends ShodroneProtocolRequest {
+    /**
+     * The Params.
+     */
     public final Map<String, String> params;
 
+    /**
+     * Instantiates a new Check shows dates request.
+     *
+     * @param params the params
+     */
     public CheckShowsDatesRequest(Map<String, String> params) {
         super("CHECK_SHOWS_DATES");
         this.params = params;

@@ -6,20 +6,44 @@ import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 
+/**
+ * The type Show proposal lexer.
+ */
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class show_proposalLexer extends Lexer {
 	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
 
-	protected static final DFA[] _decisionToDFA;
-	protected static final PredictionContextCache _sharedContextCache =
+    /**
+     * The constant _decisionToDFA.
+     */
+    protected static final DFA[] _decisionToDFA;
+    /**
+     * The constant _sharedContextCache.
+     */
+    protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
-	public static final int
-		ATTRIBUTE=1, CONTENT=2, WS=3;
-	public static String[] channelNames = {
+    /**
+     * The constant ATTRIBUTE.
+     */
+    public static final int
+		ATTRIBUTE=1, /**
+     * The Content.
+     */
+    CONTENT=2, /**
+     * The Ws.
+     */
+    WS=3;
+    /**
+     * The Channel names.
+     */
+    public static String[] channelNames = {
 		"DEFAULT_TOKEN_CHANNEL", "HIDDEN"
 	};
 
-	public static String[] modeNames = {
+    /**
+     * The Mode names.
+     */
+    public static String[] modeNames = {
 		"DEFAULT_MODE"
 	};
 
@@ -28,7 +52,11 @@ public class show_proposalLexer extends Lexer {
 			"ATTRIBUTE", "NOT_BRACKETS", "CONTENT", "WS"
 		};
 	}
-	public static final String[] ruleNames = makeRuleNames();
+
+    /**
+     * The constant ruleNames.
+     */
+    public static final String[] ruleNames = makeRuleNames();
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
@@ -41,12 +69,17 @@ public class show_proposalLexer extends Lexer {
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
-	public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
+    /**
+     * The constant VOCABULARY.
+     */
+    public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
 
-	/**
-	 * @deprecated Use {@link #VOCABULARY} instead.
-	 */
-	@Deprecated
+    /**
+     * The constant tokenNames.
+     *
+     * @deprecated Use {@link #VOCABULARY} instead.
+     */
+    @Deprecated
 	public static final String[] tokenNames;
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
@@ -75,7 +108,12 @@ public class show_proposalLexer extends Lexer {
 	}
 
 
-	public show_proposalLexer(CharStream input) {
+    /**
+     * Instantiates a new Show proposal lexer.
+     *
+     * @param input the input
+     */
+    public show_proposalLexer(CharStream input) {
 		super(input);
 		_interp = new LexerATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
@@ -98,7 +136,10 @@ public class show_proposalLexer extends Lexer {
 	@Override
 	public ATN getATN() { return _ATN; }
 
-	public static final String _serializedATN =
+    /**
+     * The constant _serializedATN.
+     */
+    public static final String _serializedATN =
 		"\u0004\u0000\u0003\u01ad\u0006\uffff\uffff\u0002\u0000\u0007\u0000\u0002"+
 		"\u0001\u0007\u0001\u0002\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0001"+
 		"\u0000\u0001\u0000\u0001\u0000\u0001\u0000\u0001\u0000\u0001\u0000\u0001"+
@@ -379,7 +420,10 @@ public class show_proposalLexer extends Lexer {
 		"\u01a9\u01aa\u0007\u0018\u0000\u0000\u01aa\u01ab\u0001\u0000\u0000\u0000"+
 		"\u01ab\u01ac\u0006\u0003\u0000\u0000\u01ac\b\u0001\u0000\u0000\u0000\u0003"+
 		"\u0000\u01a0\u01a7\u0001\u0006\u0000\u0000";
-	public static final ATN _ATN =
+    /**
+     * The constant _ATN.
+     */
+    public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];

@@ -12,6 +12,9 @@ import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The type Show proposal accepted watch dog.
+ */
 public class ShowProposalAcceptedWatchDog implements EventHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(ShowProposalAcceptedWatchDog.class);
 

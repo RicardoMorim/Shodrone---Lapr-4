@@ -8,6 +8,9 @@ import lombok.Getter;
 
 import java.util.Objects;
 
+/**
+ * The type Show proposal drone.
+ */
 @Getter
 @Entity
 public class ShowProposalDrone implements DomainEntity<Long> {
@@ -27,10 +30,20 @@ public class ShowProposalDrone implements DomainEntity<Long> {
     @Column(nullable = false)
     private int quantity;
 
+    /**
+     * Instantiates a new Show proposal drone.
+     */
     protected ShowProposalDrone() {
         // for JPA
     }
 
+    /**
+     * Instantiates a new Show proposal drone.
+     *
+     * @param showProposal the show proposal
+     * @param droneModel   the drone model
+     * @param quantity     the quantity
+     */
     public ShowProposalDrone(ShowProposal showProposal, DroneModel droneModel, int quantity) {
         Preconditions.noneNull(showProposal, droneModel);
         Preconditions.ensure(quantity > 0, "Quantity must be positive");
@@ -39,6 +52,11 @@ public class ShowProposalDrone implements DomainEntity<Long> {
         this.quantity = quantity;
     }
 
+    /**
+     * Update quantity.
+     *
+     * @param newQuantity the new quantity
+     */
     public void updateQuantity(int newQuantity) {
         Preconditions.ensure(newQuantity > 0, "New quantity must be positive");
         this.quantity = newQuantity;

@@ -19,6 +19,9 @@ public class FigureDSLListener extends figureBaseListener {
     private final List<ValidationError> errors;
     private final List<String> parseInfo;
 
+    /**
+     * Instantiates a new Figure dsl listener.
+     */
     public FigureDSLListener() {
         this.errors = new ArrayList<>();
         this.parseInfo = new ArrayList<>();

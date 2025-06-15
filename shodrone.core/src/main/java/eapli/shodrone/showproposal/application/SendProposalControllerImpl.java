@@ -9,6 +9,9 @@ import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import eapli.shodrone.showproposal.services.ProposalFormatterService;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
+/**
+ * The type Send proposal controller.
+ */
 public class SendProposalControllerImpl implements SendProposalController {
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final ShowProposalRepository repository = PersistenceContext.repositories().showProposals();

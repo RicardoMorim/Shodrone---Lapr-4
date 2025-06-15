@@ -10,6 +10,9 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 
+/**
+ * The type Generated proposal document.
+ */
 @Entity
 @Getter
 public class GeneratedProposalDocument implements AggregateRoot<Long> {
@@ -48,10 +51,21 @@ public class GeneratedProposalDocument implements AggregateRoot<Long> {
     @Column(name = "file_name")
     private String fileName;
 
+    /**
+     * Instantiates a new Generated proposal document.
+     */
     protected GeneratedProposalDocument() {
         // for ORM
     }
 
+    /**
+     * Instantiates a new Generated proposal document.
+     *
+     * @param showProposal the show proposal
+     * @param templateUsed the template used
+     * @param textContent  the text content
+     * @param pdfContent   the pdf content
+     */
     public GeneratedProposalDocument(ShowProposal showProposal, TemplateName templateUsed,
                                      String textContent, byte[] pdfContent) {
         Preconditions.noneNull(showProposal, templateUsed, textContent, pdfContent);
@@ -71,6 +85,9 @@ public class GeneratedProposalDocument implements AggregateRoot<Long> {
                 generatedAt.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")));
     }
 
+    /**
+     * Mark as sent.
+     */
     public void markAsSent() {
         if (this.status != DocumentStatus.GENERATED) {
             throw new IllegalStateException("Document can only be sent if it's in GENERATED status.");
@@ -90,6 +107,8 @@ public class GeneratedProposalDocument implements AggregateRoot<Long> {
 
     /**
      * Generates a serving URL for this PDF document.
+     *
+     * @return the pdf serving url
      */
     public String getPdfServingUrl() {
         return String.format("http://localhost:8080/api/proposals/%d/pdf", getShowProposal().identity());
@@ -97,6 +116,8 @@ public class GeneratedProposalDocument implements AggregateRoot<Long> {
 
     /**
      * Generates a URL for PDF metadata information.
+     *
+     * @return the pdf info url
      */
     public String getPdfInfoUrl() {
         return String.format("http://localhost:8080/api/proposals/%d/pdf/info", getShowProposal().identity());

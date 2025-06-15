@@ -49,6 +49,7 @@ public class Customer implements AggregateRoot<VATNumber> {
      *
      * @param vatNumber the vat number
      * @param address   the address
+     * @param name      the name
      */
     public Customer(final VATNumber vatNumber, final Address address, final CustomerName name) {
         Preconditions.nonNull(vatNumber, "VAT Number cannot be null");

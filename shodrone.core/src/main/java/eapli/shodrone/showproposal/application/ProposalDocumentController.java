@@ -18,7 +18,7 @@ public interface ProposalDocumentController {
     /**
      * Generates a proposal document using the specified template and show proposal.
      *
-     * @param proposalId the ID of the show proposal
+     * @param proposalId   the ID of the show proposal
      * @param templateName the name of the template to use
      * @return the generated document as a DTO
      * @throws IllegalArgumentException if proposal or template not found, or template is invalid
@@ -28,8 +28,8 @@ public interface ProposalDocumentController {
     /**
      * Generates a proposal document with custom formatting options.
      *
-     * @param proposalId the ID of the show proposal
-     * @param templateName the name of the template to use
+     * @param proposalId        the ID of the show proposal
+     * @param templateName      the name of the template to use
      * @param includePageBreaks whether to include page breaks in the output
      * @return the generated document as a DTO
      * @throws IllegalArgumentException if proposal or template not found, or template is invalid
@@ -39,7 +39,7 @@ public interface ProposalDocumentController {
     /**
      * Previews a generated document without saving it.
      *
-     * @param proposalId the ID of the show proposal
+     * @param proposalId   the ID of the show proposal
      * @param templateName the name of the template to use
      * @return the generated document preview as a DTO
      */

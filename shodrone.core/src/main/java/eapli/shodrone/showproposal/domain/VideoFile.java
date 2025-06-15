@@ -10,6 +10,9 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 
+/**
+ * The type Video file.
+ */
 @Embeddable
 @EqualsAndHashCode
 @Getter
@@ -41,12 +44,21 @@ public class VideoFile implements ValueObject {
     @Column(name = "video_mime_type")
     private String mimeType;
 
+    /**
+     * Instantiates a new Video file.
+     */
     protected VideoFile() {
         // for ORM
     }
 
     /**
      * Creates a VideoFile with content stored in database.
+     *
+     * @param fileName     the file name
+     * @param filePath     the file path
+     * @param fileFormat   the file format
+     * @param fileSize     the file size
+     * @param videoContent the video content
      */
     public VideoFile(String fileName, String filePath, VideoFormat fileFormat,
                      Long fileSize, byte[] videoContent) {
@@ -66,6 +78,12 @@ public class VideoFile implements ValueObject {
 
     /**
      * Factory method to create VideoFile from file.
+     *
+     * @param fileName the file name
+     * @param filePath the file path
+     * @param fileSize the file size
+     * @param content  the content
+     * @return the video file
      */
     public static VideoFile valueOf(String fileName, String filePath, Long fileSize, byte[] content) {
         VideoFormat format = VideoFormat.fromFileName(fileName);
@@ -74,6 +92,8 @@ public class VideoFile implements ValueObject {
 
     /**
      * Gets the file size in MB.
+     *
+     * @return the file size mb
      */
     public double getFileSizeMB() {
         return fileSize / (1024.0 * 1024.0);
@@ -81,6 +101,8 @@ public class VideoFile implements ValueObject {
 
     /**
      * Gets a copy of the video content.
+     *
+     * @return the byte [ ]
      */
     public byte[] getVideoContent() {
         return videoContent != null ? videoContent.clone() : new byte[0];
@@ -88,6 +110,9 @@ public class VideoFile implements ValueObject {
 
     /**
      * Generates a serving URL for this video.
+     *
+     * @param proposalId the proposal id
+     * @return the serving url
      */
     public String getServingUrl(Long proposalId) {
         return String.format("http://localhost:8080/api/proposals/%d/video", proposalId);

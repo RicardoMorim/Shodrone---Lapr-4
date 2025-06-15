@@ -28,6 +28,9 @@ public class DroneDSLVisitor extends droneBaseVisitor<Void> {
     private final List<ValidationWarning> warnings;
     private int declarationCounter = 0;
 
+    /**
+     * Instantiates a new Drone dsl visitor.
+     */
     public DroneDSLVisitor() {
         this.commands = new ArrayList<>();
         this.variables = new HashMap<>();
@@ -56,6 +59,9 @@ public class DroneDSLVisitor extends droneBaseVisitor<Void> {
 
     /**
      * Extracts a parsed drone script from the parse tree.
+     *
+     * @param tree the tree
+     * @return the parsed drone script
      */
     public ParsedDroneScript extractDroneScript(ParseTree tree) {
         reset();
@@ -70,6 +76,8 @@ public class DroneDSLVisitor extends droneBaseVisitor<Void> {
 
     /**
      * Gets validation errors collected during parsing.
+     *
+     * @return the errors
      */
     public List<ValidationError> getErrors() {
         return new ArrayList<>(errors);
@@ -77,6 +85,8 @@ public class DroneDSLVisitor extends droneBaseVisitor<Void> {
 
     /**
      * Gets validation warnings collected during parsing.
+     *
+     * @return the warnings
      */
     public List<ValidationWarning> getWarnings() {
         return new ArrayList<>(warnings);

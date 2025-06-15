@@ -6,23 +6,51 @@ import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.tree.*;
 import java.util.List;
 
+/**
+ * The type Show proposal parser.
+ */
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class show_proposalParser extends Parser {
 	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
 
-	protected static final DFA[] _decisionToDFA;
-	protected static final PredictionContextCache _sharedContextCache =
+    /**
+     * The constant _decisionToDFA.
+     */
+    protected static final DFA[] _decisionToDFA;
+    /**
+     * The constant _sharedContextCache.
+     */
+    protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
-	public static final int
-		ATTRIBUTE=1, CONTENT=2, WS=3;
-	public static final int
-		RULE_start = 0, RULE_att = 1;
+    /**
+     * The constant ATTRIBUTE.
+     */
+    public static final int
+		ATTRIBUTE=1, /**
+     * The Content.
+     */
+    CONTENT=2, /**
+     * The Ws.
+     */
+    WS=3;
+    /**
+     * The constant RULE_start.
+     */
+    public static final int
+		RULE_start = 0, /**
+     * The Rule att.
+     */
+    RULE_att = 1;
 	private static String[] makeRuleNames() {
 		return new String[] {
 			"start", "att"
 		};
 	}
-	public static final String[] ruleNames = makeRuleNames();
+
+    /**
+     * The constant ruleNames.
+     */
+    public static final String[] ruleNames = makeRuleNames();
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
@@ -35,12 +63,17 @@ public class show_proposalParser extends Parser {
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
-	public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
+    /**
+     * The constant VOCABULARY.
+     */
+    public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
 
-	/**
-	 * @deprecated Use {@link #VOCABULARY} instead.
-	 */
-	@Deprecated
+    /**
+     * The constant tokenNames.
+     *
+     * @deprecated Use {@link #VOCABULARY} instead.
+     */
+    @Deprecated
 	public static final String[] tokenNames;
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
@@ -56,67 +89,169 @@ public class show_proposalParser extends Parser {
 		}
 	}
 
-	@Override
+    /**
+     * Get token names string [ ].
+     *
+     * @return the string [ ]
+     */
+    @Override
 	@Deprecated
 	public String[] getTokenNames() {
 		return tokenNames;
 	}
 
-	@Override
+    /**
+     * Gets vocabulary.
+     *
+     * @return the vocabulary
+     */
+    @Override
 
 	public Vocabulary getVocabulary() {
 		return VOCABULARY;
 	}
 
-	@Override
+    /**
+     * Gets grammar file name.
+     *
+     * @return the grammar file name
+     */
+    @Override
 	public String getGrammarFileName() { return "show_proposal.g4"; }
 
-	@Override
+    /**
+     * Get rule names string [ ].
+     *
+     * @return the string [ ]
+     */
+    @Override
 	public String[] getRuleNames() { return ruleNames; }
 
-	@Override
+    /**
+     * Gets serialized atn.
+     *
+     * @return the serialized atn
+     */
+    @Override
 	public String getSerializedATN() { return _serializedATN; }
 
-	@Override
+    /**
+     * Gets atn.
+     *
+     * @return the atn
+     */
+    @Override
 	public ATN getATN() { return _ATN; }
 
-	public show_proposalParser(TokenStream input) {
+    /**
+     * Instantiates a new Show proposal parser.
+     *
+     * @param input the input
+     */
+    public show_proposalParser(TokenStream input) {
 		super(input);
 		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Start context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class StartContext extends ParserRuleContext {
-		public List<TerminalNode> CONTENT() { return getTokens(show_proposalParser.CONTENT); }
-		public TerminalNode CONTENT(int i) {
+        /**
+         * Content list.
+         *
+         * @return the list
+         */
+        public List<TerminalNode> CONTENT() { return getTokens(show_proposalParser.CONTENT); }
+
+        /**
+         * Content terminal node.
+         *
+         * @param i the
+         * @return the terminal node
+         */
+        public TerminalNode CONTENT(int i) {
 			return getToken(show_proposalParser.CONTENT, i);
 		}
-		public List<AttContext> att() {
+
+        /**
+         * Att list.
+         *
+         * @return the list
+         */
+        public List<AttContext> att() {
 			return getRuleContexts(AttContext.class);
 		}
-		public AttContext att(int i) {
+
+        /**
+         * Att att context.
+         *
+         * @param i the
+         * @return the att context
+         */
+        public AttContext att(int i) {
 			return getRuleContext(AttContext.class,i);
 		}
-		public StartContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Start context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public StartContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_start; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_start; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof show_proposalListener ) ((show_proposalListener)listener).enterStart(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof show_proposalListener ) ((show_proposalListener)listener).exitStart(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof show_proposalVisitor ) return ((show_proposalVisitor<? extends T>)visitor).visitStart(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final StartContext start() throws RecognitionException {
+    /**
+     * Start start context.
+     *
+     * @return the start context
+     * @throws RecognitionException the recognition exception
+     */
+    public final StartContext start() throws RecognitionException {
 		StartContext _localctx = new StartContext(_ctx, getState());
 		enterRule(_localctx, 0, RULE_start);
 		int _la;
@@ -164,29 +299,76 @@ public class show_proposalParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Att context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class AttContext extends ParserRuleContext {
-		public TerminalNode ATTRIBUTE() { return getToken(show_proposalParser.ATTRIBUTE, 0); }
-		public AttContext(ParserRuleContext parent, int invokingState) {
+        /**
+         * Attribute terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode ATTRIBUTE() { return getToken(show_proposalParser.ATTRIBUTE, 0); }
+
+        /**
+         * Instantiates a new Att context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public AttContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_att; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_att; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof show_proposalListener ) ((show_proposalListener)listener).enterAtt(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof show_proposalListener ) ((show_proposalListener)listener).exitAtt(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof show_proposalVisitor ) return ((show_proposalVisitor<? extends T>)visitor).visitAtt(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final AttContext att() throws RecognitionException {
+    /**
+     * Att att context.
+     *
+     * @return the att context
+     * @throws RecognitionException the recognition exception
+     */
+    public final AttContext att() throws RecognitionException {
 		AttContext _localctx = new AttContext(_ctx, getState());
 		enterRule(_localctx, 2, RULE_att);
 		try {
@@ -207,7 +389,10 @@ public class show_proposalParser extends Parser {
 		return _localctx;
 	}
 
-	public static final String _serializedATN =
+    /**
+     * The constant _serializedATN.
+     */
+    public static final String _serializedATN =
 		"\u0004\u0001\u0003\r\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0001"+
 		"\u0000\u0001\u0000\u0004\u0000\u0007\b\u0000\u000b\u0000\f\u0000\b\u0001"+
 		"\u0001\u0001\u0001\u0001\u0001\u0000\u0000\u0002\u0000\u0002\u0000\u0000"+
@@ -217,7 +402,10 @@ public class show_proposalParser extends Parser {
 		"\u0007\b\u0001\u0000\u0000\u0000\b\u0006\u0001\u0000\u0000\u0000\b\t\u0001"+
 		"\u0000\u0000\u0000\t\u0001\u0001\u0000\u0000\u0000\n\u000b\u0005\u0001"+
 		"\u0000\u0000\u000b\u0003\u0001\u0000\u0000\u0000\u0002\u0006\b";
-	public static final ATN _ATN =
+    /**
+     * The constant _ATN.
+     */
+    public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];

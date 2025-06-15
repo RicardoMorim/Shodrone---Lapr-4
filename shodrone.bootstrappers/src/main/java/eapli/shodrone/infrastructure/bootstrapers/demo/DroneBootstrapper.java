@@ -12,6 +12,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.Optional;
 
+/**
+ * The type Drone bootstrapper.
+ */
 public class DroneBootstrapper implements Action {
 
     private static final Logger LOGGER = LogManager.getLogger(DroneBootstrapper.class);

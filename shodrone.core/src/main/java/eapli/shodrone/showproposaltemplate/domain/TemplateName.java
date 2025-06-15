@@ -7,6 +7,9 @@ import lombok.EqualsAndHashCode;
 
 import java.util.regex.Pattern;
 
+/**
+ * The type Template name.
+ */
 @Embeddable
 @EqualsAndHashCode
 public class TemplateName implements ValueObject, Comparable<TemplateName> {
@@ -19,6 +22,9 @@ public class TemplateName implements ValueObject, Comparable<TemplateName> {
 
     private String name;
 
+    /**
+     * Instantiates a new Template name.
+     */
     protected TemplateName() {
         // for ORM
     }
@@ -32,10 +38,21 @@ public class TemplateName implements ValueObject, Comparable<TemplateName> {
         this.name = name;
     }
 
+    /**
+     * Value of template name.
+     *
+     * @param name the name
+     * @return the template name
+     */
     public static TemplateName valueOf(String name) {
         return new TemplateName(name);
     }
 
+    /**
+     * Name string.
+     *
+     * @return the string
+     */
     public String name() {
         return this.name;
     }

@@ -6,6 +6,9 @@ import eapli.shodrone.drone.domain.DroneModel;
 
 import java.util.Optional;
 
+/**
+ * The interface Drone inventory.
+ */
 public interface DroneInventory extends DomainRepository<String, Drone> {
 
     /**

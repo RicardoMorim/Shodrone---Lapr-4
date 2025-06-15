@@ -15,7 +15,15 @@ public class DroneCommand implements ValueObject {
     private final String originalText;
     private final int lineNumber;
 
-    public DroneCommand(DroneCommandType type, Map<String, Object> parameters, 
+    /**
+     * Instantiates a new Drone command.
+     *
+     * @param type         the type
+     * @param parameters   the parameters
+     * @param originalText the original text
+     * @param lineNumber   the line number
+     */
+    public DroneCommand(DroneCommandType type, Map<String, Object> parameters,
                         String originalText, int lineNumber) {
         this.type = type;
         this.parameters = parameters != null ? new HashMap<>(parameters) : new HashMap<>();
@@ -23,32 +31,66 @@ public class DroneCommand implements ValueObject {
         this.lineNumber = lineNumber;
     }
 
+    /**
+     * Gets type.
+     *
+     * @return the type
+     */
     public DroneCommandType getType() {
         return type;
     }
 
+    /**
+     * Gets parameters.
+     *
+     * @return the parameters
+     */
     public Map<String, Object> getParameters() {
         return Collections.unmodifiableMap(parameters);
     }
 
+    /**
+     * Gets parameter.
+     *
+     * @param key the key
+     * @return the parameter
+     */
     public Object getParameter(String key) {
         return parameters.get(key);
     }
 
+    /**
+     * Has parameter boolean.
+     *
+     * @param key the key
+     * @return the boolean
+     */
     public boolean hasParameter(String key) {
         return parameters.containsKey(key);
     }
 
+    /**
+     * Gets original text.
+     *
+     * @return the original text
+     */
     public String getOriginalText() {
         return originalText;
     }
 
+    /**
+     * Gets line number.
+     *
+     * @return the line number
+     */
     public int getLineNumber() {
         return lineNumber;
     }
 
     /**
      * Gets the number of parameters for this command.
+     *
+     * @return the parameter count
      */
     public int getParameterCount() {
         return parameters.size();
@@ -56,6 +98,9 @@ public class DroneCommand implements ValueObject {
 
     /**
      * Checks if this command has the expected number of parameters.
+     *
+     * @param expectedCount the expected count
+     * @return the boolean
      */
     public boolean hasParameterCount(int expectedCount) {
         return parameters.size() == expectedCount;

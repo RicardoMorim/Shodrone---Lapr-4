@@ -17,6 +17,9 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The type Remove drone from proposal controller.
+ */
 @UseCaseController
 public class RemoveDroneFromProposalControllerImpl implements RemoveDroneFromProposalController {
 

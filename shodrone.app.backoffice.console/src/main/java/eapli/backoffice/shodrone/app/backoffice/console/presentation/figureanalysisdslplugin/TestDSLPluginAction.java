@@ -3,6 +3,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.figureanal
 
 import eapli.framework.actions.Action;
 
+/**
+ * The type Test dsl plugin action.
+ */
 public class TestDSLPluginAction implements Action {
 
     @Override

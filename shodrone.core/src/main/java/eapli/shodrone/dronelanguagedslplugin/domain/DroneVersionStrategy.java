@@ -31,12 +31,12 @@ public interface DroneVersionStrategy {
      * Validates a function call with its arguments for this drone version.
      *
      * @param functionName the function being called
-     * @param args the arguments passed to the function
-     * @param line the line number for error reporting
-     * @param column the column number for error reporting
+     * @param args         the arguments passed to the function
+     * @param line         the line number for error reporting
+     * @param column       the column number for error reporting
      * @return list of validation errors (empty if valid)
      */
-    List<ValidationError> validateFunctionCall(String functionName, List<Object> args, 
+    List<ValidationError> validateFunctionCall(String functionName, List<Object> args,
                                               int line, int column);
 
     /**
@@ -71,11 +71,11 @@ public interface DroneVersionStrategy {
      * Validates that a variable type is compatible with the assigned value.
      *
      * @param typeName the declared type name
-     * @param value the assigned value
-     * @param line line number for error reporting
-     * @param column column number for error reporting
+     * @param value    the assigned value
+     * @param line     line number for error reporting
+     * @param column   column number for error reporting
      * @return list of validation errors (empty if valid)
      */
-    List<ValidationError> validateTypeAssignment(String typeName, Object value, 
+    List<ValidationError> validateTypeAssignment(String typeName, Object value,
                                                 int line, int column);
 }

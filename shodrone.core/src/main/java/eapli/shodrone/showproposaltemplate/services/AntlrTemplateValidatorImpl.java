@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The type Antlr template validator.
+ */
 public class AntlrTemplateValidatorImpl implements TemplateValidator {
 
     @Override
@@ -42,6 +45,11 @@ public class AntlrTemplateValidatorImpl implements TemplateValidator {
     private static class SyntaxErrorListener extends BaseErrorListener {
         private final List<String> syntaxErrors = new ArrayList<>();
 
+        /**
+         * Gets syntax errors.
+         *
+         * @return the syntax errors
+         */
         public List<String> getSyntaxErrors() {
             return Collections.unmodifiableList(syntaxErrors);
         }

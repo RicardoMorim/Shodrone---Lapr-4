@@ -18,16 +18,27 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The type Accept show proposal controller.
+ */
 public class AcceptShowProposalControllerImpl {
 
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final ShowProposalDTOMapper proposalMapper = new ShowProposalDTOMapper();
     private final EventPublisher eventPublisher = PubSubRegistry.publisher();
 
+    /**
+     * Instantiates a new Accept show proposal controller.
+     */
     public AcceptShowProposalControllerImpl() {
         // Default constructor
     }
 
+    /**
+     * List accepted proposals iterable.
+     *
+     * @return the iterable
+     */
     public Iterable<ShowProposalDTO> listAcceptedProposals() {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
         List<ShowProposalDTO> result = new ArrayList<>();
@@ -37,6 +48,12 @@ public class AcceptShowProposalControllerImpl {
         return result;
     }
 
+    /**
+     * List accepted show requests by client iterable.
+     *
+     * @param number the number
+     * @return the iterable
+     */
     public Iterable<ShowProposalDTO> listAcceptedShowRequestsByClient(String number) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
         List<ShowProposalDTO> result = new ArrayList<>();
@@ -46,6 +63,11 @@ public class AcceptShowProposalControllerImpl {
         return result;
     }
 
+    /**
+     * Initiate show creation from show poposal.
+     *
+     * @param showProposalDTO the show proposal dto
+     */
     public void initiateShowCreationFromShowPoposal(ShowProposalDTO showProposalDTO) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
 

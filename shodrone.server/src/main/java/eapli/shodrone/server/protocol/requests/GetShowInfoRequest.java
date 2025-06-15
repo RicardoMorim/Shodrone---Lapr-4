@@ -5,9 +5,17 @@ import eapli.shodrone.show.domain.dto.ShowDTO;
 
 import java.util.Map;
 
+/**
+ * The type Get show info request.
+ */
 public class GetShowInfoRequest extends ShodroneProtocolRequest {
     private final Map<String, String> params;
 
+    /**
+     * Instantiates a new Get show info request.
+     *
+     * @param params the params
+     */
     public GetShowInfoRequest(Map<String, String> params) {
         super("GET_SHOW_INFO");
         this.params = params;

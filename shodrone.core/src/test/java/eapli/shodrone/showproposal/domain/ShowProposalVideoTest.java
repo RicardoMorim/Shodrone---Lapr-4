@@ -28,6 +28,9 @@ class ShowProposalVideoTest {    private Customer customer;
     private static final LocalDate DUMMY_DATE = LocalDate.of(2025, 1, 1);
     private static final byte[] DUMMY_VIDEO_CONTENT = new byte[]{1, 2, 3, 4, 5}; // Dummy video content for tests
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         // Setup customer and show request
@@ -54,7 +57,10 @@ class ShowProposalVideoTest {    private Customer customer;
         return new ShowProposal(showRequest, creator);
     }
 
-    // addVideo tests
+    /**
+     * Add video valid video file should add video.
+     */
+// addVideo tests
     @Test
     void addVideo_validVideoFile_shouldAddVideo() {
         ShowProposal proposal = createValidShowProposal();
@@ -67,6 +73,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertEquals(validVideoFile, retrievedVideo.get());
     }
 
+    /**
+     * Add video null video file should throw illegal argument exception.
+     */
     @Test
     void addVideo_nullVideoFile_shouldThrowIllegalArgumentException() {
         ShowProposal proposal = createValidShowProposal();
@@ -74,6 +83,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertThrows(IllegalArgumentException.class, () -> proposal.addVideo(null));
     }
 
+    /**
+     * Add video replacing existing video should replace video.
+     */
     @Test
     void addVideo_replacingExistingVideo_shouldReplaceVideo() {
         ShowProposal proposal = createValidShowProposal();
@@ -93,7 +105,10 @@ class ShowProposalVideoTest {    private Customer customer;
         assertNotEquals(validVideoFile, retrievedVideo.get());
     }
 
-    // removeVideo tests
+    /**
+     * Remove video with existing video should remove video.
+     */
+// removeVideo tests
     @Test
     void removeVideo_withExistingVideo_shouldRemoveVideo() {
         ShowProposal proposal = createValidShowProposal();
@@ -110,6 +125,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertTrue(retrievedVideo.isEmpty());
     }
 
+    /**
+     * Remove video without video should not throw exception.
+     */
     @Test
     void removeVideo_withoutVideo_shouldNotThrowException() {
         ShowProposal proposal = createValidShowProposal();
@@ -124,7 +142,10 @@ class ShowProposalVideoTest {    private Customer customer;
         assertFalse(proposal.hasVideo());
     }
 
-    // hasVideo tests
+    /**
+     * Has video with video should return true.
+     */
+// hasVideo tests
     @Test
     void hasVideo_withVideo_shouldReturnTrue() {
         ShowProposal proposal = createValidShowProposal();
@@ -134,6 +155,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertTrue(proposal.hasVideo());
     }
 
+    /**
+     * Has video without video should return false.
+     */
     @Test
     void hasVideo_withoutVideo_shouldReturnFalse() {
         ShowProposal proposal = createValidShowProposal();
@@ -141,6 +165,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertFalse(proposal.hasVideo());
     }
 
+    /**
+     * Has video after video removal should return false.
+     */
     @Test
     void hasVideo_afterVideoRemoval_shouldReturnFalse() {
         ShowProposal proposal = createValidShowProposal();
@@ -152,7 +179,10 @@ class ShowProposalVideoTest {    private Customer customer;
         assertFalse(proposal.hasVideo());
     }
 
-    // getVideoFile tests
+    /**
+     * Gets video file with video should return optional with video.
+     */
+// getVideoFile tests
     @Test
     void getVideoFile_withVideo_shouldReturnOptionalWithVideo() {
         ShowProposal proposal = createValidShowProposal();
@@ -164,6 +194,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertEquals(validVideoFile, retrievedVideo.get());
     }
 
+    /**
+     * Gets video file without video should return empty optional.
+     */
     @Test
     void getVideoFile_withoutVideo_shouldReturnEmptyOptional() {
         ShowProposal proposal = createValidShowProposal();
@@ -173,6 +206,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertFalse(retrievedVideo.isPresent());
     }
 
+    /**
+     * Gets video file after video removal should return empty optional.
+     */
     @Test
     void getVideoFile_afterVideoRemoval_shouldReturnEmptyOptional() {
         ShowProposal proposal = createValidShowProposal();
@@ -184,7 +220,10 @@ class ShowProposalVideoTest {    private Customer customer;
         assertTrue(retrievedVideo.isEmpty());
     }
 
-    // Complex workflow tests
+    /**
+     * Video operations multiple operations should work correctly.
+     */
+// Complex workflow tests
     @Test
     void videoOperations_multipleOperations_shouldWorkCorrectly() {
         ShowProposal proposal = createValidShowProposal();
@@ -215,6 +254,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertEquals(validVideoFile, proposal.getVideoFile().get());
     }
 
+    /**
+     * Video operations with different video formats should work correctly.
+     */
     @Test
     void videoOperations_withDifferentVideoFormats_shouldWorkCorrectly() {
         ShowProposal proposal = createValidShowProposal();
@@ -234,6 +276,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertEquals(movVideo, proposal.getVideoFile().get());
     }
 
+    /**
+     * Video operations with large video file should work correctly.
+     */
     @Test
     void videoOperations_withLargeVideoFile_shouldWorkCorrectly() {
         ShowProposal proposal = createValidShowProposal();
@@ -248,6 +293,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertEquals(500.0, proposal.getVideoFile().get().getFileSizeMB(), 0.001);
     }
 
+    /**
+     * Proposal initial state should have no video.
+     */
     @Test
     void proposal_initialState_shouldHaveNoVideo() {
         ShowProposal proposal = createValidShowProposal();
@@ -257,6 +305,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertTrue(proposal.getVideoFile().isEmpty());
     }
 
+    /**
+     * Add video with minimum valid size should work.
+     */
     @Test
     void addVideo_withMinimumValidSize_shouldWork() {
         ShowProposal proposal = createValidShowProposal();
@@ -268,6 +319,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertEquals(smallVideo, proposal.getVideoFile().get());
     }
 
+    /**
+     * Add video consecutive replacements should work.
+     */
     @Test
     void addVideo_consecutiveReplacements_shouldWork() {
         ShowProposal proposal = createValidShowProposal();
@@ -292,6 +346,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertTrue(proposal.hasVideo());
     }
 
+    /**
+     * Remove video multiple consecutive removals should work.
+     */
     @Test
     void removeVideo_multipleConsecutiveRemovals_shouldWork() {
         ShowProposal proposal = createValidShowProposal();
@@ -311,6 +368,9 @@ class ShowProposalVideoTest {    private Customer customer;
         assertFalse(proposal.hasVideo());
     }
 
+    /**
+     * Video operations edge case filenames should work.
+     */
     @Test
     void videoOperations_edgeCaseFilenames_shouldWork() {
         ShowProposal proposal = createValidShowProposal();

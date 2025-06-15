@@ -19,6 +19,7 @@
         <module>plugin.antlr</module>
         <module>shodrone.app.customer.console</module>
         <module>shodrone.server</module>
+        <module>shodrone.testing.app</module>
 
     </modules>
     <version>0.1.0</version>

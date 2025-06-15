@@ -9,11 +9,20 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
+/**
+ * The type Show dto mapper.
+ */
 public class ShowDTOMapper {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
-    // For US372 (simple info)
+    /**
+     * To dto show dto.
+     *
+     * @param show the show
+     * @return the show dto
+     */
+// For US372 (simple info)
     public ShowDTO toDTO(Show show) {
         if (show == null) return null;
         return new ShowDTO(
@@ -25,7 +34,13 @@ public class ShowDTOMapper {
         );
     }
 
-    // For US373 (detailed info)
+    /**
+     * To detailed dto show dto.
+     *
+     * @param show the show
+     * @return the show dto
+     */
+// For US373 (detailed info)
     public ShowDTO toDetailedDTO(Show show) {
         if (show == null) return null;
         ShowProposal proposal = show.getOriginatingProposal();
@@ -52,6 +67,12 @@ public class ShowDTOMapper {
         );
     }
 
+    /**
+     * To dto list list.
+     *
+     * @param shows the shows
+     * @return the list
+     */
     public List<ShowDTO> toDTOList(Iterable<Show> shows) {
         List<ShowDTO> dtoList = new ArrayList<>();
         if (shows != null) {

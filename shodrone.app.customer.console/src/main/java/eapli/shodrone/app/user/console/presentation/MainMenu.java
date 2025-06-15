@@ -17,6 +17,8 @@ import eapli.shodrone.app.user.console.presentation.myshows.CheckShowsDatesActio
 import eapli.shodrone.app.user.console.presentation.myshows.GetShowInformationAction;
 
 /**
+ * The type Main menu.
+ *
  * @author Paulo Gandra Sousa
  */
 public class MainMenu extends CustomerShodroneUI {
@@ -43,7 +45,9 @@ public class MainMenu extends CustomerShodroneUI {
     @Override
     public boolean show() {
         drawFormTitle();
-        return doShow();
+        while(doShow()) {}
+
+        return false;
     }
 
     /**
@@ -51,6 +55,7 @@ public class MainMenu extends CustomerShodroneUI {
      */
     @Override
     public boolean doShow() {
+
         final Menu menu = buildMainMenu();
         final MenuRenderer renderer = new VerticalMenuRenderer(menu, MenuItemRenderer.DEFAULT);
         return renderer.render();
@@ -74,9 +79,29 @@ public class MainMenu extends CustomerShodroneUI {
 
         mainMenu.addItem(GET_SHOW_INFO_OPTION, "Get Show Information", new GetShowInformationAction());
 
-        mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Bye, Bye"));
+        mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAndExitAction("Bye, Bye"));
 
         return mainMenu;
+    }
+
+    private static class ExitWithMessageAndExitAction extends ExitWithMessageAction {
+        /**
+         * Instantiates a new Exit with message and exit action.
+         *
+         * @param message the message
+         */
+        public ExitWithMessageAndExitAction(final String message) {
+            super(message);
+        }
+
+        @Override
+        public boolean execute() {
+            final boolean result = super.execute();
+            if (result) {
+                System.exit(0);
+            }
+            return result;
+        }
     }
 }
 

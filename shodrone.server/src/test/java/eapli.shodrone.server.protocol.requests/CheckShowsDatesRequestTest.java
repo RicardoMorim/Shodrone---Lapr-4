@@ -5,9 +5,15 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Check shows dates request test.
+ */
 class CheckShowsDatesRequestTest {
 
 
+    /**
+     * Test missing username returns bad request.
+     */
     @Test
     void testMissingUsernameReturnsBadRequest() {
         Map<String, String> params = new HashMap<>();
@@ -16,6 +22,9 @@ class CheckShowsDatesRequestTest {
         assertTrue(result.contains("BAD_REQUEST") && result.contains("Missing username"));
     }
 
+    /**
+     * Test empty username returns bad request.
+     */
     @Test
     void testEmptyUsernameReturnsBadRequest() {
         Map<String, String> params = new HashMap<>();
@@ -25,6 +34,9 @@ class CheckShowsDatesRequestTest {
         assertTrue(result.contains("BAD_REQUEST") && result.contains("Missing username"));
     }
 
+    /**
+     * Test blank username returns bad request.
+     */
     @Test
     void testBlankUsernameReturnsBadRequest() {
         Map<String, String> params = new HashMap<>();
@@ -35,7 +47,9 @@ class CheckShowsDatesRequestTest {
     }
 
 
-
+    /**
+     * Test no shows returns none.
+     */
     @Test
     void testNoShowsReturnsNone() {
         Map<String, String> params = new HashMap<>();
@@ -51,6 +65,9 @@ class CheckShowsDatesRequestTest {
         assertEquals("SHOWS_DATES;NONE", result);
     }
 
+    /**
+     * Test shows returned correctly.
+     */
     @Test
     void testShowsReturnedCorrectly() {
         Map<String, String> params = new HashMap<>();

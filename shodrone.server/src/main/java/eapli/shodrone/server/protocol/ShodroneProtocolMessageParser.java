@@ -5,8 +5,17 @@ import eapli.shodrone.server.protocol.requests.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The type Shodrone protocol message parser.
+ */
 public class ShodroneProtocolMessageParser {
 
+    /**
+     * Parse shodrone protocol request.
+     *
+     * @param inputLine the input line
+     * @return the shodrone protocol request
+     */
     public ShodroneProtocolRequest parse(String inputLine) {
         if (inputLine == null || inputLine.trim().isEmpty()) {
             return new UnknownRequest(inputLine);

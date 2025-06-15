@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import eapli.shodrone.drone.domain.DroneType;
 
 /**
  * The type Figure.
@@ -57,6 +58,10 @@ public class Figure implements AggregateRoot<FigureCode> {
     @JoinColumn(name = "exclusive_customer_vat") // FK to Customer's VAT (PK)
     private Customer exclusiveCustomer; // Null if public
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "Figure_DroneTypes", joinColumns = @JoinColumn(name = "figure_code"))
+    private Set<DroneType> droneTypes = new HashSet<>();
+
     // Fields for search optimization ONLY TO BE USED FOR SEARCH
     @Column(name = "searchable_category")
     private String searchableCategory;
@@ -87,8 +92,8 @@ public class Figure implements AggregateRoot<FigureCode> {
      */
     public Figure(FigureCode code, FigureDescription figureDescription, DSLCode dslCode, DSLVersion dslVersion,
                   FigureType type, FigureCategory figureCategoryAggregate, Set<Keyword> keywords,
-                  ShodroneUser designer, Customer exclusiveCustomer) {
-        Preconditions.noneNull(code, figureDescription, dslCode, dslVersion, type, figureCategoryAggregate, designer, keywords);
+                  ShodroneUser designer, Customer exclusiveCustomer, Set<DroneType> droneTypes) {
+        Preconditions.noneNull(code, figureDescription, dslCode, dslVersion, type, figureCategoryAggregate, designer, keywords, droneTypes);
 
         this.code = code;
         this.figureDescription = figureDescription;
@@ -96,10 +101,11 @@ public class Figure implements AggregateRoot<FigureCode> {
         this.dslVersion = dslVersion;
         this.type = type;
         this.figureCategory = figureCategoryAggregate;
-        this.keywords = new HashSet<>(keywords); // Defensive copy
-        this.status = FigureStatus.ACTIVE; // Default to active on creation, or pass as param
+        this.keywords = new HashSet<>(keywords);
+        this.status = FigureStatus.ACTIVE;
         this.designer = designer;
         this.exclusiveCustomer = exclusiveCustomer;
+        this.droneTypes = new HashSet<>(droneTypes);
 
         updateSearchableFields();
     }
@@ -332,6 +338,11 @@ public class Figure implements AggregateRoot<FigureCode> {
     public void changeDesigner(ShodroneUser newDesigner) {
         Preconditions.nonNull(newDesigner);
         this.designer = newDesigner;
+    }
+
+
+    public Set<DroneType> droneTypes() {
+        return new HashSet<>(this.droneTypes);
     }
 
 

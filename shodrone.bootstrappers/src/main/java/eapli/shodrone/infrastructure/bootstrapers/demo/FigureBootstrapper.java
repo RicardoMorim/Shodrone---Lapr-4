@@ -10,6 +10,7 @@ import eapli.shodrone.figurecategory.domain.CategoryCode;
 import eapli.shodrone.figurecategory.domain.FigureCategory;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.shodroneusermanagement.domain.ShodroneUser;
+import eapli.shodrone.drone.domain.DroneType;
 
 import java.util.Set;
 
@@ -40,7 +41,7 @@ public class FigureBootstrapper implements Action {
             final ShodroneUser designer = userRepo.findByUsername(Username.valueOf("showdesigner"))
                     .orElseThrow(() -> new IllegalStateException("show designer not found"));
 
-            // create & save figures
+            // create & save figures with required drone types
             figRepo.save(new Figure(
                     FigureCode.valueOf("FIG-001"),
                     FigureDescription.valueOf("Lion figure"),
@@ -50,7 +51,8 @@ public class FigureBootstrapper implements Action {
                     cat1,
                     Set.of(Keyword.valueOf("lion"), Keyword.valueOf("animal")),
                     designer,
-                    null // exclusiveCustomer (null for public figure)
+                    null, // exclusiveCustomer (null for public figure)
+                    Set.of(DroneType.valueOf("QUADCOPTER"), DroneType.valueOf("FIXED_WING"))
             ));
             figRepo.save(new Figure(
                     FigureCode.valueOf("FIG-002"),
@@ -61,7 +63,8 @@ public class FigureBootstrapper implements Action {
                     cat2,
                     Set.of(Keyword.valueOf("square"), Keyword.valueOf("shape")),
                     designer,
-                    null
+                    null,
+                    Set.of(DroneType.valueOf("QUADCOPTER"))
             ));
             figRepo.save(new Figure(
                     FigureCode.valueOf("FIG-003"),
@@ -72,7 +75,8 @@ public class FigureBootstrapper implements Action {
                     cat2,
                     Set.of(Keyword.valueOf("circle"), Keyword.valueOf("shape")),
                     designer,
-                    null
+                    null,
+                    Set.of(DroneType.valueOf("FIXED_WING"))
             ));
 
             tx.commit();

@@ -17,6 +17,7 @@ class CustomerTest {
     private RepresentativeName repName;
     private RepresentativeEmail repEmail;
     private Position repPosition;
+    private CustomerName name;
 
     /**
      * Sets up.
@@ -25,6 +26,7 @@ class CustomerTest {
     void setUp() {
         vatNumber = VATNumber.valueOf("PT123456789");
         address = Address.valueOf("Main Street 1", "Porto", "4000-001", "Portugal");
+        name = CustomerName.valueOf("Test Customer");
         repName = RepresentativeName.valueOf("John", "Doe");
         repEmail = RepresentativeEmail.valueOf("john.doe@example.com");
         repPosition = Position.valueOf("Manager");
@@ -35,7 +37,7 @@ class CustomerTest {
      */
     @Test
     void ensureCustomerCreatedWithValidData() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertNotNull(customer);
         assertEquals(vatNumber, customer.identity());
         assertEquals(vatNumber, customer.getVatNumber());
@@ -50,7 +52,7 @@ class CustomerTest {
      */
     @Test
     void ensureCustomerCreationFailsWithNullVATNumber() {
-        assertThrows(IllegalArgumentException.class, () -> new Customer(null, address));
+        assertThrows(IllegalArgumentException.class, () -> new Customer(null, address, name));
     }
 
     /**
@@ -58,7 +60,7 @@ class CustomerTest {
      */
     @Test
     void ensureCustomerCreationFailsWithNullAddress() {
-        assertThrows(IllegalArgumentException.class, () -> new Customer(vatNumber, null));
+        assertThrows(IllegalArgumentException.class, () -> new Customer(vatNumber, null, name));
     }
 
     /**
@@ -66,7 +68,7 @@ class CustomerTest {
      */
     @Test
     void identityReturnsVATNumber() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertEquals(vatNumber, customer.identity());
     }
 
@@ -75,7 +77,7 @@ class CustomerTest {
      */
     @Test
     void sameAsReturnsTrueForSameInstance() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertTrue(customer.sameAs(customer));
     }
 
@@ -84,9 +86,9 @@ class CustomerTest {
      */
     @Test
     void sameAsReturnsTrueForDifferentInstancesWithSameIdentity() {
-        Customer customer1 = new Customer(vatNumber, address);
+        Customer customer1 = new Customer(vatNumber, address, name);
         // Simulate another instance that would have the same ID if persisted and reloaded
-        Customer customer2 = new Customer(vatNumber, Address.valueOf("Other Street", "Other City", "Zip", "Country"));
+        Customer customer2 = new Customer(vatNumber, Address.valueOf("Other Street", "Other City", "Zip", "Country"), name);
         assertTrue(customer1.sameAs(customer2)); // Based on identity() comparison
     }
 
@@ -95,9 +97,9 @@ class CustomerTest {
      */
     @Test
     void sameAsReturnsFalseForDifferentIdentity() {
-        Customer customer1 = new Customer(vatNumber, address);
+        Customer customer1 = new Customer(vatNumber, address, name);
         VATNumber otherVAT = VATNumber.valueOf("ES987654321");
-        Customer customer2 = new Customer(otherVAT, address);
+        Customer customer2 = new Customer(otherVAT, address, name);
         assertFalse(customer1.sameAs(customer2));
     }
 
@@ -106,7 +108,7 @@ class CustomerTest {
      */
     @Test
     void sameAsReturnsFalseForNull() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertFalse(customer.sameAs(null));
     }
 
@@ -115,7 +117,7 @@ class CustomerTest {
      */
     @Test
     void sameAsReturnsFalseForDifferentType() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertFalse(customer.sameAs(new Object()));
     }
 
@@ -124,7 +126,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeWithNameEmailPositionSuccessfully() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         CustomerRepresentative rep = customer.addRepresentative(repName, repEmail, repPosition);
 
         assertNotNull(rep);
@@ -141,7 +143,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeWithNameEmailPositionFailsWithNullName() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative(null, repEmail, repPosition));
     }
 
@@ -150,7 +152,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeWithNameEmailPositionFailsWithNullEmail() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative(repName, null, repPosition));
     }
 
@@ -159,7 +161,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeWithNameEmailPositionFailsWithNullPosition() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative(repName, repEmail, null));
     }
 
@@ -168,7 +170,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeWithNameEmailPositionFailsForDuplicateEmail() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         customer.addRepresentative(repName, repEmail, repPosition);
         RepresentativeName otherName = RepresentativeName.valueOf("Jane", "Smith");
         Position otherPosition = Position.valueOf("Analyst");
@@ -180,7 +182,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeObjectSuccessfully() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         CustomerRepresentative representative = new CustomerRepresentative(customer, repName, repEmail, repPosition);
 
         assertTrue(customer.addRepresentative(representative));
@@ -193,7 +195,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeObjectFailsWithNullRepresentative() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertThrows(IllegalArgumentException.class, () -> customer.addRepresentative((CustomerRepresentative) null));
     }
 
@@ -202,10 +204,10 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeObjectFailsIfRepresentativeBelongsToDifferentCustomer() {
-        Customer customer1 = new Customer(vatNumber, address);
+        Customer customer1 = new Customer(vatNumber, address, name);
         VATNumber otherVat = VATNumber.valueOf("DE111222333");
         Address otherAddress = Address.valueOf("Berlin Str 1", "Berlin", "10115", "Germany");
-        Customer customer2 = new Customer(otherVat, otherAddress);
+        Customer customer2 = new Customer(otherVat, otherAddress, name);
 
         CustomerRepresentative representativeForCustomer2 = new CustomerRepresentative(customer2, repName, repEmail, repPosition);
 
@@ -220,7 +222,7 @@ class CustomerTest {
      */
     @Test
     void addRepresentativeObjectAddsSameRepresentativeInstanceReturnsFalse() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         CustomerRepresentative rep = customer.addRepresentative(repName, repEmail, repPosition);
         // Adding the exact same instance again, Set.add() returns false
         assertFalse(customer.addRepresentative(rep));
@@ -233,7 +235,7 @@ class CustomerTest {
      */
     @Test
     void removeRepresentativeSuccessfully() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         CustomerRepresentative rep = customer.addRepresentative(repName, repEmail, repPosition);
         assertEquals(1, customer.getRepresentatives().size());
 
@@ -248,7 +250,7 @@ class CustomerTest {
      */
     @Test
     void removeRepresentativeNonExisting() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         CustomerRepresentative repAdded = customer.addRepresentative(repName, repEmail, repPosition);
 
         RepresentativeName otherName = RepresentativeName.valueOf("Other", "Person");
@@ -267,7 +269,7 @@ class CustomerTest {
      */
     @Test
     void removeRepresentativeNull() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         customer.addRepresentative(repName, repEmail, repPosition);
         // The condition `if (representative == null || !representative.sameAs(this))`
         // if representative is null, it returns false.
@@ -281,7 +283,7 @@ class CustomerTest {
      */
     @Test
     void changeStatusSuccessfully() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         customer.changeStatus(CustomerStatus.REGULAR);
         assertEquals(CustomerStatus.REGULAR, customer.getStatus());
 
@@ -294,7 +296,7 @@ class CustomerTest {
      */
     @Test
     void changeStatusToNullFails() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         assertThrows(IllegalArgumentException.class, () -> customer.changeStatus(null));
     }
 
@@ -303,7 +305,7 @@ class CustomerTest {
      */
     @Test
     void getRepresentativesReturnsModifiableSetAndDoesNotAffectInternalSet() {
-        Customer customer = new Customer(vatNumber, address);
+        Customer customer = new Customer(vatNumber, address, name);
         customer.addRepresentative(repName, repEmail, repPosition);
 
         Set<CustomerRepresentative> reps = customer.customerRepresentatives();
@@ -334,11 +336,11 @@ class CustomerTest {
      */
     @Test
     void equalsAndHashCodeAreConsistent() {
-        Customer customer1 = new Customer(vatNumber, address);
+        Customer customer1 = new Customer(vatNumber, address, name);
         // For DomainEntities.areEqual, if identity() is non-null, it's used.
         // vatNumber serves as identity.
-        Customer customer2 = new Customer(vatNumber, Address.valueOf("Some other", "address", "000", "Country")); // Same VAT, different address
-        Customer customer3 = new Customer(VATNumber.valueOf("XX999999999"), address); // Different VAT
+        Customer customer2 = new Customer(vatNumber, Address.valueOf("Some other", "address", "000", "Country"), name); // Same VAT, different address
+        Customer customer3 = new Customer(VATNumber.valueOf("XX999999999"), address, name); // Different VAT
 
         assertEquals(customer1, customer2, "Customers with same VAT should be equal by DomainEntities.areEqual via identity.");
         assertEquals(customer1.hashCode(), customer2.hashCode(), "Customers with same VAT should have same hashCode.");

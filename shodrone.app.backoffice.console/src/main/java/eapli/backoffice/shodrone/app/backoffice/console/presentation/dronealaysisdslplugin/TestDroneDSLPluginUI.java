@@ -5,8 +5,6 @@ import eapli.framework.presentation.console.AbstractUI;
 import eapli.shodrone.dronelanguagedslplugin.application.DroneDSLPluginController;
 import eapli.shodrone.dronelanguagedslplugin.application.DroneDSLPluginControllerImpl;
 import eapli.shodrone.dronelanguagedslplugin.domain.dto.DroneValidationResultDTO;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -20,7 +18,6 @@ import java.nio.charset.StandardCharsets;
  */
 public class TestDroneDSLPluginUI extends AbstractUI {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(TestDroneDSLPluginUI.class);
     private final DroneDSLPluginController controller = new DroneDSLPluginControllerImpl();
 
     @Override
@@ -48,7 +45,6 @@ public class TestDroneDSLPluginUI extends AbstractUI {
 
         } catch (Exception e) {
             System.err.printf("Error testing drone DSL code: %s%n", e.getMessage());
-            LOGGER.error("Error during drone DSL testing", e);
             return false;
         }
     }
@@ -115,7 +111,6 @@ public class TestDroneDSLPluginUI extends AbstractUI {
 
         } catch (IOException e) {
             System.err.printf("❌ Error reading file: %s%n", e.getMessage());
-            LOGGER.warn("Failed to read drone DSL file: {}", filePath, e);
             return null;
         }
     }

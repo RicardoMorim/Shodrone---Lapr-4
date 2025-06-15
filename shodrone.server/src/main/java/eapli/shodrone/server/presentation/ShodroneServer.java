@@ -3,24 +3,17 @@ package eapli.shodrone.server.presentation;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
-import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.server.protocol.ShodroneProtocolMessageParser;
-import eapli.shodrone.showproposal.domain.GeneratedProposalDocument;
-import eapli.shodrone.showproposal.domain.ShowProposal;
-import eapli.shodrone.showproposal.domain.VideoFile;
-import eapli.shodrone.showproposal.repositories.GeneratedProposalDocumentRepository;
-import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 
 import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.Optional;
 
 /**
  * Enhanced Shodrone Server:
  * - Port 12345: Original TCP server with protocol parsing (PRESERVED)
- * - Port 8080: New HTTP server for video and PDF serving (ADDED)
+ * - Port 8080: HTTP REST API + Media serving
  */
 public class ShodroneServer {
     private final int tcpPort;
@@ -45,15 +38,15 @@ public class ShodroneServer {
         System.out.println("🚀 STARTING ENHANCED SHODRONE SERVER");
         System.out.println("=".repeat(60));
         
-        // Start original TCP server (preserved functionality)
+        // Start original TCP server
         startTcpServer();
         
-        // Start new HTTP server (added functionality)
+        // Start new HTTP server with REST API
         startHttpServer();
         
         System.out.println("✅ Both servers are running!");
         System.out.println("📱 TCP (Customer App Protocol): localhost:" + tcpPort);
-        System.out.println("🎬 HTTP (Media Serving): localhost:" + httpPort);
+        System.out.println("🌐 HTTP (REST API + Media): http://localhost:" + httpPort);
         System.out.println("=".repeat(60));
     }
 
@@ -61,21 +54,21 @@ public class ShodroneServer {
         // Run original TCP server in background thread
         new Thread(() -> {
             try (ServerSocket serverSocket = new ServerSocket(tcpPort)) {
-                System.out.println("[SERVER] Customer App Server started on port " + tcpPort);
+                System.out.println("[TCP] Customer App Server started on port " + tcpPort);
                 
                 while (running) {
                     try {
                         Socket clientSocket = serverSocket.accept();
-                        System.out.println("[SERVER] Client connected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
+                        System.out.println("[TCP] Client connected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
                         new ClientHandler(clientSocket).start();
                     } catch (IOException e) {
                         if (running) {
-                            System.err.println("[SERVER] Accept error: " + e.getMessage());
+                            System.err.println("[TCP] Accept error: " + e.getMessage());
                         }
                     }
                 }
             } catch (IOException e) {
-                System.err.println("[SERVER] Server error: " + e.getMessage());
+                System.err.println("[TCP] Server error: " + e.getMessage());
             }
         }, "TCP-Server").start();
     }
@@ -86,6 +79,13 @@ public class ShodroneServer {
             try {
                 httpServer = HttpServer.create(new InetSocketAddress(httpPort), 0);
                 
+                // REST API endpoints
+                httpServer.createContext("/api/login", new LoginHandler());
+                httpServer.createContext("/api/request", new GenericRequestHandler());
+                
+                // Simple test endpoint
+                httpServer.createContext("/api/test", new TestHandler());
+                
                 // Media serving endpoints
                 httpServer.createContext("/api/proposals", new MediaHandler());
                 
@@ -95,11 +95,18 @@ public class ShodroneServer {
                 httpServer.setExecutor(null);
                 httpServer.start();
                 
-                System.out.printf("🎬 [HTTP SERVER] Started on port %d%n", httpPort);
-                System.out.println("🎬 [HTTP SERVER] Serving videos and PDFs...");
+                System.out.printf("🌐 [HTTP] Started on port %d%n", httpPort);
+                System.out.println("🌐 [HTTP] Available endpoints:");
+                System.out.println("   POST /api/login - User authentication");
+                System.out.println("   POST /api/request - Generic protocol requests");
+                System.out.println("   GET  /api/test - Simple test endpoint");
+                System.out.println("   GET  /api/proposals/{id}/video - Video serving");
+                System.out.println("   GET  /api/proposals/{id}/pdf - PDF serving");
+                System.out.println("   GET  /health - Health check");
+                System.out.println("🌐 [HTTP] Test with: curl http://localhost:" + httpPort + "/api/test");
                 
             } catch (IOException e) {
-                System.err.printf("🎬 [HTTP SERVER] Failed to start: %s%n", e.getMessage());
+                System.err.printf("🌐 [HTTP] Failed to start: %s%n", e.getMessage());
             }
         }, "HTTP-Server").start();
     }
@@ -111,6 +118,44 @@ public class ShodroneServer {
             System.out.println("🛑 HTTP server stopped");
         }
         System.out.println("🛑 TCP server stopping...");
+    }
+
+    // Simple test handler to verify CORS
+    static class TestHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            String method = exchange.getRequestMethod();
+            System.out.println("🧪 [TEST] " + method + " request received");
+            
+            if ("OPTIONS".equals(method)) {
+                // Handle CORS preflight
+                exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+                exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+                exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+                exchange.sendResponseHeaders(200, 0);
+                exchange.getResponseBody().close();
+                System.out.println("🧪 [TEST] CORS preflight handled");
+                return;
+            }
+            
+            String response = """
+                {
+                    "message": "Test endpoint working!",
+                    "method": "%s",
+                    "timestamp": "%s"
+                }""".formatted(method, java.time.Instant.now());
+            
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+            
+            byte[] responseBytes = response.getBytes();
+            exchange.sendResponseHeaders(200, responseBytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(responseBytes);
+            }
+            
+            System.out.println("🧪 [TEST] Response sent successfully");
+        }
     }
 
     // PRESERVED: Original ClientHandler with your protocol logic
@@ -129,21 +174,21 @@ public class ShodroneServer {
             ) {
                 String request;
                 while ((request = in.readLine()) != null) {
-                    System.out.println("[SERVER] Received request: " + request);
+                    System.out.println("[TCP] Received request: " + request);
                     String response = processRequest(request);
-                    System.out.println("[SERVER] Sending response: " + response);
+                    System.out.println("[TCP] Sending response: " + response);
                     out.println(response);
                     if ("EXIT".equalsIgnoreCase(request.trim())) {
-                        System.out.println("[SERVER] Client requested exit: " + socket.getInetAddress() + ":" + socket.getPort());
+                        System.out.println("[TCP] Client requested exit: " + socket.getInetAddress() + ":" + socket.getPort());
                         break;
                     }
                 }
             } catch (IOException e) {
-                System.err.println("[SERVER] Client error: " + e.getMessage());
+                System.err.println("[TCP] Client error: " + e.getMessage());
             } finally {
                 try {
                     socket.close();
-                    System.out.println("[SERVER] Client disconnected: " + socket.getInetAddress() + ":" + socket.getPort());
+                    System.out.println("[TCP] Client disconnected: " + socket.getInetAddress() + ":" + socket.getPort());
                 } catch (IOException e) {
                     // Ignore
                 }
@@ -153,23 +198,10 @@ public class ShodroneServer {
         private String processRequest(String request) {
             var parser = new ShodroneProtocolMessageParser();
             var protocolRequest = parser.parse(request);
-            System.out.println("[SERVER] Processing request: " + request);
+            System.out.println("[TCP] Processing request: " + request);
             String result = protocolRequest.execute();
-            System.out.println("[SERVER] Processed result: " + result);
+            System.out.println("[TCP] Processed result: " + result);
             return result;
-        }
-    }
-
-
-    // NEW: Health check handler
-    static class HealthHandler implements HttpHandler {
-        @Override
-        public void handle(HttpExchange exchange) throws IOException {
-            String response = "Server is healthy";
-            exchange.sendResponseHeaders(200, response.length());
-            try (OutputStream os = exchange.getResponseBody()) {
-                os.write(response.getBytes());
-            }
         }
     }
 

@@ -87,4 +87,18 @@ public class GeneratedProposalDocument implements AggregateRoot<Long> {
     public boolean sameAs(Object other) {
         return DomainEntities.areEqual(this, other);
     }
+
+    /**
+     * Generates a serving URL for this PDF document.
+     */
+    public String getPdfServingUrl() {
+        return String.format("http://localhost:8080/api/proposals/%d/pdf", getShowProposal().identity());
+    }
+
+    /**
+     * Generates a URL for PDF metadata information.
+     */
+    public String getPdfInfoUrl() {
+        return String.format("http://localhost:8080/api/proposals/%d/pdf/info", getShowProposal().identity());
+    }
 }

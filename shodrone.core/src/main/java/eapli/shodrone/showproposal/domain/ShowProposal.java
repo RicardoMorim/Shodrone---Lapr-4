@@ -72,6 +72,15 @@ public class ShowProposal implements AggregateRoot<Long> {
     private ExclusivityRequirements exclusivityContract;
 
     @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name = "fileName", column = @Column(name = "video_filename")),
+        @AttributeOverride(name = "filePath", column = @Column(name = "video_file_path")),
+        @AttributeOverride(name = "fileFormat", column = @Column(name = "video_file_format")),
+        @AttributeOverride(name = "fileSize", column = @Column(name = "video_file_size")),
+        @AttributeOverride(name = "uploadTimestamp", column = @Column(name = "video_upload_timestamp")),
+        @AttributeOverride(name = "videoContent", column = @Column(name = "video_content")),
+        @AttributeOverride(name = "mimeType", column = @Column(name = "video_mime_type"))
+    })
     private VideoFile videoFile;
 
     @OneToMany(mappedBy = "showProposal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
@@ -121,6 +130,8 @@ public class ShowProposal implements AggregateRoot<Long> {
         Duration originalDuration = showRequest.getDuration();
         this.duration = Duration.valueOf(originalDuration.minutes());
 
+        this.videoFile = null;
+
         // ShowDescription - create new instance
         ShowDescription originalDescription = showRequest.getDescription();
         this.showDescription = ShowDescription.valueOf(originalDescription.value());
@@ -153,6 +164,7 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.duration = duration;
         this.showDescription = showDescription;
         this.exclusivityContract = contract;
+        this.videoFile = null;
     }
 
     /**

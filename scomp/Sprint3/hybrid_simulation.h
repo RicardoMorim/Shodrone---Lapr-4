@@ -59,6 +59,20 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
                           int* events_count, int* events_capacity, 
                           int* collision_count, bool* abort_simulation, int* abort_time);
 
+// True lockstep synchronization functions
+void run_hybrid_time_steps_lockstep(HybridSimulationEnv* env, int max_time, int num_drones, 
+                                   DroneData** drone_schedule, bool* warning_flags, 
+                                   bool* hard_collision_flags, EventRecord** events, 
+                                   int* events_count, int* events_capacity, 
+                                   int* collision_count, bool* abort_simulation, int* abort_time);
+
+void hybrid_child_lockstep_routine(int drone_id, SharedSimulationData* shared_data);
+void arrive_at_lockstep_barrier(SharedSimulationData* shared_data, int drone_id);
+void wait_for_all_drones_at_barrier(HybridSimulationEnv* env);
+void release_barrier_for_all_drones(SharedSimulationData* shared_data);
+int count_active_drones_for_timestep(DroneData* timestep_data, int num_drones);
+void load_timestep_data_to_shared_memory(HybridSimulationEnv* env, DroneData** drone_schedule, int time_step, int num_drones);
+
 // Thread functions
 void* collision_detection_thread_func(void* arg);
 void* report_generation_thread_func(void* arg);
@@ -69,4 +83,4 @@ void generate_comprehensive_report(ThreadData* data);
 bool record_collision_event(ThreadData* data, int drone1_id, int drone2_id, 
                            DroneData* drone1, DroneData* drone2, int time, bool is_hard);
 
-#endif // HYBRID_SIMULATION_H
+#endif 

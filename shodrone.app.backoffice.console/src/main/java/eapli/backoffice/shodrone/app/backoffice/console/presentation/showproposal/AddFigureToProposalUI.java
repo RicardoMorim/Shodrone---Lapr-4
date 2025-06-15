@@ -94,7 +94,7 @@ public class AddFigureToProposalUI extends AbstractUI {
 
             int position = Integer.parseInt(result.position) ;
 
-            System.out.println("✅ Figure added successfully!");
+            System.out.println("Figure added successfully!");
             System.out.println("Figure: " + selectedFigure.code() + " (" + selectedFigure.description() + ")");
             System.out.println("Added to proposal: " + result.id);
             System.out.println("Position in sequence: " + position);

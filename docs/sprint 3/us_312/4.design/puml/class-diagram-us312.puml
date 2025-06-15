@@ -1,100 +1,117 @@
 @startuml
-' Presentation Layer
 package presentation {
-    class AddFigureToProposalUI
+    class AddFigureToProposalUI {
+    }
 }
 
-' Application Layer
-package application {
-    interface AddFigureToProposalController {
-        + addFigureToProposal(String proposalId, String figureId, Map<String, String> mapping): void
-    }
-    class AddFigureToProposalControllerImpl {
-        + addFigureToProposal(String proposalId, String figureId, Map<String, String> mapping): void
-    }
-    AddFigureToProposalControllerImpl ..|> AddFigureToProposalController
-}
-
-' Show Proposal Aggregate
 package showproposal {
+
     package domain {
-        class ProposalId
+
         class ShowProposal {
-            - id: ProposalId
-            - assignments: List<ProposalFigureAssignment>
-            + canAddFigure(FigureId): boolean
-            + addFigure(FigureId, DroneTypeMapping): void
+            - id: Long
+            - figures: List<ShowProposalFigure>
+            - proposalDrones: List<ShowProposalDrone>
+            + addFigure(ShowProposalFigure): void
+            + getLastFigure(): Optional<ShowProposalFigure>
+            + getFigures(): List<ShowProposalFigure>
+            + getDroneModelQuantitiesMap(): Map<String, Integer>
         }
-        class ProposalFigureAssignment {
-            - figureId: FigureId
-            - mapping: DroneTypeMapping
+
+        class ShowProposalFigure {
+            - figure: Figure
+            - position: int
+            - droneTypeToModelMapping: Map<String, String>
+            + setShowProposal(ShowProposal): void
         }
-        class DroneType
-        class DroneModel
-        class DroneTypeMapping {
-            - mapping: Map<DroneType, DroneModel>
-            + isCompleteFor(Figure): boolean
-        }
-        package repositories {
-            interface ProposalRepository {
-                + save(ShowProposal): ShowProposal
-                + findById(ProposalId): Optional<ShowProposal>
-            }
+
+        class ShowProposalDrone {
         }
     }
+
     package domain.dto {
-        class AddFigureToProposalDTO {
-            + proposalId: String
-            + figureId: String
-            + mapping: Map<String, String>
+        class ShowProposalDTO {
+            + id: Long
+            + position: String
+            + droneModelQuantities: Map<String, Integer>
         }
-        class AddFigureToProposalDTOMapper {
-            + toDomain(AddFigureToProposalDTO): (ProposalId, FigureId, DroneTypeMapping)
+
+        class ShowProposalDTOMapper {
+            + toDTO(ShowProposal): ShowProposalDTO
+        }
+    }
+
+    package repositories {
+        interface ShowProposalRepository {
+            + save(ShowProposal): ShowProposal
+            + findById(Long): Optional<ShowProposal>
         }
     }
 }
 
-' Figure Library Aggregate
 package figurelibrary {
+
     package domain {
-        class FigureId
+
         class Figure {
-            - id: FigureId
+            - code: String
             - status: FigureStatus
             + isActive(): boolean
+            + requiredDroneTypes(): Set<DroneType>
         }
+
         enum FigureStatus {
             ACTIVE
             INACTIVE
             DECOMMISSIONED
         }
-        package repositories {
-            interface FigureRepository {
-                + findActiveById(FigureId): Optional<Figure>
-            }
+    }
+
+    package repositories {
+        interface FigureRepository {
+            + findActiveFigures(): Iterable<Figure>
+            + findByCode(String): Optional<Figure>
         }
     }
 }
 
-' Persistence Layer
-package persistence {
-    package jpa {
-        class JpaProposalRepository {
-            + save(ShowProposal): ShowProposal
-        }
-        class JpaFigureRepository {
-            + findActiveById(FigureId): Optional<Figure>
-        }
-        class JpaRepositoryFactory {
-            + proposals(): JpaProposalRepository
-            + figures(): JpaFigureRepository
-        }
+package drone {
+    class DroneModel {
+        + identity(): String
     }
+    class DroneType {
+        + type(): String
+    }
+}
+
+package application {
+    interface AddFigureToProposalController {
+        + addFigureToProposal(Long, String, Map<String, String>): ShowProposalDTO
+        + listAvailableProposalsForFigureAddition(): Iterable<ShowProposalDTO>
+        + listActiveFigures(): Iterable<Figure>
+        + getRequiredDroneTypesForFigure(String): Set<DroneType>
+        + listAvailableDroneModels(): Iterable<DroneModel>
+    }
+
+    class AddFigureToProposalControllerImpl {
+        + addFigureToProposal(Long, String, Map<String, String>): ShowProposalDTO
+        + listAvailableProposalsForFigureAddition(): Iterable<ShowProposalDTO>
+        + listActiveFigures(): Iterable<Figure>
+        + getRequiredDroneTypesForFigure(String): Set<DroneType>
+        + listAvailableDroneModels(): Iterable<DroneModel>
+    }
+
+    AddFigureToProposalControllerImpl ..|> AddFigureToProposalController
+}
+
+package persistence {
+
     class PersistenceContext {
         + repositories(): RepositoryFactory
     }
+
     interface RepositoryFactory {
-        + proposals(): ProposalRepository
+        + showProposals(): ShowProposalRepository
         + figures(): FigureRepository
     }
 }
@@ -103,32 +120,25 @@ package persistence {
 AddFigureToProposalUI --> AddFigureToProposalControllerImpl
 
 ' Application to Persistence
-AddFigureToProposalControllerImpl ..> PersistenceContext
-PersistenceContext --> RepositoryFactory
-RepositoryFactory <|.. JpaRepositoryFactory
-
-' Application to Repositories
-AddFigureToProposalControllerImpl --> ProposalRepository
+AddFigureToProposalControllerImpl ...> PersistenceContext
+AddFigureToProposalControllerImpl ...> RepositoryFactory
+AddFigureToProposalControllerImpl --> ShowProposalRepository
 AddFigureToProposalControllerImpl --> FigureRepository
 
-' Repository Implementations
-ProposalRepository <|.. JpaProposalRepository
-FigureRepository <|.. JpaFigureRepository
-JpaRepositoryFactory ..> JpaProposalRepository
-JpaRepositoryFactory ..> JpaFigureRepository
-
 ' ShowProposal Aggregate Structure
-ShowProposal --> ProposalFigureAssignment : "assignments"
-ProposalFigureAssignment --> FigureId
-ProposalFigureAssignment --> DroneTypeMapping
-DroneTypeMapping --> DroneType
-DroneTypeMapping --> DroneModel
+ShowProposal --> ShowProposalFigure : "figures"
+ShowProposal --> ShowProposalDrone : "proposalDrones"
+ShowProposalFigure --> Figure
+ShowProposalDTOMapper --> ShowProposalDTO
 
 ' Figure Library Structure
-Figure --> FigureId
+Figure --> FigureStatus
+Figure --> DroneType
 
-' DTO Mapper uses FigureRepository
-AddFigureToProposalDTOMapper ..> FigureRepository
-AddFigureToProposalDTOMapper --> AddFigureToProposalDTO
+' Repositories
+ShowProposalRepository <|.. showproposal.repositories.ShowProposalRepository
+FigureRepository <|.. figurelibrary.repositories.FigureRepository
+
+PersistenceContext --> RepositoryFactory
 
 @enduml

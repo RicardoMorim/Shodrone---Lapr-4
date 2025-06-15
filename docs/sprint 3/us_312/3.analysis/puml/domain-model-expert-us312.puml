@@ -32,28 +32,28 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     class ProposalId <<ValueObject>> {
     }
     class ProposalStatus <<Enum>> {
+      PENDING
+      SENT
+      ACCEPTED
+      REJECTED
+      SHOW_CREATED
+      CANCELLED
     }
-    class ShowTime <<ValueObject>> {
+    class ShowProposalFigure <<Entity>> {
+
     }
-    class DroneCount <<ValueObject>> {
-    }
-    class Duration <<ValueObject>> {
-    }
-    class ShowDescription <<ValueObject>> {
-    }
-    class ExclusivityContract <<ValueObject>> {
+    class ShowProposalDrone <<Entity>> {
+
     }
 
     ShowProposal "1" --> "1" ProposalId
     ShowProposal "1" --> "1" ProposalStatus
-    ShowProposal "1" --> "1" ShowTime
-    ShowProposal "1" --> "1" DroneCount
-    ShowProposal "1" --> "1" Duration
-    ShowProposal "1" --> "1" ShowDescription
-    ShowProposal "1" --> "1" ExclusivityContract
 
-    ' US312-specific
-    ShowProposal "1" --> "0..*" DroneTypeMapping : "droneTypeMappings"
+    ShowProposal "1" --> "0..*" ShowProposalFigure
+    ShowProposal "1" --> "0..*" ShowProposalDrone
+    ShowProposalDrone "1" --> "1" DroneModel
+    ShowProposalFigure ..> DroneType : "mapping key"
+    ShowProposalFigure ..> DroneModel : "mapping value"
 }
 
 ' ======= Library of Figures Aggregate =======
@@ -61,7 +61,7 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
 
     class Figure <<Entity>> <<Root>> {
     }
-    class FigureId <<ValueObject>> {
+    class FigureCode <<ValueObject>> {
     }
     class FigureStatus <<Enum>> {
       ACTIVE
@@ -70,7 +70,7 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     class DroneType <<ValueObject>> {
     }
 
-    Figure "1" --> "1" FigureId
+    Figure "1" --> "1" FigureCode
     Figure "1" --> "1" FigureStatus
     Figure "1" --> "1..*" DroneType : "requires"
 }
@@ -81,17 +81,20 @@ package "Drone Aggregate" <<Rectangle>> #CCFFFF {
     class Drone <<Entity>> <<Root>> {
     }
     class DroneModel <<ValueObject>> {
+
     }
     class SerialNumber <<ValueObject>> {
+    }
+    class DroneType <<ValueObject>> {
     }
 
     Drone "1" --> "1" DroneModel
     Drone "1" --> "1" SerialNumber
+    DroneModel "1" --> "1" DroneType
 }
 
-
 ' ====== INTER-AGGREGATE ROOT RELATIONSHIPS ======
-ShowProposal ..> Figure : "uses (adds)"
-ShowProposal ..> DroneModel : "assigns"
+ShowProposal ..> Figure : "adds"
+ShowProposal ..> Drone : "uses"
 
 @enduml

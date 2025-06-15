@@ -1,13 +1,12 @@
 package eapli.shodrone.show.domain.dto;
 
 import eapli.framework.representations.dto.DTO;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.util.List;
 import java.util.Objects;
 
 @DTO
-@AllArgsConstructor
 @Getter
 public class ShowDTO {
     public final Long id;
@@ -15,10 +14,30 @@ public class ShowDTO {
     public final String time;
     public final String location;
     public final String duration;
+    public final List<String> droneModels;
+    public final List<String> figures;
+
+    // Constructor for US372 (simple info)
+    public ShowDTO(Long id, String date, String time, String location, String duration) {
+        this(id, date, time, location, duration, null, null);
+    }
+
+    // Constructor for US373 (detailed info)
+    public ShowDTO(Long id, String date, String time, String location, String duration,
+                   List<String> droneModels, List<String> figures) {
+        this.id = id;
+        this.date = date;
+        this.time = time;
+        this.location = location;
+        this.duration = duration;
+        this.droneModels = droneModels;
+        this.figures = figures;
+    }
 
     @Override
     public String toString() {
-        return String.format("Show[id=%d, date=%s, time=%s, location=%s, duration=%s]", id, date, time, location, duration);
+        return String.format("Show[id=%d, date=%s, time=%s, location=%s, duration=%s, droneModels=%s, figures=%s]",
+                id, date, time, location, duration, droneModels, figures);
     }
 
     @Override
@@ -30,11 +49,13 @@ public class ShowDTO {
                 Objects.equals(date, showDTO.date) &&
                 Objects.equals(time, showDTO.time) &&
                 Objects.equals(location, showDTO.location) &&
-                Objects.equals(duration, showDTO.duration);
+                Objects.equals(duration, showDTO.duration) &&
+                Objects.equals(droneModels, showDTO.droneModels) &&
+                Objects.equals(figures, showDTO.figures);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, date, time, location, duration);
+        return Objects.hash(id, date, time, location, duration, droneModels, figures);
     }
 }

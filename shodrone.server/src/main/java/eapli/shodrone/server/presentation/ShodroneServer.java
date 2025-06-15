@@ -30,7 +30,7 @@ public class ShodroneServer {
 
     public void start() {
         System.out.println("=".repeat(60));
-        System.out.println("🚀 STARTING ENHANCED SHODRONE SERVER");
+        System.out.println("STARTING ENHANCED SHODRONE SERVER");
         System.out.println("=".repeat(60));
         
         // Start original TCP server
@@ -39,9 +39,9 @@ public class ShodroneServer {
         // Start new HTTP server with REST API
         startHttpServer();
         
-        System.out.println("✅ Both servers are running!");
-        System.out.println("📱 TCP (Customer App Protocol): localhost:" + tcpPort);
-        System.out.println("🌐 HTTP (REST API + Media): localhost:" + httpPort);
+        System.out.println("Both servers are running!");
+        System.out.println("TCP (Customer App Protocol): localhost:" + tcpPort);
+        System.out.println("HTTP (REST API + Media): localhost:" + httpPort);
         System.out.println("=".repeat(60));
     }
 
@@ -87,8 +87,8 @@ public class ShodroneServer {
                 httpServer.setExecutor(null);
                 httpServer.start();
 
-                System.out.printf("🌐 [HTTP] Started on port %d%n", httpPort);
-                System.out.println("🌐 [HTTP] Available endpoints:");
+                System.out.printf("[HTTP] Started on port %d%n", httpPort);
+                System.out.println("[HTTP] Available endpoints:");
                 System.out.println("   POST /api/login - User authentication");
                 System.out.println("   POST /api/request - Generic protocol requests");
                 System.out.println("   GET  /api/proposals/{id}/video - Video serving");
@@ -105,9 +105,9 @@ public class ShodroneServer {
         running = false;
         if (httpServer != null) {
             httpServer.stop(0);
-            System.out.println("🛑 HTTP server stopped");
+            System.out.println("HTTP server stopped");
         }
-        System.out.println("🛑 TCP server stopping...");
+        System.out.println("TCP server stopping...");
     }
 
     private static class ClientHandler extends Thread {

@@ -6,6 +6,7 @@ import eapli.framework.infrastructure.authz.application.AuthorizationService;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.shodrone.drone.domain.DroneModel;
 import eapli.shodrone.drone.domain.DroneType;
+import eapli.shodrone.drone.domain.dto.DroneModelDTO;
 import eapli.shodrone.figure.domain.Figure;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.figure.repositories.FigureLibrary;
@@ -29,9 +30,10 @@ public class AddFigureToProposalControllerImpl implements AddFigureToProposalCon
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AddFigureToProposalControllerImpl.class);
 
+    private final TransactionalContext tx = PersistenceContext.repositories().newTransactionalContext();
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
-    private final ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals();
-    private final FigureLibrary figureRepo = PersistenceContext.repositories().figures();
+    private final ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals(tx);
+    private final FigureLibrary figureRepo = PersistenceContext.repositories().figures(tx);
     private final ShowProposalDTOMapper dtoMapper = new ShowProposalDTOMapper();
 
     @Override
@@ -59,9 +61,23 @@ public class AddFigureToProposalControllerImpl implements AddFigureToProposalCon
     @Override
     public Set<DroneType> getRequiredDroneTypesForFigure(FigureCode figureCode) {
         authz.ensureAuthenticatedUserHasAnyOf(ShodroneRoles.CRM_COLLABORATOR, ShodroneRoles.ADMIN);
-        Figure figure = figureRepo.findByCode(figureCode)
-                .orElseThrow(() -> new IllegalArgumentException("Figure not found: " + figureCode));
-        return figure.droneTypes();
+
+        try {
+            tx.beginTransaction();
+
+            Set<DroneType> drones = figureRepo.findByCode(figureCode).orElseThrow(() -> new IllegalArgumentException("Figure not found: " + figureCode)).droneTypes();
+
+            tx.commit();
+            return drones;
+
+        } catch (Exception e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            LOGGER.error("Error getting required drone types for figure {}: {}", figureCode, e.getMessage(), e);
+            throw e;
+        }
+
     }
 
     @Override
@@ -77,20 +93,15 @@ public class AddFigureToProposalControllerImpl implements AddFigureToProposalCon
         if (proposalId == null || figureCode == null || droneTypeToModelMapping == null || droneTypeToModelMapping.isEmpty()) {
             throw new IllegalArgumentException("Proposal, figure, and mapping must be provided.");
         }
-
-        final TransactionalContext tx = PersistenceContext.repositories().newTransactionalContext();
         try {
             tx.beginTransaction();
-            final ShowProposalRepository proposalRepoTx = PersistenceContext.repositories().showProposals(tx);
-            final FigureLibrary figureRepoTx = PersistenceContext.repositories().figures(tx);
-
-            ShowProposal proposal = proposalRepoTx.ofIdentity(proposalId)
+            ShowProposal proposal = proposalRepo.ofIdentity(proposalId)
                     .orElseThrow(() -> new IllegalArgumentException("Proposal not found with ID: " + proposalId));
             if (proposal.getStatus() != eapli.shodrone.showproposal.domain.ProposalStatus.PENDING) {
                 throw new IllegalStateException("Only pending proposals can be modified.");
             }
 
-            Figure figure = figureRepoTx.findByCode(figureCode)
+            Figure figure = figureRepo.findByCode(figureCode)
                     .orElseThrow(() -> new IllegalArgumentException("Figure not found: " + figureCode));
             if (!figure.isActive()) {
                 throw new IllegalArgumentException("Figure is not active.");
@@ -109,7 +120,7 @@ public class AddFigureToProposalControllerImpl implements AddFigureToProposalCon
             ShowProposalFigure proposalFigure = ShowProposalFigure.valueOf(figure, position, droneTypeToModelMapping);
             proposal.addFigure(proposalFigure);
 
-            ShowProposal savedProposal = proposalRepoTx.save(proposal);
+            ShowProposal savedProposal = proposalRepo.save(proposal);
             tx.commit();
 
             LOGGER.info("Added figure {} to proposal {}", figureCode, proposalId);

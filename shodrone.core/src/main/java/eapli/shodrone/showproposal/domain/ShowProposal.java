@@ -201,6 +201,8 @@ public class ShowProposal implements AggregateRoot<Long> {
             throw new IllegalArgumentException("Cannot add the same figure consecutively.");
         }
 
+        proposalFigure.setShowProposal(this);
+
         figures.add(proposalFigure);
     }
 

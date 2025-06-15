@@ -58,6 +58,7 @@ public class ShowProposalFigure implements ValueObject {
             throw new IllegalArgumentException("Figure must be active.");
         if (droneTypeToModelMapping == null || droneTypeToModelMapping.isEmpty())
             throw new IllegalArgumentException("Mapping must be complete.");
+
         this.figure = figure;
         this.position = position;
         this.droneTypeToModelMapping = droneTypeToModelMapping;
@@ -73,6 +74,10 @@ public class ShowProposalFigure implements ValueObject {
      */
     public static ShowProposalFigure valueOf(final Figure figure, final int position, final Map<String, String> droneTypeToModelMapping) {
         return new ShowProposalFigure(figure, position, droneTypeToModelMapping);
+    }
+
+    public void setShowProposal(ShowProposal showProposal) {
+        this.showProposal = showProposal;
     }
 
 }

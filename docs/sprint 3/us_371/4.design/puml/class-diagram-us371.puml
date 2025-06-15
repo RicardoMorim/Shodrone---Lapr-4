@@ -1,0 +1,118 @@
+@startuml
+package presentation {
+    class AcceptRejectProposalUI {
+    }
+}
+
+package proposal {
+
+    package domain {
+
+        class Proposal {
+            - id: Long
+            - status: ProposalStatus
+            - feedback: String
+            - customerVat: VATNumber
+
+            + identity(): Long
+            + status(): ProposalStatus
+            + feedback(): String
+            + customerVat(): VATNumber
+            + accept(): void
+            + reject(feedback: String): void
+        }
+
+        enum ProposalStatus {
+            PENDING
+            ACCEPTED
+            REJECTED
+        }
+
+        package repositories {
+            interface ProposalRepository {
+                + findByCustomerVat(VATNumber): Iterable<Proposal>
+                + save(Proposal): void
+            }
+        }
+    }
+
+    package domain.dto {
+        class ProposalDTO {
+            + id: Long
+            + status: String
+            + feedback: String
+        }
+
+        class ProposalDTOMapper {
+            + toDTO(Proposal): ProposalDTO
+            + toDTOList(Iterable<Proposal>): List<ProposalDTO>
+        }
+    }
+}
+
+package customer {
+
+    package domain {
+        class CustomerRepresentative {
+            + getCustomer(): Customer
+        }
+        class Customer {
+            + getVatNumber(): VATNumber
+        }
+        class VATNumber {
+            - value: String
+        }
+        class RepresentativeEmail {
+            - value: String
+        }
+    }
+
+    package repositories {
+        interface CustomerRepresentativeRepositoryInterface {
+            + findByEmail(RepresentativeEmail): Optional<CustomerRepresentative>
+        }
+        interface SystemUserRepository {
+            + findByUsername(Username): Optional<SystemUser>
+        }
+    }
+}
+
+package application {
+    class AcceptRejectProposalController {
+        + listProposals(String): List<ProposalDTO>
+        + acceptProposal(Long): void
+        + rejectProposal(Long, String): void
+    }
+}
+
+package persistence {
+    class PersistenceContext {
+        + repositories(): RepositoryFactory
+    }
+    interface RepositoryFactory {
+        + proposals(): ProposalRepository
+        + customerRepresentatives(): CustomerRepresentativeRepositoryInterface
+        + systemUsers(): SystemUserRepository
+    }
+}
+
+AcceptRejectProposalUI --> AcceptRejectProposalController
+AcceptRejectProposalController ...> PersistenceContext
+AcceptRejectProposalController ...> RepositoryFactory
+AcceptRejectProposalController --> ProposalRepository
+AcceptRejectProposalController --> CustomerRepresentativeRepositoryInterface
+AcceptRejectProposalController --> SystemUserRepository
+AcceptRejectProposalController --> ProposalDTOMapper
+
+ProposalRepository <|.. RepositoryFactory
+CustomerRepresentativeRepositoryInterface <|.. RepositoryFactory
+SystemUserRepository <|.. RepositoryFactory
+
+PersistenceContext --> RepositoryFactory
+
+ProposalDTOMapper --> ProposalDTO
+Proposal --> VATNumber
+CustomerRepresentative --> Customer
+Customer --> VATNumber
+
+@enduml

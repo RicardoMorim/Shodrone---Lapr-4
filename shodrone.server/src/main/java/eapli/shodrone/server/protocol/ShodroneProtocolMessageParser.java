@@ -1,5 +1,6 @@
 package eapli.shodrone.server.protocol;
 
+import eapli.shodrone.server.protocol.requests.AnalyseProposalRequest;
 import eapli.shodrone.server.protocol.requests.ShodroneProtocolRequest;
 import eapli.shodrone.server.protocol.requests.UnknownRequest;
 import eapli.shodrone.server.protocol.requests.CheckShowsDatesRequest;
@@ -33,8 +34,7 @@ public class ShodroneProtocolMessageParser {
             case "LOGIN":
                 return new LoginRequest(params);
             case "ANALYSE_PROPOSAL":
-                // return new AnalyseProposalRequest(params);
-                break;
+                return new AnalyseProposalRequest(params);
             case "ACCEPT_PROPOSAL":
                 // return new AcceptProposalRequest(params);
                 break;

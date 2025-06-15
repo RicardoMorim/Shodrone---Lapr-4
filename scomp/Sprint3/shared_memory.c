@@ -60,7 +60,7 @@ int destroy_shared_memory(SharedSimulationData* shared_data) {
     return -1;
 }
 
-int initialize_shared_memory(SharedSimulationData* shared_data, int max_time, int num_drones) {
+int initialize_shared_memory(SharedSimulationData* shared_data, int max_time, int max_drones) {
     if (!shared_data) return -1;
     
     // Initialize mutexes
@@ -88,16 +88,32 @@ int initialize_shared_memory(SharedSimulationData* shared_data, int max_time, in
     sem_init(&shared_data->report_sem, 1, 0);
     sem_init(&shared_data->collision_check_sem, 1, 0);
     
-    // Initialize state
-    shared_data->current_time = 0;
-    shared_data->drones_reported_count = 0;
-    shared_data->simulation_active = true;
-    shared_data->abort_simulation = false;
+    // Initialize lockstep barrier semaphores
+    if (sem_init(&shared_data->step_start_sem, 1, 0) == -1) {
+        perror("Failed to initialize step_start_sem");
+        return -1;
+    }
     
-    // Initialize thread readiness flags
-    shared_data->collision_thread_ready = false;
-    shared_data->report_thread_ready = false;
-    shared_data->sync_thread_ready = false;
+    if (sem_init(&shared_data->step_barrier_sem, 1, 0) == -1) {
+        perror("Failed to initialize step_barrier_sem");
+        return -1;
+    }
+    
+    if (sem_init(&shared_data->barrier_release_sem, 1, 0) == -1) {
+        perror("Failed to initialize barrier_release_sem");
+        return -1;
+    }
+    
+    // Initialize barrier coordination state
+    shared_data->drones_at_barrier = 0;
+    shared_data->expected_active_drones = max_drones;
+    shared_data->barrier_released = false;
+    shared_data->barrier_sequence = 0;
+    shared_data->current_step_phase = 0;
+    
+    // Set simulation as active BEFORE children check it
+    shared_data->simulation_active = 1;
+    shared_data->abort_simulation = false;
     
     pthread_mutexattr_destroy(&mutex_attr);
     pthread_condattr_destroy(&cond_attr);
@@ -124,4 +140,9 @@ void cleanup_shared_memory(SharedSimulationData* shared_data) {
     sem_destroy(&shared_data->time_step_sem);
     sem_destroy(&shared_data->report_sem);
     sem_destroy(&shared_data->collision_check_sem);
+    
+    // Cleanup barrier semaphores
+    sem_destroy(&shared_data->step_start_sem);
+    sem_destroy(&shared_data->step_barrier_sem);
+    sem_destroy(&shared_data->barrier_release_sem);
 }

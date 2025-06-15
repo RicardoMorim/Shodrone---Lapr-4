@@ -1,5 +1,7 @@
 package eapli.shodrone.showproposal.application;
 
+import eapli.shodrone.drone.domain.DroneModel;
+import eapli.shodrone.drone.domain.DroneType;
 import eapli.shodrone.figure.domain.FigureCode;
 import eapli.shodrone.showproposal.domain.ShowProposal;
 import eapli.shodrone.figure.domain.Figure;
@@ -7,6 +9,7 @@ import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The interface Add figure to proposal controller.
@@ -36,4 +39,17 @@ public interface AddFigureToProposalController {
      * @return the show proposal dto
      */
     ShowProposalDTO addFigureToProposal(Long proposalId, FigureCode figureCode, Map<String, String> droneTypeToModelMapping);
+
+    /**
+     * Gets the required drone types for a given figure.
+     * @param figureCode the code of the figure
+     * @return set of required drone types
+     */
+    Set<DroneType> getRequiredDroneTypesForFigure(FigureCode figureCode);
+
+    /**
+     * Lists all available drone models.
+     * @return iterable of available drone models
+     */
+    Iterable<DroneModel> listAvailableDroneModels();
 }

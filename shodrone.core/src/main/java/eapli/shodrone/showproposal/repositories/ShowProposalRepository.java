@@ -1,6 +1,7 @@
 package eapli.shodrone.showproposal.repositories;
 
 import eapli.framework.domain.repositories.DomainRepository;
+import eapli.framework.infrastructure.authz.domain.model.SystemUser;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.showproposal.domain.ProposalStatus;
 import eapli.shodrone.showproposal.domain.ShowProposal;

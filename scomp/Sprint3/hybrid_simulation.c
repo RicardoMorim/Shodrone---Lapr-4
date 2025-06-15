@@ -50,7 +50,7 @@ HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time)
     // Allocate memory for child process IDs
     env->child_pids = calloc(num_drones, sizeof(pid_t));
     if (!env->child_pids) {
-        perror("Failed to allocate child PIDs array");
+        perror("Failed to allocate childs array");
         free(env->thread_data);
         free(env);
         return NULL;
@@ -76,7 +76,7 @@ HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time)
         return NULL;
     }
     
-    // Initialize shared memory structures
+    // Initialize shared memory structures FIRST
     if (initialize_shared_memory(env->shared_data, max_time, num_drones) != 0) {
         destroy_shared_memory(env->shared_data);
         free(env->child_pids);
@@ -85,7 +85,15 @@ HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time)
         return NULL;
     }
     
+    // Ensure simulation is active BEFORE forking
+    env->shared_data->simulation_active = 1;
+    env->shared_data->abort_simulation = false;
+    
+    printf("[PARENT] Simulation marked as active, starting child processes\n");
+    
     // Fork child processes for each drone
+    printf("[PARENT] Creating %d child processes...\n", num_drones);
+    
     for (int i = 0; i < num_drones; i++) {
         pid_t child_pid = fork();
         if (child_pid == 0) {
@@ -96,7 +104,8 @@ HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time)
                 exit(1);
             }
             
-            hybrid_child_process_routine(i, shared_data);
+            // IMPORTANT: Use lockstep routine
+            hybrid_child_lockstep_routine(i, shared_data);
             
             detach_shared_memory(shared_data);
             exit(0);
@@ -108,6 +117,11 @@ HybridSimulationEnv* initialize_hybrid_environment(int num_drones, int max_time)
             return NULL;
         }
     }
+    
+    printf("[PARENT] All %d child processes created and ready\n", num_drones);
+    
+    // Give children time to initialize and attach to shared memory
+    usleep(200000); 
     
     env->simulation_running = true;
     return env;
@@ -254,7 +268,7 @@ void* collision_detection_thread_func(void* arg) {
                 if (drone1->is_valid && drone2->is_valid) {
                     double distance = calculate_distance(drone1->pos, drone2->pos);
                     
-                    // Check for hard collision ONLY when distance is exactly 0.0 (same position)
+                    // Check for hard collision 
                     if (distance == 0.0) {
                         printf("HARD COLLISION: Drone %d & %d at time %d!\n", i, j, current_time);
                         
@@ -282,7 +296,7 @@ void* collision_detection_thread_func(void* arg) {
                             *data->abort_time = current_time;
                         }
                     }
-                    // Check for proximity warning (distance > 0 but < 1.0)
+                    // Check for proximity warning 
                     else if (distance > 0.0 && distance < COLLISION_THRESHOLD) {
                         printf("COLLISION WARNING: Drone %d & %d too close (%.2f) at time %d\n", 
                                i, j, distance, current_time);
@@ -430,13 +444,26 @@ void hybrid_child_process_routine(int drone_id, SharedSimulationData* shared_dat
     }
 }
 
-void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drones, 
-                          DroneData** drone_schedule, bool* warning_flags, 
-                          bool* hard_collision_flags, EventRecord** events, 
-                          int* events_count, int* events_capacity, 
-                          int* collision_count, bool* abort_simulation, int* abort_time) {
+// US364: Lockstep synchronization implementation
+void run_hybrid_time_steps_lockstep(HybridSimulationEnv* env, int max_time, int num_drones, 
+                                   DroneData** drone_schedule, bool* warning_flags, 
+                                   bool* hard_collision_flags, EventRecord** events, 
+                                   int* events_count, int* events_capacity, 
+                                   int* collision_count, bool* abort_simulation, int* abort_time) {
     
-    // Initialize thread data using pointer access
+    printf("[LOCKSTEP] Starting lockstep simulation\n");
+    
+    // Verify children are still running
+    printf("[LOCKSTEP] Checking child process status...\n");
+    for (int i = 0; i < num_drones; i++) {
+        int status;
+        pid_t result = waitpid(env->child_pids[i], &status, WNOHANG);
+        if (result > 0) {
+            printf("[ERROR] Child %d has already terminated!\n", i);
+        }
+    }
+    
+    // Initialize thread data
     env->thread_data->env = env;
     env->thread_data->drone_schedule = drone_schedule;
     env->thread_data->max_time = max_time;
@@ -450,7 +477,7 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
     env->thread_data->abort_simulation = abort_simulation;
     env->thread_data->abort_time = abort_time;
     
-    // Create dedicated threads for US362 (silently)
+    // Start threads
     env->threads_active = true;
     
     if (pthread_create(&env->collision_detection_thread, NULL, collision_detection_thread_func, env->thread_data) != 0) {
@@ -468,47 +495,45 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
         return;
     }
     
-    // Main simulation loop
+    printf("[LOCKSTEP] Starting lockstep synchronized simulation\n");
+    
+    // Main lockstep simulation loop
     for (int t = 0; t <= max_time; t++) {
-        printf("\n--- Time Step: %d ---\n", t);
+        printf("\n--- LOCKSTEP TIME STEP: %d ---\n", t);
         
-        // Update current time in shared memory
+        // Setup barrier for this time step
         pthread_mutex_lock(&env->shared_data->simulation_mutex);
         env->shared_data->current_time = t;
-        env->shared_data->drones_reported_count = 0;
-        memset(env->shared_data->drone_reported, false, sizeof(env->shared_data->drone_reported));
+        env->shared_data->drones_at_barrier = 0;
+        env->shared_data->barrier_released = false;
+        env->shared_data->barrier_sequence++;
+        env->shared_data->current_step_phase = 0;
+        
+        // Count active drones for this timestep
+        int active_drones = count_active_drones_for_timestep(drone_schedule[t], num_drones);
+        env->shared_data->expected_active_drones = active_drones;
+        
         pthread_cond_signal(&env->shared_data->time_step_cond);
         pthread_mutex_unlock(&env->shared_data->simulation_mutex);
+               
+        // Load drone data for this timestep
+        load_timestep_data_to_shared_memory(env, drone_schedule, t, num_drones);
         
-        // Load drone data for this time step
-        pthread_mutex_lock(&env->shared_data->position_mutex);
-        int active_drones_count = 0;
-        for (int drone_id = 0; drone_id < num_drones; drone_id++) {
-            DroneData* schedule_data = &drone_schedule[t][drone_id];
-            if (schedule_data->is_valid) {
-                env->shared_data->drone_positions[drone_id] = *schedule_data;
-                env->shared_data->drone_positions[drone_id].time = t;
-                active_drones_count++;
-            } else {
-                memset(&env->shared_data->drone_positions[drone_id], 0, sizeof(DroneData));
-                env->shared_data->drone_positions[drone_id].drone_id = drone_id;
-                env->shared_data->drone_positions[drone_id].time = t;
-                env->shared_data->drone_positions[drone_id].is_valid = 0;
-            }
-        }
-        pthread_mutex_unlock(&env->shared_data->position_mutex);
+        // Signal ALL drones to start processing this timestep
+        printf("[LOCKSTEP] Processing %d drones for time step %d\n", active_drones, t);
         
-        // Signal ALL drones to proceed
-        for (int i = 0; i < num_drones; i++) {
-            sem_post(&env->shared_data->time_step_sem);
+        for (int i = 0; i < active_drones; i++) {
+            sem_post(&env->shared_data->step_start_sem);
         }
         
-        // Wait for ALL drones to report
-        for (int i = 0; i < num_drones; i++) {
-            sem_wait(&env->shared_data->report_sem);
-        }
+        // Wait for ALL drones to reach the barrier
+        wait_for_all_drones_at_barrier(env);
         
-        // Print drone positions for ALL drones that have valid data
+        // Release ALL drones from barrier
+        printf("[LOCKSTEP] All drones synchronized\n");
+        release_barrier_for_all_drones(env->shared_data);
+        
+        // Print synchronized positions
         for (int drone_id = 0; drone_id < num_drones; drone_id++) {
             DroneData* drone_data = &env->shared_data->drone_positions[drone_id];
             if (drone_data->is_valid) {
@@ -517,41 +542,45 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
             }
         }
         
-        // Only do collision detection if there are active drones
-        if (active_drones_count > 1) {
-            // Trigger collision detection 
+        // Collision detection (after ALL drones are synchronized)
+        if (active_drones > 1) {
+            printf("[LOCKSTEP] Starting collision detection\n");
             sem_post(&env->shared_data->collision_check_sem);
             
-            // Wait for collision detection to complete
+            // Wait for collision detection completion
             pthread_mutex_lock(&env->shared_data->simulation_mutex);
             pthread_cond_wait(&env->shared_data->collision_check_done_cond, &env->shared_data->simulation_mutex);
             pthread_mutex_unlock(&env->shared_data->simulation_mutex);
         }
         
-        // Check for simulation abort AFTER collision detection
+        // Check for early abort
         if (env->shared_data->abort_simulation || *abort_simulation) {
-            printf("Maximum collisions reached (%d). Aborting early.\n", MAX_COLLISIONS_BEFORE_ABORT);
+            printf("[LOCKSTEP] Early abort at time %d\n", t);
             *abort_simulation = true;
             if (*abort_time == -1) {
                 *abort_time = t;
             }
-            break; 
+            break;
         }
+        
+        printf("[LOCKSTEP] Time step %d completed\n", t);
     }
     
-    // Print appropriate ending message only if we completed normally
-    if (!*abort_simulation) {
-        printf("\n--- Simulation Summary ---\n");
-    } else {
-        printf("\n--- Simulation Aborted Early at time %d ---\n", *abort_time);
-    }
-    
-    // Signal threads to terminate (silently)
+    // Cleanup and thread termination
     env->threads_active = false;
     env->simulation_running = false;
     
-    pthread_mutex_lock(&env->shared_data->simulation_mutex);
+    printf("[LOCKSTEP] Terminating lockstep simulation\n");
+    
+    // Signal children to terminate
     env->shared_data->simulation_active = 0;
+    for (int i = 0; i < num_drones; i++) {
+        sem_post(&env->shared_data->step_start_sem);
+        sem_post(&env->shared_data->barrier_release_sem);
+    }
+    
+    // Clean thread shutdown
+    pthread_mutex_lock(&env->shared_data->simulation_mutex);
     pthread_cond_broadcast(&env->shared_data->time_step_cond);
     pthread_mutex_unlock(&env->shared_data->simulation_mutex);
     
@@ -562,20 +591,113 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
     sem_post(&env->shared_data->collision_check_sem);
     pthread_cond_broadcast(&env->shared_data->collision_check_done_cond);
     
-    // Wait for collision thread FIRST
-    printf("Waiting for collision thread to terminate...\n");
+    // Wait for threads to complete
     pthread_join(env->collision_detection_thread, NULL);
-    printf("Collision thread terminated\n");
-    
-    // Wait for synchronization thread
-    printf("Waiting for synchronization thread to terminate...\n");
     pthread_join(env->synchronization_thread, NULL);
-    printf("Synchronization thread terminated\n");
-    
-    // Wait for report thread LAST (so it prints final report after others are done)
-    printf("Waiting for report thread to terminate...\n");
     pthread_join(env->report_coordination_thread, NULL);
-    printf("Report thread terminated\n");
+    
+    if (!*abort_simulation) {
+        printf("\n=== LOCKSTEP SIMULATION COMPLETED SUCCESSFULLY ===\n");
+    } else {
+        printf("\n=== LOCKSTEP SIMULATION ABORTED EARLY AT TIME %d ===\n", *abort_time);
+    }
+}
+
+// US364: Child process routine for true lockstep coordination
+void hybrid_child_lockstep_routine(int drone_id, SharedSimulationData* shared_data) {
+    
+    while (shared_data->simulation_active && !shared_data->abort_simulation) {
+        
+        // Wait for step start signal from parent
+        sem_wait(&shared_data->step_start_sem);
+        
+        if (!shared_data->simulation_active || shared_data->abort_simulation) {
+            break;
+        }
+        
+        // Arrive at barrier
+        arrive_at_lockstep_barrier(shared_data, drone_id);
+        
+        // Wait for barrier release
+        sem_wait(&shared_data->barrier_release_sem);
+    }
+}
+
+// US364: Lockstep barrier coordination
+void arrive_at_lockstep_barrier(SharedSimulationData* shared_data, int drone_id) {
+    pthread_mutex_lock(&shared_data->simulation_mutex);
+    
+    // Mark this drone as arrived at barrier
+    shared_data->drones_at_barrier++;
+    int arrived = shared_data->drones_at_barrier;
+    int expected = shared_data->expected_active_drones;
+    
+    // Check if ALL expected drones have arrived at barrier
+    if (arrived >= expected) {
+        shared_data->barrier_released = true;
+    }
+    
+    pthread_mutex_unlock(&shared_data->simulation_mutex);
+}
+
+void wait_for_all_drones_at_barrier(HybridSimulationEnv* env) { 
+    // Wait until barrier is ready for release
+    while (!env->shared_data->barrier_released) {
+        usleep(10000); 
+        
+        // Check for abort condition
+        if (env->shared_data->abort_simulation) {
+            break;
+        }
+    }
+}    
+
+void release_barrier_for_all_drones(SharedSimulationData* shared_data) {
+    pthread_mutex_lock(&shared_data->simulation_mutex);
+    
+    int expected = shared_data->expected_active_drones;
+    
+    // Release ALL drones from barrier
+    for (int i = 0; i < expected; i++) {
+        sem_post(&shared_data->barrier_release_sem);
+    }
+    
+    // Reset barrier state for next time step
+    shared_data->drones_at_barrier = 0;
+    shared_data->barrier_released = false;
+    
+    pthread_mutex_unlock(&shared_data->simulation_mutex);
+}
+
+int count_active_drones_for_timestep(DroneData* timestep_data, int num_drones) {
+    int active_count = 0;
+    for (int i = 0; i < num_drones; i++) {
+        if (timestep_data[i].is_valid) {
+            active_count++;
+        }
+    }
+    return active_count;
+}
+
+void load_timestep_data_to_shared_memory(HybridSimulationEnv* env, DroneData** drone_schedule, int time_step, int num_drones) {
+    pthread_mutex_lock(&env->shared_data->position_mutex);
+    
+    printf("[LOCKSTEP] Loading timestep %d data to shared memory\n", time_step);
+    
+    for (int drone_id = 0; drone_id < num_drones; drone_id++) {
+        DroneData* schedule_data = &drone_schedule[time_step][drone_id];
+        if (schedule_data->is_valid) {
+            env->shared_data->drone_positions[drone_id] = *schedule_data;
+            env->shared_data->drone_positions[drone_id].time = time_step;
+        } else {
+            memset(&env->shared_data->drone_positions[drone_id], 0, sizeof(DroneData));
+            env->shared_data->drone_positions[drone_id].drone_id = drone_id;
+            env->shared_data->drone_positions[drone_id].time = time_step;
+            env->shared_data->drone_positions[drone_id].is_valid = 0;
+        }
+    }
+    
+    pthread_mutex_unlock(&env->shared_data->position_mutex);
 }
 
 void cleanup_hybrid_environment(HybridSimulationEnv* env) {

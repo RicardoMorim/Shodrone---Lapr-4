@@ -9,6 +9,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 /**
+ * Enhanced Shodrone Server:
  * - Port 12345: Original TCP server with protocol parsing
  * - Port 8080: HTTP REST API
  */
@@ -30,7 +31,7 @@ public class ShodroneServer {
 
     public void start() {
         System.out.println("=".repeat(60));
-        System.out.println("STARTING ENHANCED SHODRONE SERVER");
+        System.out.println("STARTING SHODRONE SERVER");
         System.out.println("=".repeat(60));
         
         // Start original TCP server
@@ -105,7 +106,7 @@ public class ShodroneServer {
         running = false;
         if (httpServer != null) {
             httpServer.stop(0);
-            System.out.println("HTTP server stopped");
+            System.out.println("HTTP server stopping...");
         }
         System.out.println("TCP server stopping...");
     }

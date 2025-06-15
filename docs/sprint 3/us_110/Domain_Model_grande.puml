@@ -41,7 +41,11 @@ package "Drone Aggregate" <<Rectangle>> #CCFFFF {
 
     }
 
+        class DroneType <<ValueObject>> {
+    }
+
     DroneModel "1" --> "0...*" Drone : "has instances"
+    Drone "1...*" --> "1" DroneType
 
 }
 
@@ -66,17 +70,16 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     class Keyword <<ValueObject>> {
     }
 
+    class DroneType <<ValueObject>> {
+    }
+
     enum FigureStatus <<Enum>> {
       ACTIVE
       INACTIVE
     }
 
-    ' Added missing DroneType set
-    enum DroneType <<Enum>> {
-        QUADCOPTER
-        HEXACOPTER
-        OCTOCOPTER
-    }
+
+
 
     Figure "1" --> "1" FigureStatus
     Figure "1" --> "1" DSLCode

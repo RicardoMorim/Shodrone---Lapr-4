@@ -359,6 +359,12 @@ bool record_collision_event(ThreadData* data, int drone1_id, int drone2_id,
 
 // Helper function for comprehensive report generation
 void generate_comprehensive_report(ThreadData* data) {
+    // Wait a brief moment to ensure all threads have finished their final messages
+    usleep(50000); 
+    
+    // Use a mutex to ensure report is printed atomically
+    pthread_mutex_lock(&data->env->shared_data->report_mutex);
+    
     printf("\n=== COMPREHENSIVE SIMULATION REPORT ===\n");
     printf("Total Events Recorded: %d\n", *data->events_count);
     printf("Hard Collisions: %d\n", *data->collision_count);
@@ -388,12 +394,14 @@ void generate_comprehensive_report(ThreadData* data) {
         printf("\nSimulation Status: COMPLETED normally\n");
     }
     
-    // Generate report file 
+    // Generate report file
     generate_report_file("simulation_report.txt", data->num_drones, *data->collision_count,
                         data->warning_flags, data->hard_collision_flags,
                         *data->events, *data->events_count);
     
     printf("=== END REPORT ===\n\n");
+    
+    pthread_mutex_unlock(&data->env->shared_data->report_mutex);
 }
 
 void hybrid_child_process_routine(int drone_id, SharedSimulationData* shared_data) {
@@ -554,10 +562,20 @@ void run_hybrid_time_steps(HybridSimulationEnv* env, int max_time, int num_drone
     sem_post(&env->shared_data->collision_check_sem);
     pthread_cond_broadcast(&env->shared_data->collision_check_done_cond);
     
-    // Wait for threads to complete (silently)
+    // Wait for collision thread FIRST
+    printf("Waiting for collision thread to terminate...\n");
     pthread_join(env->collision_detection_thread, NULL);
+    printf("Collision thread terminated\n");
+    
+    // Wait for synchronization thread
+    printf("Waiting for synchronization thread to terminate...\n");
     pthread_join(env->synchronization_thread, NULL);
+    printf("Synchronization thread terminated\n");
+    
+    // Wait for report thread LAST (so it prints final report after others are done)
+    printf("Waiting for report thread to terminate...\n");
     pthread_join(env->report_coordination_thread, NULL);
+    printf("Report thread terminated\n");
 }
 
 void cleanup_hybrid_environment(HybridSimulationEnv* env) {

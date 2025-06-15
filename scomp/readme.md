@@ -1,95 +1,85 @@
-# Sprint 2 
+# Sprint 3
 
 ## Diagrama de componentes da solução
 
 ```plaintext
-+-------------------------+
-|       Main Process      |
-|        (main.c)         |
-+-------------------------+
++---------------------------+
+|       Main Process        |
+|        (main.c)           |
++---------------------------+
            |
-           | 1. Processar argumentos da linha de comando
-           | 2. Configurar manipuladores de sinais
+           | 1. Processar argumentos e parsing CSV
+           | 2. Configurar ambiente híbrido
            v
-+-------------------------+
-|      CSV Parser         |
-|     (csv_parser.c)      |
-+-------------------------+
++---------------------------+
+|   Hybrid Simulation Env   |
+|  (hybrid_simulation.c)    |
++---------------------------+
            |
-           | 3. Ler parâmetros da simulação (get_simulation_parameters)
-           | 4. Carregar dados do cronograma (parse_csv_to_schedule)
-           v
-+-------------------------+
-|    Process Manager      |
-|  (process_manager.c)    |
-+-------------------------+
+           | 3. Criar memória partilhada (shared_memory.c)
+           | 4. Inicializar semáforos e mutexes
            |
-           | 5. Criar pipes (create_all_pipes)
-           | 6. Criar processos filhos (fork_all_drones)
-           |
-           |             +-----------------------+
-           |             |                       |
-           +------------>|  Processos Drone      |
-           |             |   (drone_logic.c)     |
-           |             |                       |
-           |             | - Configurar handlers |
-           |             | - Esperar por dados   |
-           |             | - Reportar posições   |
-           |             +-----------------------+
-           |                      ^  |
-           |                      |  |
-           |                      |  |
-           |                 Pipes|  |Pipes
-           |                      |  |
-           v                      |  |
-+-------------------------+       |  |
-|   Simulation Loop       |-------+  |
-|  (simulation_loop.c)    |<---------|
-|  - Histórico 3D         |
-|  - Matriz de ativos     |
-|  - Deteção colisões     |
-|  - Sincronização        |
-+-------------------------+
-           |
-           | 7. Para cada timestep:
-           |    - Enviar posições para os drones
-           |    - Receber relatórios dos drones
-           |    - Verificar colisões
-           |    - Registrar eventos
-           |    - Enviar sinais (SIGUSR1) para drones em colisão
-           v
-+-------------------------+
-|      Reporting          |
-|    (reporting.c)        |
-+-------------------------+
-           |
-           | 8. Imprimir resumo no console
-           | 9. Gerar arquivo de relatório detalhado
-           v
-+-------------------------+
-|    Process Manager      |
-|  (process_manager.c)    |
-+-------------------------+
-           |
-           | 10. Limpar pipes
-           | 11. Esperar por processos filhos (waitpid)
-           v
-+-------------------------+
-|     Main Process        |
-|       (main.c)          |
-+-------------------------+
-           |
-           | 12. Libertar memória
-           | 13. Finalizar simulação
-           v
-         [FIM]
+           |    +-------------------+    +-------------------+    +-------------------+
+           |--->| Collision Thread  |--->| Report Thread     |--->| Sync Thread       |
+           |    | (US362.1)         |    | (US362.2)         |    | (US362.3)         |
+           |    | - Scan positions  |    | - Wait on cond_var|    | - Coordinate      |
+           |    | - Detect collisions    | - Log events      |    | - Time steps      |
+           |    | - Signal events   |    | - Generate reports|    | - Synchronization |
+           |    +-------------------+    +-------------------+    +-------------------+
+           |                |                     ^                       |
+           |                |                     |                       |
+           |                +--[condition vars]---+                       |
+           |                                                              |
+           |    +---------------------------------------------------------+
+           |    |                SHARED MEMORY SEGMENT                    |
+           |    |                (shared_memory.h)                      |
+           |    |                                                        |
+           |    | - DroneData positions[MAX_DRONES]                     |
+           |    | - EventRecord events[]                                |
+           |    | - Semaphores: step_start_sem, barrier_release_sem     |
+           |    | - Mutexes: simulation_mutex, collision_mutex          |
+           |    | - Condition Variables: collision_event_cond           |
+           |    | - Barrier coordination: drones_at_barrier             |
+           |    +---------------------------------------------------------+
+           |              ^              ^              ^              ^
+           |              |              |              |              |
+           |    +---------+    +---------+    +---------+    +---------+
+           |    |             |             |             |             |
+           v    v             v             v             v             v
+    +----------+      +----------+      +----------+      +----------+
+    | Drone 0  |      | Drone 1  |      | Drone N  |      | ...      |
+    | (Child   |      | (Child   |      | (Child   |      | (Child   |
+    | Process) |      | Process) |      | Process) |      | Process) |
+    +----------+      +----------+      +----------+      +----------+
+         |                 |                 |                 |
+         | 5. hybrid_child_lockstep_routine()                  |
+         | - Wait step_start_sem                               |
+         | - Arrive at barrier                                 |
+         | - Wait barrier_release_sem                          |
+         | - Process synchronized with ALL drones              |
+         +---------------------------------------------------------+
+
+LOCKSTEP SYNCHRONIZATION FLOW (US364):
+1. Parent loads timestep data → shared memory
+2. Signal ALL drones via step_start_sem
+3. Each drone arrives at barrier (arrive_at_lockstep_barrier)
+4. Wait until ALL drones reach barrier
+5. Release ALL drones via barrier_release_sem
+6. Only then proceed to collision detection
+7. Generate reports after full synchronization
+
+CONDITION VARIABLE NOTIFICATION (US363):
+Collision Thread ──[detect collision]──> collision_event_cond ──> Report Thread
+                                                 ↑
+                                        [mutex protection]
 ```
 
 ## Script de movimento usado por um drone
 
-O movimento dos drones é definido por um ficheiro CSV externo ([csv](Sprint2/drones.csv)) que contém todas as posições programadas para todos os drones em cada momento. O script de movimento para cada drone é basicamente a sequência de posições 3D (x, y, z) que o drone deve ocupar em cada passo de tempo.
+O movimento dos drones continua a ser definido por ficheiros CSV externos, mas agora a comunicação é feita através de **memória partilhada** em vez de pipes. 
+Os dados são carregados na estrutura `SharedSimulationData` e acedidos por todos os processos drone.
 
-O formato do ficheiro CSV é o seguinte:
+Formato do ficheiro CSV (drones.csv):
 
 ```csv
 time,id,pos
@@ -99,89 +89,70 @@ time,id,pos
 0,3,"(3.50, 0.48, 6.36)"
 0,4,"(4.11, -0.44, 8.06)"
 0,5,"(5.38, 0.27, 1.29)"
-0,6,"(5.78, 0.18, 5.81)"
-0,7,"(7.33, -0.18, 4.47)"
-0,8,"(7.50, 0.17, 1.02)"
-0,9,"(8.63, -0.09, 0.53)"
-0,10,"(9.79, -0.28, 3.46)"
-0,11,"(10.51, -0.08, 7.99)"
-0,12,"(12.34, 0.35, 1.18)"
-0,13,"(12.88, 0.16, 1.93)"
-0,14,"(13.51, 0.14, 2.80)"
-1,0,"(-0.46, 1.28, 2.23)"
-1,1,"(0.77, 0.69, 9.05)"
-1,2,"(1.57, 0.95, 7.95)"
-1,3,"(2.59, 1.12, 9.89)"
-1,4,"(3.94, 1.32, 0.64)"
-1,5,"(4.64, 1.07, 4.05)"
-1,6,"(5.75, 0.52, 4.12)"
-1,7,"(7.00, 0.90, 5.48)"
-1,8,"(8.44, 0.85, 5.90)"
-1,9,"(8.75, 1.20, 7.93)"
-1,10,"(9.97, 1.03, 0.31)"
-1,11,"(11.19, 1.47, 1.92)"
-1,12,"(11.74, 1.31, 6.31)"
-1,13,"(12.81, 1.26, 6.40)"
-1,14,"(13.78, 0.81, 3.80)"
-2,0,"(0.27, 1.73, 9.22)"
-2,1,"(1.36, 1.85, 6.67)"
-2,2,"(1.73, 1.89, 2.43)"
-2,3,"(3.19, 2.39, 5.89)"
-2,4,"(4.34, 1.69, 6.60)"
-2,5,"(4.98, 1.58, 4.24)"
-2,6,"(5.53, 2.36, 8.83)"
-2,7,"(7.47, 2.00, 3.77)"
-2,8,"(8.03, 2.31, 2.04)"
-2,9,"(8.74, 2.21, 7.84)"
-2,10,"(9.54, 2.27, 2.28)"
-2,11,"(10.96, 1.70, 2.86)"
-2,12,"(11.68, 1.83, 0.10)"
-2,13,"(12.54, 2.07, 1.02)"
-2,14,"(14.33, 2.44, 2.75)"
+...
+```
+
+**Sincronização Lockstep por Timestep:**
+```
+Time 0: 15 drones → ALL wait at barrier → ALL released → Collision detection
+Time 1: 15 drones → ALL wait at barrier → ALL released → Collision detection  
+Time 2: 15 drones → ALL wait at barrier → ALL released → Collision detection
 ```
 
 ## Descrição da abordagem seguida em cada US
 
-### US261
+### US361 - Initialize Hybrid Simulation Environment
 
-- O ficheiro main.c lê o ficheiro CSV com os movimentos dos drones e prepara a simulação.
-- Para cada drone, é feito fork de um processo filho, criando pipes para comunicação bidirecional.
-- Cada processo drone executa o seu ciclo de movimentos, recebendo comandos do processo principal.
-- O processo principal gere a simulação e coordena os passos de tempo.
+- **Arquitetura Híbrida**: Combina memória partilhada para comunicação entre processos com multi-threading no processo pai
+- **Memória Partilhada**: Criada via `shmget()`/`shmat()` em shared_memory.c com estrutura `SharedSimulationData`
+- **Processos Filho**: Cada drone é um processo independente que acede à memória partilhada via `hybrid_child_lockstep_routine`
+- **Inicialização**: `initialize_hybrid_environment` configura semáforos process-shared, mutexes e condições para sincronização
+- **Gestão de Processos**: `fork()` cria processos drone que se ligam à memória partilhada via `attach_shared_memory`
 
-### US262
+### US362 - Function-Specific Threads in Parent Process
 
-- Cada processo drone envia atualizações de posição ao processo principal através de um pipe, depois de receber o comando do pai.
-- O processo principal armazena as posições numa matriz 3D: tempo | drone | coordenada, onde coordenada representa x, y, z.
-- Uma matriz auxiliar tempo | drone, indica se o drone estava ativo nesse instante.
-- O histórico completo permite analisar movimentos passados e detetar colisões.
+- **Thread de Deteção de Colisões**: `collision_detection_thread_func` monitoriza continuamente posições na memória partilhada
+- **Thread de Relatórios**: `report_generation_thread_func` processa eventos de colisão em tempo real e gera relatórios finais
+- **Thread de Sincronização**: `synchronization_thread_func` coordena progressão temporal e comunicação entre threads
+- **Sincronização Interna**: Uso de `pthread_mutex_t` e `pthread_cond_t` para coordenação thread-safe entre as funcionalidades
+- **Separação de Responsabilidades**: Cada thread tem função específica e opera de forma concorrente e independente
 
-### US263
+### US363 - Condition Variable Notification Upon Collision
 
-- A cada passo de tempo, o processo principal compara as posições dos drones ativos.
-- Se dois drones ocupam exatamente a mesma posição, é registada uma colisão grave (hard collision) e ambos recebem SIGUSR1.
-- Se a distância for inferior ao limiar, mas não igual, é registado um aviso (warning).
-- Todos os eventos (colisões e avisos) são registados numa lista dinâmica.
-- Se o número de colisões graves atingir o limite, a simulação termina antecipadamente, enviando sinais de terminação.
-- Os drones tratam SIGUSR1 bloqueando outros sinais durante o handler e notificam o utilizador.
+- **Monitorização Contínua**: Thread de colisões verifica `drone_positions` em cada timestep
+- **Notificação Imediata**: Ao detetar colisão, sinaliza `collision_event_cond` usando `pthread_cond_signal()`
+- **Espera Responsiva**: Thread de relatórios usa `pthread_cond_timedwait()` para resposta imediata aos eventos
+- **Thread Safety**: Todas as operações protegidas por `report_mutex` e `collision_mutex`
+- **Registo em Tempo Real**: Eventos são processados e registados imediatamente após deteção, mantendo histórico completo
 
-### US264
+### US364 - Step-by-Step Lockstep Synchronization
 
-- A simulação avança passo a passo: só avança para o próximo tempo após receber todas as posições dos drones ativos.
-- Cada drone só envia a sua posição quando recebe o comando do processo principal, garantindo sincronização lógica.
-- Isto garante uma simulação realista e sincronizada, refletindo a execução no mundo real.
+- **Sincronização de Barreira**: Implementação de barreira verdadeira onde TODOS os drones devem chegar ao ponto de sincronização antes de QUALQUER um avançar
+- **Semáforos Múltiplos**:
+    - `step_start_sem`: Sinaliza início de novo timestep
+    - `barrier_release_sem`: Liberta drones após sincronização completa
+- **Coordenação de Estado**: `drones_at_barrier` e `expected_active_drones` garantem contagem precisa
+- **Progressão Lockstep**: `run_hybrid_time_steps_lockstep` coordena progressão temporal síncrona
+- **Gestão Dinâmica**: `count_active_drones_for_timestep` adapta barreira ao número real de drones ativos
 
-### US265
+### US365 - Generate and Store Final Simulation Report
 
-- No final da simulação, o reporting.c gera um ficheiro de relatório detalhado.
-- O relatório inclui informações sobre colisões, posições finais dos drones e eventos ocorridos.
-- O relatório permite ao utilizador avaliar se a figura é segura para ser usada num espetáculo real.
+- **Agregação de Dados**: Thread de relatórios recolhe eventos, status dos drones e métricas da memória partilhada
+- **Relatório Duplo**:
+    - **Console**: `generate_comprehensive_report` - Sumário em tempo real
+    - **Ficheiro**: `generate_report_file` - Relatório persistente estruturado
+- **Informação Completa**:
+    - Total de drones e status individual
+    - Eventos detalhados com timestamps e posições exatas
+    - Classificação de eventos (hard collision vs proximity warning)
+- **Resultado de Validação**: Determinação clara PASS/FAIL baseada em colisões graves
+- **Armazenamento Persistente**: Relatório salvo em simulation_report.txt para referência futura
 
-## Autoavaliação de compromisso de cada elemento do grupo no desenvolvimento da solução(0 – 100 %).
+##  Autoavaliação de compromisso de cada elemento do grupo no desenvolvimento da solução(0 – 100 %).
 
 | Grupo             | Número  | Auto-avaliação |
 |-------------------|---------|----------------|
 | Ricardo Morim     | 1230481 | 90%            |
-| Ana Filipa Alves  | 1230929 | 75%            |
-| Marisa Afonso     | 1231151 | 75%            |
-| Gonçalo Fernandes | 1231170 | 75%            |
+| Ana Filipa Alves  | 1230929 |  90%             |
+| Marisa Afonso     | 1231151 |   90%            |
+| Gonçalo Fernandes | 1231170 | 90%              |

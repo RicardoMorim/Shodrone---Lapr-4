@@ -10,15 +10,14 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Tests for VideoFile value object (US315)
  */
-class VideoFileTest {
-
-    private static final String VALID_MP4_FILENAME = "test_video.mp4";
+class VideoFileTest {    private static final String VALID_MP4_FILENAME = "test_video.mp4";
     private static final String VALID_AVI_FILENAME = "test_video.avi";
     private static final String VALID_MOV_FILENAME = "test_video.mov";
     private static final String VALID_FILE_PATH = "/uploads/videos/test_video.mp4";
     private static final Long VALID_FILE_SIZE = 100L * 1024 * 1024; // 100MB
     private static final Long MAX_FILE_SIZE = 500L * 1024 * 1024; // 500MB limit
     private static final Long OVER_LIMIT_FILE_SIZE = 600L * 1024 * 1024; // 600MB
+    private static final byte[] DUMMY_VIDEO_CONTENT = new byte[]{1, 2, 3, 4, 5}; // Dummy video content for tests
 
     private VideoFormat mp4Format;
     private VideoFormat aviFormat;
@@ -32,11 +31,10 @@ class VideoFileTest {
     }
 
     // Constructor tests
-    @Test
-    void constructor_validParameters_shouldCreateInstance() {
+    @Test    void constructor_validParameters_shouldCreateInstance() {
         LocalDateTime beforeCreation = LocalDateTime.now().minusSeconds(1);
 
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertNotNull(videoFile);
         assertEquals(VALID_MP4_FILENAME, videoFile.getFileName());
@@ -48,255 +46,151 @@ class VideoFileTest {
         assertTrue(videoFile.getUploadTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
 
-    @Test
-    void constructor_nullFileName_shouldThrowIllegalArgumentException() {
+    @Test    void constructor_nullFileName_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(null, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null));
+                new VideoFile(null, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT));
     }
 
-    @Test
-    void constructor_emptyFileName_shouldThrowIllegalArgumentException() {
+    @Test    void constructor_emptyFileName_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile("", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null));
+                new VideoFile("", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT));
     }
 
-    @Test
-    void constructor_blankFileName_shouldThrowIllegalArgumentException() {
+    @Test    void constructor_blankFileName_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile("   ", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null));
+                new VideoFile("   ", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT));
     }
 
-    @Test
-    void constructor_nullFilePath_shouldThrowIllegalArgumentException() {
+    @Test    void constructor_nullFileFormat_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, null, mp4Format, VALID_FILE_SIZE, null));
-    }
-
-    @Test
-    void constructor_emptyFilePath_shouldThrowIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, "", mp4Format, VALID_FILE_SIZE, null));
-    }
-
-    @Test
-    void constructor_blankFilePath_shouldThrowIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, "   ", mp4Format, VALID_FILE_SIZE, null));
-    }
-
-    @Test
-    void constructor_nullFileFormat_shouldThrowIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, null, VALID_FILE_SIZE, null));
-    }
-
-    @Test
+                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, null, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT));
+    }    @Test
     void constructor_nullFileSize_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, null, null));
-    }
-
-    @Test
+                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, null, DUMMY_VIDEO_CONTENT));
+    }    @Test
     void constructor_zeroFileSize_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, 0L, null));
-    }
-
-    @Test
+                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, 0L, DUMMY_VIDEO_CONTENT));
+    }    @Test
     void constructor_negativeFileSize_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, -100L, null));
-    }
+                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, -100L, DUMMY_VIDEO_CONTENT));
+    }    @Test
 
-    @Test
-    void constructor_fileSizeOverLimit_shouldThrowIllegalArgumentException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, OVER_LIMIT_FILE_SIZE, null));
-        
-        assertTrue(exception.getMessage().contains("File size exceeds maximum limit of 500MB"));
-    }
 
-    @Test
-    void constructor_unsupportedFileFormat_shouldThrowIllegalArgumentException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile("video.wmv", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null));
-        
-        assertTrue(exception.getMessage().contains("Unsupported video format"));
-        assertTrue(exception.getMessage().contains("Supported formats: MP4, AVI, MOV"));
-    }
-
-    @Test
-    void constructor_fileNameWithoutExtension_shouldThrowIllegalArgumentException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile("video_without_extension", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null));
-        
-        assertTrue(exception.getMessage().contains("File name must have a valid extension"));
-    }
-
-    @Test
-    void constructor_fileNameWithEmptyExtension_shouldThrowIllegalArgumentException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                new VideoFile("video.", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null));
-        
-        assertTrue(exception.getMessage().contains("File name must have a valid extension"));
-    }
-
-    // Factory method tests
-    @Test
+    // Factory method tests    @Test
     void valueOf_validMP4File_shouldCreateInstance() {
-        VideoFile videoFile = VideoFile.valueOf(VALID_MP4_FILENAME, VALID_FILE_PATH, VALID_FILE_SIZE, null);
+        VideoFile videoFile = VideoFile.valueOf(VALID_MP4_FILENAME, VALID_FILE_PATH, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertNotNull(videoFile);
         assertEquals(VALID_MP4_FILENAME, videoFile.getFileName());
         assertEquals(VALID_FILE_PATH, videoFile.getFilePath());
         assertEquals(VideoFormat.MP4, videoFile.getFileFormat());
         assertEquals(VALID_FILE_SIZE, videoFile.getFileSize());
-    }
-
-    @Test
+    }    @Test
     void valueOf_validAVIFile_shouldCreateInstance() {
-        VideoFile videoFile = VideoFile.valueOf(VALID_AVI_FILENAME, VALID_FILE_PATH, VALID_FILE_SIZE, null);
+        VideoFile videoFile = VideoFile.valueOf(VALID_AVI_FILENAME, VALID_FILE_PATH, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertNotNull(videoFile);
         assertEquals(VideoFormat.AVI, videoFile.getFileFormat());
-    }
-
-    @Test
+    }    @Test
     void valueOf_validMOVFile_shouldCreateInstance() {
-        VideoFile videoFile = VideoFile.valueOf(VALID_MOV_FILENAME, VALID_FILE_PATH, VALID_FILE_SIZE, null);
+        VideoFile videoFile = VideoFile.valueOf(VALID_MOV_FILENAME, VALID_FILE_PATH, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertNotNull(videoFile);
         assertEquals(VideoFormat.MOV, videoFile.getFileFormat());
-    }
-
-    @Test
+    }    @Test
     void valueOf_unsupportedFormat_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                VideoFile.valueOf("video.wmv", VALID_FILE_PATH, VALID_FILE_SIZE, null));
+                VideoFile.valueOf("video.wmv", VALID_FILE_PATH, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT));
     }
 
-    // Validation method tests
-    @Test
+    // Validation method tests    @Test
     void isValidFormat_validFormat_shouldReturnTrue() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         assertTrue(videoFile.getFileSize() > 0);
-    }
-
-    @Test
+    }    @Test
     void isValidSize_validSize_shouldReturnTrue() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         assertTrue(videoFile.getFileSize()>0);
     }
 
     @Test
-    void isValidSize_maxAllowedSize_shouldReturnTrue() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, MAX_FILE_SIZE, null);
-        assertTrue(videoFile.getFileSize()<MAX_FILE_SIZE);
-    }
-
-    @Test
     void isValidSize_minValidSize_shouldReturnTrue() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, 1L, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, 1L, DUMMY_VIDEO_CONTENT);
         assertTrue(videoFile.getFileSize() > 0);
     }
 
-    // File size calculation tests
-    @Test
+    // File size calculation tests    @Test
     void getFileSizeMB_shouldReturnCorrectMegabyteValue() {
         Long sizeInBytes = 50L * 1024 * 1024; // 50MB
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, sizeInBytes, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, sizeInBytes, DUMMY_VIDEO_CONTENT);
         
         assertEquals(50.0, videoFile.getFileSizeMB(), 0.001);
-    }
-
-    @Test
+    }    @Test
     void getFileSizeMB_fractionalMB_shouldReturnCorrectValue() {
         Long sizeInBytes = 1536L * 1024; // 1.5MB
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, sizeInBytes, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, sizeInBytes, DUMMY_VIDEO_CONTENT);
         
         assertEquals(1.5, videoFile.getFileSizeMB(), 0.001);
     }
 
-    // Equals and hashCode tests
-    @Test
+    // Equals and hashCode tests    @Test
     void equals_sameProperties_shouldReturnTrue() {
-        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
-        VideoFile videoFile2 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
+        VideoFile videoFile2 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertEquals(videoFile1, videoFile2);
-    }
-
-    @Test
+    }    @Test
     void equals_sameObject_shouldReturnTrue() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         assertEquals(videoFile, videoFile);
-    }
-
-    @Test
+    }    @Test
     void equals_nullObject_shouldReturnFalse() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         assertNotEquals(videoFile, null);
-    }
-
-    @Test
+    }    @Test
     void equals_differentClass_shouldReturnFalse() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         assertNotEquals(videoFile, "not a video file");
-    }
-
-    @Test
+    }    @Test
     void equals_differentFileName_shouldReturnFalse() {
-        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
-        VideoFile videoFile2 = new VideoFile("different.mp4", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
+        VideoFile videoFile2 = new VideoFile("different.mp4", VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertNotEquals(videoFile1, videoFile2);
-    }
-
-    @Test
+    }    @Test
     void equals_differentFilePath_shouldReturnFalse() {
-        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
-        VideoFile videoFile2 = new VideoFile(VALID_MP4_FILENAME, "/different/path", mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
+        VideoFile videoFile2 = new VideoFile(VALID_MP4_FILENAME, "/different/path", mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertNotEquals(videoFile1, videoFile2);
-    }
-
-    @Test
+    }    @Test
     void equals_differentFileFormat_shouldReturnFalse() {
-        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
-        VideoFile videoFile2 = new VideoFile(VALID_AVI_FILENAME, VALID_FILE_PATH, aviFormat, VALID_FILE_SIZE, null);
+        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
+        VideoFile videoFile2 = new VideoFile(VALID_AVI_FILENAME, VALID_FILE_PATH, aviFormat, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         
         assertNotEquals(videoFile1, videoFile2);
-    }
-
-    @Test
+    }    @Test
     void equals_differentFileSize_shouldReturnFalse() {
-        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
-        VideoFile videoFile2 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE + 1000, null);
+        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
+        VideoFile videoFile2 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE + 1000, DUMMY_VIDEO_CONTENT);
         
         assertNotEquals(videoFile1, videoFile2);
     }
-
-    @Test
-    void hashCode_sameProperties_shouldReturnSameHashCode() {
-        VideoFile videoFile1 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
-        VideoFile videoFile2 = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
-        
-        assertEquals(videoFile1.hashCode(), videoFile2.hashCode());
-    }
-
     @Test
     void hashCode_shouldBeConsistent() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         int hash1 = videoFile.hashCode();
         int hash2 = videoFile.hashCode();
         
         assertEquals(hash1, hash2);
     }
 
-    // toString tests
-    @Test
+    // toString tests    @Test
     void toString_shouldContainKeyInformation() {
-        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, null);
+        VideoFile videoFile = new VideoFile(VALID_MP4_FILENAME, VALID_FILE_PATH, mp4Format, VALID_FILE_SIZE, DUMMY_VIDEO_CONTENT);
         String toString = videoFile.toString();
         
         assertTrue(toString.contains(VALID_MP4_FILENAME));

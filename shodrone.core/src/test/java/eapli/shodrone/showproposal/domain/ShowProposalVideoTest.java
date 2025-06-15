@@ -18,9 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests for ShowProposal video functionality (US315)
  * Tests the video-related methods: addVideo, removeVideo, hasVideo, getVideoFile
  */
-class ShowProposalVideoTest {
-
-    private Customer customer;
+class ShowProposalVideoTest {    private Customer customer;
     private ShowRequest showRequest;
     private VideoFile validVideoFile;
     
@@ -28,6 +26,7 @@ class ShowProposalVideoTest {
     private static final String VIDEO_PATH = "/uploads/videos/simulation_video.mp4";
     private static final Long VIDEO_SIZE = 100L * 1024 * 1024; // 100MB
     private static final LocalDate DUMMY_DATE = LocalDate.of(2025, 1, 1);
+    private static final byte[] DUMMY_VIDEO_CONTENT = new byte[]{1, 2, 3, 4, 5}; // Dummy video content for tests
 
     @BeforeEach
     void setUp() {
@@ -46,9 +45,8 @@ class ShowProposalVideoTest {
         ExclusivityRequirements exclusivityRequirements = ExclusivityRequirements.valueOf("Standard exclusivity");
 
         showRequest = new ShowRequest(customer, place, time, requestedDroneCount, duration, description, exclusivityRequirements);
-        
-        // Setup valid video file for testing
-        validVideoFile = new VideoFile(VIDEO_FILENAME, VIDEO_PATH, VideoFormat.MP4, VIDEO_SIZE, null);
+          // Setup valid video file for testing
+        validVideoFile = new VideoFile(VIDEO_FILENAME, VIDEO_PATH, VideoFormat.MP4, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
     }
 
     private ShowProposal createValidShowProposal() {
@@ -83,9 +81,8 @@ class ShowProposalVideoTest {
         // Add first video
         proposal.addVideo(validVideoFile);
         assertTrue(proposal.hasVideo());
-        
-        // Create and add second video
-        VideoFile secondVideo = new VideoFile("second_video.avi", "/uploads/second.avi", VideoFormat.AVI, VIDEO_SIZE, null);
+          // Create and add second video
+        VideoFile secondVideo = new VideoFile("second_video.avi", "/uploads/second.avi", VideoFormat.AVI, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(secondVideo);
         
         // Should still have only one video, but it should be the second one
@@ -201,9 +198,8 @@ class ShowProposalVideoTest {
         assertTrue(proposal.hasVideo());
         assertTrue(proposal.getVideoFile().isPresent());
         assertEquals(validVideoFile, proposal.getVideoFile().get());
-        
-        // Replace with different video
-        VideoFile newVideo = new VideoFile("new_video.mov", "/uploads/new.mov", VideoFormat.MOV, VIDEO_SIZE / 2, null);
+          // Replace with different video
+        VideoFile newVideo = new VideoFile("new_video.mov", "/uploads/new.mov", VideoFormat.MOV, VIDEO_SIZE / 2, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(newVideo);
         assertTrue(proposal.hasVideo());
         assertEquals(newVideo, proposal.getVideoFile().get());
@@ -222,19 +218,18 @@ class ShowProposalVideoTest {
     @Test
     void videoOperations_withDifferentVideoFormats_shouldWorkCorrectly() {
         ShowProposal proposal = createValidShowProposal();
-        
-        // Test MP4
-        VideoFile mp4Video = new VideoFile("video.mp4", "/path/video.mp4", VideoFormat.MP4, VIDEO_SIZE, null);
+          // Test MP4
+        VideoFile mp4Video = new VideoFile("video.mp4", "/path/video.mp4", VideoFormat.MP4, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(mp4Video);
         assertEquals(mp4Video, proposal.getVideoFile().get());
         
         // Test AVI
-        VideoFile aviVideo = new VideoFile("video.avi", "/path/video.avi", VideoFormat.AVI, VIDEO_SIZE, null);
+        VideoFile aviVideo = new VideoFile("video.avi", "/path/video.avi", VideoFormat.AVI, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(aviVideo);
         assertEquals(aviVideo, proposal.getVideoFile().get());
         
         // Test MOV
-        VideoFile movVideo = new VideoFile("video.mov", "/path/video.mov", VideoFormat.MOV, VIDEO_SIZE, null);
+        VideoFile movVideo = new VideoFile("video.mov", "/path/video.mov", VideoFormat.MOV, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(movVideo);
         assertEquals(movVideo, proposal.getVideoFile().get());
     }
@@ -242,10 +237,9 @@ class ShowProposalVideoTest {
     @Test
     void videoOperations_withLargeVideoFile_shouldWorkCorrectly() {
         ShowProposal proposal = createValidShowProposal();
-        
-        // Test with maximum allowed size (500MB)
+          // Test with maximum allowed size (500MB)
         Long maxSize = 500L * 1024 * 1024;
-        VideoFile largeVideo = new VideoFile("large_video.mp4", "/path/large.mp4", VideoFormat.MP4, maxSize, null);
+        VideoFile largeVideo = new VideoFile("large_video.mp4", "/path/large.mp4", VideoFormat.MP4, maxSize, DUMMY_VIDEO_CONTENT);
         
         proposal.addVideo(largeVideo);
         
@@ -267,7 +261,7 @@ class ShowProposalVideoTest {
     void addVideo_withMinimumValidSize_shouldWork() {
         ShowProposal proposal = createValidShowProposal();
         
-        VideoFile smallVideo = new VideoFile("small.mp4", "/path/small.mp4", VideoFormat.MP4, 1L, null);
+        VideoFile smallVideo = new VideoFile("small.mp4", "/path/small.mp4", VideoFormat.MP4, 1L, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(smallVideo);
         
         assertTrue(proposal.hasVideo());
@@ -277,20 +271,19 @@ class ShowProposalVideoTest {
     @Test
     void addVideo_consecutiveReplacements_shouldWork() {
         ShowProposal proposal = createValidShowProposal();
-        
-        // Add first video
-        VideoFile video1 = new VideoFile("video1.mp4", "/path/video1.mp4", VideoFormat.MP4, VIDEO_SIZE, null);
+          // Add first video
+        VideoFile video1 = new VideoFile("video1.mp4", "/path/video1.mp4", VideoFormat.MP4, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(video1);
         assertEquals(video1, proposal.getVideoFile().get());
         
         // Replace with second video
-        VideoFile video2 = new VideoFile("video2.avi", "/path/video2.avi", VideoFormat.AVI, VIDEO_SIZE, null);
+        VideoFile video2 = new VideoFile("video2.avi", "/path/video2.avi", VideoFormat.AVI, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(video2);
         assertEquals(video2, proposal.getVideoFile().get());
         assertNotEquals(video1, proposal.getVideoFile().get());
         
         // Replace with third video
-        VideoFile video3 = new VideoFile("video3.mov", "/path/video3.mov", VideoFormat.MOV, VIDEO_SIZE, null);
+        VideoFile video3 = new VideoFile("video3.mov", "/path/video3.mov", VideoFormat.MOV, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(video3);
         assertEquals(video3, proposal.getVideoFile().get());
         assertNotEquals(video2, proposal.getVideoFile().get());
@@ -321,9 +314,8 @@ class ShowProposalVideoTest {
     @Test
     void videoOperations_edgeCaseFilenames_shouldWork() {
         ShowProposal proposal = createValidShowProposal();
-        
-        // Test with filename containing numbers and special characters
-        VideoFile specialVideo = new VideoFile("video_test-123.mp4", "/uploads/special/video_test-123.mp4", VideoFormat.MP4, VIDEO_SIZE, null);
+          // Test with filename containing numbers and special characters
+        VideoFile specialVideo = new VideoFile("video_test-123.mp4", "/uploads/special/video_test-123.mp4", VideoFormat.MP4, VIDEO_SIZE, DUMMY_VIDEO_CONTENT);
         proposal.addVideo(specialVideo);
         
         assertTrue(proposal.hasVideo());

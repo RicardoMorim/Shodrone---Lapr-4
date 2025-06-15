@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Optional;
 
+import static eapli.shodrone.server.presentation.Utils.handleCors;
+
 class MediaHandler implements HttpHandler {
     private final ShowProposalRepository proposalRepository = PersistenceContext.repositories().showProposals();
     private final GeneratedProposalDocumentRepository documentRepository = PersistenceContext.repositories().generatedProposalDocuments();
@@ -23,6 +25,12 @@ class MediaHandler implements HttpHandler {
         String path = exchange.getRequestURI().getPath();
 
         System.out.printf("🎬 [HTTP] %s %s%n", method, path);
+
+        // Handle CORS preflight
+        if ("OPTIONS".equals(method)) {
+            handleCors(exchange);
+            return;
+        }
 
         if ("GET".equals(method)) {
             if (path.matches("/api/proposals/\\d+/video")) {
@@ -61,6 +69,9 @@ class MediaHandler implements HttpHandler {
 
             VideoFile videoFile = proposal.getVideoFile().get();
             byte[] videoContent = videoFile.getVideoContent();
+
+            // Set CORS headers
+            setCorsHeaders(exchange);
 
             // Send video with proper headers
             exchange.getResponseHeaders().set("Content-Type", videoFile.getMimeType());
@@ -102,10 +113,13 @@ class MediaHandler implements HttpHandler {
                 return;
             }
 
-            String fileName = String.format("Proposal_%d_%s.pdf", 
-                proposalId, 
-                document.getGeneratedAt().toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"))
+            String fileName = String.format("Proposal_%d_%s.pdf",
+                    proposalId,
+                    document.getGeneratedAt().toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"))
             );
+
+            // Set CORS headers
+            setCorsHeaders(exchange);
 
             // Send PDF with proper headers
             exchange.getResponseHeaders().set("Content-Type", "application/pdf");
@@ -133,7 +147,7 @@ class MediaHandler implements HttpHandler {
     private void handleVideoInfoRequest(HttpExchange exchange, String path) throws IOException {
         try {
             Long proposalId = extractProposalId(path);
-            
+
             Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
             if (proposalOpt.isEmpty()) {
                 sendError(exchange, 404, "Proposal not found");
@@ -147,7 +161,7 @@ class MediaHandler implements HttpHandler {
             }
 
             VideoFile videoFile = proposal.getVideoFile().get();
-            
+
             String jsonResponse = String.format("""
                 {
                     "proposalId": %d,
@@ -158,17 +172,20 @@ class MediaHandler implements HttpHandler {
                     "uploadedAt": "%s",
                     "servingUrl": "http://localhost:8080/api/proposals/%d/video"
                 }
-                """, 
-                proposalId,
-                videoFile.getFileName(),
-                videoFile.getFileFormat(),
-                videoFile.getFileSizeMB(),
-                videoFile.getMimeType(),
-                videoFile.getUploadTimestamp(),
-                proposalId
+                """,
+                    proposalId,
+                    videoFile.getFileName(),
+                    videoFile.getFileFormat(),
+                    videoFile.getFileSizeMB(),
+                    videoFile.getMimeType(),
+                    videoFile.getUploadTimestamp(),
+                    proposalId
             );
 
+            // Set CORS headers
+            setCorsHeaders(exchange);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
+
             exchange.sendResponseHeaders(200, jsonResponse.length());
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(jsonResponse.getBytes());
@@ -188,7 +205,7 @@ class MediaHandler implements HttpHandler {
     private void handlePdfInfoRequest(HttpExchange exchange, String path) throws IOException {
         try {
             Long proposalId = extractProposalId(path);
-            
+
             Optional<GeneratedProposalDocument> documentOpt = documentRepository.findLatestByProposalId(proposalId);
             if (documentOpt.isEmpty()) {
                 sendError(exchange, 404, "PDF document not found");
@@ -196,7 +213,7 @@ class MediaHandler implements HttpHandler {
             }
 
             GeneratedProposalDocument document = documentOpt.get();
-            
+
             String jsonResponse = String.format("""
                 {
                     "proposalId": %d,
@@ -207,17 +224,20 @@ class MediaHandler implements HttpHandler {
                     "pdfUrl": "http://localhost:8080/api/proposals/%d/pdf",
                     "hasContent": %s
                 }
-                """, 
-                proposalId,
-                document.getId(),
-                document.getGeneratedAt(),
-                document.getPdfContent().length / 1024.0,
-                document.getPdfContent().length / (1024.0 * 1024.0),
-                proposalId,
-                document.getPdfContent() != null && document.getPdfContent().length > 0
+                """,
+                    proposalId,
+                    document.getId(),
+                    document.getGeneratedAt(),
+                    document.getPdfContent().length / 1024.0,
+                    document.getPdfContent().length / (1024.0 * 1024.0),
+                    proposalId,
+                    document.getPdfContent() != null && document.getPdfContent().length > 0
             );
 
+            // Set CORS headers
+            setCorsHeaders(exchange);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
+
             exchange.sendResponseHeaders(200, jsonResponse.length());
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(jsonResponse.getBytes());
@@ -237,7 +257,7 @@ class MediaHandler implements HttpHandler {
     private void handleProposalInfoRequest(HttpExchange exchange, String path) throws IOException {
         try {
             Long proposalId = extractProposalId(path);
-            
+
             Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
             if (proposalOpt.isEmpty()) {
                 sendError(exchange, 404, "Proposal not found");
@@ -254,7 +274,7 @@ class MediaHandler implements HttpHandler {
             jsonBuilder.append(String.format("  \"status\": \"%s\",\n", proposal.getStatus()));
             jsonBuilder.append(String.format("  \"hasVideo\": %s,\n", proposal.hasVideo()));
             jsonBuilder.append(String.format("  \"hasPdf\": %s,\n", documentOpt.isPresent()));
-            
+
             // Video information
             if (proposal.hasVideo()) {
                 VideoFile videoFile = proposal.getVideoFile().get();
@@ -266,7 +286,7 @@ class MediaHandler implements HttpHandler {
             } else {
                 jsonBuilder.append("  \"video\": null,\n");
             }
-            
+
             // PDF information
             if (documentOpt.isPresent()) {
                 GeneratedProposalDocument document = documentOpt.get();
@@ -279,13 +299,13 @@ class MediaHandler implements HttpHandler {
             } else {
                 jsonBuilder.append("  \"pdf\": null,\n");
             }
-            
+
             // URLs for direct access
             jsonBuilder.append("  \"urls\": {\n");
-            jsonBuilder.append(String.format("    \"videoUrl\": %s,\n", 
-                proposal.hasVideo() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/video\"" : "null"));
-            jsonBuilder.append(String.format("    \"pdfUrl\": %s,\n", 
-                documentOpt.isPresent() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/pdf\"" : "null"));
+            jsonBuilder.append(String.format("    \"videoUrl\": %s,\n",
+                    proposal.hasVideo() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/video\"" : "null"));
+            jsonBuilder.append(String.format("    \"pdfUrl\": %s,\n",
+                    documentOpt.isPresent() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/pdf\"" : "null"));
             jsonBuilder.append(String.format("    \"videoInfoUrl\": \"http://localhost:8080/api/proposals/%d/video/info\",\n", proposalId));
             jsonBuilder.append(String.format("    \"pdfInfoUrl\": \"http://localhost:8080/api/proposals/%d/pdf/info\"\n", proposalId));
             jsonBuilder.append("  }\n");
@@ -293,13 +313,16 @@ class MediaHandler implements HttpHandler {
 
             String jsonResponse = jsonBuilder.toString();
 
+            // Set CORS headers
+            setCorsHeaders(exchange);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
+
             exchange.sendResponseHeaders(200, jsonResponse.length());
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(jsonResponse.getBytes());
             }
 
-            System.out.printf("📊 [HTTP] ✅ Served complete info for proposal %d (hasVideo: %s, hasPdf: %s)%n", 
+            System.out.printf("📊 [HTTP] ✅ Served complete info for proposal %d (hasVideo: %s, hasPdf: %s)%n",
                     proposalId, proposal.hasVideo(), documentOpt.isPresent());
 
         } catch (NumberFormatException e) {
@@ -315,6 +338,12 @@ class MediaHandler implements HttpHandler {
         return Long.parseLong(pathParts[3]);
     }
 
+    private void setCorsHeaders(HttpExchange exchange) {
+        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    }
+
     private void sendError(HttpExchange exchange, int statusCode, String message) throws IOException {
         String errorResponse = String.format("""
             {
@@ -323,8 +352,11 @@ class MediaHandler implements HttpHandler {
                 "timestamp": "%s"
             }
             """, message, statusCode, java.time.LocalDateTime.now());
-        
+
+        // Set CORS headers for error responses too
+        setCorsHeaders(exchange);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
+
         exchange.sendResponseHeaders(statusCode, errorResponse.length());
         try (OutputStream os = exchange.getResponseBody()) {
             os.write(errorResponse.getBytes());

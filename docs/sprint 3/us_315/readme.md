@@ -49,7 +49,7 @@ Key domain concepts:
 
 ### 4.2 Class Diagram
 
-![Class Diagram](4.design/puml/class-diagram-us315.svg)
+![Class Diagram](4.design/svg/class-diagram-us315.svg)
 
 ### 4.3 Design Patterns
 

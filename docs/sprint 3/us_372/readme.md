@@ -121,7 +121,7 @@ Main components:
 - CustomerRepresentativeRepositoryInterface & SystemUserRepository
     - Used to resolve the authenticated user to the correct customer VAT number.
 
-- CheckShowDatesControlle
+- CheckShowDatesController
     - Application controller that authenticates the user, retrieves the associated customer representative, and fetches the shows for that customer using the repository and mapper.
   
   
@@ -153,32 +153,8 @@ Demonstration Instructions:
 - If no shows are scheduled, the UI indicates "NONE" or an empty list.
 
 
-## 7. Thought Process
 
-The first step was to understand the user story requirements:
-- The Customer needs to view a list of their scheduled shows through the Customer App.
-- The system must authenticate the customer and ensure only their own shows are displayed.
-- Each show must present the date, time, location, and duration.
-- The solution must integrate with the existing authentication and persistence infrastructure.
-
-Implementation:
-
-- **Initial Focus**:
-  - Focused on enabling the retrieval of scheduled shows for the authenticated customer representative.
-  - Ensured that only shows belonging to the logged-in customer are returned, using the customer representative’s username to resolve their identity and associated VAT number of their customer.
-  - Designed the domain model and repository interfaces to support efficient queries by customer VAT.
-
-- **Refinements**:
-  - Introduced a DTO and mapper to decouple the domain from the presentation layer and ensure only the required fields are exposed.
-  - Implemented the server protocol handler to parse requests, invoke the controller, and format the response for the UI.
-  - Added error handling for missing parameters and empty results, providing clear feedback to the user.
-
-- **Finalization**:
-  - Integrated the UI with the server protocol, allowing the customer to select "Check My Show Dates" and view their scheduled shows.
-  - Verified the end-to-end flow through acceptance and integration tests, ensuring correct data retrieval, formatting, and security.
-
-
-## 8. Observations
+## 7. Observations
 
 - N/A
 

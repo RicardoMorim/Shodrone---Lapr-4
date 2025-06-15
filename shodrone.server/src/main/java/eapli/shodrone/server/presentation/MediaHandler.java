@@ -1,12 +1,10 @@
 package eapli.shodrone.server.presentation;
 
-import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import eapli.shodrone.showproposal.domain.GeneratedProposalDocument;
 import eapli.shodrone.showproposal.domain.ShowProposal;
-import eapli.shodrone.showproposal.domain.ShowProposalFigure;
 import eapli.shodrone.showproposal.domain.VideoFile;
 import eapli.shodrone.showproposal.repositories.GeneratedProposalDocumentRepository;
 import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
@@ -20,65 +18,6 @@ import static eapli.shodrone.server.presentation.Utils.handleCors;
 class MediaHandler implements HttpHandler {
     private final ShowProposalRepository proposalRepository = PersistenceContext.repositories().showProposals();
     private final GeneratedProposalDocumentRepository documentRepository = PersistenceContext.repositories().generatedProposalDocuments();
-
-    private void handleProposalInfo(HttpExchange exchange, Long proposalId) throws IOException {
-        try {
-            Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
-            if (proposalOpt.isEmpty()) {
-                Utils.sendJsonResponse(exchange, 404, "{\"error\":\"Proposal not found\"}");
-                return;
-            }
-
-            ShowProposal proposal = proposalOpt.get();
-
-            // Create response with metadata ONLY - no binary content
-            Map<String, Object> response = new HashMap<>();
-            response.put("id", proposal.identity());
-            response.put("status", proposal.getStatus().toString());
-            response.put("description", proposal.getShowDescription());
-            response.put("customer", proposal.getCustomerVat().toString());
-            response.put("duration", proposal.getDuration());
-            response.put("totalDroneCount", proposal.getTotalDroneCount());
-
-            // Include metadata about video/PDF availability - NOT the content itself
-            if (proposal.getVideoFile().isPresent()) {
-                response.put("hasVideo", true);
-                response.put("videoFilename", proposal.getVideoFile().get().getFileName());
-                response.put("videoFormat", proposal.getVideoFile().get().getFileFormat());
-                response.put("videoSize", proposal.getVideoFile().get().getFileSizeMB());
-                response.put("videoUploadTimestamp", proposal.getVideoFile().get().getUploadTimestamp());
-            } else {
-                response.put("hasVideo", false);
-            }
-
-            // Check if PDF exists (you might need to implement this check)
-            response.put("hasPdf", checkIfPdfExists(proposalId));
-
-            // Include figures info
-            List<Map<String, Object>> figuresInfo = new ArrayList<>();
-            for (ShowProposalFigure figure : proposal.getFigures()) {
-                Map<String, Object> figureInfo = new HashMap<>();
-                figureInfo.put("code", figure.getFigure().code().toString());
-                figureInfo.put("description", figure.getFigure().description().toString());
-                figureInfo.put("position", figure.getPosition());
-                figuresInfo.add(figureInfo);
-            }
-            response.put("figures", figuresInfo);
-
-            // transform to json
-            String jsonResponse = Utils.toJson(response);
-
-            // Send the response (without binary content)
-            Utils.sendJsonResponse(exchange, 200, jsonResponse);
-
-            System.out.printf("[HTTP] Served complete info for proposal %d (hasVideo: %s, hasPdf: %s)%n",
-                    proposalId, response.get("hasVideo"), response.get("hasPdf"));
-
-        } catch (Exception e) {
-            System.err.printf("[HTTP] Error serving proposal info: %s%n", e.getMessage());
-            Utils.sendJsonResponse(exchange, 500, "{\"error\":\"Internal server error\"}");
-        }
-    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
@@ -394,7 +333,7 @@ class MediaHandler implements HttpHandler {
                 VideoFile videoFile = proposal.getVideoFile().get();
                 jsonBuilder.append("  \"video\": {\n");
                 jsonBuilder.append(String.format("    \"fileName\": \"%s\",\n", videoFile.getFileName()));
-                jsonBuilder.append(String.format("    \"sizeMB\": %.2f,\n", videoFile.getFileSizeMB()));
+                jsonBuilder.append(String.format(Locale.US, "    \"sizeMB\": %.2f,\n", videoFile.getFileSizeMB()));
                 jsonBuilder.append(String.format("    \"url\": \"http://localhost:8080/api/proposals/%d/video\"\n", proposalId));
                 jsonBuilder.append("  },\n");
             } else {
@@ -407,7 +346,7 @@ class MediaHandler implements HttpHandler {
                 jsonBuilder.append("  \"pdf\": {\n");
                 jsonBuilder.append(String.format("    \"templateId\": \"%s\",\n", document.getId()));
                 jsonBuilder.append(String.format("    \"generatedAt\": \"%s\",\n", document.getGeneratedAt()));
-                jsonBuilder.append(String.format("    \"sizeKB\": %.2f,\n", document.getPdfContent().length / 1024.0));
+                jsonBuilder.append(String.format(Locale.US, "    \"sizeKB\": %.2f,\n", document.getPdfContent().length / 1024.0));
                 jsonBuilder.append(String.format("    \"url\": \"http://localhost:8080/api/proposals/%d/pdf\"\n", proposalId));
                 jsonBuilder.append("  },\n");
             } else {

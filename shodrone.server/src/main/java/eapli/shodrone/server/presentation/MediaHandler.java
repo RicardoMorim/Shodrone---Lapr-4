@@ -51,6 +51,99 @@ class MediaHandler implements HttpHandler {
         }
     }
 
+    private boolean isProposalAccessibleToClient(ShowProposal proposal) {
+        String status = String.valueOf(proposal.getStatus());
+        return !"SENT".equals(status) &&
+                !"ACCEPTED".equals(status) &&
+                !"SHOW_CREATED".equals(status);
+    }
+
+    private void handleProposalInfoRequest(HttpExchange exchange, String path) throws IOException {
+        try {
+            Long proposalId = extractProposalId(path);
+        
+            Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
+            if (proposalOpt.isEmpty()) {
+                sendError(exchange, 404, "Proposal not found");
+                return;
+            }
+
+            ShowProposal proposal = proposalOpt.get();
+        
+            // Check if proposal is accessible to client
+            if (isProposalAccessibleToClient(proposal)) {
+                sendError(exchange, 403, "Proposal not available for client access. Current status: " + proposal.getStatus());
+                return;
+            }
+
+            Optional<GeneratedProposalDocument> documentOpt = documentRepository.findLatestByProposalId(proposalId);
+
+            // Build comprehensive proposal info
+            StringBuilder jsonBuilder = new StringBuilder();
+            jsonBuilder.append("{\n");
+            jsonBuilder.append(String.format("  \"proposalId\": %d,\n", proposalId));
+            jsonBuilder.append(String.format("  \"status\": \"%s\",\n", proposal.getStatus()));
+            jsonBuilder.append(String.format("  \"hasVideo\": %s,\n", proposal.hasVideo()));
+            jsonBuilder.append(String.format("  \"hasPdf\": %s,\n", documentOpt.isPresent()));
+        
+            // Video information
+            if (proposal.hasVideo()) {
+                VideoFile videoFile = proposal.getVideoFile().get();
+                jsonBuilder.append("  \"video\": {\n");
+                jsonBuilder.append(String.format("    \"fileName\": \"%s\",\n", videoFile.getFileName()));
+                jsonBuilder.append(String.format("    \"sizeMB\": %.2f,\n", videoFile.getFileSizeMB()));
+                jsonBuilder.append(String.format("    \"url\": \"http://localhost:8080/api/proposals/%d/video\"\n", proposalId));
+                jsonBuilder.append("  },\n");
+            } else {
+                jsonBuilder.append("  \"video\": null,\n");
+            }
+        
+            // PDF information
+            if (documentOpt.isPresent()) {
+                GeneratedProposalDocument document = documentOpt.get();
+                jsonBuilder.append("  \"pdf\": {\n");
+                jsonBuilder.append(String.format("    \"templateId\": \"%s\",\n", document.getId()));
+                jsonBuilder.append(String.format("    \"generatedAt\": \"%s\",\n", document.getGeneratedAt()));
+                jsonBuilder.append(String.format("    \"sizeKB\": %.2f,\n", document.getPdfContent().length / 1024.0));
+                jsonBuilder.append(String.format("    \"url\": \"http://localhost:8080/api/proposals/%d/pdf\"\n", proposalId));
+                jsonBuilder.append("  },\n");
+            } else {
+                jsonBuilder.append("  \"pdf\": null,\n");
+            }
+        
+            // URLs for direct access
+            jsonBuilder.append("  \"urls\": {\n");
+            jsonBuilder.append(String.format("    \"videoUrl\": %s,\n", 
+                proposal.hasVideo() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/video\"" : "null"));
+            jsonBuilder.append(String.format("    \"pdfUrl\": %s,\n", 
+                documentOpt.isPresent() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/pdf\"" : "null"));
+            jsonBuilder.append(String.format("    \"videoInfoUrl\": \"http://localhost:8080/api/proposals/%d/video/info\",\n", proposalId));
+            jsonBuilder.append(String.format("    \"pdfInfoUrl\": \"http://localhost:8080/api/proposals/%d/pdf/info\"\n", proposalId));
+            jsonBuilder.append("  }\n");
+            jsonBuilder.append("}");
+
+            String jsonResponse = jsonBuilder.toString();
+
+            // Set CORS headers
+            setCorsHeaders(exchange);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+        
+            exchange.sendResponseHeaders(200, jsonResponse.length());
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(jsonResponse.getBytes());
+            }
+
+            System.out.printf("📊 [HTTP] ✅ Served complete info for proposal %d (status: %s, hasVideo: %s, hasPdf: %s)%n", 
+                    proposalId, proposal.getStatus(), proposal.hasVideo(), documentOpt.isPresent());
+
+        } catch (NumberFormatException e) {
+            sendError(exchange, 400, "Invalid proposal ID");
+        } catch (Exception e) {
+            System.err.printf("📊 [HTTP] Error retrieving proposal info: %s%n", e.getMessage());
+            sendError(exchange, 500, "Error retrieving proposal info");
+        }
+    }
+
     private void handleVideoRequest(HttpExchange exchange, String path) throws IOException {
         try {
             Long proposalId = extractProposalId(path);
@@ -62,6 +155,13 @@ class MediaHandler implements HttpHandler {
             }
 
             ShowProposal proposal = proposalOpt.get();
+        
+            // Check if proposal is accessible to client
+            if (isProposalAccessibleToClient(proposal)) {
+                sendError(exchange, 403, "Video not available for client access. Current status: " + proposal.getStatus());
+                return;
+            }
+
             if (!proposal.hasVideo()) {
                 sendError(exchange, 404, "No video found for this proposal");
                 return;
@@ -72,7 +172,7 @@ class MediaHandler implements HttpHandler {
 
             // Set CORS headers
             setCorsHeaders(exchange);
-
+        
             // Send video with proper headers
             exchange.getResponseHeaders().set("Content-Type", videoFile.getMimeType());
             exchange.getResponseHeaders().set("Content-Disposition",
@@ -84,8 +184,8 @@ class MediaHandler implements HttpHandler {
                 os.write(videoContent);
             }
 
-            System.out.printf("🎬 [HTTP] ✅ Served video: %s (%.2f MB)%n",
-                    videoFile.getFileName(), videoFile.getFileSizeMB());
+            System.out.printf("🎬 [HTTP] ✅ Served video: %s (%.2f MB) - Status: %s%n",
+                    videoFile.getFileName(), videoFile.getFileSizeMB(), proposal.getStatus());
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
@@ -98,6 +198,20 @@ class MediaHandler implements HttpHandler {
     private void handlePdfRequest(HttpExchange exchange, String path) throws IOException {
         try {
             Long proposalId = extractProposalId(path);
+
+            Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
+            if (proposalOpt.isEmpty()) {
+                sendError(exchange, 404, "Proposal not found");
+                return;
+            }
+
+            ShowProposal proposal = proposalOpt.get();
+        
+            // Check if proposal is accessible to client
+            if (isProposalAccessibleToClient(proposal)) {
+                sendError(exchange, 403, "PDF not available for client access. Current status: " + proposal.getStatus());
+                return;
+            }
 
             Optional<GeneratedProposalDocument> documentOpt = documentRepository.findLatestByProposalId(proposalId);
             if (documentOpt.isEmpty()) {
@@ -113,14 +227,14 @@ class MediaHandler implements HttpHandler {
                 return;
             }
 
-            String fileName = String.format("Proposal_%d_%s.pdf",
-                    proposalId,
-                    document.getGeneratedAt().toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"))
+            String fileName = String.format("Proposal_%d_%s.pdf", 
+                proposalId, 
+                document.getGeneratedAt().toLocalDate().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"))
             );
 
             // Set CORS headers
             setCorsHeaders(exchange);
-
+        
             // Send PDF with proper headers
             exchange.getResponseHeaders().set("Content-Type", "application/pdf");
             exchange.getResponseHeaders().set("Content-Disposition",
@@ -132,8 +246,8 @@ class MediaHandler implements HttpHandler {
                 os.write(pdfContent);
             }
 
-            System.out.printf("📄 [HTTP] ✅ Served PDF: %s (%.2f KB)%n",
-                    fileName, pdfContent.length / 1024.0);
+            System.out.printf("📄 [HTTP] ✅ Served PDF: %s (%.2f KB) - Status: %s%n",
+                    fileName, pdfContent.length / 1024.0, proposal.getStatus());
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
@@ -143,11 +257,10 @@ class MediaHandler implements HttpHandler {
         }
     }
 
-    // IMPLEMENTED: Video info endpoint
     private void handleVideoInfoRequest(HttpExchange exchange, String path) throws IOException {
         try {
             Long proposalId = extractProposalId(path);
-
+        
             Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
             if (proposalOpt.isEmpty()) {
                 sendError(exchange, 404, "Proposal not found");
@@ -155,13 +268,20 @@ class MediaHandler implements HttpHandler {
             }
 
             ShowProposal proposal = proposalOpt.get();
+        
+            // Check if proposal is accessible to client
+            if (isProposalAccessibleToClient(proposal)) {
+                sendError(exchange, 403, "Video info not available for client access. Current status: " + proposal.getStatus());
+                return;
+            }
+
             if (!proposal.hasVideo()) {
                 sendError(exchange, 404, "No video found for this proposal");
                 return;
             }
 
             VideoFile videoFile = proposal.getVideoFile().get();
-
+        
             String jsonResponse = String.format("""
                 {
                     "proposalId": %d,
@@ -172,26 +292,26 @@ class MediaHandler implements HttpHandler {
                     "uploadedAt": "%s",
                     "servingUrl": "http://localhost:8080/api/proposals/%d/video"
                 }
-                """,
-                    proposalId,
-                    videoFile.getFileName(),
-                    videoFile.getFileFormat(),
-                    videoFile.getFileSizeMB(),
-                    videoFile.getMimeType(),
-                    videoFile.getUploadTimestamp(),
-                    proposalId
+                """, 
+                proposalId,
+                videoFile.getFileName(),
+                videoFile.getFileFormat(),
+                videoFile.getFileSizeMB(),
+                videoFile.getMimeType(),
+                videoFile.getUploadTimestamp(),
+                proposalId
             );
 
             // Set CORS headers
             setCorsHeaders(exchange);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
-
+        
             exchange.sendResponseHeaders(200, jsonResponse.length());
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(jsonResponse.getBytes());
             }
 
-            System.out.printf("🎬 [HTTP] ✅ Served video info for proposal %d%n", proposalId);
+            System.out.printf("🎬 [HTTP] ✅ Served video info for proposal %d - Status: %s%n", proposalId, proposal.getStatus());
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
@@ -201,11 +321,24 @@ class MediaHandler implements HttpHandler {
         }
     }
 
-    // IMPLEMENTED: PDF info endpoint
     private void handlePdfInfoRequest(HttpExchange exchange, String path) throws IOException {
         try {
             Long proposalId = extractProposalId(path);
+        
+            Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
+            if (proposalOpt.isEmpty()) {
+                sendError(exchange, 404, "Proposal not found");
+                return;
+            }
 
+            ShowProposal proposal = proposalOpt.get();
+        
+            // Check if proposal is accessible to client
+            if (isProposalAccessibleToClient(proposal)) {
+                sendError(exchange, 403, "PDF info not available for client access. Current status: " + proposal.getStatus());
+                return;
+            }
+        
             Optional<GeneratedProposalDocument> documentOpt = documentRepository.findLatestByProposalId(proposalId);
             if (documentOpt.isEmpty()) {
                 sendError(exchange, 404, "PDF document not found");
@@ -213,7 +346,7 @@ class MediaHandler implements HttpHandler {
             }
 
             GeneratedProposalDocument document = documentOpt.get();
-
+        
             String jsonResponse = String.format("""
                 {
                     "proposalId": %d,
@@ -224,112 +357,32 @@ class MediaHandler implements HttpHandler {
                     "pdfUrl": "http://localhost:8080/api/proposals/%d/pdf",
                     "hasContent": %s
                 }
-                """,
-                    proposalId,
-                    document.getId(),
-                    document.getGeneratedAt(),
-                    document.getPdfContent().length / 1024.0,
-                    document.getPdfContent().length / (1024.0 * 1024.0),
-                    proposalId,
-                    document.getPdfContent() != null && document.getPdfContent().length > 0
+                """, 
+                proposalId,
+                document.getId(),
+                document.getGeneratedAt(),
+                document.getPdfContent().length / 1024.0,
+                document.getPdfContent().length / (1024.0 * 1024.0),
+                proposalId,
+                document.getPdfContent() != null && document.getPdfContent().length > 0
             );
 
             // Set CORS headers
             setCorsHeaders(exchange);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
-
+        
             exchange.sendResponseHeaders(200, jsonResponse.length());
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(jsonResponse.getBytes());
             }
 
-            System.out.printf("📄 [HTTP] ✅ Served PDF info for proposal %d%n", proposalId);
+            System.out.printf("📄 [HTTP] ✅ Served PDF info for proposal %d - Status: %s%n", proposalId, proposal.getStatus());
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
         } catch (Exception e) {
             System.err.printf("📄 [HTTP] Error retrieving PDF info: %s%n", e.getMessage());
             sendError(exchange, 500, "Error retrieving PDF info");
-        }
-    }
-
-    // IMPLEMENTED: Complete proposal info endpoint
-    private void handleProposalInfoRequest(HttpExchange exchange, String path) throws IOException {
-        try {
-            Long proposalId = extractProposalId(path);
-
-            Optional<ShowProposal> proposalOpt = proposalRepository.ofIdentity(proposalId);
-            if (proposalOpt.isEmpty()) {
-                sendError(exchange, 404, "Proposal not found");
-                return;
-            }
-
-            ShowProposal proposal = proposalOpt.get();
-            Optional<GeneratedProposalDocument> documentOpt = documentRepository.findLatestByProposalId(proposalId);
-
-            // Build comprehensive proposal info
-            StringBuilder jsonBuilder = new StringBuilder();
-            jsonBuilder.append("{\n");
-            jsonBuilder.append(String.format("  \"proposalId\": %d,\n", proposalId));
-            jsonBuilder.append(String.format("  \"status\": \"%s\",\n", proposal.getStatus()));
-            jsonBuilder.append(String.format("  \"hasVideo\": %s,\n", proposal.hasVideo()));
-            jsonBuilder.append(String.format("  \"hasPdf\": %s,\n", documentOpt.isPresent()));
-
-            // Video information
-            if (proposal.hasVideo()) {
-                VideoFile videoFile = proposal.getVideoFile().get();
-                jsonBuilder.append("  \"video\": {\n");
-                jsonBuilder.append(String.format("    \"fileName\": \"%s\",\n", videoFile.getFileName()));
-                jsonBuilder.append(String.format("    \"sizeMB\": %.2f,\n", videoFile.getFileSizeMB()));
-                jsonBuilder.append(String.format("    \"url\": \"http://localhost:8080/api/proposals/%d/video\"\n", proposalId));
-                jsonBuilder.append("  },\n");
-            } else {
-                jsonBuilder.append("  \"video\": null,\n");
-            }
-
-            // PDF information
-            if (documentOpt.isPresent()) {
-                GeneratedProposalDocument document = documentOpt.get();
-                jsonBuilder.append("  \"pdf\": {\n");
-                jsonBuilder.append(String.format("    \"templateId\": \"%s\",\n", document.getId()));
-                jsonBuilder.append(String.format("    \"generatedAt\": \"%s\",\n", document.getGeneratedAt()));
-                jsonBuilder.append(String.format("    \"sizeKB\": %.2f,\n", document.getPdfContent().length / 1024.0));
-                jsonBuilder.append(String.format("    \"url\": \"http://localhost:8080/api/proposals/%d/pdf\"\n", proposalId));
-                jsonBuilder.append("  },\n");
-            } else {
-                jsonBuilder.append("  \"pdf\": null,\n");
-            }
-
-            // URLs for direct access
-            jsonBuilder.append("  \"urls\": {\n");
-            jsonBuilder.append(String.format("    \"videoUrl\": %s,\n",
-                    proposal.hasVideo() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/video\"" : "null"));
-            jsonBuilder.append(String.format("    \"pdfUrl\": %s,\n",
-                    documentOpt.isPresent() ? "\"http://localhost:8080/api/proposals/" + proposalId + "/pdf\"" : "null"));
-            jsonBuilder.append(String.format("    \"videoInfoUrl\": \"http://localhost:8080/api/proposals/%d/video/info\",\n", proposalId));
-            jsonBuilder.append(String.format("    \"pdfInfoUrl\": \"http://localhost:8080/api/proposals/%d/pdf/info\"\n", proposalId));
-            jsonBuilder.append("  }\n");
-            jsonBuilder.append("}");
-
-            String jsonResponse = jsonBuilder.toString();
-
-            // Set CORS headers
-            setCorsHeaders(exchange);
-            exchange.getResponseHeaders().set("Content-Type", "application/json");
-
-            exchange.sendResponseHeaders(200, jsonResponse.length());
-            try (OutputStream os = exchange.getResponseBody()) {
-                os.write(jsonResponse.getBytes());
-            }
-
-            System.out.printf("📊 [HTTP] ✅ Served complete info for proposal %d (hasVideo: %s, hasPdf: %s)%n",
-                    proposalId, proposal.hasVideo(), documentOpt.isPresent());
-
-        } catch (NumberFormatException e) {
-            sendError(exchange, 400, "Invalid proposal ID");
-        } catch (Exception e) {
-            System.err.printf("📊 [HTTP] Error retrieving proposal info: %s%n", e.getMessage());
-            sendError(exchange, 500, "Error retrieving proposal info");
         }
     }
 

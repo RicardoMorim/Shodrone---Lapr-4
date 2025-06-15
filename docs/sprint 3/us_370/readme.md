@@ -36,13 +36,9 @@ Test: Verify customers representatives can retrieve only their own show proposal
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us371.svg "Domain Model for US371")
+![Domain Model](3.analysis/domainModel.svg "Domain Model for US370")
 
 ## 4. Design
-
-![Sequence Diagram](4.design/svg/sequence-diagram-us371.svg "Sequence Diagram")
-
-![Class Diagram](4.design/svg/class-diagram-us371.svg "Class Diagram")
 
 ### 4.2. Applied Patterns
 

@@ -43,7 +43,9 @@ public class MainMenu extends CustomerShodroneUI {
     @Override
     public boolean show() {
         drawFormTitle();
-        return doShow();
+        while(doShow()) {}
+
+        return false;
     }
 
     /**
@@ -51,6 +53,7 @@ public class MainMenu extends CustomerShodroneUI {
      */
     @Override
     public boolean doShow() {
+
         final Menu menu = buildMainMenu();
         final MenuRenderer renderer = new VerticalMenuRenderer(menu, MenuItemRenderer.DEFAULT);
         return renderer.render();
@@ -74,9 +77,24 @@ public class MainMenu extends CustomerShodroneUI {
 
         mainMenu.addItem(GET_SHOW_INFO_OPTION, "Get Show Information", new GetShowInformationAction());
 
-        mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAction("Bye, Bye"));
+        mainMenu.addItem(EXIT_OPTION, "Exit", new ExitWithMessageAndExitAction("Bye, Bye"));
 
         return mainMenu;
+    }
+
+    private static class ExitWithMessageAndExitAction extends ExitWithMessageAction {
+        public ExitWithMessageAndExitAction(final String message) {
+            super(message);
+        }
+
+        @Override
+        public boolean execute() {
+            final boolean result = super.execute();
+            if (result) {
+                System.exit(0);
+            }
+            return result;
+        }
     }
 }
 

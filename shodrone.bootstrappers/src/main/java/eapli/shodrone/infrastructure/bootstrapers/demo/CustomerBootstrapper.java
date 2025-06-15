@@ -5,6 +5,7 @@ import eapli.framework.domain.repositories.ConcurrencyException;
 import eapli.framework.domain.repositories.IntegrityViolationException;
 import eapli.shodrone.customer.application.RegisterCustomerController;
 import eapli.shodrone.customer.application.RegisterCustomerControllerFactory;
+import eapli.shodrone.customer.application.RegisterCustomerControllerTxImpl;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,7 +15,7 @@ import org.apache.logging.log4j.Logger;
 public class CustomerBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(CustomerBootstrapper.class);
 
-    private final RegisterCustomerController controller = RegisterCustomerControllerFactory.build();
+    private final RegisterCustomerController controller = new RegisterCustomerControllerTxImpl();
 
     @Override
     public boolean execute() {

@@ -189,6 +189,16 @@ public class ShowProposal implements AggregateRoot<Long> {
     }
 
     /**
+     * Generates the PDF download URL for this proposal.
+     * Replaces {id} placeholder with the actual proposal ID.
+     *
+     * @return the PDF download URL
+     */
+    public String getPdfDownloadUrl() {
+        return String.format("http://localhost:8080/api/proposals/%s/pdf", this.id);
+    }
+
+    /**
      * Add figure.
      *
      * @param proposalFigure the proposal figure

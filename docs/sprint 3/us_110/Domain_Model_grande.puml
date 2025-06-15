@@ -37,7 +37,7 @@ package "Drone Aggregate" <<Rectangle>> #CCFFFF {
     class Drone <<Entity>> <<Root>> {
 
     }
-    class DroneModel <<Entity>> <<Root>> {
+    class DroneModel <<Entity>> <<ValueObject>> {
 
     }
 

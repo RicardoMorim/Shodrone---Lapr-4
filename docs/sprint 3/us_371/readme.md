@@ -38,7 +38,14 @@ _As a Customer, I want to accept/reject a proposal using the Customer App. I may
 
 ### 4.2. Applied Patterns
 
+#### GRASP Patterns
 
+- **Information Expert**: The ProposalRepository and ProposalDTOMapper are responsible for retrieving and transforming proposal data, as they have the necessary information and logic.
+- **Controller**: The AcceptRejectProposalController acts as the application controller, coordinating the retrieval of proposals and updating their status.
+
+#### Architecture & Other Patterns
+
+- **Layered Architecture**: The implementation follows a layered approach, separating concerns between the domain (entities, repositories), application (controllers), and presentation (UI, protocol/server).
 
 ### 4.3. Acceptance Tests
 
@@ -47,6 +54,30 @@ _As a Customer, I want to accept/reject a proposal using the Customer App. I may
 ## 5. Implementation
 
 Main components:
+
+- Proposal  
+    - Domain entity representing a proposal, including its status, feedback, and customer association.
+  
+- ProposalRepository  
+  - Interface for retrieving and saving proposals, with methods like findByCustomerVat(VATNumber).
+  
+- ProposalDTO & ProposalDTOMapper  
+  - The ProposalDTO is a data transfer object containing only the required fields (id, status, feedback). The ProposalDTOMapper converts domain Proposal entities to ProposalDTO.
+
+- CustomerRepresentativeRepositoryInterface & SystemUserRepository  
+  - Used to resolve the authenticated user to the correct customer VAT number.
+
+- AcceptRejectProposalController  
+  - Application controller that authenticates the user, retrieves the associated customer representative, and updates the proposal's status.
+  
+- PersistenceContext  
+  - Provides access to repositories.
+  
+- Server Protocol (AcceptRejectProposalRequest)  
+  - The server exposes a protocol command ACCEPT_REJECT_PROPOSAL;username=... which is parsed and handled by AcceptRejectProposalRequest. This request invokes the controller and returns a formatted string with the updated proposal status.
+
+- Customer App UI (AcceptRejectProposalAction, AcceptRejectProposalUI)
+  - The customer console app provides a menu option "Accept/Reject Proposal" that sends the request to the server and displays the results.
 
 ## 6. Integration
   

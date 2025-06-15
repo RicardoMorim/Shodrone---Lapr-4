@@ -128,32 +128,6 @@ Demonstration Instructions:
 3. Confirm that the description syntax is valid. 
 4. Verify that the figure is successfully saved and a confirmation message is displayed.
 
-## 7. Thought Process
-
-The first step was to understand the user story requirements:
-- The development team identified a critical need in the drone show management system: ensure that choreographic figures written in DSL are syntactically valid before being persisted.
-- The main goal was to prevent invalid figure descriptions from causing runtime errors, drone collision risks, or system crashes.
-- Although the system already had a DSL infrastructure based on ANTLR, it lacked a proper validation step during figure creation.
-
-Implementation:
-
-- **Initial Focus**:
-  - Developed the FigureDSLValidationService to analyze the DSL content using the ANTLR-generated parser.
-  - Added a custom error listener (ValidationErrorListener) to capture multiple syntax errors and provide clear, structured feedback.
-  - Ensured that invalid figures were blocked from being created, with user-friendly error messages explaining the issues.
-
-- **Refinements**:
-  - Enhanced the error listener to collect all syntax issues in a single pass, enabling users to fix multiple problems at once.
-  - Improved the clarity of error messages by converting technical ANTLR messages into meaningful, human-readable suggestions.
-  - Created automated tests to cover both valid and invalid DSL examples, including edge cases like empty input, incomplete commands, and large figures.
-
-- **Finalization**:
-
-   - Integrated the validation logic into the figure creation flow within ShowDesignerService, ensuring that only validated figures are persisted. 
-   - Reinforced the layered architecture with a clear separation of concerns: infrastructure (ANTLR parser), domain (validation logic), and application (orchestration). 
-   - Validated the complete flow through integration and performance tests using complex figure inputs. 
-   - Prepared the UI integration for real-time feedback, enabling features like error highlighting and inline suggestions for designers.
-
-## 8. Observations
+## 7. Observations
 
 - N/A

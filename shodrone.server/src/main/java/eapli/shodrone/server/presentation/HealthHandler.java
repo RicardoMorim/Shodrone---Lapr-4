@@ -7,6 +7,9 @@ import java.io.IOException;
 
 import static eapli.shodrone.server.presentation.Utils.*;
 
+/**
+ * The type Health handler.
+ */
 class HealthHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {

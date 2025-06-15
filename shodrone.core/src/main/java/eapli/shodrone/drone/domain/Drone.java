@@ -7,6 +7,9 @@ import lombok.Getter;
 
 import java.util.Objects;
 
+/**
+ * The type Drone.
+ */
 @Entity
 @Getter
 public class Drone implements AggregateRoot<String> {
@@ -20,10 +23,19 @@ public class Drone implements AggregateRoot<String> {
     @JoinColumn(name = "drone_model_id", nullable = false)
     private DroneModel droneModel;
 
+    /**
+     * Instantiates a new Drone.
+     */
     protected Drone() {
         // for JPA
     }
 
+    /**
+     * Instantiates a new Drone.
+     *
+     * @param serialNumber the serial number
+     * @param droneModel   the drone model
+     */
     public Drone(final String serialNumber, final DroneModel droneModel) {
         Preconditions.nonEmpty(serialNumber, "Serial Number cannot be null or empty");
         Preconditions.noneNull(droneModel, "DroneModel cannot be null");

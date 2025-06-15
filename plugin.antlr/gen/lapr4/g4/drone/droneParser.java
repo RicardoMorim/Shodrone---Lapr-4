@@ -9,23 +9,149 @@ import java.util.List;
 import java.util.Iterator;
 import java.util.ArrayList;
 
+/**
+ * The type Drone parser.
+ */
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class droneParser extends Parser {
 	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
 
-	protected static final DFA[] _decisionToDFA;
-	protected static final PredictionContextCache _sharedContextCache =
+    /**
+     * The constant _decisionToDFA.
+     */
+    protected static final DFA[] _decisionToDFA;
+    /**
+     * The constant _sharedContextCache.
+     */
+    protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
-	public static final int
-		T__0=1, T__1=2, T__2=3, T__3=4, T__4=5, T__5=6, T__6=7, T__7=8, T__8=9, 
-		T__9=10, T__10=11, T__11=12, T__12=13, DRONETYPE=14, TYPE=15, FNAME=16, 
-		CONST=17, COLOR=18, VARNAME=19, NEGATIVE=20, NUMBER=21, WS=22;
-	public static final int
-		RULE_start = 0, RULE_script = 1, RULE_version = 2, RULE_declaration = 3, 
-		RULE_value = 4, RULE_position = 5, RULE_arrayOfPositions = 6, RULE_vectorOp = 7, 
-		RULE_mathExpr = 8, RULE_mathTerm = 9, RULE_mathFactor = 10, RULE_instructions = 11, 
-		RULE_instruction = 12, RULE_errorRecovery = 13, RULE_functionCall = 14, 
-		RULE_args = 15, RULE_arg = 16;
+    /**
+     * The constant T__0.
+     */
+    public static final int
+		T__0=1, /**
+     * The T __ 1.
+     */
+    T__1=2, /**
+     * The T __ 2.
+     */
+    T__2=3, /**
+     * The T __ 3.
+     */
+    T__3=4, /**
+     * The T __ 4.
+     */
+    T__4=5, /**
+     * The T __ 5.
+     */
+    T__5=6, /**
+     * The T __ 6.
+     */
+    T__6=7, /**
+     * The T __ 7.
+     */
+    T__7=8, /**
+     * The T __ 8.
+     */
+    T__8=9,
+    /**
+     * The T __ 9.
+     */
+    T__9=10, /**
+     * The T __ 10.
+     */
+    T__10=11, /**
+     * The T __ 11.
+     */
+    T__11=12, /**
+     * The T __ 12.
+     */
+    T__12=13, /**
+     * The Dronetype.
+     */
+    DRONETYPE=14, /**
+     * The Type.
+     */
+    TYPE=15, /**
+     * The Fname.
+     */
+    FNAME=16,
+    /**
+     * The Const.
+     */
+    CONST=17, /**
+     * The Color.
+     */
+    COLOR=18, /**
+     * The Varname.
+     */
+    VARNAME=19, /**
+     * The Negative.
+     */
+    NEGATIVE=20, /**
+     * The Number.
+     */
+    NUMBER=21, /**
+     * The Ws.
+     */
+    WS=22;
+    /**
+     * The constant RULE_start.
+     */
+    public static final int
+		RULE_start = 0, /**
+     * The Rule script.
+     */
+    RULE_script = 1, /**
+     * The Rule version.
+     */
+    RULE_version = 2, /**
+     * The Rule declaration.
+     */
+    RULE_declaration = 3,
+    /**
+     * The Rule value.
+     */
+    RULE_value = 4, /**
+     * The Rule position.
+     */
+    RULE_position = 5, /**
+     * The Rule array of positions.
+     */
+    RULE_arrayOfPositions = 6, /**
+     * The Rule vector op.
+     */
+    RULE_vectorOp = 7,
+    /**
+     * The Rule math expr.
+     */
+    RULE_mathExpr = 8, /**
+     * The Rule math term.
+     */
+    RULE_mathTerm = 9, /**
+     * The Rule math factor.
+     */
+    RULE_mathFactor = 10, /**
+     * The Rule instructions.
+     */
+    RULE_instructions = 11,
+    /**
+     * The Rule instruction.
+     */
+    RULE_instruction = 12, /**
+     * The Rule error recovery.
+     */
+    RULE_errorRecovery = 13, /**
+     * The Rule function call.
+     */
+    RULE_functionCall = 14,
+    /**
+     * The Rule args.
+     */
+    RULE_args = 15, /**
+     * The Rule arg.
+     */
+    RULE_arg = 16;
 	private static String[] makeRuleNames() {
 		return new String[] {
 			"start", "script", "version", "declaration", "value", "position", "arrayOfPositions", 
@@ -33,7 +159,11 @@ public class droneParser extends Parser {
 			"errorRecovery", "functionCall", "args", "arg"
 		};
 	}
-	public static final String[] ruleNames = makeRuleNames();
+
+    /**
+     * The constant ruleNames.
+     */
+    public static final String[] ruleNames = makeRuleNames();
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
@@ -50,12 +180,17 @@ public class droneParser extends Parser {
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
-	public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
+    /**
+     * The constant VOCABULARY.
+     */
+    public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
 
-	/**
-	 * @deprecated Use {@link #VOCABULARY} instead.
-	 */
-	@Deprecated
+    /**
+     * The constant tokenNames.
+     *
+     * @deprecated Use {@link #VOCABULARY} instead.
+     */
+    @Deprecated
 	public static final String[] tokenNames;
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
@@ -71,61 +206,149 @@ public class droneParser extends Parser {
 		}
 	}
 
-	@Override
+    /**
+     * Get token names string [ ].
+     *
+     * @return the string [ ]
+     */
+    @Override
 	@Deprecated
 	public String[] getTokenNames() {
 		return tokenNames;
 	}
 
-	@Override
+    /**
+     * Gets vocabulary.
+     *
+     * @return the vocabulary
+     */
+    @Override
 
 	public Vocabulary getVocabulary() {
 		return VOCABULARY;
 	}
 
-	@Override
+    /**
+     * Gets grammar file name.
+     *
+     * @return the grammar file name
+     */
+    @Override
 	public String getGrammarFileName() { return "drone.g4"; }
 
-	@Override
+    /**
+     * Get rule names string [ ].
+     *
+     * @return the string [ ]
+     */
+    @Override
 	public String[] getRuleNames() { return ruleNames; }
 
-	@Override
+    /**
+     * Gets serialized atn.
+     *
+     * @return the serialized atn
+     */
+    @Override
 	public String getSerializedATN() { return _serializedATN; }
 
-	@Override
+    /**
+     * Gets atn.
+     *
+     * @return the atn
+     */
+    @Override
 	public ATN getATN() { return _ATN; }
 
-	public droneParser(TokenStream input) {
+    /**
+     * Instantiates a new Drone parser.
+     *
+     * @param input the input
+     */
+    public droneParser(TokenStream input) {
 		super(input);
 		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Start context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class StartContext extends ParserRuleContext {
-		public ScriptContext script() {
+        /**
+         * Script script context.
+         *
+         * @return the script context
+         */
+        public ScriptContext script() {
 			return getRuleContext(ScriptContext.class,0);
 		}
-		public TerminalNode EOF() { return getToken(droneParser.EOF, 0); }
-		public StartContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Eof terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode EOF() { return getToken(droneParser.EOF, 0); }
+
+        /**
+         * Instantiates a new Start context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public StartContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_start; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_start; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterStart(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitStart(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitStart(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final StartContext start() throws RecognitionException {
+    /**
+     * Start start context.
+     *
+     * @return the start context
+     * @throws RecognitionException the recognition exception
+     */
+    public final StartContext start() throws RecognitionException {
 		StartContext _localctx = new StartContext(_ctx, getState());
 		enterRule(_localctx, 0, RULE_start);
 		try {
@@ -148,40 +371,106 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Script context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ScriptContext extends ParserRuleContext {
-		public VersionContext version() {
+        /**
+         * Version version context.
+         *
+         * @return the version context
+         */
+        public VersionContext version() {
 			return getRuleContext(VersionContext.class,0);
 		}
-		public InstructionsContext instructions() {
+
+        /**
+         * Instructions instructions context.
+         *
+         * @return the instructions context
+         */
+        public InstructionsContext instructions() {
 			return getRuleContext(InstructionsContext.class,0);
 		}
-		public List<DeclarationContext> declaration() {
+
+        /**
+         * Declaration list.
+         *
+         * @return the list
+         */
+        public List<DeclarationContext> declaration() {
 			return getRuleContexts(DeclarationContext.class);
 		}
-		public DeclarationContext declaration(int i) {
+
+        /**
+         * Declaration declaration context.
+         *
+         * @param i the
+         * @return the declaration context
+         */
+        public DeclarationContext declaration(int i) {
 			return getRuleContext(DeclarationContext.class,i);
 		}
-		public ScriptContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Script context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ScriptContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_script; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_script; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterScript(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitScript(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitScript(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final ScriptContext script() throws RecognitionException {
+    /**
+     * Script script context.
+     *
+     * @return the script context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ScriptContext script() throws RecognitionException {
 		ScriptContext _localctx = new ScriptContext(_ctx, getState());
 		enterRule(_localctx, 2, RULE_script);
 		try {
@@ -221,31 +510,90 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Version context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class VersionContext extends ParserRuleContext {
-		public TerminalNode DRONETYPE() { return getToken(droneParser.DRONETYPE, 0); }
-		public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
-		public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
-		public VersionContext(ParserRuleContext parent, int invokingState) {
+        /**
+         * Dronetype terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode DRONETYPE() { return getToken(droneParser.DRONETYPE, 0); }
+
+        /**
+         * Number terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
+
+        /**
+         * Negative terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
+
+        /**
+         * Instantiates a new Version context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public VersionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_version; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_version; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterVersion(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitVersion(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitVersion(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final VersionContext version() throws RecognitionException {
+    /**
+     * Version version context.
+     *
+     * @return the version context
+     * @throws RecognitionException the recognition exception
+     */
+    public final VersionContext version() throws RecognitionException {
 		VersionContext _localctx = new VersionContext(_ctx, getState());
 		enterRule(_localctx, 4, RULE_version);
 		int _la;
@@ -283,33 +631,92 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Declaration context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class DeclarationContext extends ParserRuleContext {
-		public TerminalNode TYPE() { return getToken(droneParser.TYPE, 0); }
-		public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
-		public ValueContext value() {
+        /**
+         * Type terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode TYPE() { return getToken(droneParser.TYPE, 0); }
+
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
+
+        /**
+         * Value value context.
+         *
+         * @return the value context
+         */
+        public ValueContext value() {
 			return getRuleContext(ValueContext.class,0);
 		}
-		public DeclarationContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Declaration context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public DeclarationContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_declaration; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_declaration; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterDeclaration(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitDeclaration(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitDeclaration(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final DeclarationContext declaration() throws RecognitionException {
+    /**
+     * Declaration declaration context.
+     *
+     * @return the declaration context
+     * @throws RecognitionException the recognition exception
+     */
+    public final DeclarationContext declaration() throws RecognitionException {
 		DeclarationContext _localctx = new DeclarationContext(_ctx, getState());
 		enterRule(_localctx, 6, RULE_declaration);
 		try {
@@ -338,43 +745,126 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Value context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ValueContext extends ParserRuleContext {
-		public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
-		public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
-		public PositionContext position() {
+        /**
+         * Number terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
+
+        /**
+         * Negative terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
+
+        /**
+         * Position position context.
+         *
+         * @return the position context
+         */
+        public PositionContext position() {
 			return getRuleContext(PositionContext.class,0);
 		}
-		public ArrayOfPositionsContext arrayOfPositions() {
+
+        /**
+         * Array of positions array of positions context.
+         *
+         * @return the array of positions context
+         */
+        public ArrayOfPositionsContext arrayOfPositions() {
 			return getRuleContext(ArrayOfPositionsContext.class,0);
 		}
-		public VectorOpContext vectorOp() {
+
+        /**
+         * Vector op vector op context.
+         *
+         * @return the vector op context
+         */
+        public VectorOpContext vectorOp() {
 			return getRuleContext(VectorOpContext.class,0);
 		}
-		public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
-		public MathExprContext mathExpr() {
+
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
+
+        /**
+         * Math expr math expr context.
+         *
+         * @return the math expr context
+         */
+        public MathExprContext mathExpr() {
 			return getRuleContext(MathExprContext.class,0);
 		}
-		public ValueContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Value context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ValueContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_value; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_value; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterValue(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitValue(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitValue(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final ValueContext value() throws RecognitionException {
+    /**
+     * Value value context.
+     *
+     * @return the value context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ValueContext value() throws RecognitionException {
 		ValueContext _localctx = new ValueContext(_ctx, getState());
 		enterRule(_localctx, 8, RULE_value);
 		try {
@@ -443,36 +933,103 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Position context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class PositionContext extends ParserRuleContext {
-		public List<TerminalNode> NUMBER() { return getTokens(droneParser.NUMBER); }
-		public TerminalNode NUMBER(int i) {
+        /**
+         * Number list.
+         *
+         * @return the list
+         */
+        public List<TerminalNode> NUMBER() { return getTokens(droneParser.NUMBER); }
+
+        /**
+         * Number terminal node.
+         *
+         * @param i the
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER(int i) {
 			return getToken(droneParser.NUMBER, i);
 		}
-		public List<TerminalNode> NEGATIVE() { return getTokens(droneParser.NEGATIVE); }
-		public TerminalNode NEGATIVE(int i) {
+
+        /**
+         * Negative list.
+         *
+         * @return the list
+         */
+        public List<TerminalNode> NEGATIVE() { return getTokens(droneParser.NEGATIVE); }
+
+        /**
+         * Negative terminal node.
+         *
+         * @param i the
+         * @return the terminal node
+         */
+        public TerminalNode NEGATIVE(int i) {
 			return getToken(droneParser.NEGATIVE, i);
 		}
-		public PositionContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Position context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public PositionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_position; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_position; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterPosition(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitPosition(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitPosition(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final PositionContext position() throws RecognitionException {
+    /**
+     * Position position context.
+     *
+     * @return the position context
+     * @throws RecognitionException the recognition exception
+     */
+    public final PositionContext position() throws RecognitionException {
 		PositionContext _localctx = new PositionContext(_ctx, getState());
 		enterRule(_localctx, 10, RULE_position);
 		int _la;
@@ -530,34 +1087,88 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Array of positions context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ArrayOfPositionsContext extends ParserRuleContext {
-		public List<PositionContext> position() {
+        /**
+         * Position list.
+         *
+         * @return the list
+         */
+        public List<PositionContext> position() {
 			return getRuleContexts(PositionContext.class);
 		}
-		public PositionContext position(int i) {
+
+        /**
+         * Position position context.
+         *
+         * @param i the
+         * @return the position context
+         */
+        public PositionContext position(int i) {
 			return getRuleContext(PositionContext.class,i);
 		}
-		public ArrayOfPositionsContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Array of positions context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ArrayOfPositionsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_arrayOfPositions; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_arrayOfPositions; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterArrayOfPositions(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitArrayOfPositions(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitArrayOfPositions(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final ArrayOfPositionsContext arrayOfPositions() throws RecognitionException {
+    /**
+     * Array of positions array of positions context.
+     *
+     * @return the array of positions context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ArrayOfPositionsContext arrayOfPositions() throws RecognitionException {
 		ArrayOfPositionsContext _localctx = new ArrayOfPositionsContext(_ctx, getState());
 		enterRule(_localctx, 12, RULE_arrayOfPositions);
 		int _la;
@@ -599,34 +1210,88 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Vector op context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class VectorOpContext extends ParserRuleContext {
-		public List<PositionContext> position() {
+        /**
+         * Position list.
+         *
+         * @return the list
+         */
+        public List<PositionContext> position() {
 			return getRuleContexts(PositionContext.class);
 		}
-		public PositionContext position(int i) {
+
+        /**
+         * Position position context.
+         *
+         * @param i the
+         * @return the position context
+         */
+        public PositionContext position(int i) {
 			return getRuleContext(PositionContext.class,i);
 		}
-		public VectorOpContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Vector op context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public VectorOpContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_vectorOp; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_vectorOp; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterVectorOp(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitVectorOp(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitVectorOp(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final VectorOpContext vectorOp() throws RecognitionException {
+    /**
+     * Vector op vector op context.
+     *
+     * @return the vector op context
+     * @throws RecognitionException the recognition exception
+     */
+    public final VectorOpContext vectorOp() throws RecognitionException {
 		VectorOpContext _localctx = new VectorOpContext(_ctx, getState());
 		enterRule(_localctx, 14, RULE_vectorOp);
 		int _la;
@@ -660,34 +1325,88 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Math expr context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class MathExprContext extends ParserRuleContext {
-		public List<MathTermContext> mathTerm() {
+        /**
+         * Math term list.
+         *
+         * @return the list
+         */
+        public List<MathTermContext> mathTerm() {
 			return getRuleContexts(MathTermContext.class);
 		}
-		public MathTermContext mathTerm(int i) {
+
+        /**
+         * Math term math term context.
+         *
+         * @param i the
+         * @return the math term context
+         */
+        public MathTermContext mathTerm(int i) {
 			return getRuleContext(MathTermContext.class,i);
 		}
-		public MathExprContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Math expr context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public MathExprContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_mathExpr; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_mathExpr; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterMathExpr(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitMathExpr(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitMathExpr(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final MathExprContext mathExpr() throws RecognitionException {
+    /**
+     * Math expr math expr context.
+     *
+     * @return the math expr context
+     * @throws RecognitionException the recognition exception
+     */
+    public final MathExprContext mathExpr() throws RecognitionException {
 		MathExprContext _localctx = new MathExprContext(_ctx, getState());
 		enterRule(_localctx, 16, RULE_mathExpr);
 		int _la;
@@ -733,34 +1452,88 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Math term context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class MathTermContext extends ParserRuleContext {
-		public List<MathFactorContext> mathFactor() {
+        /**
+         * Math factor list.
+         *
+         * @return the list
+         */
+        public List<MathFactorContext> mathFactor() {
 			return getRuleContexts(MathFactorContext.class);
 		}
-		public MathFactorContext mathFactor(int i) {
+
+        /**
+         * Math factor math factor context.
+         *
+         * @param i the
+         * @return the math factor context
+         */
+        public MathFactorContext mathFactor(int i) {
 			return getRuleContext(MathFactorContext.class,i);
 		}
-		public MathTermContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Math term context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public MathTermContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_mathTerm; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_mathTerm; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterMathTerm(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitMathTerm(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitMathTerm(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final MathTermContext mathTerm() throws RecognitionException {
+    /**
+     * Math term math term context.
+     *
+     * @return the math term context
+     * @throws RecognitionException the recognition exception
+     */
+    public final MathTermContext mathTerm() throws RecognitionException {
 		MathTermContext _localctx = new MathTermContext(_ctx, getState());
 		enterRule(_localctx, 18, RULE_mathTerm);
 		int _la;
@@ -806,35 +1579,106 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Math factor context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class MathFactorContext extends ParserRuleContext {
-		public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
-		public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
-		public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
-		public TerminalNode CONST() { return getToken(droneParser.CONST, 0); }
-		public MathExprContext mathExpr() {
+        /**
+         * Number terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
+
+        /**
+         * Negative terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
+
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
+
+        /**
+         * Const terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode CONST() { return getToken(droneParser.CONST, 0); }
+
+        /**
+         * Math expr math expr context.
+         *
+         * @return the math expr context
+         */
+        public MathExprContext mathExpr() {
 			return getRuleContext(MathExprContext.class,0);
 		}
-		public MathFactorContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Math factor context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public MathFactorContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_mathFactor; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_mathFactor; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterMathFactor(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitMathFactor(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitMathFactor(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final MathFactorContext mathFactor() throws RecognitionException {
+    /**
+     * Math factor math factor context.
+     *
+     * @return the math factor context
+     * @throws RecognitionException the recognition exception
+     */
+    public final MathFactorContext mathFactor() throws RecognitionException {
 		MathFactorContext _localctx = new MathFactorContext(_ctx, getState());
 		enterRule(_localctx, 20, RULE_mathFactor);
 		try {
@@ -895,40 +1739,107 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Instructions context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class InstructionsContext extends ParserRuleContext {
-		public List<InstructionContext> instruction() {
+        /**
+         * Instruction list.
+         *
+         * @return the list
+         */
+        public List<InstructionContext> instruction() {
 			return getRuleContexts(InstructionContext.class);
 		}
-		public InstructionContext instruction(int i) {
+
+        /**
+         * Instruction instruction context.
+         *
+         * @param i the
+         * @return the instruction context
+         */
+        public InstructionContext instruction(int i) {
 			return getRuleContext(InstructionContext.class,i);
 		}
-		public List<ErrorRecoveryContext> errorRecovery() {
+
+        /**
+         * Error recovery list.
+         *
+         * @return the list
+         */
+        public List<ErrorRecoveryContext> errorRecovery() {
 			return getRuleContexts(ErrorRecoveryContext.class);
 		}
-		public ErrorRecoveryContext errorRecovery(int i) {
+
+        /**
+         * Error recovery error recovery context.
+         *
+         * @param i the
+         * @return the error recovery context
+         */
+        public ErrorRecoveryContext errorRecovery(int i) {
 			return getRuleContext(ErrorRecoveryContext.class,i);
 		}
-		public InstructionsContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Instructions context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public InstructionsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_instructions; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_instructions; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterInstructions(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitInstructions(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitInstructions(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final InstructionsContext instructions() throws RecognitionException {
+    /**
+     * Instructions instructions context.
+     *
+     * @return the instructions context
+     * @throws RecognitionException the recognition exception
+     */
+    public final InstructionsContext instructions() throws RecognitionException {
 		InstructionsContext _localctx = new InstructionsContext(_ctx, getState());
 		enterRule(_localctx, 22, RULE_instructions);
 		try {
@@ -976,31 +1887,78 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Instruction context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class InstructionContext extends ParserRuleContext {
-		public FunctionCallContext functionCall() {
+        /**
+         * Function call function call context.
+         *
+         * @return the function call context
+         */
+        public FunctionCallContext functionCall() {
 			return getRuleContext(FunctionCallContext.class,0);
 		}
-		public InstructionContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Instruction context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public InstructionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_instruction; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_instruction; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterInstruction(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitInstruction(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitInstruction(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final InstructionContext instruction() throws RecognitionException {
+    /**
+     * Instruction instruction context.
+     *
+     * @return the instruction context
+     * @throws RecognitionException the recognition exception
+     */
+    public final InstructionContext instruction() throws RecognitionException {
 		InstructionContext _localctx = new InstructionContext(_ctx, getState());
 		enterRule(_localctx, 24, RULE_instruction);
 		try {
@@ -1023,28 +1981,69 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Error recovery context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ErrorRecoveryContext extends ParserRuleContext {
-		public ErrorRecoveryContext(ParserRuleContext parent, int invokingState) {
+        /**
+         * Instantiates a new Error recovery context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ErrorRecoveryContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_errorRecovery; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_errorRecovery; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterErrorRecovery(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitErrorRecovery(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitErrorRecovery(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final ErrorRecoveryContext errorRecovery() throws RecognitionException {
+    /**
+     * Error recovery error recovery context.
+     *
+     * @return the error recovery context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ErrorRecoveryContext errorRecovery() throws RecognitionException {
 		ErrorRecoveryContext _localctx = new ErrorRecoveryContext(_ctx, getState());
 		enterRule(_localctx, 26, RULE_errorRecovery);
 		int _la;
@@ -1088,32 +2087,85 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Function call context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class FunctionCallContext extends ParserRuleContext {
-		public TerminalNode FNAME() { return getToken(droneParser.FNAME, 0); }
-		public ArgsContext args() {
+        /**
+         * Fname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode FNAME() { return getToken(droneParser.FNAME, 0); }
+
+        /**
+         * Args args context.
+         *
+         * @return the args context
+         */
+        public ArgsContext args() {
 			return getRuleContext(ArgsContext.class,0);
 		}
-		public FunctionCallContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Function call context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public FunctionCallContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_functionCall; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_functionCall; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterFunctionCall(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitFunctionCall(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitFunctionCall(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final FunctionCallContext functionCall() throws RecognitionException {
+    /**
+     * Function call function call context.
+     *
+     * @return the function call context
+     * @throws RecognitionException the recognition exception
+     */
+    public final FunctionCallContext functionCall() throws RecognitionException {
 		FunctionCallContext _localctx = new FunctionCallContext(_ctx, getState());
 		enterRule(_localctx, 28, RULE_functionCall);
 		int _la;
@@ -1149,34 +2201,88 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Args context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ArgsContext extends ParserRuleContext {
-		public List<ArgContext> arg() {
+        /**
+         * Arg list.
+         *
+         * @return the list
+         */
+        public List<ArgContext> arg() {
 			return getRuleContexts(ArgContext.class);
 		}
-		public ArgContext arg(int i) {
+
+        /**
+         * Arg arg context.
+         *
+         * @param i the
+         * @return the arg context
+         */
+        public ArgContext arg(int i) {
 			return getRuleContext(ArgContext.class,i);
 		}
-		public ArgsContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Args context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ArgsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_args; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_args; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterArgs(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitArgs(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitArgs(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final ArgsContext args() throws RecognitionException {
+    /**
+     * Args args context.
+     *
+     * @return the args context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ArgsContext args() throws RecognitionException {
 		ArgsContext _localctx = new ArgsContext(_ctx, getState());
 		enterRule(_localctx, 30, RULE_args);
 		int _la;
@@ -1214,41 +2320,124 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Arg context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ArgContext extends ParserRuleContext {
-		public PositionContext position() {
+        /**
+         * Position position context.
+         *
+         * @return the position context
+         */
+        public PositionContext position() {
 			return getRuleContext(PositionContext.class,0);
 		}
-		public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
-		public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
-		public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
-		public MathExprContext mathExpr() {
+
+        /**
+         * Number terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER() { return getToken(droneParser.NUMBER, 0); }
+
+        /**
+         * Negative terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NEGATIVE() { return getToken(droneParser.NEGATIVE, 0); }
+
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(droneParser.VARNAME, 0); }
+
+        /**
+         * Math expr math expr context.
+         *
+         * @return the math expr context
+         */
+        public MathExprContext mathExpr() {
 			return getRuleContext(MathExprContext.class,0);
 		}
-		public TerminalNode COLOR() { return getToken(droneParser.COLOR, 0); }
-		public ArrayOfPositionsContext arrayOfPositions() {
+
+        /**
+         * Color terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode COLOR() { return getToken(droneParser.COLOR, 0); }
+
+        /**
+         * Array of positions array of positions context.
+         *
+         * @return the array of positions context
+         */
+        public ArrayOfPositionsContext arrayOfPositions() {
 			return getRuleContext(ArrayOfPositionsContext.class,0);
 		}
-		public ArgContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Arg context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ArgContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_arg; }
-		@Override
+
+        /**
+         * Gets rule index.
+         *
+         * @return the rule index
+         */
+        @Override public int getRuleIndex() { return RULE_arg; }
+
+        /**
+         * Enter rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void enterRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).enterArg(this);
 		}
-		@Override
+
+        /**
+         * Exit rule.
+         *
+         * @param listener the listener
+         */
+        @Override
 		public void exitRule(ParseTreeListener listener) {
 			if ( listener instanceof droneListener ) ((droneListener)listener).exitArg(this);
 		}
-		@Override
+
+        /**
+         * Accept t.
+         *
+         * @param <T>     the type parameter
+         * @param visitor the visitor
+         * @return the t
+         */
+        @Override
 		public <T> T accept(ParseTreeVisitor<? extends T> visitor) {
 			if ( visitor instanceof droneVisitor ) return ((droneVisitor<? extends T>)visitor).visitArg(this);
 			else return visitor.visitChildren(this);
 		}
 	}
 
-	public final ArgContext arg() throws RecognitionException {
+    /**
+     * Arg arg context.
+     *
+     * @return the arg context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ArgContext arg() throws RecognitionException {
 		ArgContext _localctx = new ArgContext(_ctx, getState());
 		enterRule(_localctx, 32, RULE_arg);
 		try {
@@ -1317,7 +2506,10 @@ public class droneParser extends Parser {
 		return _localctx;
 	}
 
-	public static final String _serializedATN =
+    /**
+     * The constant _serializedATN.
+     */
+    public static final String _serializedATN =
 		"\u0004\u0001\u0016\u009f\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001"+
 		"\u0002\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002\u0004\u0007\u0004"+
 		"\u0002\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002\u0007\u0007\u0007"+
@@ -1411,7 +2603,10 @@ public class droneParser extends Parser {
 		"\u009c\u0098\u0001\u0000\u0000\u0000\u009c\u0099\u0001\u0000\u0000\u0000"+
 		"\u009c\u009a\u0001\u0000\u0000\u0000\u009c\u009b\u0001\u0000\u0000\u0000"+
 		"\u009d!\u0001\u0000\u0000\u0000\f)AQ_grvx\u0081\u0089\u0092\u009c";
-	public static final ATN _ATN =
+    /**
+     * The constant _ATN.
+     */
+    public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];

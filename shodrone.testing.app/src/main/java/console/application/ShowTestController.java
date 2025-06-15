@@ -15,11 +15,11 @@ public class ShowTestController {
     
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final ShowRepository showRepository = PersistenceContext.repositories().show();
-    
+
     /**
      * Lists shows that are available for testing.
      * Shows must be from ACCEPTED proposals and have generated DSL.
-     * 
+     *
      * @return iterable of testable shows
      */
     public Iterable<Show> listTestableShows() {
@@ -27,10 +27,10 @@ public class ShowTestController {
         
         return showRepository.findAll();
     }
-    
+
     /**
      * Gets a specific show by ID for testing.
-     * 
+     *
      * @param showId the show ID
      * @return the show if found and testable
      * @throws IllegalArgumentException if show not found or not testable

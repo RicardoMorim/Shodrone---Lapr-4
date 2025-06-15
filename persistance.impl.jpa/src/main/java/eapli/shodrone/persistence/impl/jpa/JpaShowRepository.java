@@ -8,6 +8,9 @@ import eapli.shodrone.show.domain.Show;
 import eapli.shodrone.show.repositories.ShowRepository;
 import jakarta.persistence.TypedQuery;
 
+/**
+ * The type Jpa show repository.
+ */
 public class JpaShowRepository extends JpaAutoTxRepository<Show, Long, Long> implements ShowRepository {
 
     /**

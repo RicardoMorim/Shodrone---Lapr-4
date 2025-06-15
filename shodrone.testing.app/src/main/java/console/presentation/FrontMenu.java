@@ -14,6 +14,8 @@ import eapli.shodrone.infraestructure.authz.AuthenticationCredentialHandler;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 /**
+ * The type Front menu.
+ *
  * @author Paulo Gandra Sousa
  */
 public class FrontMenu extends AbstractUI {

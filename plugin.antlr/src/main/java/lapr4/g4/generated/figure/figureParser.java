@@ -6,24 +6,174 @@ import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.tree.*;
 import java.util.List;
 
+/**
+ * The type Figure parser.
+ */
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class figureParser extends Parser {
 	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
 
-	protected static final DFA[] _decisionToDFA;
-	protected static final PredictionContextCache _sharedContextCache =
+    /**
+     * The constant _decisionToDFA.
+     */
+    protected static final DFA[] _decisionToDFA;
+    /**
+     * The constant _sharedContextCache.
+     */
+    protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
-	public static final int
-		T__0=1, T__1=2, T__2=3, T__3=4, T__4=5, T__5=6, T__6=7, T__7=8, T__8=9, 
-		T__9=10, T__10=11, T__11=12, T__12=13, T__13=14, T__14=15, T__15=16, T__16=17, 
-		T__17=18, T__18=19, TYPE=20, FNAME=21, CONST=22, COLOR=23, VARNAME=24, 
-		STRING=25, NUMBER=26, BOOLEAN=27, VERSION=28, WS=29;
-	public static final int
-		RULE_start = 0, RULE_script = 1, RULE_version = 2, RULE_declaration = 3, 
-		RULE_value = 4, RULE_position = 5, RULE_mathExpr = 6, RULE_mathTerm = 7, 
-		RULE_mathFactor = 8, RULE_constructor = 9, RULE_args = 10, RULE_arg = 11, 
-		RULE_commands = 12, RULE_command = 13, RULE_objFunctionCall = 14, RULE_dslFunction = 15, 
-		RULE_functionCall = 16, RULE_block = 17;
+    /**
+     * The constant T__0.
+     */
+    public static final int
+		T__0=1, /**
+     * The T __ 1.
+     */
+    T__1=2, /**
+     * The T __ 2.
+     */
+    T__2=3, /**
+     * The T __ 3.
+     */
+    T__3=4, /**
+     * The T __ 4.
+     */
+    T__4=5, /**
+     * The T __ 5.
+     */
+    T__5=6, /**
+     * The T __ 6.
+     */
+    T__6=7, /**
+     * The T __ 7.
+     */
+    T__7=8, /**
+     * The T __ 8.
+     */
+    T__8=9,
+    /**
+     * The T __ 9.
+     */
+    T__9=10, /**
+     * The T __ 10.
+     */
+    T__10=11, /**
+     * The T __ 11.
+     */
+    T__11=12, /**
+     * The T __ 12.
+     */
+    T__12=13, /**
+     * The T __ 13.
+     */
+    T__13=14, /**
+     * The T __ 14.
+     */
+    T__14=15, /**
+     * The T __ 15.
+     */
+    T__15=16, /**
+     * The T __ 16.
+     */
+    T__16=17,
+    /**
+     * The T __ 17.
+     */
+    T__17=18, /**
+     * The T __ 18.
+     */
+    T__18=19, /**
+     * The Type.
+     */
+    TYPE=20, /**
+     * The Fname.
+     */
+    FNAME=21, /**
+     * The Const.
+     */
+    CONST=22, /**
+     * The Color.
+     */
+    COLOR=23, /**
+     * The Varname.
+     */
+    VARNAME=24,
+    /**
+     * The String.
+     */
+    STRING=25, /**
+     * The Number.
+     */
+    NUMBER=26, /**
+     * The Boolean.
+     */
+    BOOLEAN=27, /**
+     * The Version.
+     */
+    VERSION=28, /**
+     * The Ws.
+     */
+    WS=29;
+    /**
+     * The constant RULE_start.
+     */
+    public static final int
+		RULE_start = 0, /**
+     * The Rule script.
+     */
+    RULE_script = 1, /**
+     * The Rule version.
+     */
+    RULE_version = 2, /**
+     * The Rule declaration.
+     */
+    RULE_declaration = 3,
+    /**
+     * The Rule value.
+     */
+    RULE_value = 4, /**
+     * The Rule position.
+     */
+    RULE_position = 5, /**
+     * The Rule math expr.
+     */
+    RULE_mathExpr = 6, /**
+     * The Rule math term.
+     */
+    RULE_mathTerm = 7,
+    /**
+     * The Rule math factor.
+     */
+    RULE_mathFactor = 8, /**
+     * The Rule constructor.
+     */
+    RULE_constructor = 9, /**
+     * The Rule args.
+     */
+    RULE_args = 10, /**
+     * The Rule arg.
+     */
+    RULE_arg = 11,
+    /**
+     * The Rule commands.
+     */
+    RULE_commands = 12, /**
+     * The Rule command.
+     */
+    RULE_command = 13, /**
+     * The Rule obj function call.
+     */
+    RULE_objFunctionCall = 14, /**
+     * The Rule dsl function.
+     */
+    RULE_dslFunction = 15,
+    /**
+     * The Rule function call.
+     */
+    RULE_functionCall = 16, /**
+     * The Rule block.
+     */
+    RULE_block = 17;
 	private static String[] makeRuleNames() {
 		return new String[] {
 			"start", "script", "version", "declaration", "value", "position", "mathExpr", 
@@ -31,7 +181,11 @@ public class figureParser extends Parser {
 			"objFunctionCall", "dslFunction", "functionCall", "block"
 		};
 	}
-	public static final String[] ruleNames = makeRuleNames();
+
+    /**
+     * The constant ruleNames.
+     */
+    public static final String[] ruleNames = makeRuleNames();
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
@@ -49,12 +203,17 @@ public class figureParser extends Parser {
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
-	public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
+    /**
+     * The constant VOCABULARY.
+     */
+    public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
 
-	/**
-	 * @deprecated Use {@link #VOCABULARY} instead.
-	 */
-	@Deprecated
+    /**
+     * The constant tokenNames.
+     *
+     * @deprecated Use {@link #VOCABULARY} instead.
+     */
+    @Deprecated
 	public static final String[] tokenNames;
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
@@ -94,18 +253,44 @@ public class figureParser extends Parser {
 	@Override
 	public ATN getATN() { return _ATN; }
 
-	public figureParser(TokenStream input) {
+    /**
+     * Instantiates a new Figure parser.
+     *
+     * @param input the input
+     */
+    public figureParser(TokenStream input) {
 		super(input);
 		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Start context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class StartContext extends ParserRuleContext {
-		public ScriptContext script() {
+        /**
+         * Script script context.
+         *
+         * @return the script context
+         */
+        public ScriptContext script() {
 			return getRuleContext(ScriptContext.class,0);
 		}
-		public TerminalNode EOF() { return getToken(figureParser.EOF, 0); }
-		public StartContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Eof terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode EOF() { return getToken(figureParser.EOF, 0); }
+
+        /**
+         * Instantiates a new Start context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public StartContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_start; }
@@ -124,7 +309,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final StartContext start() throws RecognitionException {
+    /**
+     * Start start context.
+     *
+     * @return the start context
+     * @throws RecognitionException the recognition exception
+     */
+    public final StartContext start() throws RecognitionException {
 		StartContext _localctx = new StartContext(_ctx, getState());
 		enterRule(_localctx, 0, RULE_start);
 		try {
@@ -147,21 +338,55 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Script context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ScriptContext extends ParserRuleContext {
-		public VersionContext version() {
+        /**
+         * Version version context.
+         *
+         * @return the version context
+         */
+        public VersionContext version() {
 			return getRuleContext(VersionContext.class,0);
 		}
-		public CommandsContext commands() {
+
+        /**
+         * Commands commands context.
+         *
+         * @return the commands context
+         */
+        public CommandsContext commands() {
 			return getRuleContext(CommandsContext.class,0);
 		}
-		public List<DeclarationContext> declaration() {
+
+        /**
+         * Declaration list.
+         *
+         * @return the list
+         */
+        public List<DeclarationContext> declaration() {
 			return getRuleContexts(DeclarationContext.class);
 		}
-		public DeclarationContext declaration(int i) {
+
+        /**
+         * Declaration declaration context.
+         *
+         * @param i the
+         * @return the declaration context
+         */
+        public DeclarationContext declaration(int i) {
 			return getRuleContext(DeclarationContext.class,i);
 		}
-		public ScriptContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Script context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ScriptContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_script; }
@@ -180,7 +405,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final ScriptContext script() throws RecognitionException {
+    /**
+     * Script script context.
+     *
+     * @return the script context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ScriptContext script() throws RecognitionException {
 		ScriptContext _localctx = new ScriptContext(_ctx, getState());
 		enterRule(_localctx, 2, RULE_script);
 		int _la;
@@ -218,10 +449,25 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Version context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class VersionContext extends ParserRuleContext {
-		public TerminalNode VERSION() { return getToken(figureParser.VERSION, 0); }
-		public VersionContext(ParserRuleContext parent, int invokingState) {
+        /**
+         * Version terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VERSION() { return getToken(figureParser.VERSION, 0); }
+
+        /**
+         * Instantiates a new Version context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public VersionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_version; }
@@ -240,7 +486,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final VersionContext version() throws RecognitionException {
+    /**
+     * Version version context.
+     *
+     * @return the version context
+     * @throws RecognitionException the recognition exception
+     */
+    public final VersionContext version() throws RecognitionException {
 		VersionContext _localctx = new VersionContext(_ctx, getState());
 		enterRule(_localctx, 4, RULE_version);
 		try {
@@ -267,17 +519,50 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Declaration context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class DeclarationContext extends ParserRuleContext {
-		public TerminalNode TYPE() { return getToken(figureParser.TYPE, 0); }
-		public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
-		public ConstructorContext constructor() {
+        /**
+         * Type terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode TYPE() { return getToken(figureParser.TYPE, 0); }
+
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
+
+        /**
+         * Constructor constructor context.
+         *
+         * @return the constructor context
+         */
+        public ConstructorContext constructor() {
 			return getRuleContext(ConstructorContext.class,0);
 		}
-		public ValueContext value() {
+
+        /**
+         * Value value context.
+         *
+         * @return the value context
+         */
+        public ValueContext value() {
 			return getRuleContext(ValueContext.class,0);
 		}
-		public DeclarationContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Declaration context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public DeclarationContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_declaration; }
@@ -296,7 +581,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final DeclarationContext declaration() throws RecognitionException {
+    /**
+     * Declaration declaration context.
+     *
+     * @return the declaration context
+     * @throws RecognitionException the recognition exception
+     */
+    public final DeclarationContext declaration() throws RecognitionException {
 		DeclarationContext _localctx = new DeclarationContext(_ctx, getState());
 		enterRule(_localctx, 6, RULE_declaration);
 		try {
@@ -345,19 +636,64 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Value context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ValueContext extends ParserRuleContext {
-		public TerminalNode NUMBER() { return getToken(figureParser.NUMBER, 0); }
-		public TerminalNode STRING() { return getToken(figureParser.STRING, 0); }
-		public PositionContext position() {
+        /**
+         * Number terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER() { return getToken(figureParser.NUMBER, 0); }
+
+        /**
+         * String terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode STRING() { return getToken(figureParser.STRING, 0); }
+
+        /**
+         * Position position context.
+         *
+         * @return the position context
+         */
+        public PositionContext position() {
 			return getRuleContext(PositionContext.class,0);
 		}
-		public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
-		public MathExprContext mathExpr() {
+
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
+
+        /**
+         * Math expr math expr context.
+         *
+         * @return the math expr context
+         */
+        public MathExprContext mathExpr() {
 			return getRuleContext(MathExprContext.class,0);
 		}
-		public TerminalNode BOOLEAN() { return getToken(figureParser.BOOLEAN, 0); }
-		public ValueContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Boolean terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode BOOLEAN() { return getToken(figureParser.BOOLEAN, 0); }
+
+        /**
+         * Instantiates a new Value context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ValueContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_value; }
@@ -376,7 +712,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final ValueContext value() throws RecognitionException {
+    /**
+     * Value value context.
+     *
+     * @return the value context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ValueContext value() throws RecognitionException {
 		ValueContext _localctx = new ValueContext(_ctx, getState());
 		enterRule(_localctx, 8, RULE_value);
 		try {
@@ -438,13 +780,35 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Position context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class PositionContext extends ParserRuleContext {
-		public List<TerminalNode> NUMBER() { return getTokens(figureParser.NUMBER); }
-		public TerminalNode NUMBER(int i) {
+        /**
+         * Number list.
+         *
+         * @return the list
+         */
+        public List<TerminalNode> NUMBER() { return getTokens(figureParser.NUMBER); }
+
+        /**
+         * Number terminal node.
+         *
+         * @param i the
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER(int i) {
 			return getToken(figureParser.NUMBER, i);
 		}
-		public PositionContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Position context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public PositionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_position; }
@@ -463,7 +827,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final PositionContext position() throws RecognitionException {
+    /**
+     * Position position context.
+     *
+     * @return the position context
+     * @throws RecognitionException the recognition exception
+     */
+    public final PositionContext position() throws RecognitionException {
 		PositionContext _localctx = new PositionContext(_ctx, getState());
 		enterRule(_localctx, 10, RULE_position);
 		try {
@@ -496,15 +866,37 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Math expr context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class MathExprContext extends ParserRuleContext {
-		public List<MathTermContext> mathTerm() {
+        /**
+         * Math term list.
+         *
+         * @return the list
+         */
+        public List<MathTermContext> mathTerm() {
 			return getRuleContexts(MathTermContext.class);
 		}
-		public MathTermContext mathTerm(int i) {
+
+        /**
+         * Math term math term context.
+         *
+         * @param i the
+         * @return the math term context
+         */
+        public MathTermContext mathTerm(int i) {
 			return getRuleContext(MathTermContext.class,i);
 		}
-		public MathExprContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Math expr context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public MathExprContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_mathExpr; }
@@ -523,7 +915,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final MathExprContext mathExpr() throws RecognitionException {
+    /**
+     * Math expr math expr context.
+     *
+     * @return the math expr context
+     * @throws RecognitionException the recognition exception
+     */
+    public final MathExprContext mathExpr() throws RecognitionException {
 		MathExprContext _localctx = new MathExprContext(_ctx, getState());
 		enterRule(_localctx, 12, RULE_mathExpr);
 		int _la;
@@ -569,15 +967,37 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Math term context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class MathTermContext extends ParserRuleContext {
-		public List<MathFactorContext> mathFactor() {
+        /**
+         * Math factor list.
+         *
+         * @return the list
+         */
+        public List<MathFactorContext> mathFactor() {
 			return getRuleContexts(MathFactorContext.class);
 		}
-		public MathFactorContext mathFactor(int i) {
+
+        /**
+         * Math factor math factor context.
+         *
+         * @param i the
+         * @return the math factor context
+         */
+        public MathFactorContext mathFactor(int i) {
 			return getRuleContext(MathFactorContext.class,i);
 		}
-		public MathTermContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Math term context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public MathTermContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_mathTerm; }
@@ -596,7 +1016,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final MathTermContext mathTerm() throws RecognitionException {
+    /**
+     * Math term math term context.
+     *
+     * @return the math term context
+     * @throws RecognitionException the recognition exception
+     */
+    public final MathTermContext mathTerm() throws RecognitionException {
 		MathTermContext _localctx = new MathTermContext(_ctx, getState());
 		enterRule(_localctx, 14, RULE_mathTerm);
 		int _la;
@@ -642,15 +1068,48 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Math factor context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class MathFactorContext extends ParserRuleContext {
-		public TerminalNode NUMBER() { return getToken(figureParser.NUMBER, 0); }
-		public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
-		public TerminalNode CONST() { return getToken(figureParser.CONST, 0); }
-		public MathExprContext mathExpr() {
+        /**
+         * Number terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER() { return getToken(figureParser.NUMBER, 0); }
+
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
+
+        /**
+         * Const terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode CONST() { return getToken(figureParser.CONST, 0); }
+
+        /**
+         * Math expr math expr context.
+         *
+         * @return the math expr context
+         */
+        public MathExprContext mathExpr() {
 			return getRuleContext(MathExprContext.class,0);
 		}
-		public MathFactorContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Math factor context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public MathFactorContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_mathFactor; }
@@ -669,7 +1128,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final MathFactorContext mathFactor() throws RecognitionException {
+    /**
+     * Math factor math factor context.
+     *
+     * @return the math factor context
+     * @throws RecognitionException the recognition exception
+     */
+    public final MathFactorContext mathFactor() throws RecognitionException {
 		MathFactorContext _localctx = new MathFactorContext(_ctx, getState());
 		enterRule(_localctx, 16, RULE_mathFactor);
 		try {
@@ -723,12 +1188,27 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Constructor context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ConstructorContext extends ParserRuleContext {
-		public ArgsContext args() {
+        /**
+         * Args args context.
+         *
+         * @return the args context
+         */
+        public ArgsContext args() {
 			return getRuleContext(ArgsContext.class,0);
 		}
-		public ConstructorContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Constructor context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ConstructorContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_constructor; }
@@ -747,7 +1227,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final ConstructorContext constructor() throws RecognitionException {
+    /**
+     * Constructor constructor context.
+     *
+     * @return the constructor context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ConstructorContext constructor() throws RecognitionException {
 		ConstructorContext _localctx = new ConstructorContext(_ctx, getState());
 		enterRule(_localctx, 18, RULE_constructor);
 		try {
@@ -772,15 +1258,37 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Args context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ArgsContext extends ParserRuleContext {
-		public List<ArgContext> arg() {
+        /**
+         * Arg list.
+         *
+         * @return the list
+         */
+        public List<ArgContext> arg() {
 			return getRuleContexts(ArgContext.class);
 		}
-		public ArgContext arg(int i) {
+
+        /**
+         * Arg arg context.
+         *
+         * @param i the
+         * @return the arg context
+         */
+        public ArgContext arg(int i) {
 			return getRuleContext(ArgContext.class,i);
 		}
-		public ArgsContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Args context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ArgsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_args; }
@@ -799,7 +1307,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final ArgsContext args() throws RecognitionException {
+    /**
+     * Args args context.
+     *
+     * @return the args context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ArgsContext args() throws RecognitionException {
 		ArgsContext _localctx = new ArgsContext(_ctx, getState());
 		enterRule(_localctx, 20, RULE_args);
 		int _la;
@@ -837,20 +1351,71 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Arg context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ArgContext extends ParserRuleContext {
-		public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
-		public PositionContext position() {
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
+
+        /**
+         * Position position context.
+         *
+         * @return the position context
+         */
+        public PositionContext position() {
 			return getRuleContext(PositionContext.class,0);
 		}
-		public TerminalNode STRING() { return getToken(figureParser.STRING, 0); }
-		public TerminalNode NUMBER() { return getToken(figureParser.NUMBER, 0); }
-		public MathExprContext mathExpr() {
+
+        /**
+         * String terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode STRING() { return getToken(figureParser.STRING, 0); }
+
+        /**
+         * Number terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode NUMBER() { return getToken(figureParser.NUMBER, 0); }
+
+        /**
+         * Math expr math expr context.
+         *
+         * @return the math expr context
+         */
+        public MathExprContext mathExpr() {
 			return getRuleContext(MathExprContext.class,0);
 		}
-		public TerminalNode COLOR() { return getToken(figureParser.COLOR, 0); }
-		public TerminalNode BOOLEAN() { return getToken(figureParser.BOOLEAN, 0); }
-		public ArgContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Color terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode COLOR() { return getToken(figureParser.COLOR, 0); }
+
+        /**
+         * Boolean terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode BOOLEAN() { return getToken(figureParser.BOOLEAN, 0); }
+
+        /**
+         * Instantiates a new Arg context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ArgContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_arg; }
@@ -869,7 +1434,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final ArgContext arg() throws RecognitionException {
+    /**
+     * Arg arg context.
+     *
+     * @return the arg context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ArgContext arg() throws RecognitionException {
 		ArgContext _localctx = new ArgContext(_ctx, getState());
 		enterRule(_localctx, 22, RULE_arg);
 		try {
@@ -938,21 +1509,56 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Commands context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class CommandsContext extends ParserRuleContext {
-		public List<CommandContext> command() {
+        /**
+         * Command list.
+         *
+         * @return the list
+         */
+        public List<CommandContext> command() {
 			return getRuleContexts(CommandContext.class);
 		}
-		public CommandContext command(int i) {
+
+        /**
+         * Command command context.
+         *
+         * @param i the
+         * @return the command context
+         */
+        public CommandContext command(int i) {
 			return getRuleContext(CommandContext.class,i);
 		}
-		public List<BlockContext> block() {
+
+        /**
+         * Block list.
+         *
+         * @return the list
+         */
+        public List<BlockContext> block() {
 			return getRuleContexts(BlockContext.class);
 		}
-		public BlockContext block(int i) {
+
+        /**
+         * Block block context.
+         *
+         * @param i the
+         * @return the block context
+         */
+        public BlockContext block(int i) {
 			return getRuleContext(BlockContext.class,i);
 		}
-		public CommandsContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Commands context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public CommandsContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_commands; }
@@ -971,7 +1577,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final CommandsContext commands() throws RecognitionException {
+    /**
+     * Commands commands context.
+     *
+     * @return the commands context
+     * @throws RecognitionException the recognition exception
+     */
+    public final CommandsContext commands() throws RecognitionException {
 		CommandsContext _localctx = new CommandsContext(_ctx, getState());
 		enterRule(_localctx, 24, RULE_commands);
 		int _la;
@@ -1022,15 +1634,36 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Command context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class CommandContext extends ParserRuleContext {
-		public ObjFunctionCallContext objFunctionCall() {
+        /**
+         * Obj function call obj function call context.
+         *
+         * @return the obj function call context
+         */
+        public ObjFunctionCallContext objFunctionCall() {
 			return getRuleContext(ObjFunctionCallContext.class,0);
 		}
-		public DslFunctionContext dslFunction() {
+
+        /**
+         * Dsl function dsl function context.
+         *
+         * @return the dsl function context
+         */
+        public DslFunctionContext dslFunction() {
 			return getRuleContext(DslFunctionContext.class,0);
 		}
-		public CommandContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Command context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public CommandContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_command; }
@@ -1049,7 +1682,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final CommandContext command() throws RecognitionException {
+    /**
+     * Command command context.
+     *
+     * @return the command context
+     * @throws RecognitionException the recognition exception
+     */
+    public final CommandContext command() throws RecognitionException {
 		CommandContext _localctx = new CommandContext(_ctx, getState());
 		enterRule(_localctx, 26, RULE_command);
 		try {
@@ -1090,13 +1729,34 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Obj function call context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class ObjFunctionCallContext extends ParserRuleContext {
-		public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
-		public FunctionCallContext functionCall() {
+        /**
+         * Varname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode VARNAME() { return getToken(figureParser.VARNAME, 0); }
+
+        /**
+         * Function call function call context.
+         *
+         * @return the function call context
+         */
+        public FunctionCallContext functionCall() {
 			return getRuleContext(FunctionCallContext.class,0);
 		}
-		public ObjFunctionCallContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Obj function call context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public ObjFunctionCallContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_objFunctionCall; }
@@ -1115,7 +1775,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final ObjFunctionCallContext objFunctionCall() throws RecognitionException {
+    /**
+     * Obj function call obj function call context.
+     *
+     * @return the obj function call context
+     * @throws RecognitionException the recognition exception
+     */
+    public final ObjFunctionCallContext objFunctionCall() throws RecognitionException {
 		ObjFunctionCallContext _localctx = new ObjFunctionCallContext(_ctx, getState());
 		enterRule(_localctx, 28, RULE_objFunctionCall);
 		try {
@@ -1140,12 +1806,27 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Dsl function context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class DslFunctionContext extends ParserRuleContext {
-		public FunctionCallContext functionCall() {
+        /**
+         * Function call function call context.
+         *
+         * @return the function call context
+         */
+        public FunctionCallContext functionCall() {
 			return getRuleContext(FunctionCallContext.class,0);
 		}
-		public DslFunctionContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Dsl function context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public DslFunctionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_dslFunction; }
@@ -1164,7 +1845,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final DslFunctionContext dslFunction() throws RecognitionException {
+    /**
+     * Dsl function dsl function context.
+     *
+     * @return the dsl function context
+     * @throws RecognitionException the recognition exception
+     */
+    public final DslFunctionContext dslFunction() throws RecognitionException {
 		DslFunctionContext _localctx = new DslFunctionContext(_ctx, getState());
 		enterRule(_localctx, 30, RULE_dslFunction);
 		try {
@@ -1185,13 +1872,34 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Function call context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class FunctionCallContext extends ParserRuleContext {
-		public TerminalNode FNAME() { return getToken(figureParser.FNAME, 0); }
-		public ArgsContext args() {
+        /**
+         * Fname terminal node.
+         *
+         * @return the terminal node
+         */
+        public TerminalNode FNAME() { return getToken(figureParser.FNAME, 0); }
+
+        /**
+         * Args args context.
+         *
+         * @return the args context
+         */
+        public ArgsContext args() {
 			return getRuleContext(ArgsContext.class,0);
 		}
-		public FunctionCallContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Function call context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public FunctionCallContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_functionCall; }
@@ -1210,7 +1918,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final FunctionCallContext functionCall() throws RecognitionException {
+    /**
+     * Function call function call context.
+     *
+     * @return the function call context
+     * @throws RecognitionException the recognition exception
+     */
+    public final FunctionCallContext functionCall() throws RecognitionException {
 		FunctionCallContext _localctx = new FunctionCallContext(_ctx, getState());
 		enterRule(_localctx, 32, RULE_functionCall);
 		int _la;
@@ -1246,12 +1960,27 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	@SuppressWarnings("CheckReturnValue")
+    /**
+     * The type Block context.
+     */
+    @SuppressWarnings("CheckReturnValue")
 	public static class BlockContext extends ParserRuleContext {
-		public CommandsContext commands() {
+        /**
+         * Commands commands context.
+         *
+         * @return the commands context
+         */
+        public CommandsContext commands() {
 			return getRuleContext(CommandsContext.class,0);
 		}
-		public BlockContext(ParserRuleContext parent, int invokingState) {
+
+        /**
+         * Instantiates a new Block context.
+         *
+         * @param parent        the parent
+         * @param invokingState the invoking state
+         */
+        public BlockContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_block; }
@@ -1270,7 +1999,13 @@ public class figureParser extends Parser {
 		}
 	}
 
-	public final BlockContext block() throws RecognitionException {
+    /**
+     * Block block context.
+     *
+     * @return the block context
+     * @throws RecognitionException the recognition exception
+     */
+    public final BlockContext block() throws RecognitionException {
 		BlockContext _localctx = new BlockContext(_ctx, getState());
 		enterRule(_localctx, 34, RULE_block);
 		try {
@@ -1325,7 +2060,10 @@ public class figureParser extends Parser {
 		return _localctx;
 	}
 
-	public static final String _serializedATN =
+    /**
+     * The constant _serializedATN.
+     */
+    public static final String _serializedATN =
 		"\u0004\u0001\u001d\u00a4\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001"+
 		"\u0002\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002\u0004\u0007\u0004"+
 		"\u0002\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002\u0007\u0007\u0007"+
@@ -1422,7 +2160,10 @@ public class figureParser extends Parser {
 		"\u0000\u0000\u00a1\u0095\u0001\u0000\u0000\u0000\u00a1\u0099\u0001\u0000"+
 		"\u0000\u0000\u00a1\u009d\u0001\u0000\u0000\u0000\u00a2#\u0001\u0000\u0000"+
 		"\u0000\r+9CRZdoy}\u007f\u0084\u0093\u00a1";
-	public static final ATN _ATN =
+    /**
+     * The constant _ATN.
+     */
+    public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];

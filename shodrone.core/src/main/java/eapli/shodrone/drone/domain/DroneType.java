@@ -9,12 +9,18 @@ import jakarta.persistence.Id;
 import java.io.Serializable;
 import java.util.Objects;
 
+/**
+ * The type Drone type.
+ */
 @Embeddable
 public class DroneType implements ValueObject, Serializable {
 
     @Column(unique = true, nullable = false)
     private String type;
 
+    /**
+     * Instantiates a new Drone type.
+     */
     protected DroneType() {
         // for ORM
     }
@@ -24,10 +30,21 @@ public class DroneType implements ValueObject, Serializable {
         this.type = type;
     }
 
+    /**
+     * Value of drone type.
+     *
+     * @param type the type
+     * @return the drone type
+     */
     public static DroneType valueOf(final String type) {
         return new DroneType(type);
     }
 
+    /**
+     * Type string.
+     *
+     * @return the string
+     */
     public String type() {
         return type;
     }

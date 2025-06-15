@@ -16,18 +16,30 @@ import eapli.shodrone.show.repositories.ShowRepository;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The type Check show dates controller.
+ */
 public class CheckShowDatesController {
     private final ShowRepository showRepository;
     private final CustomerRepresentativeRepositoryInterface repRepository;
     private final SystemUserRepository userRepository;
     private final ShowDTOMapper mapper = new ShowDTOMapper();
 
+    /**
+     * Instantiates a new Check show dates controller.
+     */
     public CheckShowDatesController() {
         this.showRepository = PersistenceContext.repositories().show();
         this.repRepository = PersistenceContext.repositories().customerRepresentatives();
         this.userRepository = PersistenceContext.repositories().systemUsers();
     }
 
+    /**
+     * Check show dates list.
+     *
+     * @param customerUsername the customer username
+     * @return the list
+     */
     public List<ShowDTO> checkShowDates(String customerUsername) {
         var userOpt = userRepository.findByUsername(Username.valueOf(customerUsername));
         if (userOpt.isEmpty()) return Collections.emptyList();

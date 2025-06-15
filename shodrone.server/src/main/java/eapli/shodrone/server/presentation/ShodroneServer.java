@@ -19,16 +19,30 @@ public class ShodroneServer {
     private HttpServer httpServer;
     private volatile boolean running = true;
 
+    /**
+     * Instantiates a new Shodrone server.
+     *
+     * @param port the port
+     */
     public ShodroneServer(int port) {
         this.tcpPort = port;
         this.httpPort = 8080;
     }
 
+    /**
+     * Instantiates a new Shodrone server.
+     *
+     * @param tcpPort  the tcp port
+     * @param httpPort the http port
+     */
     public ShodroneServer(int tcpPort, int httpPort) {
         this.tcpPort = tcpPort;
         this.httpPort = httpPort;
     }
 
+    /**
+     * Start.
+     */
     public void start() {
         System.out.println("=".repeat(60));
         System.out.println("STARTING SHODRONE SERVER");
@@ -102,6 +116,9 @@ public class ShodroneServer {
         }, "HTTP-Server").start();
     }
 
+    /**
+     * Stop.
+     */
     public void stop() {
         running = false;
         if (httpServer != null) {
@@ -114,6 +131,11 @@ public class ShodroneServer {
     private static class ClientHandler extends Thread {
         private final Socket socket;
 
+        /**
+         * Instantiates a new Client handler.
+         *
+         * @param socket the socket
+         */
         public ClientHandler(Socket socket) {
             this.socket = socket;
         }
@@ -158,6 +180,11 @@ public class ShodroneServer {
     }
 
 
+    /**
+     * The entry point of application.
+     *
+     * @param args the input arguments
+     */
     public static void main(String[] args) {
         int port = 12345; // Or read from args/config
         new ShodroneServer(port).start();

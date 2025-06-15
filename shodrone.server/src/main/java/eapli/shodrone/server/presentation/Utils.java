@@ -12,14 +12,30 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The type Utils.
+ */
 public class Utils {
 
+    /**
+     * Process protocol request string.
+     *
+     * @param request the request
+     * @return the string
+     */
     public static String processProtocolRequest(String request) {
         var parser = new ShodroneProtocolMessageParser();
         var protocolRequest = parser.parse(request);
         return protocolRequest.execute();
     }
 
+    /**
+     * Read request body string.
+     *
+     * @param exchange the exchange
+     * @return the string
+     * @throws IOException the io exception
+     */
     public static String readRequestBody(HttpExchange exchange) throws IOException {
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8))) {
@@ -32,6 +48,12 @@ public class Utils {
         }
     }
 
+    /**
+     * Parse simple json map.
+     *
+     * @param json the json
+     * @return the map
+     */
     public static Map<String, String> parseSimpleJson(String json) {
         Map<String, String> result = new HashMap<>();
 
@@ -51,6 +73,12 @@ public class Utils {
         return result;
     }
 
+    /**
+     * Handle cors.
+     *
+     * @param exchange the exchange
+     * @throws IOException the io exception
+     */
     public static void handleCors(HttpExchange exchange) throws IOException {
         // Set CORS headers for preflight OPTIONS request
         exchange.getResponseHeaders().set("Content-Type", "application/json");
@@ -65,10 +93,24 @@ public class Utils {
         exchange.getResponseBody().close();
     }
 
+    /**
+     * To json string.
+     *
+     * @param object the object
+     * @return the string
+     */
     public static String toJson(Object object) {
         return new GsonBuilder().setPrettyPrinting().create().toJson(object);
     }
 
+    /**
+     * Send json response.
+     *
+     * @param exchange     the exchange
+     * @param statusCode   the status code
+     * @param jsonResponse the json response
+     * @throws IOException the io exception
+     */
     public static void sendJsonResponse(HttpExchange exchange, int statusCode, String jsonResponse) throws IOException {
         // Set CORS headers for all responses
         exchange.getResponseHeaders().set("Content-Type", "application/json");
@@ -83,6 +125,14 @@ public class Utils {
         }
     }
 
+    /**
+     * Send json error.
+     *
+     * @param exchange     the exchange
+     * @param statusCode   the status code
+     * @param errorMessage the error message
+     * @throws IOException the io exception
+     */
     public static void sendJsonError(HttpExchange exchange, int statusCode, String errorMessage) throws IOException {
         String jsonError = String.format("""
             {

@@ -15,6 +15,9 @@ import java.util.*;
 
 import static eapli.shodrone.server.presentation.Utils.handleCors;
 
+/**
+ * The type Media handler.
+ */
 class MediaHandler implements HttpHandler {
     private final ShowProposalRepository proposalRepository = PersistenceContext.repositories().showProposals();
     private final GeneratedProposalDocumentRepository documentRepository = PersistenceContext.repositories().generatedProposalDocuments();
@@ -417,6 +420,12 @@ class MediaHandler implements HttpHandler {
     }
 
 
+    /**
+     * Check if pdf exists string.
+     *
+     * @param proposalId the proposal id
+     * @return the string
+     */
     public String checkIfPdfExists(Long proposalId){
         if (documentRepository.existsByShowProposalId(proposalId)) return String.valueOf(true);
         else return String.valueOf(false);

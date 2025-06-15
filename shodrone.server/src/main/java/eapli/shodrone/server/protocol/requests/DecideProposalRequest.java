@@ -7,9 +7,17 @@ import eapli.shodrone.showproposal.repositories.ShowProposalRepository;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * The type Decide proposal request.
+ */
 public class DecideProposalRequest extends ShodroneProtocolRequest {
     private final Map<String, String> params;
 
+    /**
+     * Instantiates a new Decide proposal request.
+     *
+     * @param params the params
+     */
     public DecideProposalRequest(Map<String, String> params) {
         super("DECIDE_PROPOSAL");
         this.params = params;

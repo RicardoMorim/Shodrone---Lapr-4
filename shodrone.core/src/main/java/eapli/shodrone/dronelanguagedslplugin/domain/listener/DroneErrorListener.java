@@ -9,9 +9,17 @@ import org.antlr.v4.runtime.Token;
 
 import java.util.List;
 
+/**
+ * The type Drone error listener.
+ */
 public class DroneErrorListener extends BaseErrorListener {
     private final List<ValidationError> errors;
 
+    /**
+     * Instantiates a new Drone error listener.
+     *
+     * @param errors the errors
+     */
     public DroneErrorListener(List<ValidationError> errors) {
         this.errors = errors;
     }

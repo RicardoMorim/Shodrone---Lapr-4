@@ -10,6 +10,7 @@ import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 /**
+ * The type Testing app.
  *
  * @author Paulo Gandra Sousa
  */
@@ -22,6 +23,11 @@ public final class TestingApp {
     private TestingApp() {
     }
 
+    /**
+     * Main.
+     *
+     * @param args the args
+     */
     public static void main(final String[] args) {
         System.out.println("=====================================");
         System.out.println("Shodrone Customer Console Application");

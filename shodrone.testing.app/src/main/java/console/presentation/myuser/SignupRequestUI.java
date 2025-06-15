@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+ * The type Signup request ui.
  *
  * @author Jorge Santos ajs@isep.ipp.pt
  */

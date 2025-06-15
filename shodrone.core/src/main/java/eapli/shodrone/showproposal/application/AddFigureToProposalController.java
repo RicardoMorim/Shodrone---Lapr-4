@@ -42,6 +42,7 @@ public interface AddFigureToProposalController {
 
     /**
      * Gets the required drone types for a given figure.
+     *
      * @param figureCode the code of the figure
      * @return set of required drone types
      */
@@ -49,6 +50,7 @@ public interface AddFigureToProposalController {
 
     /**
      * Lists all available drone models.
+     *
      * @return iterable of available drone models
      */
     Iterable<DroneModel> listAvailableDroneModels();

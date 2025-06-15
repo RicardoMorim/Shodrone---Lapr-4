@@ -10,6 +10,9 @@ import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The type List proposals controller.
+ */
 @UseCaseController
 public class ListProposalsControllerImpl implements ListProposalsController {
 

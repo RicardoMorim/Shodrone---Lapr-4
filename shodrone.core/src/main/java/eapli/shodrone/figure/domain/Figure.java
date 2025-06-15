@@ -96,6 +96,7 @@ public class Figure implements AggregateRoot<FigureCode> {
      * @param keywords                the keywords
      * @param designer                the designer
      * @param exclusiveCustomer       the exclusive customer
+     * @param droneTypes              the drone types
      */
     public Figure(FigureCode code, FigureDescription figureDescription, DSLCode dslCode, DSLVersion dslVersion,
                   FigureType type, FigureCategory figureCategoryAggregate, Set<Keyword> keywords,
@@ -348,6 +349,11 @@ public class Figure implements AggregateRoot<FigureCode> {
     }
 
 
+    /**
+     * Drone types set.
+     *
+     * @return the set
+     */
     public Set<DroneType> droneTypes() {
         return new HashSet<>(this.droneTypes);
     }

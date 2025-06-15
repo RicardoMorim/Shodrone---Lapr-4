@@ -14,6 +14,8 @@ import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 import eapli.shodrone.app.common.console.presentation.authz.MyUserMenu;
 
 /**
+ * The type Main menu.
+ *
  * @author Paulo Gandra Sousa
  */
 public class MainMenu extends TestingAppUI {
@@ -71,6 +73,11 @@ public class MainMenu extends TestingAppUI {
     }
 
     private static class ExitWithMessageAndExitAction extends ExitWithMessageAction {
+        /**
+         * Instantiates a new Exit with message and exit action.
+         *
+         * @param message the message
+         */
         public ExitWithMessageAndExitAction(final String message) {
             super(message);
         }

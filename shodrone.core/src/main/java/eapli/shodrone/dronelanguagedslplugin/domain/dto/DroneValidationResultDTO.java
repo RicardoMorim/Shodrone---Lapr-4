@@ -7,14 +7,46 @@ import java.util.List;
  */
 public class DroneValidationResultDTO {
 
+    /**
+     * The Is valid.
+     */
     public final boolean isValid;
+    /**
+     * The Errors.
+     */
     public final List<String> errors;
+    /**
+     * The Warnings.
+     */
     public final List<String> warnings;
+    /**
+     * The Parsed commands.
+     */
     public final List<String> parsedCommands;
+    /**
+     * The Command count.
+     */
     public final int commandCount;
+    /**
+     * The Drone type.
+     */
     public final String droneType;
+    /**
+     * The Version.
+     */
     public final String version;
 
+    /**
+     * Instantiates a new Drone validation result dto.
+     *
+     * @param isValid        the is valid
+     * @param errors         the errors
+     * @param warnings       the warnings
+     * @param parsedCommands the parsed commands
+     * @param commandCount   the command count
+     * @param droneType      the drone type
+     * @param version        the version
+     */
     public DroneValidationResultDTO(boolean isValid, List<String> errors, List<String> warnings,
                                     List<String> parsedCommands, int commandCount, 
                                     String droneType, String version) {

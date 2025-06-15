@@ -6,20 +6,22 @@ import org.antlr.v4.runtime.tree.ParseTreeVisitor;
  * This interface defines a complete generic visitor for a parse tree produced
  * by {@link show_proposalParser}.
  *
- * @param <T> The return type of the visit operation. Use {@link Void} for
- * operations with no return type.
+ * @param <T> The return type of the visit operation. Use {@link Void} for operations with no return type.
  */
 public interface show_proposalVisitor<T> extends ParseTreeVisitor<T> {
-	/**
-	 * Visit a parse tree produced by {@link show_proposalParser#start}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitStart(show_proposalParser.StartContext ctx);
-	/**
-	 * Visit a parse tree produced by {@link show_proposalParser#att}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitAtt(show_proposalParser.AttContext ctx);
+    /**
+     * Visit a parse tree produced by {@link show_proposalParser#start}.
+     *
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    T visitStart(show_proposalParser.StartContext ctx);
+
+    /**
+     * Visit a parse tree produced by {@link show_proposalParser#att}.
+     *
+     * @param ctx the parse tree
+     * @return the visitor result
+     */
+    T visitAtt(show_proposalParser.AttContext ctx);
 }

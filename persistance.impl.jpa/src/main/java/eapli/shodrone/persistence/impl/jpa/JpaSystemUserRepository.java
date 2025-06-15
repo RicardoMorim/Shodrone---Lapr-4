@@ -10,13 +10,26 @@ import eapli.shodrone.customer.repositories.SystemUserRepository;
 import javax.swing.text.html.Option;
 import java.util.Optional;
 
+/**
+ * The type Jpa system user repository.
+ */
 public class JpaSystemUserRepository
         extends JpaAutoTxRepository<SystemUser, Username, Username> implements SystemUserRepository {
 
+    /**
+     * Instantiates a new Jpa system user repository.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaSystemUserRepository(final TransactionalContext autoTx) {
         super(autoTx, "username");
     }
 
+    /**
+     * Instantiates a new Jpa system user repository.
+     *
+     * @param puname the puname
+     */
     public JpaSystemUserRepository(final String puname) {
         super(puname, Application.settings().extendedPersistenceProperties(), "username");
     }

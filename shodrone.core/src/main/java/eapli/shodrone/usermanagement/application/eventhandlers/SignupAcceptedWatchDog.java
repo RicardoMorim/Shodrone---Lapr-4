@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
  * listening for its occurrence.
  * <p>
  * In this case, for {@link SignupAcceptedWatchDog to be able to subscribe for
- * these events, this class must be setup beforehand. }*
+ * these events, this class must be setup beforehand. }**
  *
  * @author Paulo Gandra de Sousa
  */

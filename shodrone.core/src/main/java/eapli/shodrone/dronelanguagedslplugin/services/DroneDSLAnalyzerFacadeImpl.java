@@ -29,6 +29,9 @@ public class DroneDSLAnalyzerFacadeImpl implements DroneDSLAnalyzerFacade {
     private final DroneDSLListener listener;
     private final Map<DroneType, DroneVersionStrategy> strategies;
 
+    /**
+     * Instantiates a new Drone dsl analyzer facade.
+     */
     public DroneDSLAnalyzerFacadeImpl() {
         this.visitor = new DroneDSLVisitor();
         this.listener = new DroneDSLListener();
@@ -161,15 +164,31 @@ public class DroneDSLAnalyzerFacadeImpl implements DroneDSLAnalyzerFacade {
         private final ParseTree parseTree;
         private final List<ValidationError> errors;
 
+        /**
+         * Instantiates a new Parse result.
+         *
+         * @param parseTree the parse tree
+         * @param errors    the errors
+         */
         public ParseResult(ParseTree parseTree, List<ValidationError> errors) {
             this.parseTree = parseTree;
             this.errors = errors;
         }
 
+        /**
+         * Gets parse tree.
+         *
+         * @return the parse tree
+         */
         public ParseTree getParseTree() {
             return parseTree;
         }
 
+        /**
+         * Gets errors.
+         *
+         * @return the errors
+         */
         public List<ValidationError> getErrors() {
             return errors;
         }

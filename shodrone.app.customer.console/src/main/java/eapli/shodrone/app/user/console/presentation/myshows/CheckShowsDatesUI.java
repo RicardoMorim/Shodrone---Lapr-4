@@ -8,6 +8,9 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
+/**
+ * The type Check shows dates ui.
+ */
 public class CheckShowsDatesUI extends AbstractUI {
 
     @Override

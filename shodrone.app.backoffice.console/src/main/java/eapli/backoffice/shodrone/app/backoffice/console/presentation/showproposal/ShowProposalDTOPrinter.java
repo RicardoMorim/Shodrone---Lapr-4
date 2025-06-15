@@ -3,6 +3,9 @@ package eapli.backoffice.shodrone.app.backoffice.console.presentation.showpropos
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showrequest.util.DTOPrinter;
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 
+/**
+ * The type Show proposal dto printer.
+ */
 public class ShowProposalDTOPrinter implements DTOPrinter<ShowProposalDTO> {
 
     @Override

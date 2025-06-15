@@ -9,6 +9,9 @@ import eapli.shodrone.showproposaltemplate.repositories.ProposalTemplateReposito
 
 import java.util.Optional;
 
+/**
+ * The type Jpa proposal template repository.
+ */
 class JpaProposalTemplateRepositoryImpl
         extends JpaAutoTxRepository<ProposalTemplate, TemplateName, TemplateName>
         implements ProposalTemplateRepository {

@@ -17,6 +17,8 @@ import eapli.shodrone.app.user.console.presentation.myshows.CheckShowsDatesActio
 import eapli.shodrone.app.user.console.presentation.myshows.GetShowInformationAction;
 
 /**
+ * The type Main menu.
+ *
  * @author Paulo Gandra Sousa
  */
 public class MainMenu extends CustomerShodroneUI {
@@ -83,6 +85,11 @@ public class MainMenu extends CustomerShodroneUI {
     }
 
     private static class ExitWithMessageAndExitAction extends ExitWithMessageAction {
+        /**
+         * Instantiates a new Exit with message and exit action.
+         *
+         * @param message the message
+         */
         public ExitWithMessageAndExitAction(final String message) {
             super(message);
         }

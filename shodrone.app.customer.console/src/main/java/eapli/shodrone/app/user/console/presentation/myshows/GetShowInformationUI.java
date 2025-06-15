@@ -8,6 +8,9 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.Scanner;
 
+/**
+ * The type Get show information ui.
+ */
 public class GetShowInformationUI extends AbstractUI {
 
     @Override

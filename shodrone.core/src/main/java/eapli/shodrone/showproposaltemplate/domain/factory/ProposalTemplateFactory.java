@@ -13,6 +13,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
+/**
+ * The type Proposal template factory.
+ */
 public class ProposalTemplateFactory {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ProposalTemplateFactory.class);
@@ -22,11 +25,11 @@ public class ProposalTemplateFactory {
     /**
      * Creates a new ProposalTemplate from the provided DTO after validation.
      *
-     * @param dto The DTO containing template data
+     * @param dto       The DTO containing template data
      * @param validator The validator to use for content validation
      * @return A new ProposalTemplate instance
      * @throws IllegalArgumentException if the DTO data is invalid
-     * @throws IllegalStateException if the template content fails validation
+     * @throws IllegalStateException    if the template content fails validation
      */
     public ProposalTemplate createProposalTemplate(ProposalTemplateDTO dto, TemplateValidator validator) {
         Preconditions.noneNull(dto, validator);
@@ -66,12 +69,12 @@ public class ProposalTemplateFactory {
     /**
      * Creates a ProposalTemplate from a file.
      *
-     * @param filePath Path to the template file
-     * @param name Template name
+     * @param filePath    Path to the template file
+     * @param name        Template name
      * @param description Template description
-     * @param language Template language
-     * @param type Template type
-     * @param validator The validator to use
+     * @param language    Template language
+     * @param type        Template type
+     * @param validator   The validator to use
      * @return A new ProposalTemplate instance
      * @throws IllegalArgumentException if file cannot be read or data is invalid
      */

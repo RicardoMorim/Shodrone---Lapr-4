@@ -4,6 +4,9 @@ import eapli.framework.presentation.console.AbstractUI;
 
 import java.util.Scanner;
 
+/**
+ * The type Run test ui.
+ */
 public class RunTestUI extends AbstractUI {
 
     @Override

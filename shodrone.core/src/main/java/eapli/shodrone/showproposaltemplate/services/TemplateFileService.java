@@ -39,7 +39,6 @@ public class TemplateFileService {
      * @param filePath The path to the template file or just filename
      * @return The file content with proper line endings
      * @throws IOException if the file cannot be read
-     * @throws IllegalArgumentException if the file path is invalid
      */
     public String readTemplateFile(String filePath) throws IOException {
         if (filePath == null || filePath.trim().isEmpty()) {

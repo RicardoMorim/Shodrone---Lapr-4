@@ -19,6 +19,9 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+/**
+ * The type Change status figure category controller.
+ */
 @UseCaseController
 public class ChangeStatusFigureCategoryControllerImpl implements ChangeStatusFigureCategoryController {
 

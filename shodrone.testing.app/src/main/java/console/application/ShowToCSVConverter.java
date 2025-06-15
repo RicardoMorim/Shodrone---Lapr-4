@@ -157,10 +157,34 @@ public class ShowToCSVConverter {
      * Data class for drone positions
      */
     private static class DronePosition {
+        /**
+         * The Time.
+         */
         final int time;
+        /**
+         * The Drone id.
+         */
         final int droneId;
-        final double x, y, z;
+        /**
+         * The X.
+         */
+        final double x, /**
+         * The Y.
+         */
+        y, /**
+         * The Z.
+         */
+        z;
 
+        /**
+         * Instantiates a new Drone position.
+         *
+         * @param time    the time
+         * @param droneId the drone id
+         * @param x       the x
+         * @param y       the y
+         * @param z       the z
+         */
         DronePosition(int time, int droneId, double x, double y, double z) {
             this.time = time;
             this.droneId = droneId;

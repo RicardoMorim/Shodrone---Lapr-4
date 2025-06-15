@@ -9,23 +9,35 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class VideoFormatTest {
 
-    // Extension validation tests
+    /**
+     * Gets extension mp 4 should return correct extension.
+     */
+// Extension validation tests
     @Test
     void getExtension_MP4_shouldReturnCorrectExtension() {
         assertEquals("mp4", VideoFormat.MP4.getExtension());
     }
 
+    /**
+     * Gets extension avi should return correct extension.
+     */
     @Test
     void getExtension_AVI_shouldReturnCorrectExtension() {
         assertEquals("avi", VideoFormat.AVI.getExtension());
     }
 
+    /**
+     * Gets extension mov should return correct extension.
+     */
     @Test
     void getExtension_MOV_shouldReturnCorrectExtension() {
         assertEquals("mov", VideoFormat.MOV.getExtension());
     }
 
-    // isSupported method tests
+    /**
+     * Is supported valid mp 4 extension should return true.
+     */
+// isSupported method tests
     @Test
     void isSupported_validMP4Extension_shouldReturnTrue() {
         assertTrue(VideoFormat.isSupported("mp4"));
@@ -34,6 +46,9 @@ class VideoFormatTest {
         assertTrue(VideoFormat.isSupported(".MP4"));
     }
 
+    /**
+     * Is supported valid avi extension should return true.
+     */
     @Test
     void isSupported_validAVIExtension_shouldReturnTrue() {
         assertTrue(VideoFormat.isSupported("avi"));
@@ -42,6 +57,9 @@ class VideoFormatTest {
         assertTrue(VideoFormat.isSupported(".AVI"));
     }
 
+    /**
+     * Is supported valid mov extension should return true.
+     */
     @Test
     void isSupported_validMOVExtension_shouldReturnTrue() {
         assertTrue(VideoFormat.isSupported("mov"));
@@ -50,6 +68,9 @@ class VideoFormatTest {
         assertTrue(VideoFormat.isSupported(".MOV"));
     }
 
+    /**
+     * Is supported unsupported extension should return false.
+     */
     @Test
     void isSupported_unsupportedExtension_shouldReturnFalse() {
         assertFalse(VideoFormat.isSupported("wmv"));
@@ -59,26 +80,41 @@ class VideoFormatTest {
         assertFalse(VideoFormat.isSupported("3gp"));
     }
 
+    /**
+     * Is supported null extension should return false.
+     */
     @Test
     void isSupported_nullExtension_shouldReturnFalse() {
         assertFalse(VideoFormat.isSupported(null));
     }
 
+    /**
+     * Is supported empty extension should return false.
+     */
     @Test
     void isSupported_emptyExtension_shouldReturnFalse() {
         assertFalse(VideoFormat.isSupported(""));
     }
 
+    /**
+     * Is supported blank extension should return false.
+     */
     @Test
     void isSupported_blankExtension_shouldReturnFalse() {
         assertFalse(VideoFormat.isSupported("   "));
     }
 
+    /**
+     * Is supported only dot extension should return false.
+     */
     @Test
     void isSupported_onlyDotExtension_shouldReturnFalse() {
         assertFalse(VideoFormat.isSupported("."));
     }
 
+    /**
+     * Is supported mixed case extensions should return true.
+     */
     @Test
     void isSupported_mixedCaseExtensions_shouldReturnTrue() {
         assertTrue(VideoFormat.isSupported("Mp4"));
@@ -89,7 +125,10 @@ class VideoFormatTest {
         assertTrue(VideoFormat.isSupported(".mOV"));
     }
 
-    // fromExtension method tests
+    /**
+     * From extension valid mp 4 extension should return mp 4.
+     */
+// fromExtension method tests
     @Test
     void fromExtension_validMP4Extension_shouldReturnMP4() {
         assertEquals(VideoFormat.MP4, VideoFormat.fromExtension("mp4"));
@@ -99,6 +138,9 @@ class VideoFormatTest {
         assertEquals(VideoFormat.MP4, VideoFormat.fromExtension("Mp4"));
     }
 
+    /**
+     * From extension valid avi extension should return avi.
+     */
     @Test
     void fromExtension_validAVIExtension_shouldReturnAVI() {
         assertEquals(VideoFormat.AVI, VideoFormat.fromExtension("avi"));
@@ -108,6 +150,9 @@ class VideoFormatTest {
         assertEquals(VideoFormat.AVI, VideoFormat.fromExtension("AvI"));
     }
 
+    /**
+     * From extension valid mov extension should return mov.
+     */
     @Test
     void fromExtension_validMOVExtension_shouldReturnMOV() {
         assertEquals(VideoFormat.MOV, VideoFormat.fromExtension("mov"));
@@ -117,6 +162,9 @@ class VideoFormatTest {
         assertEquals(VideoFormat.MOV, VideoFormat.fromExtension("MoV"));
     }
 
+    /**
+     * From extension unsupported extension should throw illegal argument exception.
+     */
     @Test
     void fromExtension_unsupportedExtension_shouldThrowIllegalArgumentException() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
@@ -126,6 +174,9 @@ class VideoFormatTest {
         assertTrue(exception.getMessage().contains("wmv"));
     }
 
+    /**
+     * From extension null extension should throw illegal argument exception.
+     */
     @Test
     void fromExtension_nullExtension_shouldThrowIllegalArgumentException() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
@@ -134,6 +185,9 @@ class VideoFormatTest {
         assertTrue(exception.getMessage().contains("Extension cannot be null or empty"));
     }
 
+    /**
+     * From extension empty extension should throw illegal argument exception.
+     */
     @Test
     void fromExtension_emptyExtension_shouldThrowIllegalArgumentException() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
@@ -142,6 +196,9 @@ class VideoFormatTest {
         assertTrue(exception.getMessage().contains("Extension cannot be null or empty"));
     }
 
+    /**
+     * From extension blank extension should throw illegal argument exception.
+     */
     @Test
     void fromExtension_blankExtension_shouldThrowIllegalArgumentException() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
@@ -150,6 +207,9 @@ class VideoFormatTest {
         assertTrue(exception.getMessage().contains("Extension cannot be null or empty"));
     }
 
+    /**
+     * From extension with dot prefix should work correctly.
+     */
     @Test
     void fromExtension_withDotPrefix_shouldWorkCorrectly() {
         assertEquals(VideoFormat.MP4, VideoFormat.fromExtension(".mp4"));
@@ -157,6 +217,9 @@ class VideoFormatTest {
         assertEquals(VideoFormat.MOV, VideoFormat.fromExtension(".mov"));
     }
 
+    /**
+     * From extension without dot prefix should work correctly.
+     */
     @Test
     void fromExtension_withoutDotPrefix_shouldWorkCorrectly() {
         assertEquals(VideoFormat.MP4, VideoFormat.fromExtension("mp4"));
@@ -164,7 +227,10 @@ class VideoFormatTest {
         assertEquals(VideoFormat.MOV, VideoFormat.fromExtension("mov"));
     }
 
-    // Enum completeness tests
+    /**
+     * Values should contain all expected formats.
+     */
+// Enum completeness tests
     @Test
     void values_shouldContainAllExpectedFormats() {
         VideoFormat[] formats = VideoFormat.values();
@@ -175,6 +241,9 @@ class VideoFormatTest {
         assertTrue(java.util.Arrays.asList(formats).contains(VideoFormat.MOV));
     }
 
+    /**
+     * Value of should return correct enum.
+     */
     @Test
     void valueOf_shouldReturnCorrectEnum() {
         assertEquals(VideoFormat.MP4, VideoFormat.valueOf("MP4"));
@@ -182,13 +251,19 @@ class VideoFormatTest {
         assertEquals(VideoFormat.MOV, VideoFormat.valueOf("MOV"));
     }
 
+    /**
+     * Value of invalid name should throw illegal argument exception.
+     */
     @Test
     void valueOf_invalidName_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 VideoFormat.valueOf("WMV"));
     }
 
-    // Case sensitivity tests
+    /**
+     * Is supported case insensitive should work.
+     */
+// Case sensitivity tests
     @Test
     void isSupported_caseInsensitive_shouldWork() {
         // Test various case combinations
@@ -208,6 +283,9 @@ class VideoFormatTest {
         assertTrue(VideoFormat.isSupported("mOv"));
     }
 
+    /**
+     * From extension case insensitive should work.
+     */
     @Test
     void fromExtension_caseInsensitive_shouldWork() {
         // Test various case combinations
@@ -227,7 +305,10 @@ class VideoFormatTest {
         assertEquals(VideoFormat.MOV, VideoFormat.fromExtension("mOv"));
     }
 
-    // Edge case tests
+    /**
+     * Is supported extension with spaces should return false.
+     */
+// Edge case tests
     @Test
     void isSupported_extensionWithSpaces_shouldReturnFalse() {
         assertFalse(VideoFormat.isSupported(" mp4"));
@@ -235,6 +316,9 @@ class VideoFormatTest {
         assertFalse(VideoFormat.isSupported(" mp4 "));
     }
 
+    /**
+     * From extension extension with spaces should throw exception.
+     */
     @Test
     void fromExtension_extensionWithSpaces_shouldThrowException() {
         // The trim() in isSupported should make these fail

@@ -5,8 +5,17 @@ import eapli.shodrone.showproposal.domain.ShowProposal;
 
 import java.util.Scanner;
 
+/**
+ * The type Send proposal ui.
+ */
 public class SendProposalUI {
     private final SendProposalControllerImpl controller = new SendProposalControllerImpl();
+
+    /**
+     * Show boolean.
+     *
+     * @return the boolean
+     */
     public boolean show() {
         System.out.println("=== Send Show Proposal ===");
         Iterable<ShowProposal> pendingProposals = controller.listPendingProposals();

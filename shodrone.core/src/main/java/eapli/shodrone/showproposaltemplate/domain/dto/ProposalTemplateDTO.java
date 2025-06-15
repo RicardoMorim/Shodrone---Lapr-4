@@ -5,6 +5,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * The type Proposal template dto.
+ */
 @DTO
 @Getter
 @AllArgsConstructor
@@ -17,6 +20,16 @@ public class ProposalTemplateDTO {
     private String type;
 
 
+    /**
+     * New proposal template dto proposal template dto.
+     *
+     * @param name        the name
+     * @param description the description
+     * @param content     the content
+     * @param language    the language
+     * @param type        the type
+     * @return the proposal template dto
+     */
     public static ProposalTemplateDTO newProposalTemplateDTO(String name, String description, String content, String language, String type) {
         return new ProposalTemplateDTO(name, description, content, language, type);
     }

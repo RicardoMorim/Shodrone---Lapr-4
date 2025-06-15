@@ -14,14 +14,16 @@ public interface PlaceholderResolver {
      * Resolves all placeholders in a template based on the provided show proposal data.
      *
      * @param showProposal the show proposal containing the data to resolve placeholders
-     * @param template the template containing placeholders to resolve
+     * @param template     the template containing placeholders to resolve
      * @return a map of placeholder names to their resolved values
      */
-    Map<String, String> resolvePlaceholders(ShowProposal showProposal, ProposalTemplate template);    /**
+    Map<String, String> resolvePlaceholders(ShowProposal showProposal, ProposalTemplate template);
+
+    /**
      * Resolves a specific placeholder using show proposal data.
      *
      * @param placeholderName the name of the placeholder to resolve
-     * @param showProposal the show proposal containing the data
+     * @param showProposal    the show proposal containing the data
      * @return the resolved value for the placeholder, or null if not resolvable
      */
     String resolvePlaceholder(String placeholderName, ShowProposal showProposal);

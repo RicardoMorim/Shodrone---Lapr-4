@@ -32,7 +32,7 @@ public class GenerateShowDSLController {
      * @param proposalId the ID of the show proposal
      * @return the generated show DSL as a string
      * @throws IllegalArgumentException if the proposal is not found or invalid
-     * @throws IllegalStateException if the proposal cannot be used to generate DSL
+     * @throws IllegalStateException    if the proposal cannot be used to generate DSL
      */
     public String generateShowDSL(Long proposalId) {
         // Authorization - only Drone Techs can generate show DSL
@@ -85,7 +85,7 @@ public class GenerateShowDSLController {
      * @param showProposal the show proposal
      * @return the generated show DSL as a string
      * @throws IllegalArgumentException if the proposal is invalid
-     * @throws IllegalStateException if the proposal cannot be used to generate DSL
+     * @throws IllegalStateException    if the proposal cannot be used to generate DSL
      */
     public String generateShowDSL(ShowProposal showProposal) {
         // Authorization - only Drone Techs can generate show DSL

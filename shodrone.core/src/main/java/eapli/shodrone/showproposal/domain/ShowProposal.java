@@ -168,7 +168,9 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.exclusivityContract = contract;
         this.videoFile = null;
         this.totalDroneCount = 0; // Initialize to zero
-    }    /**
+    }
+
+    /**
      * Gets the total number of drones in this proposal.
      * Uses the cached value stored in the database for efficiency.
      *
@@ -319,6 +321,9 @@ public class ShowProposal implements AggregateRoot<Long> {
         return Optional.ofNullable(this.videoFile);
     }
 
+    /**
+     * Mark show created.
+     */
     public void markShowCreated() {
         if (this.status != ProposalStatus.ACCEPTED) {
             throw new IllegalStateException("Proposal can only be marked as created if it's in ACCEPTED status.");
@@ -346,6 +351,9 @@ public class ShowProposal implements AggregateRoot<Long> {
         this.status = ProposalStatus.ACCEPTED;
     }
 
+    /**
+     * Mark show rejected.
+     */
     public void markShowRejected() {
         if (this.status != ProposalStatus.SENT) {
             throw new IllegalStateException("Proposal can only be rejected if it's in SENT status.");
@@ -463,6 +471,8 @@ public class ShowProposal implements AggregateRoot<Long> {
 
     /**
      * Gets all drone models in this proposal
+     *
+     * @return the proposal drones
      */
     public List<ShowProposalDrone> getProposalDrones() {
         return Collections.unmodifiableList(new ArrayList<>(proposalDrones));
@@ -473,7 +483,7 @@ public class ShowProposal implements AggregateRoot<Long> {
      * This method delegates to the document generator service to create a formatted document
      * with all proposal data resolved in the template placeholders.
      *
-     * @param template the validated template to use for document generation
+     * @param template          the validated template to use for document generation
      * @param documentGenerator the service responsible for generating the document
      * @return the generated document as a DTO
      * @throws IllegalArgumentException if template or generator is null, or template is invalid

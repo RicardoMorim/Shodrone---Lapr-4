@@ -73,10 +73,22 @@ public class CreationDate implements ValueObject, Comparable<CreationDate> {
         return this.creationDateTime.compareTo(other.creationDateTime);
     }
 
+    /**
+     * Is after boolean.
+     *
+     * @param other the other
+     * @return the boolean
+     */
     public boolean isAfter(CreationDate other) {
         return this.creationDateTime.isAfter(other.creationDateTime);
     }
 
+    /**
+     * Is before boolean.
+     *
+     * @param other the other
+     * @return the boolean
+     */
     public boolean isBefore(CreationDate other) {
         return this.creationDateTime.isBefore(other.creationDateTime);
     }

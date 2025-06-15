@@ -10,6 +10,7 @@ import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 
 /**
+ * The type Customer app.
  *
  * @author Paulo Gandra Sousa
  */
@@ -22,6 +23,11 @@ public final class CustomerApp {
     private CustomerApp() {
     }
 
+    /**
+     * Main.
+     *
+     * @param args the args
+     */
     public static void main(final String[] args) {
         System.out.println("=====================================");
         System.out.println("Shodrone Customer Console Application");

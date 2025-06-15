@@ -371,6 +371,9 @@ public class ShowRequest implements AggregateRoot<Long> {
         this.place = Place.valueOf(this.place.street(), this.place.city(), this.place.zipCode(), newCountry);
     }
 
+    /**
+     * Mark proposal created.
+     */
     public void markProposalCreated(){
         if (this.status.equals(RequestStatus.PENDING)) {
             this.status = RequestStatus.PROPOSAL_CREATED;

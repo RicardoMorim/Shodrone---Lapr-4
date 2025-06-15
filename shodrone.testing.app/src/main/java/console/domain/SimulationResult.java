@@ -34,9 +34,23 @@ public class SimulationResult {    private final boolean success;
     }
 
 
+    /**
+     * Gets collision details.
+     *
+     * @return the collision details
+     */
     public List<String> getCollisionDetails() { return new ArrayList<>(collisionDetails); }
+
+    /**
+     * Gets warning details.
+     *
+     * @return the warning details
+     */
     public List<String> getWarningDetails() { return new ArrayList<>(warningDetails); }
 
+    /**
+     * The type Builder.
+     */
     public static class Builder {
         private boolean success = false;
         private String errorMessage = "";
@@ -49,15 +63,83 @@ public class SimulationResult {    private final boolean success;
         private List<String> collisionDetails = new ArrayList<>();
         private List<String> warningDetails = new ArrayList<>();
 
+        /**
+         * Success builder.
+         *
+         * @param success the success
+         * @return the builder
+         */
         public Builder success(boolean success) { this.success = success; return this; }
+
+        /**
+         * Error message builder.
+         *
+         * @param errorMessage the error message
+         * @return the builder
+         */
         public Builder errorMessage(String errorMessage) { this.errorMessage = errorMessage; return this; }
+
+        /**
+         * Collision count builder.
+         *
+         * @param collisionCount the collision count
+         * @return the builder
+         */
         public Builder collisionCount(int collisionCount) { this.collisionCount = collisionCount; return this; }
+
+        /**
+         * Warning count builder.
+         *
+         * @param warningCount the warning count
+         * @return the builder
+         */
         public Builder warningCount(int warningCount) { this.warningCount = warningCount; return this; }
-        public Builder droneCount(int droneCount) { this.droneCount = droneCount; return this; }        public Builder timeSteps(int timeSteps) { this.timeSteps = timeSteps; return this; }
+
+        /**
+         * Drone count builder.
+         *
+         * @param droneCount the drone count
+         * @return the builder
+         */
+        public Builder droneCount(int droneCount) { this.droneCount = droneCount; return this; }
+
+        /**
+         * Time steps builder.
+         *
+         * @param timeSteps the time steps
+         * @return the builder
+         */
+        public Builder timeSteps(int timeSteps) { this.timeSteps = timeSteps; return this; }
+
+        /**
+         * Execution time ms builder.
+         *
+         * @param executionTimeMs the execution time ms
+         * @return the builder
+         */
         public Builder executionTimeMs(long executionTimeMs) { this.executionTimeMs = executionTimeMs; return this; }
+
+        /**
+         * Report path builder.
+         *
+         * @param reportPath the report path
+         * @return the builder
+         */
         public Builder reportPath(String reportPath) { this.reportPath = reportPath; return this; }
+
+        /**
+         * Report content builder.
+         *
+         * @param reportContent the report content
+         * @return the builder
+         */
         public Builder reportContent(String reportContent) { this.reportContent = reportContent; return this; }
 
+        /**
+         * Build simulation result.
+         *
+         * @return the simulation result
+         */
         public SimulationResult build() {
             return new SimulationResult(this);
         }

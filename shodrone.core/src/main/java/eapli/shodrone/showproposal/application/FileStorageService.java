@@ -10,11 +10,11 @@ public interface FileStorageService {
     /**
      * Stores a file in the specified directory.
      *
-     * @param file the file to store
+     * @param file      the file to store
      * @param directory the target directory
      * @return the path where the file was stored
      * @throws IllegalArgumentException if file is null or invalid
-     * @throws RuntimeException if storage operation fails
+     * @throws RuntimeException         if storage operation fails
      */
     String storeFile(File file, String directory);
 

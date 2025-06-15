@@ -5,8 +5,14 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Get show info request test.
+ */
 class GetShowInfoRequestTest {
 
+    /**
+     * Test execute with valid show id.
+     */
     @Test
     void testExecuteWithValidShowId() {
         Map<String, String> params = new HashMap<>();
@@ -19,6 +25,9 @@ class GetShowInfoRequestTest {
         assertTrue(response.startsWith("SHOW_INFO;") || response.contains("date="));
     }
 
+    /**
+     * Test execute with missing show id.
+     */
     @Test
     void testExecuteWithMissingShowId() {
         Map<String, String> params = new HashMap<>();
@@ -29,6 +38,9 @@ class GetShowInfoRequestTest {
         assertTrue(response.contains("BAD_REQUEST") || response.contains("Missing showId"));
     }
 
+    /**
+     * Test execute with nonexistent show id.
+     */
     @Test
     void testExecuteWithNonexistentShowId() {
         Map<String, String> params = new HashMap<>();

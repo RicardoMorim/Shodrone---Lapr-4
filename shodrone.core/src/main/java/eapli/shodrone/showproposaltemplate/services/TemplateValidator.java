@@ -5,6 +5,9 @@ import eapli.framework.domain.services.DomainService;
 import eapli.shodrone.showproposaltemplate.domain.TemplateContent;
 import eapli.shodrone.showproposaltemplate.domain.ValidationResult;
 
+/**
+ * The interface Template validator.
+ */
 @DomainService
 public interface TemplateValidator {
     /**

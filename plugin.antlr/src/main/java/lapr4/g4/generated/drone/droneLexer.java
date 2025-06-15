@@ -9,22 +9,103 @@ import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 import org.antlr.v4.runtime.misc.*;
 
+/**
+ * The type Drone lexer.
+ */
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class droneLexer extends Lexer {
 	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
 
-	protected static final DFA[] _decisionToDFA;
-	protected static final PredictionContextCache _sharedContextCache =
+    /**
+     * The constant _decisionToDFA.
+     */
+    protected static final DFA[] _decisionToDFA;
+    /**
+     * The constant _sharedContextCache.
+     */
+    protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
-	public static final int
-		T__0=1, T__1=2, T__2=3, T__3=4, T__4=5, T__5=6, T__6=7, T__7=8, T__8=9, 
-		T__9=10, T__10=11, T__11=12, T__12=13, DRONETYPE=14, TYPE=15, FNAME=16, 
-		CONST=17, COLOR=18, VARNAME=19, NEGATIVE=20, NUMBER=21, WS=22;
-	public static String[] channelNames = {
+    /**
+     * The constant T__0.
+     */
+    public static final int
+		T__0=1, /**
+     * The T __ 1.
+     */
+    T__1=2, /**
+     * The T __ 2.
+     */
+    T__2=3, /**
+     * The T __ 3.
+     */
+    T__3=4, /**
+     * The T __ 4.
+     */
+    T__4=5, /**
+     * The T __ 5.
+     */
+    T__5=6, /**
+     * The T __ 6.
+     */
+    T__6=7, /**
+     * The T __ 7.
+     */
+    T__7=8, /**
+     * The T __ 8.
+     */
+    T__8=9,
+    /**
+     * The T __ 9.
+     */
+    T__9=10, /**
+     * The T __ 10.
+     */
+    T__10=11, /**
+     * The T __ 11.
+     */
+    T__11=12, /**
+     * The T __ 12.
+     */
+    T__12=13, /**
+     * The Dronetype.
+     */
+    DRONETYPE=14, /**
+     * The Type.
+     */
+    TYPE=15, /**
+     * The Fname.
+     */
+    FNAME=16,
+    /**
+     * The Const.
+     */
+    CONST=17, /**
+     * The Color.
+     */
+    COLOR=18, /**
+     * The Varname.
+     */
+    VARNAME=19, /**
+     * The Negative.
+     */
+    NEGATIVE=20, /**
+     * The Number.
+     */
+    NUMBER=21, /**
+     * The Ws.
+     */
+    WS=22;
+    /**
+     * The Channel names.
+     */
+    public static String[] channelNames = {
 		"DEFAULT_TOKEN_CHANNEL", "HIDDEN"
 	};
 
-	public static String[] modeNames = {
+    /**
+     * The Mode names.
+     */
+    public static String[] modeNames = {
 		"DEFAULT_MODE"
 	};
 
@@ -35,7 +116,11 @@ public class droneLexer extends Lexer {
 			"COLOR", "VARNAME", "NEGATIVE", "NUMBER", "WS"
 		};
 	}
-	public static final String[] ruleNames = makeRuleNames();
+
+    /**
+     * The constant ruleNames.
+     */
+    public static final String[] ruleNames = makeRuleNames();
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
@@ -52,12 +137,17 @@ public class droneLexer extends Lexer {
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
-	public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
+    /**
+     * The constant VOCABULARY.
+     */
+    public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
 
-	/**
-	 * @deprecated Use {@link #VOCABULARY} instead.
-	 */
-	@Deprecated
+    /**
+     * The constant tokenNames.
+     *
+     * @deprecated Use {@link #VOCABULARY} instead.
+     */
+    @Deprecated
 	public static final String[] tokenNames;
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
@@ -86,7 +176,12 @@ public class droneLexer extends Lexer {
 	}
 
 
-	public droneLexer(CharStream input) {
+    /**
+     * Instantiates a new Drone lexer.
+     *
+     * @param input the input
+     */
+    public droneLexer(CharStream input) {
 		super(input);
 		_interp = new LexerATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
@@ -109,7 +204,10 @@ public class droneLexer extends Lexer {
 	@Override
 	public ATN getATN() { return _ATN; }
 
-	public static final String _serializedATN =
+    /**
+     * The constant _serializedATN.
+     */
+    public static final String _serializedATN =
 		"\u0004\u0000\u0016\u015b\u0006\uffff\uffff\u0002\u0000\u0007\u0000\u0002"+
 		"\u0001\u0007\u0001\u0002\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002"+
 		"\u0004\u0007\u0004\u0002\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002"+
@@ -334,7 +432,10 @@ public class droneLexer extends Lexer {
 		"\u0015\u0000\u0000\u015a,\u0001\u0000\u0000\u0000\r\u0000n\u00ac\u00eb"+
 		"\u0130\u0136\u013d\u0143\u0145\u014a\u0150\u0152\u0157\u0001\u0006\u0000"+
 		"\u0000";
-	public static final ATN _ATN =
+    /**
+     * The constant _ATN.
+     */
+    public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];

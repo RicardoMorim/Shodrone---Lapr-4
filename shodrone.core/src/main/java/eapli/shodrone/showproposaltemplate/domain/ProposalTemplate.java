@@ -8,6 +8,9 @@ import eapli.shodrone.showproposaltemplate.services.TemplateValidator;
 import jakarta.persistence.*;
 
 
+/**
+ * The type Proposal template.
+ */
 @Entity
 public class ProposalTemplate implements AggregateRoot<TemplateName> {
 
@@ -33,10 +36,23 @@ public class ProposalTemplate implements AggregateRoot<TemplateName> {
     private String type;
 
 
+    /**
+     * Instantiates a new Proposal template.
+     */
     protected ProposalTemplate() {
         // for ORM
     }
 
+    /**
+     * Instantiates a new Proposal template.
+     *
+     * @param id          the id
+     * @param description the description
+     * @param content     the content
+     * @param language    the language
+     * @param type        the type
+     * @param validator   the validator
+     */
     public ProposalTemplate(TemplateName id, String description, TemplateContent content, String language, String type, TemplateValidator validator) {
         Preconditions.noneNull(id, description, content, language, type, validator,
                 "Template ID, description, content, language, type, and validator must not be null.");
@@ -60,27 +76,59 @@ public class ProposalTemplate implements AggregateRoot<TemplateName> {
         return this.id;
     }
 
+    /**
+     * Template name template name.
+     *
+     * @return the template name
+     */
     public TemplateName templateName() {
         return this.id;
     }
 
+    /**
+     * Description string.
+     *
+     * @return the string
+     */
     public String description() {
         return this.description;
     }
 
+    /**
+     * Content template content.
+     *
+     * @return the template content
+     */
     public TemplateContent content() {
         return this.content;
     }
 
+    /**
+     * Language string.
+     *
+     * @return the string
+     */
     public String language() {
         return this.language;
     }
 
+    /**
+     * Type string.
+     *
+     * @return the string
+     */
     public String type() {
         return this.type;
     }
 
 
+    /**
+     * Update content validation result.
+     *
+     * @param newContent the new content
+     * @param validator  the validator
+     * @return the validation result
+     */
     public ValidationResult updateContent(TemplateContent newContent, TemplateValidator validator) {
         Preconditions.noneNull(newContent, validator, "New content and validator cannot be null.");
         ValidationResult validationResult = validator.validate(newContent);
@@ -90,6 +138,13 @@ public class ProposalTemplate implements AggregateRoot<TemplateName> {
         return validationResult;
     }
 
+    /**
+     * Update details.
+     *
+     * @param newDescription the new description
+     * @param newLanguage    the new language
+     * @param newType        the new type
+     */
     public void updateDetails(String newDescription, String newLanguage, String newType) {
         Preconditions.nonEmpty(newDescription, "Description cannot be empty.");
         Preconditions.nonEmpty(newLanguage, "Language cannot be empty.");

@@ -2,6 +2,9 @@ package eapli.shodrone.showproposal.application;
 
 import eapli.shodrone.showproposal.domain.dto.ShowProposalDTO;
 
+/**
+ * The interface Accept show proposal controller.
+ */
 public interface AcceptShowProposalController {
 
     /**
@@ -28,8 +31,8 @@ public interface AcceptShowProposalController {
      *
      * @param showProposalDTO the DTO of the show proposal to be processed.
      * @throws IllegalArgumentException if the show proposal is not found.
-     * @throws IllegalStateException if the show proposal is not in the ACCEPTED state.
-     * @throws RuntimeException if there is an error during the transaction.
+     * @throws IllegalStateException    if the show proposal is not in the ACCEPTED state.
+     * @throws RuntimeException         if there is an error during the transaction.
      */
     void initiateShowCreationFromShowPoposal(ShowProposalDTO showProposalDTO);
 }

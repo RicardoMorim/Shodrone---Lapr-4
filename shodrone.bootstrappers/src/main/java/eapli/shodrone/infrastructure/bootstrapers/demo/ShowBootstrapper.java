@@ -18,6 +18,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.time.LocalDateTime;
 
+/**
+ * The type Show bootstrapper.
+ */
 public class ShowBootstrapper implements Action {
     private static final Logger LOGGER = LogManager.getLogger(ShowBootstrapper.class);    private final TransactionalContext txCtx = PersistenceContext.repositories().newTransactionalContext();
     private final ShowProposalRepository proposalRepo = PersistenceContext.repositories().showProposals(txCtx);

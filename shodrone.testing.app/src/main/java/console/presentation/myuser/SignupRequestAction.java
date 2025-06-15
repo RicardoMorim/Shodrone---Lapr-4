@@ -3,6 +3,7 @@ package console.presentation.myuser;
 import eapli.framework.actions.Action;
 
 /**
+ * The type Signup request action.
  *
  * @author Jorge Santos ajs@isep.ipp.pt
  */

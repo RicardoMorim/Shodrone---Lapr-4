@@ -7,6 +7,7 @@ import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 import eapli.framework.infrastructure.authz.domain.model.SystemUserBuilder;
 import eapli.shodrone.customer.domain.Address;
 import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.CustomerName;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.figure.domain.DTO.FigureDTO;
 import eapli.shodrone.figure.domain.DTO.FigureDTOMapper;
@@ -87,7 +88,7 @@ class FigureDTOMapperTest {
         EmailAddress customerEmail = EmailAddress.valueOf("customer@example.com");
         PhoneNumber customerPhone = PhoneNumber.valueOf("+0987654321");
         Address customerAddress = Address.valueOf("Customer Street 1", "Customer City", "54321", "CustomerCountry");
-        testCustomer = new Customer(customerVAT, customerAddress);
+        testCustomer = new Customer(customerVAT, customerAddress, CustomerName.valueOf("MMAnuel"));
 
 
         // 4. Create a base fully initialized Figure using the FigureBuilder

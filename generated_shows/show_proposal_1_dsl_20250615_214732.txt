@@ -1,0 +1,32 @@
+// Generated Show DSL
+// Proposal ID: 1
+// Customer: PT500111222
+// Generated on: 2025-06-15T21:47:32.054885500
+// Total Figures: 1
+// Total Drone Count: 3
+//
+
+DSL version 1.1.23;
+
+ShowDescription "Bootstrap Test Proposal Show";
+ShowTime "2025-07-30 21:18:11";
+Duration 20;
+DroneCount 3;
+
+
+Position initialPos = (0, 0, 0);
+Velocity standardVelocity = 5.1;
+Velocity rotVelocity = PI/10;
+Distance standardDistance = 20;
+
+Show {
+    Figure "FIG-001" {
+        dsl-lion
+    }
+
+}
+
+FinishConfiguration {
+    AllDrones.lightsOff;
+    AllDrones.returnToBase(standardVelocity);
+}

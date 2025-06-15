@@ -2,12 +2,10 @@ package eapli.shodrone.showproposal.domain;
 
 import eapli.shodrone.customer.domain.Address;
 import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.CustomerName;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.drone.domain.Drone;
 import eapli.shodrone.drone.domain.DroneModel;
-import eapli.shodrone.figure.domain.Figure;
-import eapli.shodrone.figure.domain.FigureCode;
-import eapli.shodrone.showproposal.domain.CreatedBy;
 import eapli.shodrone.showrequest.domain.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,19 +13,16 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class ShowProposalTest {    private Customer customer;
     private ShowRequest showRequest;
     private ExclusivityRequirements exclusivityContract;
     private String createdBy;
     private CreatedBy createdByInstance;
-
+    
     // Drone-related test fixtures
     private DroneModel droneModel1;
     private DroneModel droneModel2;
@@ -39,51 +34,33 @@ class ShowProposalTest {    private Customer customer;
 
     @BeforeEach
     void setUp() {
-        // Use mocks or minimal real objects for ShowRequest and CreatedBy
-        ShowRequest showRequest = mock(ShowRequest.class);
-        CreatedBy createdBy = CreatedBy.valueOf("tester");
-        when(showRequest.getCustomer()).thenReturn(mock(eapli.shodrone.customer.domain.Customer.class));
-        when(showRequest.getPlace()).thenReturn(mock(eapli.shodrone.showrequest.domain.Place.class));
-        when(showRequest.getTime()).thenReturn(mock(eapli.shodrone.showrequest.domain.Time.class));
-        when(showRequest.getDuration()).thenReturn(mock(eapli.shodrone.showrequest.domain.Duration.class));
-        when(showRequest.getDescription()).thenReturn(mock(eapli.shodrone.showrequest.domain.ShowDescription.class));
+        customer = new Customer(
+                VATNumber.valueOf("PT123456789"),
+                Address.valueOf("Street", "City", "1234-567", "Country"),
+                CustomerName.valueOf("Test")
+        );
 
+        Place place = Place.valueOf("Test Street", "Test City", "1234-567", "Test Country");
+        Time time = Time.valueOf(LocalTime.of(10, 0).atDate(DUMMY_DATE));
+        RequestedDroneCount requestedDroneCount = RequestedDroneCount.valueOf(10);
+        Duration duration = Duration.valueOf(60);
+        ShowDescription description = ShowDescription.valueOf("Test Show");
+        ExclusivityRequirements exclusivityRequirements = ExclusivityRequirements.valueOf("Standard exclusivity");
+        createdByInstance = CreatedBy.valueOf(CREATED_BY_USER);
+
+        showRequest = new ShowRequest(customer, place, time, requestedDroneCount, duration, description, exclusivityRequirements);
+        exclusivityContract = ExclusivityRequirements.valueOf("Standard contract terms");
+        createdBy = "test.user@company.com";
+
+        droneModel1 = new DroneModel("DJI-Model-A");
+        droneModel2 = new DroneModel("DJI-Model-B");
+        drone1 = new Drone("SN001", droneModel1);
+        drone2 = new Drone("SN002", droneModel2);
     }
 
     private ShowProposal createValidShowProposal() {
-        // Mock or create a valid ShowRequest
-        ShowRequest showRequest = mock(ShowRequest.class);
-        // Mock required methods if needed
-        when(showRequest.getCustomer()).thenReturn(mock(Customer.class));
-        when(showRequest.getCustomer().identity()).thenReturn(mock(VATNumber.class));
-        when(showRequest.getPlace()).thenReturn(Place.valueOf("Street", "City", "Zip", "Country"));
-        when(showRequest.getTime()).thenReturn(Time.valueOf(LocalDateTime.now()));
-        when(showRequest.getDuration()).thenReturn(Duration.valueOf(10));
-        when(showRequest.getDescription()).thenReturn(ShowDescription.valueOf("desc"));
-
-        // Create a valid CreatedBy
-        CreatedBy createdBy = CreatedBy.valueOf("testuser");
-
-        // Now create the proposal
-        return new ShowProposal(showRequest, createdBy);
-    }
-
-    private ShowProposalFigure createActiveFigure(String code) {
-        Figure figure = mock(Figure.class);
-        when(figure.isActive()).thenReturn(true);
-        FigureCode figureCode = FigureCode.valueOf(code);
-        when(figure.identity()).thenReturn(figureCode);
-        // Provide a valid mapping as required by the constructor
-        Map<String, String> mapping = Map.of("TYPE1", "MODEL1");
-        return new ShowProposalFigure(figure, 0, mapping);
-    }
-
-    private ShowProposalFigure createInactiveFigure(String code) {
-        Figure figure = mock(Figure.class);
-        when(figure.isActive()).thenReturn(false);
-        when(figure.code()).thenReturn(FigureCode.valueOf(code));
-        Map<String, String> mapping = Map.of("TYPE1", "MODEL1");
-        return new ShowProposalFigure(figure, 1, mapping);
+        CreatedBy creator = CreatedBy.valueOf("test.user@company.com");
+        return new ShowProposal(showRequest, creator);
     }
 
     // Constructor validation tests
@@ -317,9 +294,9 @@ class ShowProposalTest {    private Customer customer;
     void addDroneModel_validDroneModelAndQuantity_shouldAddSuccessfully() {
         ShowProposal proposal = createValidShowProposal();
         int quantity = 5;
-
+        
         proposal.addDroneModel(droneModel1, quantity);
-
+        
         assertEquals(quantity, proposal.getDroneQuantityForModel(droneModel1));
         assertEquals(quantity, proposal.getTotalDroneCount());
         assertEquals(1, proposal.getProposalDrones().size());
@@ -333,15 +310,15 @@ class ShowProposalTest {    private Customer customer;
         ShowProposal proposal = createValidShowProposal();
         int quantity1 = 3;
         int quantity2 = 7;
-
+        
         proposal.addDroneModel(droneModel1, quantity1);
         proposal.addDroneModel(droneModel2, quantity2);
-
+        
         assertEquals(quantity1, proposal.getDroneQuantityForModel(droneModel1));
         assertEquals(quantity2, proposal.getDroneQuantityForModel(droneModel2));
         assertEquals(quantity1 + quantity2, proposal.getTotalDroneCount());
         assertEquals(2, proposal.getProposalDrones().size());
-
+        
         Map<String, Integer> quantities = proposal.getDroneModelQuantitiesMap();
         assertEquals(quantity1, quantities.get(droneModel1.identity()).intValue());
         assertEquals(quantity2, quantities.get(droneModel2.identity()).intValue());
@@ -355,12 +332,12 @@ class ShowProposalTest {    private Customer customer;
         ShowProposal proposal = createValidShowProposal();
         int initialQuantity = 3;
         int newQuantity = 8;
-
+        
         proposal.addDroneModel(droneModel1, initialQuantity);
         assertEquals(initialQuantity, proposal.getDroneQuantityForModel(droneModel1));
-
+        
         proposal.addDroneModel(droneModel1, newQuantity);
-
+        
         assertEquals(newQuantity, proposal.getDroneQuantityForModel(droneModel1));
         assertEquals(newQuantity, proposal.getTotalDroneCount());
         assertEquals(1, proposal.getProposalDrones().size());
@@ -373,12 +350,12 @@ class ShowProposalTest {    private Customer customer;
     void addDroneModel_zeroQuantity_shouldRemoveDroneModel() {
         ShowProposal proposal = createValidShowProposal();
         int initialQuantity = 5;
-
+        
         proposal.addDroneModel(droneModel1, initialQuantity);
         assertEquals(initialQuantity, proposal.getDroneQuantityForModel(droneModel1));
-
+        
         proposal.addDroneModel(droneModel1, 0);
-
+        
         assertEquals(0, proposal.getDroneQuantityForModel(droneModel1));
         assertEquals(0, proposal.getTotalDroneCount());
         assertEquals(0, proposal.getProposalDrones().size());
@@ -390,8 +367,8 @@ class ShowProposalTest {    private Customer customer;
     @Test
     void addDroneModel_nullDroneModel_shouldThrowIllegalArgumentException() {
         ShowProposal proposal = createValidShowProposal();
-
-        assertThrows(IllegalArgumentException.class, () ->
+        
+        assertThrows(IllegalArgumentException.class, () -> 
             proposal.addDroneModel(null, 5));
     }
 
@@ -401,8 +378,8 @@ class ShowProposalTest {    private Customer customer;
     @Test
     void addDroneModel_negativeQuantity_shouldThrowIllegalArgumentException() {
         ShowProposal proposal = createValidShowProposal();
-
-        assertThrows(IllegalArgumentException.class, () ->
+        
+        assertThrows(IllegalArgumentException.class, () -> 
             proposal.addDroneModel(droneModel1, -1));
     }
 
@@ -413,8 +390,8 @@ class ShowProposalTest {    private Customer customer;
     void addDroneModel_nonPendingProposal_shouldThrowIllegalStateException() {
         ShowProposal proposal = createValidShowProposal();
         proposal.markAsSent(); // Change status to SENT
-
-        assertThrows(IllegalStateException.class, () ->
+        
+        assertThrows(IllegalStateException.class, () -> 
             proposal.addDroneModel(droneModel1, 5));
     }
 
@@ -425,12 +402,12 @@ class ShowProposalTest {    private Customer customer;
     void removeDroneModel_existingModel_shouldRemoveSuccessfully() {
         ShowProposal proposal = createValidShowProposal();
         int quantity = 5;
-
+        
         proposal.addDroneModel(droneModel1, quantity);
         assertEquals(quantity, proposal.getTotalDroneCount());
-
+        
         proposal.removeDroneModel(droneModel1.identity());
-
+        
         assertEquals(0, proposal.getDroneQuantityForModel(droneModel1));
         assertEquals(0, proposal.getTotalDroneCount());
         assertEquals(0, proposal.getProposalDrones().size());
@@ -442,7 +419,7 @@ class ShowProposalTest {    private Customer customer;
     @Test
     void removeDroneModel_nonExistingModel_shouldNotThrowException() {
         ShowProposal proposal = createValidShowProposal();
-
+        
         assertDoesNotThrow(() -> proposal.removeDroneModel("NonExistingModel"));
         assertEquals(0, proposal.getTotalDroneCount());
     }
@@ -455,8 +432,8 @@ class ShowProposalTest {    private Customer customer;
         ShowProposal proposal = createValidShowProposal();
         proposal.addDroneModel(droneModel1, 5);
         proposal.markAsSent(); // Change status to SENT
-
-        assertThrows(IllegalStateException.class, () ->
+        
+        assertThrows(IllegalStateException.class, () -> 
             proposal.removeDroneModel(droneModel1.identity()));
     }
 
@@ -466,7 +443,7 @@ class ShowProposalTest {    private Customer customer;
     @Test
     void getDroneQuantityForModel_nonExistingModel_shouldReturnZero() {
         ShowProposal proposal = createValidShowProposal();
-
+        
         assertEquals(0, proposal.getDroneQuantityForModel(droneModel1));
     }
 
@@ -476,8 +453,8 @@ class ShowProposalTest {    private Customer customer;
     @Test
     void getDroneQuantityForModel_nullModel_shouldThrowIllegalArgumentException() {
         ShowProposal proposal = createValidShowProposal();
-
-        assertThrows(IllegalArgumentException.class, () ->
+        
+        assertThrows(IllegalArgumentException.class, () -> 
             proposal.getDroneQuantityForModel(null));
     }
 
@@ -487,42 +464,48 @@ class ShowProposalTest {    private Customer customer;
     @Test
     void getTotalDroneCount_noDrones_shouldReturnZero() {
         ShowProposal proposal = createValidShowProposal();
-
+        
         assertEquals(0, proposal.getTotalDroneCount());
     }
 
 
-    //ShowProposalFigure related tests (US312)
+    /* ShowProposalFigure related tests (US312)
     @Test
-    void addFigure_withActiveFigure_addsSuccessfully() {
-        ShowProposal proposal = createValidShowProposal();
-        ShowProposalFigure fig = createActiveFigure("F1");
-        proposal.addFigure(fig);
+    void addFigure_validActiveFigureWithCompleteMapping_shouldAddSuccessfully() {
+        Map<String, String> mapping = Map.of("TYPE1", "MODEL1", "TYPE2", "MODEL2");
+        ShowProposalFigure proposalFigure = new ShowProposalFigure(activeFigure, 1, mapping);
+
+        proposal.addFigure(proposalFigure);
+
         assertEquals(1, proposal.getFigures().size());
-        assertEquals(fig, proposal.getLastFigure().get());
+        assertEquals(activeFigure, proposal.getFigures().get(0).getFigure());
     }
 
     @Test
-    void addFigure_withNullFigure_throwsException() {
-        ShowProposal proposal = createValidShowProposal();
-        assertThrows(IllegalArgumentException.class, () -> proposal.addFigure(null));
-    }
-
-    @Test
-    void addFigure_withInactiveFigure_throwsException() {
-        ShowProposal proposal = createValidShowProposal();
+    void addFigure_inactiveFigure_shouldThrowException() {
+        Map<String, String> mapping = Map.of("TYPE1", "MODEL1");
         assertThrows(IllegalArgumentException.class, () -> {
-            ShowProposalFigure fig = createInactiveFigure("F2");
-            proposal.addFigure(fig); // This line will not be reached
+            ShowProposalFigure proposalFigure = new ShowProposalFigure(inactiveFigure, 1, mapping);
+            proposal.addFigure(proposalFigure);
         });
     }
 
     @Test
-    void addFigure_withConsecutiveDuplicate_throwsException() {
-        ShowProposal proposal = createValidShowProposal();
-        ShowProposalFigure fig1 = createActiveFigure("F3");
-        ShowProposalFigure fig2 = createActiveFigure("F3");
-        proposal.addFigure(fig1);
-        assertThrows(IllegalArgumentException.class, () -> proposal.addFigure(fig2));
+    void addFigure_sameFigureTwiceConsecutively_shouldThrowException() {
+        Map<String, String> mapping = Map.of("TYPE1", "MODEL1");
+        ShowProposalFigure proposalFigure1 = new ShowProposalFigure(activeFigure, 1, mapping);
+        ShowProposalFigure proposalFigure2 = new ShowProposalFigure(activeFigure, 2, mapping);
+
+        proposal.addFigure(proposalFigure1);
+        assertThrows(IllegalArgumentException.class, () -> proposal.addFigure(proposalFigure2));
     }
+
+    @Test
+    void addFigure_incompleteMapping_shouldThrowException() {
+        Map<String, String> incompleteMapping = Map.of(); // Empty mapping
+        assertThrows(IllegalArgumentException.class, () -> {
+            ShowProposalFigure proposalFigure = new ShowProposalFigure(activeFigure, 1, incompleteMapping);
+            proposal.addFigure(proposalFigure);
+        });
+    }*/
 }

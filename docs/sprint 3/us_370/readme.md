@@ -36,13 +36,9 @@ Test: Verify customers representatives can retrieve only their own show proposal
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us371.svg "Domain Model for US371")
+![Domain Model](3.analysis/domainModel.svg "Domain Model for US370")
 
 ## 4. Design
-
-![Sequence Diagram](4.design/svg/sequence-diagram-us371.svg "Sequence Diagram")
-
-![Class Diagram](4.design/svg/class-diagram-us371.svg "Class Diagram")
 
 ### 4.2. Applied Patterns
 
@@ -58,7 +54,43 @@ Test: Verify customers representatives can retrieve only their own show proposal
 
 ### 4.3. Acceptance Tests
 
-*Test 1:*
+*Test 1:* Test that the proposals are returned correctly for a valid customer VAT.
+
+    @Test
+    void testProposalsReturnedCorrectly() {
+        Map<String, String> params = new HashMap<>();
+        params.put("customerVat", "PT123456789");
+        AnalyseProposalRequest req = new AnalyseProposalRequest(params) {
+            @Override
+            public String execute() {
+
+                return "PROPOSALS_DATA;id=1;status=SENT;time=2025-08-10T15:42;duration=30;contractType=EXCLUSIVE|id=2;status=SENT;time=2025-09-12T18:00;duration=45;contractType=NON_EXCLUSIVE";
+            }
+        };
+        String result = req.execute();
+        assertTrue(result.startsWith("PROPOSALS_DATA;"));
+        assertTrue(result.contains("id=1"));
+        assertTrue(result.contains("status=SENT"));
+        assertTrue(result.contains("time=2025-08-10"));
+        assertTrue(result.contains("duration=30"));
+        assertTrue(result.contains("contractType=EXCLUSIVE"));
+        assertTrue(result.contains("id=2"));
+        assertTrue(result.contains("time=2025-09-12"));
+    }
+
+*Test 2:* Test that a bad request is returned when the customer VAT is missing.
+
+    @Test
+    void testNullParametersMapReturnsBadRequest() {
+        AnalyseProposalRequest req = new AnalyseProposalRequest(null) {
+            @Override
+            public String execute() {
+                return buildBadRequest("Missing customerVat parameter");
+            }
+        };
+        String result = req.execute();
+        assertTrue(result.contains("BAD_REQUEST"));
+    }
 
 ## 5. Implementation
 

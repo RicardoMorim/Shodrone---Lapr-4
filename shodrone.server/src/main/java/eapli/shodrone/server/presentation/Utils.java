@@ -1,5 +1,6 @@
 package eapli.shodrone.server.presentation;
 
+import com.google.gson.GsonBuilder;
 import com.sun.net.httpserver.HttpExchange;
 import eapli.shodrone.server.protocol.ShodroneProtocolMessageParser;
 
@@ -52,14 +53,20 @@ public class Utils {
 
     public static void handleCors(HttpExchange exchange) throws IOException {
         // Set CORS headers for preflight OPTIONS request
+        exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
         exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization");
-        exchange.getResponseHeaders().set("Access-Control-Max-Age", "86400"); // 24 hours
+        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Credentials", "true");
+        exchange.getResponseHeaders().set("Access-Control-Max-Age", "3600");
 
         // Send empty response for OPTIONS request
         exchange.sendResponseHeaders(200, 0);
         exchange.getResponseBody().close();
+    }
+
+    public static String toJson(Object object) {
+        return new GsonBuilder().setPrettyPrinting().create().toJson(object);
     }
 
     public static void sendJsonResponse(HttpExchange exchange, int statusCode, String jsonResponse) throws IOException {

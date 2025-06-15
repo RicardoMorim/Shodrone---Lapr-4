@@ -35,17 +35,24 @@ skinparam groupInheritance 2
 package "Drone Aggregate" <<Rectangle>> #CCFFFF {
 
     class Drone <<Entity>> <<Root>> {
+
     }
-    class DroneModel <<ValueObject>> {
+    class DroneModel <<Entity>> <<Root>> {
+
     }
 
-    Drone "0...*" --> "1" DroneModel
+        class DroneType <<ValueObject>> {
+    }
+
+    DroneModel "1" --> "0...*" Drone : "has instances"
+    Drone "1...*" --> "1" DroneType
 
 }
 
 ' ======= Library of Figures Aggregate =======
 package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     class Figure <<Entity>> <<Root>> {
+
     }
     class DSLCode <<ValueObject>> { }
 
@@ -60,7 +67,10 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
     class FigureDescription <<ValueObject>> {
     }
 
-    class Keywords <<ValueObject>> {
+    class Keyword <<ValueObject>> {
+    }
+
+    class DroneType <<ValueObject>> {
     }
 
     enum FigureStatus <<Enum>> {
@@ -68,13 +78,17 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
       INACTIVE
     }
 
+
+
+
     Figure "1" --> "1" FigureStatus
     Figure "1" --> "1" DSLCode
     Figure "1" --> "1" DSLVersion
     Figure "1" --> "1" FigureType
     Figure "1" --> "1" FigureCode
     Figure "1" --> "1" FigureDescription
-    Figure "1" --> "1" Keywords
+    Figure "1" --> "0...*" Keyword
+    Figure "1" --> "0...*" DroneType : "uses"
 
     ' Figure Composition
     class FigureElement <<Entity>> {
@@ -85,6 +99,7 @@ package "Library of Figures Aggregate" <<Rectangle>> #FFFFCC {
 ' ======= Customer Management Aggregate =======
 package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     class Customer <<Entity>> <<Root>> {
+
     }
     class VATNumber <<ValueObject>> { }
 
@@ -99,8 +114,8 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     }
 
     class CustomerRepresentative <<Entity>> {
-    }
 
+    }
 
     class RepresentativeEmail <<ValueObject>> { }
     class RepresentativeName <<ValueObject>> { }
@@ -116,15 +131,10 @@ package "Customer Management Aggregate" <<Rectangle>> #CCFFCC {
     CustomerRepresentative --> "1" Position
 }
 
-Interface CustomerRepositoryInterface <<Interface>> {
-
-}
-
-CustomerRepositoryInterface --> "0..*" Customer
-
 ' ======= Show Request Management Aggregate =======
 package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     class ShowRequest <<Entity>> <<Root>> {
+        -id: Long
     }
 
     enum RequestStatus <<Enum>> {
@@ -159,11 +169,13 @@ package "Show Request Management Aggregate" <<Rectangle>> #CCCCFF {
     ShowRequest --> "1" Duration
     ShowRequest --> "1" ShowDescription
     ShowRequest --> "1" ExclusivityRequirements
+    ShowRequest --> "0...*" FigureCode : "selected figures"
 }
 
 ' ======= Show Proposal Management Aggregate =======
 package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
     class ShowProposal <<Entity>> <<Root>> {
+
     }
     enum ProposalStatus <<Enum>> {
       PENDING
@@ -172,72 +184,199 @@ package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
       REJECTED
       SHOW_CREATED
       CANCELLED
+    }
+
+    class CreatedBy <<ValueObject>> {
+    }
+
+    class CreationDate <<ValueObject>> {
+    }
+
+    class ShowProposalDrone <<Entity>> {
 
     }
-    class ShowTime <<ValueObject>> {
+
+    class ShowProposalFigure <<Entity>> {
+
     }
-    class ShowProposalDrone <<ValueObject>> {
-    }
-    class Duration <<ValueObject>> {
-    }
-    class ShowDescription <<ValueObject>> {
-    }
-    class ExclusivityContract <<ValueObject>> {
-    }
-    class Place <<ValueObject>> {
+
+    class VideoFile <<ValueObject>> {
     }
 
     ShowProposal --> "1" ProposalStatus
-    ShowProposal --> "1" ShowTime
-    ShowProposal --> "1" ShowProposalDrone
+    ShowProposal --> "1" CreatedBy
+    ShowProposal --> "1" CreationDate
+    ShowProposal --> "1" Place
+    ShowProposal --> "1" Time
     ShowProposal --> "1" Duration
     ShowProposal --> "1" ShowDescription
-    ShowProposal --> "1" ExclusivityContract
-    ShowProposal --> "1" Place
+    ShowProposal --> "1" ExclusivityRequirements
+    ShowProposal --> "1" VATNumber : "customerVat"
+    ShowProposal --> "0..1" VideoFile
+    ShowProposal --> "0...*" ShowProposalDrone
+    ShowProposal --> "0...*" ShowProposalFigure
 
-
+    ShowProposalDrone --> "1" DroneModel
+    ShowProposalFigure --> "1" Figure
 }
 
 ' ======= Show Management Aggregate =======
 package "Show Management Aggregate" <<Rectangle>> #FFCCFF {
     class Show <<Entity>> <<Root>> {
-    }
-    class ShowTime <<ValueObject>> {
-    }
-    class ShowProposalDrone <<ValueObject>> {
-    }
-    class Duration <<ValueObject>> {
-    }
-    class ShowDescription <<ValueObject>> {
-    }
-    class ExclusivityContract <<ValueObject>> {
-    }
-    class Place <<ValueObject>> {
+
     }
 
-    Show --> "1" ShowTime
-    Show --> "1" ShowProposalDrone
+    Show --> "1" Place
+    Show --> "1" Time : "showTime"
+    Show --> "1" RequestedDroneCount : "droneCount"
     Show --> "1" Duration
     Show --> "1" ShowDescription
-    Show --> "1" ExclusivityContract
-    Show --> "1" Place
+    Show --> "1" ExclusivityRequirements
+}
 
+' ======= Figure Category Aggregate =======
+package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
+    class FigureCategory <<Entity>> <<Root>> {
+
+    }
+    class CategoryCode <<ValueObject>> {
+    }
+    class CategoryDescription <<ValueObject>> {
+    }
+    enum CategoryStatus <<Enum>> {
+        ACTIVE
+        INACTIVE
+    }
+
+    FigureCategory "1" --> "1" CategoryCode
+    FigureCategory "1" --> "1" CategoryDescription
+    FigureCategory "1" --> "1" CategoryStatus
+}
+
+' ======= Proposal Template Aggregate =======
+package "Proposal Template Aggregate" <<Rectangle>> #E6F3FF {
+    class ProposalTemplate <<Entity>> <<Root>> {
+
+    }
+
+    class TemplateName <<ValueObject>> {
+    }
+
+    class TemplateContent <<ValueObject>> {
+    }
+
+    class ValidationResult <<ValueObject>> {
+    }
+
+    ProposalTemplate --> "1" TemplateName : "identity"
+    ProposalTemplate --> "1" TemplateContent
+    ProposalTemplate --> "1" ValidationResult
+}
+
+' ======= Generated Proposal Document Aggregate =======
+package "Generated Proposal Document Aggregate" <<Rectangle>> #FFE6F3 {
+    class GeneratedProposalDocument <<Entity>> <<Root>> {
+
+    }
+
+    enum DocumentStatus <<Enum>> {
+        PENDING
+        GENERATED
+        FAILED
+    }
+
+    GeneratedProposalDocument --> "1" TemplateName : "template used"
+    GeneratedProposalDocument --> "1" DocumentStatus
+}
+
+' ======= DSL Plugin Value Objects =======
+package "DSL Plugin Value Objects" <<Rectangle>> #F0F0F0 {
+    ' Drone Language DSL Plugin
+    class DroneValidationResult <<ValueObject>> {
+
+    }
+
+    class ParsedDroneScript <<ValueObject>> {
+
+    }
+
+    class DroneCommand <<ValueObject>> {
+
+    }
+
+    enum DroneVariableType <<Enum>> {
+        INTEGER
+        FLOAT
+        STRING
+        BOOLEAN
+        POSITION
+        VELOCITY
+        DISTANCE
+    }
+
+    ' Figure Analysis DSL Plugin
+    class DSLValidationResult <<ValueObject>> {
+
+    }
+
+    class ParsedFigure <<ValueObject>> {
+
+    }
+
+    class Command <<ValueObject>> {
+
+    }
+
+    class ValidationError <<ValueObject>> {
+
+    }
+
+    class ValidationWarning <<ValueObject>> {
+        -line: int
+        -charPosition: int
+        -message: String
+        -warningType: WarningType
+    }
+
+    enum ErrorType <<Enum>> {
+        SYNTAX_ERROR
+        SEMANTIC_ERROR
+        TYPE_MISMATCH
+        UNDEFINED_VARIABLE
+        MISSING_PARAMETER
+    }
+
+    enum WarningType <<Enum>> {
+        UNUSED_VARIABLE
+        DEPRECATED_SYNTAX
+        PERFORMANCE_WARNING
+    }
+
+    DroneValidationResult --> "0..1" ParsedDroneScript
+    ParsedDroneScript --> "0...*" DroneCommand
+    DSLValidationResult --> "0..1" ParsedFigure
+    ParsedFigure --> "0...*" Command
+    DroneValidationResult --> "0...*" ValidationError
+    DroneValidationResult --> "0...*" ValidationWarning
+    DSLValidationResult --> "0...*" ValidationError
+    DSLValidationResult --> "0...*" ValidationWarning
 }
 
 ' ====== RELACIONAMENTOS ENTRE AGREGADOS (externos) ======
 
 ' Relações do agregado Library of Figures
 Figure "0..1" --> "0..1" Customer : "exclusive for"
-Figure "1" --> "1...*" Drone : "implements with"
+Figure "1" --> "1" FigureCategory : "belongs to"
 
 Customer "1" --> "0...*" ShowRequest : "creates"
-ShowRequest "1" --> "0...*" ShowProposal : "creates"
-ShowProposal "1" --> "1" Show : "creates"
+ShowRequest "1" --> "0...*" ShowProposal : "generates"
+ShowProposal "1" --> "0..1" Show : "creates"
+ShowProposal "1" --> "1" ShowRequest : "originates from"
+Show "1" --> "1" ShowProposal : "originates from"
 
-Show "1" --> "1...*" Figure: "uses"
+GeneratedProposalDocument "1" --> "1" ShowProposal : "documents"
 
-
-'  ====== Classes de Interface ======
+'  ====== Repository Interfaces ======
 Interface DroneInventory <<Interface>> {
 
 }
@@ -255,6 +394,7 @@ Interface ShowProposalRepository <<Interface>> {
 }
 
 Interface ShowRequestRepository <<Interface>> {
+
 }
 
 Interface FigureCategoryRepository <<Interface>> {
@@ -265,39 +405,57 @@ Interface ShowRepository <<Interface>> {
 
 }
 
+Interface ProposalTemplateRepository <<Interface>> {
+
+}
+
+Interface GeneratedProposalDocumentRepository <<Interface>> {
+
+}
+
+Interface CustomerRepositoryInterface <<Interface>> {
+
+}
+
+' Service Interfaces for DSL Analysis
+Interface FigureAnalysisDSLService <<Interface>> {
+
+}
+
+Interface DroneLanguageDSLService <<Interface>> {
+
+}
+
+Interface ShowDSLGeneratorService <<Interface>> {
+
+}
+
+Interface PlaceholderResolver <<Interface>> {
+
+}
+
+Interface ProposalDocumentGenerator <<Interface>> {
+
+}
+
+' Repository connections
 DroneInventory --> "0..*" Drone
+DroneInventory --> "0..*" DroneModel
 FigureLibrary --> "0..*" Figure
 CustomerRepresentativeRepositoryInterface --> "0..*" CustomerRepresentative
 ShowProposalRepository --> "0..*" ShowProposal
 ShowRequestRepository --> "0..*" ShowRequest
 ShowRepository --> "0..*" Show
-
-' ======= Figure Category Aggregate =======
-package "FigureCategory Aggregate" <<Rectangle>> #FFEECC {
-    class FigureCategory <<Entity>> <<Root>> {
-    }
-    class CategoryCode <<ValueObject>> {
-    }
-    class CategoryName <<ValueObject>> {
-    }
-    class CategoryDescription <<ValueObject>> {
-    }
-    class CategoryStatus <<ValueObject>> {
-    }
-    class CreationTimestamp <<ValueObject>> {
-    }
-    class StatusAlterationTimestamp <<ValueObject>> {
-    }
-
-    FigureCategory "1" --> "1" CategoryCode
-    FigureCategory "1" --> "1" CategoryName
-    FigureCategory "1" --> "1" CategoryDescription
-    FigureCategory "1" --> "1" CategoryStatus
-    FigureCategory "1" --> "1" CreationTimestamp
-    FigureCategory "1" --> "1" StatusAlterationTimestamp
-}
-
-Figure "1" --> "1" FigureCategory : "Is associated with"
 FigureCategoryRepository --> "0..*" FigureCategory
+ProposalTemplateRepository --> "0..*" ProposalTemplate
+GeneratedProposalDocumentRepository --> "0..*" GeneratedProposalDocument
+CustomerRepositoryInterface --> "0..*" Customer
+
+' Service connections
+FigureAnalysisDSLService --> DSLValidationResult
+DroneLanguageDSLService --> DroneValidationResult
+ShowDSLGeneratorService --> ShowProposal
+PlaceholderResolver --> ShowProposal
+ProposalDocumentGenerator --> GeneratedProposalDocument
 
 @enduml

@@ -1,10 +1,11 @@
 package eapli.shodrone.figure.domain;
 
-import eapli.framework.general.domain.model.EmailAddress;
 import eapli.framework.infrastructure.authz.domain.model.*;
 import eapli.shodrone.customer.domain.Address;
 import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.CustomerName;
 import eapli.shodrone.customer.domain.VATNumber;
+import eapli.shodrone.drone.domain.DroneType;
 import eapli.shodrone.figurecategory.domain.CategoryCode;
 import eapli.shodrone.figurecategory.domain.CategoryDescription;
 import eapli.shodrone.figurecategory.domain.CategoryName;
@@ -23,9 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The type Figure test.
  */
-class FigureTest {
-
-    private FigureCategory testFigureCategory;
+class FigureTest {    private FigureCategory testFigureCategory;
     private ShodroneUser testDesigner;
     private Customer testCustomer;
 
@@ -36,18 +35,20 @@ class FigureTest {
     private DSLVersion dslVersion;
     private FigureType type;
     private Set<Keyword> keywords;
+    private Set<DroneType> droneTypes;
 
     /**
      * Sets up.
-     */
-    @BeforeEach
-    void setUp() {
-        code = FigureCode.valueOf("FIGTEST01");
+     */    @BeforeEach
+    void setUp() {        code = FigureCode.valueOf("FIGTEST01");
         description = FigureDescription.valueOf("A test figure");
         dslCode = DSLCode.valueOf("some_dsl_code_example");
         dslVersion = DSLVersion.valueOf("1.0");
-        type = FigureType.STATIC;
-        keywords = new HashSet<>(Set.of(Keyword.valueOf("test"), Keyword.valueOf("figure")));
+        type = FigureType.STATIC;        keywords = new HashSet<>(Set.of(Keyword.valueOf("test"), Keyword.valueOf("figure")));
+        droneTypes = new HashSet<>(); // Empty set for testing
+        // Optionally add some drone types for more comprehensive testing
+        // droneTypes.add(DroneType.valueOf("TestDroneType1"));
+        // droneTypes.add(DroneType.valueOf("TestDroneType2"));
 
         // Create real FigureCategory
         CategoryName categoryName = CategoryName.valueOf("Test Category Name");
@@ -59,36 +60,29 @@ class FigureTest {
         SystemUserBuilder userBuilder = new SystemUserBuilder(new NilPasswordPolicy(), new PlainTextEncoder());
         userBuilder.withUsername("designerUser")
                 .withPassword("Password123")
-                .withName("Desi", "Gner")
-                .withEmail("designer@example.com")
+                .withName("Desi", "Gner")                .withEmail("designer@example.com")
                 .withRoles(Set.of(ShodroneRoles.SHOW_DESIGNER));
         SystemUser systemUser = userBuilder.build();
         PhoneNumber designerPhone = PhoneNumber.valueOf("+1122334455");
         testDesigner = new ShodroneUser(systemUser, designerPhone);
-        Name customerName = Name.valueOf("Customer", "Name");
-        EmailAddress customerEmail = EmailAddress.valueOf("abcd@shodrone.com");
 
         // Create real Customer
         VATNumber customerVAT = VATNumber.valueOf("PT123456789");
-        PhoneNumber customerPhone = PhoneNumber.valueOf("+9988776655");
         Address customerAddress = Address.valueOf("Main Street 123", "Customer City", "12345", "CustomerCountry");
-        testCustomer = new Customer(customerVAT, customerAddress);
-    }
-
-    private Figure createDefaultFigure() {
-        return new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Public by default
+        testCustomer = new Customer(customerVAT, customerAddress, CustomerName.valueOf("Ricardo"));
+    }    private Figure createDefaultFigure() {
+        return new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes); // Public by default
     }
 
     private Figure createExclusiveFigure() {
-        return new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, testCustomer);
+        return new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, testCustomer, droneTypes);
     }
 
     /**
      * Constructor valid public figure initializes correctly.
-     */
-    @Test
+     */    @Test
     void constructor_ValidPublicFigure_InitializesCorrectly() {
-        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null);
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes);
 
         assertEquals(code, figure.identity());
         assertEquals(description, figure.description());
@@ -117,26 +111,25 @@ class FigureTest {
 
     /**
      * Constructor null parameters throws illegal argument exception.
-     */
-    @Test
+     */    @Test
     void constructor_NullParameters_ThrowsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> new Figure(null, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
-        assertThrows(IllegalArgumentException.class, () -> new Figure(code, null, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
-        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, null, dslVersion, type, testFigureCategory, keywords, testDesigner, null));
-        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, null, type, testFigureCategory, keywords, testDesigner, null));
-        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, null, testFigureCategory, keywords, testDesigner, null));
-        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, null, keywords, testDesigner, null));
-        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, null, testDesigner, null));
-        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(null, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, null, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, null, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, null, type, testFigureCategory, keywords, testDesigner, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, null, testFigureCategory, keywords, testDesigner, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, null, keywords, testDesigner, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, null, testDesigner, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, null, null, droneTypes));
+        assertThrows(IllegalArgumentException.class, () -> new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, null));
     }
 
     /**
      * Constructor empty keywords allowed.
-     */
-    @Test
+     */    @Test
     void constructor_EmptyKeywords_Allowed() {
         Set<Keyword> emptyKeywords = new HashSet<>();
-        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, emptyKeywords, testDesigner, null);
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, emptyKeywords, testDesigner, null, droneTypes);
         assertTrue(figure.keywords().isEmpty());
     }
 
@@ -233,11 +226,10 @@ class FigureTest {
      * Constructor and change category with valid category does not throw.
      */
     @Test
-    void constructorAndChangeCategory_WithValidCategory_DoesNotThrow() {
-        // This test ensures that construction and changing category with a valid category
+    void constructorAndChangeCategory_WithValidCategory_DoesNotThrow() {        // This test ensures that construction and changing category with a valid category
         // (which implies valid internal fields like name) does not throw an unexpected error
         // related to searchable field updates.
-        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null);
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes);
         assertDoesNotThrow(() -> figure.changeCategory(testFigureCategory)); // Change to the same valid category
 
         CategoryName otherCatName = CategoryName.valueOf("Other Category");
@@ -399,10 +391,9 @@ class FigureTest {
      * Same as identity check.
      */
     @Test
-    void sameAs_IdentityCheck() {
-        Figure figure1 = createDefaultFigure();
-        Figure figure2 = new Figure(code, FigureDescription.valueOf("Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
-        Figure figure3 = new Figure(FigureCode.valueOf("DIFF002"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Different code
+    void sameAs_IdentityCheck() {        Figure figure1 = createDefaultFigure();
+        Figure figure2 = new Figure(code, FigureDescription.valueOf("Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes); // Same code
+        Figure figure3 = new Figure(FigureCode.valueOf("DIFF002"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes); // Different code
 
         assertTrue(figure1.sameAs(figure1)); // Same instance
         assertTrue(figure1.sameAs(figure2)); // Same identity (code)
@@ -415,10 +406,9 @@ class FigureTest {
      * Hash code based on identity.
      */
     @Test
-    void hashCode_BasedOnIdentity() {
-        Figure figure1 = createDefaultFigure();
-        Figure figure2 = new Figure(code, FigureDescription.valueOf("Another Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Same code
-        Figure figure3 = new Figure(FigureCode.valueOf("HASHDIFF003"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null); // Different code
+    void hashCode_BasedOnIdentity() {        Figure figure1 = createDefaultFigure();
+        Figure figure2 = new Figure(code, FigureDescription.valueOf("Another Different Desc"), dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes); // Same code
+        Figure figure3 = new Figure(FigureCode.valueOf("HASHDIFF003"), description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, droneTypes); // Different code
 
         assertEquals(figure1.hashCode(), figure2.hashCode());
         assertNotEquals(figure1.hashCode(), figure3.hashCode());
@@ -435,5 +425,22 @@ class FigureTest {
         } catch (Exception e) {
             fail("JPA protected no-args constructor should exist and be accessible for reflection: " + e.getMessage());
         }
+    }
+
+    /**
+     * Constructor with drone types initializes correctly.
+     */
+    @Test
+    void constructor_WithDroneTypes_InitializesCorrectly() {
+        Set<DroneType> testDroneTypes = new HashSet<>();
+        testDroneTypes.add(DroneType.valueOf("DroneOne"));
+        testDroneTypes.add(DroneType.valueOf("DroneTwo"));
+        
+        Figure figure = new Figure(code, description, dslCode, dslVersion, type, testFigureCategory, keywords, testDesigner, null, testDroneTypes);
+        
+        assertEquals(testDroneTypes, figure.droneTypes());
+        assertEquals(2, figure.droneTypes().size());
+        assertTrue(figure.droneTypes().contains(DroneType.valueOf("DroneOne")));
+        assertTrue(figure.droneTypes().contains(DroneType.valueOf("DroneTwo")));
     }
 }

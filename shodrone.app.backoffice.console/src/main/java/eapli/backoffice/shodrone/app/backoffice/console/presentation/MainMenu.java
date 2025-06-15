@@ -13,6 +13,8 @@ import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecateg
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ChangeStatusFigureCategoryUI;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.EditFigureCategoryAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.figurecategory.ListFigureCategoryAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.show.GenerateShowDSLAction;
+import eapli.backoffice.shodrone.app.backoffice.console.presentation.show.GenerateShowDSLUI;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.SendProposalAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.proposaltemplate.RegisterProposalTemplateAction;
 import eapli.backoffice.shodrone.app.backoffice.console.presentation.showproposal.*;
@@ -115,6 +117,11 @@ public class MainMenu extends AbstractUI {
         if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.DRONE_TECH)){
             final Menu pluginMenu = buildDSLPluginMenu();
             mainMenu.addSubMenu(option++, pluginMenu);
+        }
+
+        if (authz.isAuthenticatedUserAuthorizedTo(ShodroneRoles.ADMIN, ShodroneRoles.DRONE_TECH, ShodroneRoles.SHOW_DESIGNER)) {
+            final Menu dronesMenu = buildShowMenu();
+            mainMenu.addSubMenu(option++, dronesMenu);
         }
 
         // Settings menu for admin only
@@ -249,6 +256,13 @@ public class MainMenu extends AbstractUI {
 
         menu.addItem(EXIT_OPTION, RETURN_LABEL, Actions.SUCCESS);
 
+        return menu;
+    }
+
+    private Menu buildShowMenu() {
+        final Menu menu = new Menu("Show Management");
+        int option = 1;
+        menu.addItem(option++, "Test Show DSL code", new GenerateShowDSLAction());
         return menu;
     }
 

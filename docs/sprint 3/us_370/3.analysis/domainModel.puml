@@ -1,0 +1,37 @@
+@startuml
+package "Show Proposal Management Aggregate" <<Rectangle>> #FFCCCC {
+    class ShowProposal <<Entity>> <<Root>> {
+    }
+    enum ProposalStatus <<Enum>> {
+      PENDING
+      SENT
+      ACCEPTED
+      REJECTED
+      SHOW_CREATED
+      CANCELLED
+
+    }
+    class ShowTime <<ValueObject>> {
+    }
+    class ShowProposalDrone <<ValueObject>> {
+    }
+    class Duration <<ValueObject>> {
+    }
+    class ShowDescription <<ValueObject>> {
+    }
+    class ExclusivityContract <<ValueObject>> {
+    }
+    class Place <<ValueObject>> {
+    }
+
+    ShowProposal --> "1" ProposalStatus
+    ShowProposal --> "1" ShowTime
+    ShowProposal --> "1" ShowProposalDrone
+    ShowProposal --> "1" Duration
+    ShowProposal --> "1" ShowDescription
+    ShowProposal --> "1" ExclusivityContract
+    ShowProposal --> "1" Place
+
+
+}
+@enduml

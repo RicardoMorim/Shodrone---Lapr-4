@@ -21,6 +21,9 @@ public class DecideProposalRequest extends ShodroneProtocolRequest {
         String decision = params.get("decision");
         String feedback = params.get("feedback");
 
+        System.out.printf("[SERVER] [DecideProposalRequest] Processing: proposalId=%s, decision=%s, feedback=%s%n", 
+            proposalIdStr, decision, feedback);
+
         if (proposalIdStr == null || proposalIdStr.isBlank()) {
             System.out.println("[SERVER] [DecideProposalRequest] Missing proposalId parameter");
             return buildBadRequest("Missing proposalId parameter");
@@ -60,7 +63,6 @@ public class DecideProposalRequest extends ShodroneProtocolRequest {
                 proposal.markShowAccepted();
                 System.out.println("[SERVER] [DecideProposalRequest] Proposal " + proposalId + " accepted");
             } else {
-                // For reject, we need to add a reject method to ShowProposal
                 proposal.markShowRejected();
                 System.out.println("[SERVER] [DecideProposalRequest] Proposal " + proposalId + " rejected");
             }
@@ -89,7 +91,15 @@ public class DecideProposalRequest extends ShodroneProtocolRequest {
         }
     }
 
-    public String buildNotFound(){
-        return "PROPOSAL_DECIDED;proposalId=-1;decision=REJECT;status=NOT_FOUND";
+    protected String buildBadRequest(String message) {
+        return "BAD_REQUEST;message=" + message;
+    }
+
+    private String buildNotFound() {
+        return "NOT_FOUND;message=Proposal not found";
+    }
+
+    protected String buildServerError(String message) {
+        return "SERVER_ERROR;message=" + message;
     }
 }

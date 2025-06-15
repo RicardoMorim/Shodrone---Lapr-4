@@ -10,7 +10,9 @@ import eapli.framework.presentation.console.ExitWithMessageAction;
 import eapli.framework.presentation.console.menu.MenuItemRenderer;
 import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
+import eapli.shodrone.app.user.console.presentation.myProposals.AcceptShowProposalAction;
 import eapli.shodrone.app.user.console.presentation.myProposals.AnalyseShowProposalAction;
+import eapli.shodrone.app.user.console.presentation.myProposals.RejectShowProposalAction;
 import eapli.shodrone.app.user.console.presentation.myshows.CheckShowsDatesAction;
 import eapli.shodrone.app.user.console.presentation.myshows.GetShowInformationAction;
 
@@ -64,9 +66,9 @@ public class MainMenu extends CustomerShodroneUI {
 
         mainMenu.addItem(ANALYSE_PROPOSAL_OPTION, "Analyse Show Proposal", new AnalyseShowProposalAction());
 
-        //mainMenu.addItem(ACCEPT_SHOW_PROPOSAL_OPTION, "Accept Show Proposal", new AcceptShowProposalAction());
+        mainMenu.addItem(ACCEPT_SHOW_PROPOSAL_OPTION, "Accept Show Proposal", new AcceptShowProposalAction());
 
-        //mainMenu.addItem(REJECT_SHOW_PROPOSAL_OPTION, "Reject Show Proposal", new RejectShowProposalAction());
+        mainMenu.addItem(REJECT_SHOW_PROPOSAL_OPTION, "Reject Show Proposal", new RejectShowProposalAction());
 
         mainMenu.addItem(CHECK_SHOWS_DATES_OPTION, "Check My Show Dates", new CheckShowsDatesAction());
 

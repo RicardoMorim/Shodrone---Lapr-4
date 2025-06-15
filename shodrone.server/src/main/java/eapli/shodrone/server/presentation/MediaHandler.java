@@ -22,7 +22,7 @@ class MediaHandler implements HttpHandler {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
 
-        System.out.printf("🎬 [HTTP] %s %s%n", method, path);
+        System.out.printf("[HTTP] %s %s%n", method, path);
 
         if ("GET".equals(method)) {
             if (path.matches("/api/proposals/\\d+/video")) {
@@ -73,13 +73,13 @@ class MediaHandler implements HttpHandler {
                 os.write(videoContent);
             }
 
-            System.out.printf("🎬 [HTTP] ✅ Served video: %s (%.2f MB)%n",
+            System.out.printf("[HTTP] Served video: %s (%.2f MB)%n",
                     videoFile.getFileName(), videoFile.getFileSizeMB());
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
         } catch (Exception e) {
-            System.err.printf("🎬 [HTTP] Error serving video: %s%n", e.getMessage());
+            System.err.printf("[HTTP] Error serving video: %s%n", e.getMessage());
             sendError(exchange, 500, "Internal server error");
         }
     }
@@ -118,13 +118,13 @@ class MediaHandler implements HttpHandler {
                 os.write(pdfContent);
             }
 
-            System.out.printf("📄 [HTTP] ✅ Served PDF: %s (%.2f KB)%n",
+            System.out.printf("[HTTP] Served PDF: %s (%.2f KB)%n",
                     fileName, pdfContent.length / 1024.0);
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
         } catch (Exception e) {
-            System.err.printf("📄 [HTTP] Error serving PDF: %s%n", e.getMessage());
+            System.err.printf("[HTTP] Error serving PDF: %s%n", e.getMessage());
             sendError(exchange, 500, "Internal server error");
         }
     }
@@ -174,12 +174,12 @@ class MediaHandler implements HttpHandler {
                 os.write(jsonResponse.getBytes());
             }
 
-            System.out.printf("🎬 [HTTP] ✅ Served video info for proposal %d%n", proposalId);
+            System.out.printf("[HTTP] Served video info for proposal %d%n", proposalId);
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
         } catch (Exception e) {
-            System.err.printf("🎬 [HTTP] Error retrieving video info: %s%n", e.getMessage());
+            System.err.printf("[HTTP] Error retrieving video info: %s%n", e.getMessage());
             sendError(exchange, 500, "Error retrieving video info");
         }
     }
@@ -223,12 +223,12 @@ class MediaHandler implements HttpHandler {
                 os.write(jsonResponse.getBytes());
             }
 
-            System.out.printf("📄 [HTTP] ✅ Served PDF info for proposal %d%n", proposalId);
+            System.out.printf("[HTTP] Served PDF info for proposal %d%n", proposalId);
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
         } catch (Exception e) {
-            System.err.printf("📄 [HTTP] Error retrieving PDF info: %s%n", e.getMessage());
+            System.err.printf("[HTTP] Error retrieving PDF info: %s%n", e.getMessage());
             sendError(exchange, 500, "Error retrieving PDF info");
         }
     }
@@ -299,13 +299,13 @@ class MediaHandler implements HttpHandler {
                 os.write(jsonResponse.getBytes());
             }
 
-            System.out.printf("📊 [HTTP] ✅ Served complete info for proposal %d (hasVideo: %s, hasPdf: %s)%n", 
+            System.out.printf("[HTTP] Served complete info for proposal %d (hasVideo: %s, hasPdf: %s)%n",
                     proposalId, proposal.hasVideo(), documentOpt.isPresent());
 
         } catch (NumberFormatException e) {
             sendError(exchange, 400, "Invalid proposal ID");
         } catch (Exception e) {
-            System.err.printf("📊 [HTTP] Error retrieving proposal info: %s%n", e.getMessage());
+            System.err.printf("[HTTP] Error retrieving proposal info: %s%n", e.getMessage());
             sendError(exchange, 500, "Error retrieving proposal info");
         }
     }

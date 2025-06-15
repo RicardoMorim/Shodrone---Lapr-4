@@ -19,8 +19,8 @@ import java.util.Optional;
 
 /**
  * Enhanced Shodrone Server:
- * - Port 12345: Original TCP server with protocol parsing (PRESERVED)
- * - Port 8080: New HTTP server for video and PDF serving (ADDED)
+ * - Port 12345: Original TCP server with protocol parsing
+ * - Port 8080: New HTTP server for video and PDF serving
  */
 public class ShodroneServer {
     private final int tcpPort;
@@ -42,7 +42,7 @@ public class ShodroneServer {
 
     public void start() {
         System.out.println("=".repeat(60));
-        System.out.println("🚀 STARTING ENHANCED SHODRONE SERVER");
+        System.out.println("STARTING SHODRONE SERVER");
         System.out.println("=".repeat(60));
         
         // Start original TCP server (preserved functionality)
@@ -51,9 +51,9 @@ public class ShodroneServer {
         // Start new HTTP server (added functionality)
         startHttpServer();
         
-        System.out.println("✅ Both servers are running!");
-        System.out.println("📱 TCP (Customer App Protocol): localhost:" + tcpPort);
-        System.out.println("🎬 HTTP (Media Serving): localhost:" + httpPort);
+        System.out.println("Both servers are running!");
+        System.out.println("TCP (Customer App Protocol): localhost:" + tcpPort);
+        System.out.println("HTTP (Media Serving): localhost:" + httpPort);
         System.out.println("=".repeat(60));
     }
 
@@ -108,9 +108,9 @@ public class ShodroneServer {
         running = false;
         if (httpServer != null) {
             httpServer.stop(0);
-            System.out.println("🛑 HTTP server stopped");
+            System.out.println("HTTP server stopping...");
         }
-        System.out.println("🛑 TCP server stopping...");
+        System.out.println("TCP server stopping...");
     }
 
     // PRESERVED: Original ClientHandler with your protocol logic

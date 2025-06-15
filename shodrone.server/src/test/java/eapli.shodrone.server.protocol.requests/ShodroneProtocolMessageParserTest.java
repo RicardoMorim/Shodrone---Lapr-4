@@ -5,13 +5,18 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Shodrone protocol message parser test.
+ */
 public class ShodroneProtocolMessageParserTest {
 
     private final ShodroneProtocolMessageParser parser = new ShodroneProtocolMessageParser();
 
 
-
-    // Test parsing an unknown command
+    /**
+     * Test parse unknown request.
+     */
+// Test parsing an unknown command
     @Test
     void testParseUnknownRequest() {
         String input = "SOME_UNKNOWN_COMMAND;foo=bar";
@@ -19,7 +24,10 @@ public class ShodroneProtocolMessageParserTest {
         assertTrue(req instanceof UnknownRequest);
     }
 
-    // Test parsing an empty input
+    /**
+     * Test parse empty input.
+     */
+// Test parsing an empty input
     @Test
     void testParseEmptyInput() {
         String input = "";
@@ -27,7 +35,10 @@ public class ShodroneProtocolMessageParserTest {
         assertTrue(req instanceof UnknownRequest);
     }
 
-    // Test parsing a valid CHECK_SHOWS_DATES request with a parameter
+    /**
+     * Test parse check shows dates request.
+     */
+// Test parsing a valid CHECK_SHOWS_DATES request with a parameter
     @Test
     void testParseCheckShowsDatesRequest() {
         String input = "CHECK_SHOWS_DATES;username=alice";
@@ -37,7 +48,10 @@ public class ShodroneProtocolMessageParserTest {
         assertEquals("alice", showsReq.params.get("username"));
     }
 
-    // Test parsing a CHECK_SHOWS_DATES request with no parameters
+    /**
+     * Test parse check shows dates request with no params.
+     */
+// Test parsing a CHECK_SHOWS_DATES request with no parameters
     @Test
     void testParseCheckShowsDatesRequestWithNoParams() {
         String input = "CHECK_SHOWS_DATES";

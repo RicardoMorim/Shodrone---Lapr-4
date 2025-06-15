@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ProposalStatusTest {
 
+    /**
+     * Value of valid status should return correct enum.
+     */
     @Test
     void valueOf_validStatus_shouldReturnCorrectEnum() {
         assertEquals(ProposalStatus.PENDING, ProposalStatus.valueOf("PENDING"));
@@ -19,12 +22,18 @@ class ProposalStatusTest {
         assertEquals(ProposalStatus.CANCELLED, ProposalStatus.valueOf("CANCELLED"));
     }
 
+    /**
+     * Value of invalid status should throw illegal argument exception.
+     */
     @Test
     void valueOf_invalidStatus_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> 
             ProposalStatus.valueOf("INVALID_STATUS"));
     }
 
+    /**
+     * Values should contain all expected statuses.
+     */
     @Test
     void values_shouldContainAllExpectedStatuses() {
         ProposalStatus[] statuses = ProposalStatus.values();
@@ -38,6 +47,9 @@ class ProposalStatusTest {
         assertTrue(containsStatus(statuses, ProposalStatus.CANCELLED));
     }
 
+    /**
+     * To string should return correct string.
+     */
     @Test
     void toString_shouldReturnCorrectString() {
         assertEquals("PENDING", ProposalStatus.PENDING.toString());
@@ -48,6 +60,9 @@ class ProposalStatusTest {
         assertEquals("CANCELLED", ProposalStatus.CANCELLED.toString());
     }
 
+    /**
+     * Name should return correct name.
+     */
     @Test
     void name_shouldReturnCorrectName() {
         assertEquals("PENDING", ProposalStatus.PENDING.name());
@@ -58,6 +73,9 @@ class ProposalStatusTest {
         assertEquals("CANCELLED", ProposalStatus.CANCELLED.name());
     }
 
+    /**
+     * Ordinal should return correct position.
+     */
     @Test
     void ordinal_shouldReturnCorrectPosition() {
         // Test that ordinals are consistent

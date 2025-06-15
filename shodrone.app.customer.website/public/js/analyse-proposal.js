@@ -105,7 +105,6 @@ class AnalyseProposalApp {
         try {
             console.log('[PROPOSAL] Loading proposal:', proposalId);
 
-            // Get proposal information
             const response = await fetch(`${this.apiBaseUrl}/proposals/${proposalId}/info`);
 
             if (!response.ok) {
@@ -115,8 +114,13 @@ class AnalyseProposalApp {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
-            const proposalData = await response.json();
-            console.log('[PROPOSAL] Loaded data:', proposalData);
+            // Get the raw text first to debug
+            const rawText = await response.text();
+            console.log('[PROPOSAL] Raw response:', rawText);
+
+            // Try to parse it
+            const proposalData = JSON.parse(rawText);
+            console.log('[PROPOSAL] Parsed data:', proposalData);
 
             this.currentProposal = {
                 id: proposalId,
@@ -352,7 +356,7 @@ class AnalyseProposalApp {
 }
 
 // Initialize the application
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     window.analyseProposalApp = new AnalyseProposalApp();
     console.log('Analyse Proposal App initialized');
 });

@@ -22,7 +22,7 @@ public interface ShowDSLGeneratorService {
      * @param showProposal the show proposal containing figures and drone mappings
      * @return the generated show DSL as a string
      * @throws IllegalArgumentException if the proposal is invalid or contains invalid figures
-     * @throws IllegalStateException if consecutive duplicate figures are found
+     * @throws IllegalStateException    if consecutive duplicate figures are found
      */
     String generateShowDSL(ShowProposal showProposal);
 

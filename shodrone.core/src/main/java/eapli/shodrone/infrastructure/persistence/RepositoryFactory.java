@@ -205,7 +205,14 @@ public interface RepositoryFactory {
     ProposalTemplateRepository proposalTemplates();
 
 
+    /**
+     * Show show repository.
+     *
+     * @param autoTx the auto tx
+     * @return the show repository
+     */
     ShowRepository show(TransactionalContext autoTx);
+
     /**
      * Repository for Shows (auto-transaction mode).
      *
@@ -214,6 +221,12 @@ public interface RepositoryFactory {
     ShowRepository show();
 
 
+    /**
+     * Drone drone inventory.
+     *
+     * @param autoTx the auto tx
+     * @return the drone inventory
+     */
     DroneInventory drone(TransactionalContext autoTx);
 
     /**
@@ -221,10 +234,16 @@ public interface RepositoryFactory {
      *
      * @return DroneInventory instance
      */
-
     DroneInventory drone();
 
+    /**
+     * System users system user repository.
+     *
+     * @param autoTx the auto tx
+     * @return the system user repository
+     */
     SystemUserRepository systemUsers(TransactionalContext autoTx);
+
     /**
      * Repository for SystemUsers (auto-transaction mode).
      *
@@ -235,8 +254,17 @@ public interface RepositoryFactory {
 
     /**
      * Repository for Generated Proposal Documents.
+     *
+     * @param autoTx the auto tx
+     * @return the generated proposal document repository
      */
     GeneratedProposalDocumentRepository generatedProposalDocuments(TransactionalContext autoTx);
+
+    /**
+     * Generated proposal documents generated proposal document repository.
+     *
+     * @return the generated proposal document repository
+     */
     GeneratedProposalDocumentRepository generatedProposalDocuments();
 }
 

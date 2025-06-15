@@ -23,6 +23,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+/**
+ * The type Add drone to proposal controller.
+ */
 @UseCaseController
 public class AddDroneToProposalControllerImpl implements AddDroneToProposalController {
 

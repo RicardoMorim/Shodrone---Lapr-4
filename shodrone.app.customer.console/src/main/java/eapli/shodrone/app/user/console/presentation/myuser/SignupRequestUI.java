@@ -11,6 +11,7 @@ import eapli.framework.io.util.Console;
 import eapli.framework.presentation.console.AbstractUI;
 
 /**
+ * The type Signup request ui.
  *
  * @author Jorge Santos ajs@isep.ipp.pt
  */

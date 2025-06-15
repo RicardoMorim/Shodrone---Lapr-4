@@ -6,23 +6,125 @@ import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 
+/**
+ * The type Figure lexer.
+ */
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue", "this-escape"})
 public class figureLexer extends Lexer {
 	static { RuntimeMetaData.checkVersion("4.13.2", RuntimeMetaData.VERSION); }
 
-	protected static final DFA[] _decisionToDFA;
-	protected static final PredictionContextCache _sharedContextCache =
+    /**
+     * The constant _decisionToDFA.
+     */
+    protected static final DFA[] _decisionToDFA;
+    /**
+     * The constant _sharedContextCache.
+     */
+    protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
-	public static final int
-		T__0=1, T__1=2, T__2=3, T__3=4, T__4=5, T__5=6, T__6=7, T__7=8, T__8=9, 
-		T__9=10, T__10=11, T__11=12, T__12=13, T__13=14, T__14=15, T__15=16, T__16=17, 
-		T__17=18, T__18=19, TYPE=20, FNAME=21, CONST=22, COLOR=23, VARNAME=24, 
-		STRING=25, NUMBER=26, BOOLEAN=27, VERSION=28, WS=29;
-	public static String[] channelNames = {
+    /**
+     * The constant T__0.
+     */
+    public static final int
+		T__0=1, /**
+     * The T __ 1.
+     */
+    T__1=2, /**
+     * The T __ 2.
+     */
+    T__2=3, /**
+     * The T __ 3.
+     */
+    T__3=4, /**
+     * The T __ 4.
+     */
+    T__4=5, /**
+     * The T __ 5.
+     */
+    T__5=6, /**
+     * The T __ 6.
+     */
+    T__6=7, /**
+     * The T __ 7.
+     */
+    T__7=8, /**
+     * The T __ 8.
+     */
+    T__8=9,
+    /**
+     * The T __ 9.
+     */
+    T__9=10, /**
+     * The T __ 10.
+     */
+    T__10=11, /**
+     * The T __ 11.
+     */
+    T__11=12, /**
+     * The T __ 12.
+     */
+    T__12=13, /**
+     * The T __ 13.
+     */
+    T__13=14, /**
+     * The T __ 14.
+     */
+    T__14=15, /**
+     * The T __ 15.
+     */
+    T__15=16, /**
+     * The T __ 16.
+     */
+    T__16=17,
+    /**
+     * The T __ 17.
+     */
+    T__17=18, /**
+     * The T __ 18.
+     */
+    T__18=19, /**
+     * The Type.
+     */
+    TYPE=20, /**
+     * The Fname.
+     */
+    FNAME=21, /**
+     * The Const.
+     */
+    CONST=22, /**
+     * The Color.
+     */
+    COLOR=23, /**
+     * The Varname.
+     */
+    VARNAME=24,
+    /**
+     * The String.
+     */
+    STRING=25, /**
+     * The Number.
+     */
+    NUMBER=26, /**
+     * The Boolean.
+     */
+    BOOLEAN=27, /**
+     * The Version.
+     */
+    VERSION=28, /**
+     * The Ws.
+     */
+    WS=29;
+    /**
+     * The Channel names.
+     */
+    public static String[] channelNames = {
 		"DEFAULT_TOKEN_CHANNEL", "HIDDEN"
 	};
 
-	public static String[] modeNames = {
+    /**
+     * The Mode names.
+     */
+    public static String[] modeNames = {
 		"DEFAULT_MODE"
 	};
 
@@ -34,7 +136,11 @@ public class figureLexer extends Lexer {
 			"NUMBER", "BOOLEAN", "VERSION", "WS"
 		};
 	}
-	public static final String[] ruleNames = makeRuleNames();
+
+    /**
+     * The constant ruleNames.
+     */
+    public static final String[] ruleNames = makeRuleNames();
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
@@ -52,12 +158,17 @@ public class figureLexer extends Lexer {
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
-	public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
+    /**
+     * The constant VOCABULARY.
+     */
+    public static final Vocabulary VOCABULARY = new VocabularyImpl(_LITERAL_NAMES, _SYMBOLIC_NAMES);
 
-	/**
-	 * @deprecated Use {@link #VOCABULARY} instead.
-	 */
-	@Deprecated
+    /**
+     * The constant tokenNames.
+     *
+     * @deprecated Use {@link #VOCABULARY} instead.
+     */
+    @Deprecated
 	public static final String[] tokenNames;
 	static {
 		tokenNames = new String[_SYMBOLIC_NAMES.length];
@@ -86,7 +197,12 @@ public class figureLexer extends Lexer {
 	}
 
 
-	public figureLexer(CharStream input) {
+    /**
+     * Instantiates a new Figure lexer.
+     *
+     * @param input the input
+     */
+    public figureLexer(CharStream input) {
 		super(input);
 		_interp = new LexerATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
@@ -109,7 +225,10 @@ public class figureLexer extends Lexer {
 	@Override
 	public ATN getATN() { return _ATN; }
 
-	public static final String _serializedATN =
+    /**
+     * The constant _serializedATN.
+     */
+    public static final String _serializedATN =
 		"\u0004\u0000\u001d\u018c\u0006\uffff\uffff\u0002\u0000\u0007\u0000\u0002"+
 		"\u0001\u0007\u0001\u0002\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002"+
 		"\u0004\u0007\u0004\u0002\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002"+
@@ -368,7 +487,10 @@ public class figureLexer extends Lexer {
 		"\u0000\u018a\u018b\u0006\u001c\u0000\u0000\u018b:\u0001\u0000\u0000\u0000"+
 		"\u0011\u0000\u00cd\u00f6\u013b\u0141\u0148\u014e\u0153\u0159\u015b\u0165"+
 		"\u0171\u0173\u0178\u017e\u0182\u0188\u0001\u0006\u0000\u0000";
-	public static final ATN _ATN =
+    /**
+     * The constant _ATN.
+     */
+    public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {
 		_decisionToDFA = new DFA[_ATN.getNumberOfDecisions()];

@@ -27,7 +27,7 @@ public interface ShodroneUserRepository extends DomainRepository<Username, Shodr
     /**
      * Find all active iterable.
      *
-     * @return iterable
+     * @return iterable iterable
      */
     Iterable<ShodroneUser> findAllActive();
 }

@@ -9,6 +9,9 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * The type Drone model.
+ */
 @Entity
 @Getter
 public class DroneModel implements AggregateRoot<String> {
@@ -21,10 +24,18 @@ public class DroneModel implements AggregateRoot<String> {
     @OneToMany(mappedBy = "droneModel", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Drone> drones = new HashSet<>();
 
+    /**
+     * Instantiates a new Drone model.
+     */
     protected DroneModel() {
         // for JPA
     }
 
+    /**
+     * Instantiates a new Drone model.
+     *
+     * @param modelName the model name
+     */
     public DroneModel(final String modelName) {
         Preconditions.nonEmpty(modelName, "Model Name cannot be null or empty");
         this.modelName = modelName;

@@ -11,7 +11,7 @@ public interface DSLPluginController {
     /**
      * Tests DSL code against the plugin's grammar.
      *
-     * @param dslCode  the DSL code to test
+     * @param dslCode the DSL code to test
      * @return validation result containing errors, warnings, and parsed data
      * @throws IllegalArgumentException if the plugin is not found or not active
      */

@@ -67,10 +67,22 @@ public interface ShowProposalRepository extends DomainRepository<Long, ShowPropo
         return findByStatus(ProposalStatus.SENT);
     }
 
+    /**
+     * Find by show proposal id optional.
+     *
+     * @param id the id
+     * @return the optional
+     */
     default Optional<ShowProposal> findByShowProposalId(Long id) {
         return ofIdentity(id);
     }
 
+    /**
+     * Find by accepted customer vat iterable.
+     *
+     * @param customerVat the customer vat
+     * @return the iterable
+     */
     Iterable<ShowProposal> findByAcceptedCustomerVat(VATNumber customerVat);
 
 

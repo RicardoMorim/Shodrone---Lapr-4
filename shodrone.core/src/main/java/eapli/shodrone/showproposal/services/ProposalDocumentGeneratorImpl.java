@@ -32,11 +32,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Proposal document generator.
+ */
 public class ProposalDocumentGeneratorImpl implements ProposalDocumentGenerator {
 
     private final GeneratedProposalDocumentRepository repository;
     private static final String PDF_OUTPUT_DIRECTORY = "generated_proposals";
 
+    /**
+     * Instantiates a new Proposal document generator.
+     */
     public ProposalDocumentGeneratorImpl() {
         this.repository = PersistenceContext.repositories().generatedProposalDocuments();
         createOutputDirectoryIfNotExists();

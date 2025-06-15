@@ -54,6 +54,9 @@ public class TypeInferenceHelper {
 
     /**
      * Infers type from variable name using patterns from your DSL examples.
+     *
+     * @param variableName the variable name
+     * @return the string
      */
     public static String inferTypeFromName(String variableName) {
         String lowerName = variableName.toLowerCase();
@@ -104,6 +107,10 @@ public class TypeInferenceHelper {
 
     /**
      * Validates if a function is compatible with a given type based on your grammar.
+     *
+     * @param objectType   the object type
+     * @param functionName the function name
+     * @return the boolean
      */
     public static boolean isFunctionValidForType(String objectType, String functionName) {
         return switch (objectType) {
@@ -131,6 +138,13 @@ public class TypeInferenceHelper {
         return isInArray(functionName, validFunctions);
     }
 
+    /**
+     * Is in array boolean.
+     *
+     * @param value the value
+     * @param array the array
+     * @return the boolean
+     */
     static boolean isInArray(String value, String[] array) {
         for (String item : array) {
             if (item.equalsIgnoreCase(value)) {
@@ -142,6 +156,9 @@ public class TypeInferenceHelper {
 
     /**
      * Gets expected argument count for a function (based on your examples).
+     *
+     * @param functionName the function name
+     * @return the expected argument count
      */
     public static int getExpectedArgumentCount(String functionName) {
         switch (functionName.toLowerCase()) {

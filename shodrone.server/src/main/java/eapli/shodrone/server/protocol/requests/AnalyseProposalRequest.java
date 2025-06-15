@@ -8,9 +8,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * The type Analyse proposal request.
+ */
 public class AnalyseProposalRequest extends ShodroneProtocolRequest {
+    /**
+     * The Params.
+     */
     public final Map<String, String> params;
 
+    /**
+     * Instantiates a new Analyse proposal request.
+     *
+     * @param params the params
+     */
     public AnalyseProposalRequest(Map<String, String> params) {
         super("ANALYSE_PROPOSAL");
         this.params = params;

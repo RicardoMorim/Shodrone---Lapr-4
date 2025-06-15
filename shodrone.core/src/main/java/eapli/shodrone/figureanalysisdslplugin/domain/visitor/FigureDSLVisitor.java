@@ -28,6 +28,9 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
     private static final String SUPPORTED_VERSION = "1.1.23";
 
 
+    /**
+     * Instantiates a new Figure dsl visitor.
+     */
     public FigureDSLVisitor() {
         this.commands = new ArrayList<>();
         this.variables = new HashMap<>();
@@ -54,6 +57,9 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
 
     /**
      * Extracts a parsed figure from the parse tree.
+     *
+     * @param tree the tree
+     * @return the parsed figure
      */
     public ParsedFigure extractFigure(ParseTree tree) {
         // Clear previous state using the reset method
@@ -66,6 +72,8 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
 
     /**
      * Gets validation warnings collected during parsing.
+     *
+     * @return the warnings
      */
     public List<ValidationWarning> getWarnings() {
         return new ArrayList<>(warnings);
@@ -73,6 +81,8 @@ public class FigureDSLVisitor extends figureBaseVisitor<Void> {
 
     /**
      * Gets validation errors collected during parsing.
+     *
+     * @return the errors
      */
     public List<ValidationError> getErrors() {
         return new ArrayList<>(errors);

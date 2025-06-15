@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+/**
+ * The type Manage drones in proposal ui.
+ */
 public class ManageDronesInProposalUI extends AbstractUI {
 
     private static final int EXIT_OPTION = 0;
@@ -26,8 +29,19 @@ public class ManageDronesInProposalUI extends AbstractUI {
     private final AddDroneToProposalController addController = new AddDroneToProposalControllerImpl();
     private final RemoveDroneFromProposalController removeController = new RemoveDroneFromProposalControllerImpl();
 
+    /**
+     * The interface Value printer.
+     *
+     * @param <T> the type parameter
+     */
     @FunctionalInterface
     interface ValuePrinter<T> {
+        /**
+         * Print string.
+         *
+         * @param value the value
+         * @return the string
+         */
         String print(T value);
     }
 

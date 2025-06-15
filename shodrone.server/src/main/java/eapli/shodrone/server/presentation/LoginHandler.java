@@ -8,6 +8,9 @@ import java.util.Map;
 
 import static eapli.shodrone.server.presentation.Utils.*;
 
+/**
+ * The type Login handler.
+ */
 class LoginHandler implements HttpHandler {
 
     @Override

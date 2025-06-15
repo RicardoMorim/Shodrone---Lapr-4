@@ -19,6 +19,9 @@ public class DSLAnalyzerFacadeImpl implements DSLAnalyzerFacade {
     private final FigureDSLVisitor visitor;
     private final FigureDSLListener listener;
 
+    /**
+     * Instantiates a new Dsl analyzer facade.
+     */
     public DSLAnalyzerFacadeImpl() {
         this.visitor = new FigureDSLVisitor();
         this.listener = new FigureDSLListener();
@@ -123,15 +126,31 @@ public class DSLAnalyzerFacadeImpl implements DSLAnalyzerFacade {
         private final ParseTree parseTree;
         private final List<ValidationError> errors;
 
+        /**
+         * Instantiates a new Parse result.
+         *
+         * @param parseTree the parse tree
+         * @param errors    the errors
+         */
         public ParseResult(ParseTree parseTree, List<ValidationError> errors) {
             this.parseTree = parseTree;
             this.errors = errors;
         }
 
+        /**
+         * Gets parse tree.
+         *
+         * @return the parse tree
+         */
         public ParseTree getParseTree() {
             return parseTree;
         }
 
+        /**
+         * Gets errors.
+         *
+         * @return the errors
+         */
         public List<ValidationError> getErrors() {
             return errors;
         }

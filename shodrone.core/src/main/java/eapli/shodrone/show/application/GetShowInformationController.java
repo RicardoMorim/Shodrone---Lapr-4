@@ -8,15 +8,27 @@ import eapli.shodrone.infrastructure.persistence.PersistenceContext;
 
 import java.util.Optional;
 
+/**
+ * The type Get show information controller.
+ */
 public class GetShowInformationController {
 
     private final ShowRepository showRepository;
     private final ShowDTOMapper mapper = new ShowDTOMapper();
 
+    /**
+     * Instantiates a new Get show information controller.
+     */
     public GetShowInformationController() {
         this.showRepository = PersistenceContext.repositories().show();
     }
 
+    /**
+     * Gets show information.
+     *
+     * @param showIdOrName the show id or name
+     * @return the show information
+     */
     public ShowDTO getShowInformation(String showIdOrName) {
         if (showIdOrName == null || showIdOrName.isBlank()) return null;
 

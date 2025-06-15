@@ -8,6 +8,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * The type Command.
+ */
 @Getter
 public class Command implements ValueObject {
 
@@ -15,6 +18,13 @@ public class Command implements ValueObject {
     private final Map<String, Object> parameters;
     private final String originalText;
 
+    /**
+     * Instantiates a new Command.
+     *
+     * @param type         the type
+     * @param parameters   the parameters
+     * @param originalText the original text
+     */
     public Command(CommandType type, Map<String, Object> parameters, String originalText) {
         this.type = type;
         this.parameters = parameters != null ? new HashMap<>(parameters) : new HashMap<>();
@@ -22,14 +32,31 @@ public class Command implements ValueObject {
     }
 
 
+    /**
+     * Gets parameters.
+     *
+     * @return the parameters
+     */
     public Map<String, Object> getParameters() {
         return Collections.unmodifiableMap(parameters);
     }
 
+    /**
+     * Gets parameter.
+     *
+     * @param key the key
+     * @return the parameter
+     */
     public Object getParameter(String key) {
         return parameters.get(key);
     }
 
+    /**
+     * Has parameter boolean.
+     *
+     * @param key the key
+     * @return the boolean
+     */
     public boolean hasParameter(String key) {
         return parameters.containsKey(key);
     }

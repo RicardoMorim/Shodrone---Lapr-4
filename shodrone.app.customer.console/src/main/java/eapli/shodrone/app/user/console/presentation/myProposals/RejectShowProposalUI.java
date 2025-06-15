@@ -33,18 +33,10 @@ public class RejectShowProposalUI extends AbstractUI {
         }
 
         // Get optional feedback
-        System.out.println("\nWould you like to provide feedback for the rejection? (optional)");
-        String feedback = Console.readLine("Feedback (press Enter to skip): ");
-        if (feedback == null) {
-            feedback = "";
-        }
-        feedback = feedback.trim();
+        String feedback = "";
 
         // Confirm rejection
         System.out.println("\n⚠️  You are about to REJECT proposal " + proposalId);
-        if (!feedback.isEmpty()) {
-            System.out.println("Feedback: " + feedback);
-        }
 
         boolean confirm = Console.readBoolean("Are you sure you want to reject this proposal? (y/n): ");
         if (!confirm) {

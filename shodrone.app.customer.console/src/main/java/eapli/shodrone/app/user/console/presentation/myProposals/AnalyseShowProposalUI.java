@@ -6,6 +6,9 @@ import eapli.framework.io.util.Console;
 import java.io.*;
 import java.net.Socket;
 
+/**
+ * The type Analyse show proposal ui.
+ */
 public class AnalyseShowProposalUI extends AbstractUI {
     
     @Override

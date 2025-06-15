@@ -16,7 +16,16 @@ public class ParsedDroneScript implements ValueObject {
     private final Map<String, Object> variables;
     private final Map<String, DroneVariableType> variableTypes;
 
-    public ParsedDroneScript(DroneType droneType, String version, 
+    /**
+     * Instantiates a new Parsed drone script.
+     *
+     * @param droneType     the drone type
+     * @param version       the version
+     * @param commands      the commands
+     * @param variables     the variables
+     * @param variableTypes the variable types
+     */
+    public ParsedDroneScript(DroneType droneType, String version,
                              List<DroneCommand> commands, 
                              Map<String, Object> variables,
                              Map<String, DroneVariableType> variableTypes) {
@@ -27,42 +36,95 @@ public class ParsedDroneScript implements ValueObject {
         this.variableTypes = variableTypes != null ? new HashMap<>(variableTypes) : new HashMap<>();
     }
 
+    /**
+     * Gets drone type.
+     *
+     * @return the drone type
+     */
     public DroneType getDroneType() {
         return droneType;
     }
 
+    /**
+     * Gets version.
+     *
+     * @return the version
+     */
     public String getVersion() {
         return version;
     }
 
+    /**
+     * Gets commands.
+     *
+     * @return the commands
+     */
     public List<DroneCommand> getCommands() {
         return Collections.unmodifiableList(commands);
     }
 
+    /**
+     * Gets variables.
+     *
+     * @return the variables
+     */
     public Map<String, Object> getVariables() {
         return Collections.unmodifiableMap(variables);
     }
 
+    /**
+     * Gets variable types.
+     *
+     * @return the variable types
+     */
     public Map<String, DroneVariableType> getVariableTypes() {
         return Collections.unmodifiableMap(variableTypes);
     }
 
+    /**
+     * Gets command count.
+     *
+     * @return the command count
+     */
     public int getCommandCount() {
         return commands.size();
     }
 
+    /**
+     * Has commands boolean.
+     *
+     * @return the boolean
+     */
     public boolean hasCommands() {
         return !commands.isEmpty();
     }
 
+    /**
+     * Has variable boolean.
+     *
+     * @param variableName the variable name
+     * @return the boolean
+     */
     public boolean hasVariable(String variableName) {
         return variables.containsKey(variableName);
     }
 
+    /**
+     * Gets variable.
+     *
+     * @param variableName the variable name
+     * @return the variable
+     */
     public Object getVariable(String variableName) {
         return variables.get(variableName);
     }
 
+    /**
+     * Gets variable type.
+     *
+     * @param variableName the variable name
+     * @return the variable type
+     */
     public DroneVariableType getVariableType(String variableName) {
         return variableTypes.get(variableName);
     }

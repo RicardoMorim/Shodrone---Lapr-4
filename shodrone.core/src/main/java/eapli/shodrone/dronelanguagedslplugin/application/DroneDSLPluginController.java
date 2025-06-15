@@ -15,7 +15,7 @@ public interface DroneDSLPluginController {
      * @param dslCode the drone DSL code to test
      * @return validation result containing errors, warnings, parsed commands, and metadata
      * @throws IllegalArgumentException if the DSL code is null or empty
-     * @throws RuntimeException if validation fails due to system errors
+     * @throws RuntimeException         if validation fails due to system errors
      */
     DroneValidationResultDTO testDroneDSLCode(String dslCode);
 }

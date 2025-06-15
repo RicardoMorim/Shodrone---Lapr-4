@@ -15,6 +15,8 @@ import eapli.framework.presentation.console.menu.MenuRenderer;
 import eapli.framework.presentation.console.menu.VerticalMenuRenderer;
 
 /**
+ * The type Front menu.
+ *
  * @author Paulo Gandra Sousa
  */
 public class FrontMenu extends AbstractUI {

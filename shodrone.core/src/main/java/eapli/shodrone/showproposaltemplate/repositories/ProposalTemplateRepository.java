@@ -6,6 +6,9 @@ import eapli.shodrone.showproposaltemplate.domain.TemplateName;
 
 import java.util.Optional;
 
+/**
+ * The interface Proposal template repository.
+ */
 public interface ProposalTemplateRepository extends DomainRepository<TemplateName, ProposalTemplate> {
 
     /**

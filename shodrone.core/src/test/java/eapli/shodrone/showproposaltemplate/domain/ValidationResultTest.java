@@ -5,8 +5,14 @@ import java.util.List;
 import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Validation result test.
+ */
 class ValidationResultTest {
 
+    /**
+     * Constructor valid and no error messages should create instance.
+     */
     @Test
     void constructor_validAndNoErrorMessages_shouldCreateInstance() {
         ValidationResult result = new ValidationResult(true, Collections.emptyList());
@@ -14,6 +20,9 @@ class ValidationResultTest {
         assertTrue(result.errorMessages().isEmpty());
     }
 
+    /**
+     * Constructor invalid and with error messages should create instance.
+     */
     @Test
     void constructor_invalidAndWithErrorMessages_shouldCreateInstance() {
         List<String> errors = List.of("Error 1", "Error 2");
@@ -22,11 +31,17 @@ class ValidationResultTest {
         assertEquals(errors, result.errorMessages());
     }
 
+    /**
+     * Constructor null error messages should throw illegal argument exception.
+     */
     @Test
     void constructor_nullErrorMessages_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new ValidationResult(true, null));
     }
 
+    /**
+     * Error messages should return defensive copy.
+     */
     @Test
     void errorMessages_shouldReturnDefensiveCopy() {
         List<String> originalErrors = new java.util.ArrayList<>();
@@ -41,6 +56,9 @@ class ValidationResultTest {
         assertEquals(1, result.errorMessages().size(), "Internal list should not be affected by external modifications to original list.");
     }
 
+    /**
+     * Is valid getter should return correct status.
+     */
     @Test
     void isValid_getter_shouldReturnCorrectStatus() {
         ValidationResult resultValid = new ValidationResult(true, Collections.emptyList());
@@ -50,12 +68,18 @@ class ValidationResultTest {
         assertFalse(resultInvalid.isValid());
     }
 
+    /**
+     * Equals same instance should return true.
+     */
     @Test
     void equals_sameInstance_shouldReturnTrue() {
         ValidationResult result1 = new ValidationResult(true, Collections.emptyList());
         assertEquals(result1, result1);
     }
 
+    /**
+     * Equals different instances same values should return true.
+     */
     @Test
     void equals_differentInstancesSameValues_shouldReturnTrue() {
         ValidationResult result1 = new ValidationResult(false, List.of("Error"));
@@ -63,6 +87,9 @@ class ValidationResultTest {
         assertEquals(result1, result2);
     }
 
+    /**
+     * Equals different is valid should return false.
+     */
     @Test
     void equals_differentIsValid_shouldReturnFalse() {
         ValidationResult result1 = new ValidationResult(true, Collections.emptyList());
@@ -70,6 +97,9 @@ class ValidationResultTest {
         assertNotEquals(result1, result2);
     }
 
+    /**
+     * Equals different error messages should return false.
+     */
     @Test
     void equals_differentErrorMessages_shouldReturnFalse() {
         ValidationResult result1 = new ValidationResult(false, List.of("Error 1"));
@@ -77,18 +107,27 @@ class ValidationResultTest {
         assertNotEquals(result1, result2);
     }
 
+    /**
+     * Equals null object should return false.
+     */
     @Test
     void equals_nullObject_shouldReturnFalse() {
         ValidationResult result1 = new ValidationResult(true, Collections.emptyList());
         assertNotEquals(null, result1);
     }
 
+    /**
+     * Equals different class should return false.
+     */
     @Test
     void equals_differentClass_shouldReturnFalse() {
         ValidationResult result1 = new ValidationResult(true, Collections.emptyList());
         assertNotEquals("A string", result1);
     }
 
+    /**
+     * Hash code same values should be equal.
+     */
     @Test
     void hashCode_sameValues_shouldBeEqual() {
         ValidationResult result1 = new ValidationResult(false, List.of("Error"));
@@ -96,6 +135,9 @@ class ValidationResultTest {
         assertEquals(result1.hashCode(), result2.hashCode());
     }
 
+    /**
+     * Hash code different values should likely be different.
+     */
     @Test
     void hashCode_differentValues_shouldLikelyBeDifferent() {
         ValidationResult result1 = new ValidationResult(true, Collections.emptyList());

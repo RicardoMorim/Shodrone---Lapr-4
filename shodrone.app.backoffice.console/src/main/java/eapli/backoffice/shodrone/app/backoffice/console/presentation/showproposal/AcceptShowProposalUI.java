@@ -15,6 +15,9 @@ import org.apache.logging.log4j.Logger;
 import java.util.ArrayList;
 import java.util.Collection;
 
+/**
+ * The type Accept show proposal ui.
+ */
 public class AcceptShowProposalUI extends AbstractUI {
 
     private static final Logger LOGGER = LogManager.getLogger(AcceptShowProposalUI.class);

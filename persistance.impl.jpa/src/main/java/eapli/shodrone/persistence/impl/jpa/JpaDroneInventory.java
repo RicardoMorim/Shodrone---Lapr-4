@@ -9,12 +9,25 @@ import eapli.shodrone.drone.repositories.DroneInventory;
 import jakarta.persistence.TypedQuery;
 import java.util.Optional;
 
+/**
+ * The type Jpa drone inventory.
+ */
 public class JpaDroneInventory extends JpaAutoTxRepository<Drone, String, String> implements DroneInventory {
 
+    /**
+     * Instantiates a new Jpa drone inventory.
+     *
+     * @param autoTx the auto tx
+     */
     public JpaDroneInventory(TransactionalContext autoTx) {
         super(autoTx, "serialNumber");
     }
 
+    /**
+     * Instantiates a new Jpa drone inventory.
+     *
+     * @param puname the puname
+     */
     public JpaDroneInventory(String puname) {
         super(puname, "serialNumber");
     }

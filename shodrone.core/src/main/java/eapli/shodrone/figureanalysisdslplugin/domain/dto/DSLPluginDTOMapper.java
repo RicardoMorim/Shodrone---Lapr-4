@@ -12,6 +12,12 @@ import java.util.stream.Collectors;
 public class DSLPluginDTOMapper {
 
 
+    /**
+     * To validation result dto dsl validation result dto.
+     *
+     * @param result the result
+     * @return the dsl validation result dto
+     */
     public DSLValidationResultDTO toValidationResultDTO(DSLValidationResult result) {
         if (result == null) {
             return null;

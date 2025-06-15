@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * The type Show proposal test.
+ */
 class ShowProposalTest {    private Customer customer;
     private ShowRequest showRequest;
     private ExclusivityRequirements exclusivityContract;
@@ -37,6 +40,9 @@ class ShowProposalTest {    private Customer customer;
     private static final LocalDate DUMMY_DATE = LocalDate.of(2025, 1, 1);
     private static final String CREATED_BY_USER = "test.user@company.com";
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         // Use mocks or minimal real objects for ShowRequest and CreatedBy
@@ -86,7 +92,10 @@ class ShowProposalTest {    private Customer customer;
         return new ShowProposalFigure(figure, 1, mapping);
     }
 
-    // Constructor validation tests
+    /**
+     * Constructor valid parameters should create instance.
+     */
+// Constructor validation tests
     @Test
     void constructor_validParameters_shouldCreateInstance() {
         CreatedBy creator = CreatedBy.valueOf("user");
@@ -98,31 +107,47 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(ProposalStatus.PENDING, proposal.getStatus());
         assertNotNull(proposal.getCreationDate());
     }
+
+    /**
+     * Constructor null show request should throw illegal argument exception.
+     */
     @Test
     void constructor_nullShowRequest_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ShowProposal(null, CreatedBy.valueOf(createdBy)));
     }
 
+    /**
+     * Constructor null created by should throw illegal argument exception.
+     */
     @Test
     void constructor_nullCreatedBy_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ShowProposal(showRequest, null));
     }
 
+    /**
+     * Constructor empty created by should throw illegal argument exception.
+     */
     @Test
     void constructor_emptyCreatedBy_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ShowProposal(showRequest, CreatedBy.valueOf("")));
     }
 
+    /**
+     * Constructor blank created by should throw illegal argument exception.
+     */
     @Test
     void constructor_blankCreatedBy_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ShowProposal(showRequest, CreatedBy.valueOf("   ")));
     }
 
-    // Value object isolation tests - KEY REQUIREMENT
+    /**
+     * Constructor should create new instances of value objects.
+     */
+// Value object isolation tests - KEY REQUIREMENT
     @Test
     void constructor_shouldCreateNewInstancesOfValueObjects() {
         ShowProposal proposal = createValidShowProposal();
@@ -139,6 +164,9 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(showRequest.getPlace(), proposal.getShowPlace());
     }
 
+    /**
+     * Modifying proposal value objects should not affect original request.
+     */
     @Test
     void modifyingProposalValueObjects_shouldNotAffectOriginalRequest() {
         ShowProposal proposal = createValidShowProposal();
@@ -158,7 +186,10 @@ class ShowProposalTest {    private Customer customer;
         // This test documents the requirement for value object isolation
     }
 
-    // Reference preservation tests
+    /**
+     * Constructor should preserve show request reference.
+     */
+// Reference preservation tests
     @Test
     void constructor_shouldPreserveShowRequestReference() {
         ShowProposal proposal = createValidShowProposal();
@@ -168,6 +199,9 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(showRequest.identity(), proposal.getShowRequest().identity());
     }
 
+    /**
+     * Gets customer vat should return correct vat from request.
+     */
     @Test
     void getCustomerVat_shouldReturnCorrectVatFromRequest() {
         ShowProposal proposal = createValidShowProposal();
@@ -175,13 +209,19 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(expectedVat, proposal.getCustomerVat());
     }
 
-    // Business logic tests
+    /**
+     * Constructor should set status to pending.
+     */
+// Business logic tests
     @Test
     void constructor_shouldSetStatusToPending() {
         ShowProposal proposal = createValidShowProposal();
         assertEquals(ProposalStatus.PENDING, proposal.getStatus());
     }
 
+    /**
+     * Constructor should set creation date.
+     */
     @Test
     void constructor_shouldSetCreationDate() {
         LocalDateTime beforeCreation = LocalDateTime.now().minusSeconds(1);
@@ -193,19 +233,28 @@ class ShowProposalTest {    private Customer customer;
         assertTrue(proposal.getCreationDate().isBefore(CreationDate.valueOf(afterCreation)));
     }
 
-    // Identity and equality tests
+    /**
+     * Equals same object should return true.
+     */
+// Identity and equality tests
     @Test
     void equals_sameObject_shouldReturnTrue() {
         ShowProposal proposal = createValidShowProposal();
         assertEquals(proposal, proposal);
     }
 
+    /**
+     * Equals different class should return false.
+     */
     @Test
     void equals_differentClass_shouldReturnFalse() {
         ShowProposal proposal = createValidShowProposal();
         assertNotEquals(proposal, "not a proposal");
     }
 
+    /**
+     * Hash code should be consistent.
+     */
     @Test
     void hashCode_shouldBeConsistent() {
         ShowProposal proposal = createValidShowProposal();
@@ -215,7 +264,10 @@ class ShowProposalTest {    private Customer customer;
     }
 
 
-    // Status transition tests
+    /**
+     * Mark as sent from pending status should change status to sent.
+     */
+// Status transition tests
     @Test
     void markAsSent_fromPendingStatus_shouldChangeStatusToSent() {
         ShowProposal proposal = createValidShowProposal();
@@ -226,6 +278,9 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(ProposalStatus.SENT, proposal.getStatus());
     }
 
+    /**
+     * Mark as sent from non pending status should throw illegal state exception.
+     */
     @Test
     void markAsSent_fromNonPendingStatus_shouldThrowIllegalStateException() {
         ShowProposal proposal = createValidShowProposal();
@@ -234,6 +289,9 @@ class ShowProposalTest {    private Customer customer;
         assertThrows(IllegalStateException.class, () -> proposal.markAsSent());
     }
 
+    /**
+     * Mark show accepted from sent status should change status to accepted.
+     */
     @Test
     void markShowAccepted_fromSentStatus_shouldChangeStatusToAccepted() {
         ShowProposal proposal = createValidShowProposal();
@@ -245,6 +303,9 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(ProposalStatus.ACCEPTED, proposal.getStatus());
     }
 
+    /**
+     * Mark show accepted from non sent status should throw illegal state exception.
+     */
     @Test
     void markShowAccepted_fromNonSentStatus_shouldThrowIllegalStateException() {
         ShowProposal proposal = createValidShowProposal();
@@ -253,6 +314,9 @@ class ShowProposalTest {    private Customer customer;
         assertThrows(IllegalStateException.class, () -> proposal.markShowAccepted());
     }
 
+    /**
+     * Mark show created from accepted status should change status to show created.
+     */
     @Test
     void markShowCreated_fromAcceptedStatus_shouldChangeStatusToShowCreated() {
         ShowProposal proposal = createValidShowProposal();
@@ -265,6 +329,9 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(ProposalStatus.SHOW_CREATED, proposal.getStatus());
     }
 
+    /**
+     * Mark show created from non accepted status should throw illegal state exception.
+     */
     @Test
     void markShowCreated_fromNonAcceptedStatus_shouldThrowIllegalStateException() {
         ShowProposal proposal = createValidShowProposal();
@@ -273,6 +340,9 @@ class ShowProposalTest {    private Customer customer;
         assertThrows(IllegalStateException.class, () -> proposal.markShowCreated());
     }
 
+    /**
+     * Status transition workflow full flow should work correctly.
+     */
     @Test
     void statusTransitionWorkflow_fullFlow_shouldWorkCorrectly() {
         ShowProposal proposal = createValidShowProposal();
@@ -293,6 +363,9 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(ProposalStatus.SHOW_CREATED, proposal.getStatus());
     }
 
+    /**
+     * Send to client from pending status should change status to sent.
+     */
     @Test
     void sendToClient_fromPendingStatus_shouldChangeStatusToSent() {
         ShowProposal proposal = createValidShowProposal();
@@ -303,6 +376,9 @@ class ShowProposalTest {    private Customer customer;
         assertEquals(ProposalStatus.SENT, proposal.getStatus());
     }
 
+    /**
+     * Send to client from non pending status should throw illegal state exception.
+     */
     @Test
     void sendToClient_fromNonPendingStatus_shouldThrowIllegalStateException() {
         ShowProposal proposal = createValidShowProposal();

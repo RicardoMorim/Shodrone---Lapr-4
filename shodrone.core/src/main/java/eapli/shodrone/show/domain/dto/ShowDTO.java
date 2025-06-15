@@ -6,23 +6,67 @@ import lombok.Getter;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * The type Show dto.
+ */
 @DTO
 @Getter
 public class ShowDTO {
+    /**
+     * The Id.
+     */
     public final Long id;
+    /**
+     * The Date.
+     */
     public final String date;
+    /**
+     * The Time.
+     */
     public final String time;
+    /**
+     * The Location.
+     */
     public final String location;
+    /**
+     * The Duration.
+     */
     public final String duration;
+    /**
+     * The Drone models.
+     */
     public final List<String> droneModels;
+    /**
+     * The Figures.
+     */
     public final List<String> figures;
 
-    // Constructor for US372 (simple info)
+    /**
+     * Instantiates a new Show dto.
+     *
+     * @param id       the id
+     * @param date     the date
+     * @param time     the time
+     * @param location the location
+     * @param duration the duration
+     */
+// Constructor for US372 (simple info)
     public ShowDTO(Long id, String date, String time, String location, String duration) {
         this(id, date, time, location, duration, null, null);
     }
 
-    // Constructor for US373 (detailed info)
+    /**
+     * Instantiates a new Show dto.
+     *
+     * @param id          the id
+     * @param date        the date
+     * @param time        the time
+     * @param location    the location
+     * @param duration    the duration
+     * @param droneModels the drone models
+     * @param figures     the figures
+     */
+// Constructor for US373 (detailed info)
     public ShowDTO(Long id, String date, String time, String location, String duration,
                    List<String> droneModels, List<String> figures) {
         this.id = id;

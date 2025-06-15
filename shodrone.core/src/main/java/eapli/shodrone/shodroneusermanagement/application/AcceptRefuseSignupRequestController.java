@@ -51,9 +51,9 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
  * The other approach {@link AcceptRefuseSignupRequestControllerEventfulImpl}
  * uses events (i.e.
  * {@link eapli.ecafeteria.cafeteriausermanagement.domain.events.NewUserRegisteredFromSignupEvent
- * NewUserRegisteredFromSignupEvent}*,
+ * NewUserRegisteredFromSignupEvent}**,
  * {@link eapli.ecafeteria.cafeteriausermanagement.domain.events.SignupAcceptedEvent
- * SignupAcceptedEvent}*)
+ * SignupAcceptedEvent}**)
  * to decouple the different steps of the process. This makes
  * the system more flexible if there is the need to change the actual
  * process, enforces the SRP, but increases the complexity, e.g., there is
@@ -62,10 +62,10 @@ import eapli.shodrone.shodroneusermanagement.domain.SignupRequest;
  * compensate (rollback) and there is no temporal coupling so the system needs
  * to handle "waiting" for something to happen before proceeding (see
  * {@link eapli.ecafeteria.cafeteriausermanagement.application.eventhandlers.NewUserRegisteredFromSignupWatchDog
- * NewUserRegisteredFromSignupWatchDog}*
+ * NewUserRegisteredFromSignupWatchDog}**
  * and
  * {@link eapli.ecafeteria.cafeteriausermanagement.application.eventhandlers.AddCafeteriaUserOnSignupAcceptedController
- * AddCafeteriaUserOnSignupAcceptedController}*)
+ * AddCafeteriaUserOnSignupAcceptedController}**)
  */
 public interface AcceptRefuseSignupRequestController {
 

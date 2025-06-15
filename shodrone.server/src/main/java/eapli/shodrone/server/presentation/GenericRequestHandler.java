@@ -8,6 +8,9 @@ import java.util.Map;
 
 import static eapli.shodrone.server.presentation.Utils.*;
 
+/**
+ * The type Generic request handler.
+ */
 class GenericRequestHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {

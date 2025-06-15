@@ -72,11 +72,15 @@ public class ShowProposalDTO {
     /**
      * The show description.
      */
-    public ShowDescription showDescription;    /**
+    public ShowDescription showDescription;
+    /**
      * The exclusivity contract details.
      */
     public String exclusivityContract;
 
+    /**
+     * The Position.
+     */
     public String position;
 
     /**
@@ -94,7 +98,7 @@ public class ShowProposalDTO {
      */
     public boolean hasVideo;
 
-     /**
+    /**
      * Map of drone model names to their quantities
      */
     public Map<String, Integer> droneModelQuantities;
@@ -104,7 +108,9 @@ public class ShowProposalDTO {
      */
     public ShowProposalDTO() {
         // Default constructor for framework usage
-    }    /**
+    }
+
+    /**
      * Instantiates a new Show proposal dto.
      *
      * @param id                   the id
@@ -123,7 +129,8 @@ public class ShowProposalDTO {
      * @param videoFileName        the video file name
      * @param videoFilePath        the video file path
      * @param hasVideo             whether proposal has video
-     * @param droneModelQuantities map of drone models and their quantities 
+     * @param droneModelQuantities map of drone models and their quantities
+     * @param position             the position
      */
     public ShowProposalDTO(Long id, Long showRequestId, String customerName, String customerVat,
                            Integer totalDroneCount, String status, String creationDate, String createdBy,

@@ -22,6 +22,9 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 
+/**
+ * The type Proposal template management service.
+ */
 @ApplicationService
 public class ProposalTemplateManagementServiceImpl implements ProposalTemplateManagementService {
 

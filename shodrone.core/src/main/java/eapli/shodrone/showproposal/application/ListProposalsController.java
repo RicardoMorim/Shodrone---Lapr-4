@@ -13,6 +13,7 @@ public interface ListProposalsController {
     /**
      * Get SENT proposals for a customer identified by VAT string
      * Customer representatives can only see proposals in SENT status
+     *
      * @param vatString The VAT number as string
      * @return List of SENT ShowProposal objects for the customer
      */
@@ -20,6 +21,7 @@ public interface ListProposalsController {
 
     /**
      * Get proposals for a specific customer by VAT number (filtered to SENT status)
+     *
      * @param customerVat The customer VAT number
      * @return List of SENT ShowProposal objects
      */

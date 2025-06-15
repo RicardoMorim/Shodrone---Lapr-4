@@ -10,9 +10,17 @@ import eapli.shodrone.usermanagement.domain.ShodroneRoles;
 
 import java.util.Map;
 
+/**
+ * The type Login request.
+ */
 public class LoginRequest extends ShodroneProtocolRequest {
     private final Map<String, String> params;
 
+    /**
+     * Instantiates a new Login request.
+     *
+     * @param params the params
+     */
     public LoginRequest(Map<String, String> params) {
         super("LOGIN");
         this.params = params;

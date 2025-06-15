@@ -7,6 +7,9 @@ import eapli.shodrone.showproposaltemplate.domain.dto.ProposalTemplateDTO;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * The interface Proposal template controller.
+ */
 public interface ProposalTemplateController {
 
     /**
@@ -14,10 +17,10 @@ public interface ProposalTemplateController {
      *
      * @param dto The DTO containing the template data.
      * @return The DTO of the registered template.
-     * @throws IllegalArgumentException if the DTO is invalid or validation fails.
-     * @throws IllegalStateException if a template with the same name already exists.
+     * @throws IllegalArgumentException    if the DTO is invalid or validation fails.
+     * @throws IllegalStateException       if a template with the same name already exists.
      * @throws IntegrityViolationException if a persistence integrity issue occurs.
-     * @throws ConcurrencyException if a data concurrency issue occurs.
+     * @throws ConcurrencyException        if a data concurrency issue occurs.
      */
     ProposalTemplateDTO registerProposalTemplate(ProposalTemplateDTO dto)
             throws IllegalArgumentException, IllegalStateException, IntegrityViolationException, ConcurrencyException;
@@ -41,15 +44,27 @@ public interface ProposalTemplateController {
      * Updates an existing proposal template.
      *
      * @param templateName The name of the template to update.
-     * @param dto The DTO containing the updated data.
+     * @param dto          The DTO containing the updated data.
      * @return The DTO of the updated template.
-     * @throws IllegalArgumentException if the DTO is invalid, template not found, or validation fails.
+     * @throws IllegalArgumentException    if the DTO is invalid, template not found, or validation fails.
      * @throws IntegrityViolationException if a persistence integrity issue occurs.
-     * @throws ConcurrencyException if a data concurrency issue occurs.
+     * @throws ConcurrencyException        if a data concurrency issue occurs.
      */
     ProposalTemplateDTO updateProposalTemplate(String templateName, ProposalTemplateDTO dto)
             throws IllegalArgumentException, IntegrityViolationException, ConcurrencyException;
 
+    /**
+     * List available template files list.
+     *
+     * @return the list
+     */
     List<String> listAvailableTemplateFiles();
+
+    /**
+     * Read template file string.
+     *
+     * @param filePath the file path
+     * @return the string
+     */
     String readTemplateFile(String filePath);
 }

@@ -18,6 +18,9 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * The type Proposal template controller.
+ */
 @UseCaseController
 public class ProposalTemplateControllerImpl implements ProposalTemplateController {
 
@@ -27,10 +30,18 @@ public class ProposalTemplateControllerImpl implements ProposalTemplateControlle
     private final AuthorizationService authz = AuthzRegistry.authorizationService();
     private final TemplateFileService fileService = new TemplateFileService();
 
+    /**
+     * Instantiates a new Proposal template controller.
+     *
+     * @param templateService the template service
+     */
     public ProposalTemplateControllerImpl(ProposalTemplateManagementService templateService) {
         this.templateService = templateService;
     }
 
+    /**
+     * Instantiates a new Proposal template controller.
+     */
     public ProposalTemplateControllerImpl() {
         this.templateService = new ProposalTemplateManagementServiceImpl();
     }

@@ -76,6 +76,11 @@ public class ShowProposalFigure implements ValueObject {
         return new ShowProposalFigure(figure, position, droneTypeToModelMapping);
     }
 
+    /**
+     * Sets show proposal.
+     *
+     * @param showProposal the show proposal
+     */
     public void setShowProposal(ShowProposal showProposal) {
         this.showProposal = showProposal;
     }

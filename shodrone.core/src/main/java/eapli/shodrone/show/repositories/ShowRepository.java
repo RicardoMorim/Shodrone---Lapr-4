@@ -6,6 +6,9 @@ import eapli.shodrone.show.domain.Show;
 
 import java.util.Optional;
 
+/**
+ * The interface Show repository.
+ */
 public interface ShowRepository extends DomainRepository<Long, Show> {
     /**
      * Finds a show request by its unique code.

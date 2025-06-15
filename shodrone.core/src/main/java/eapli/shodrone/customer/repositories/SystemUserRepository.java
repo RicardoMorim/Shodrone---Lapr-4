@@ -5,6 +5,9 @@ import eapli.framework.infrastructure.authz.domain.model.Username;
 
 import java.util.Optional;
 
+/**
+ * The interface System user repository.
+ */
 public interface SystemUserRepository {
     /**
      * Find all active system users.

@@ -6,6 +6,9 @@ import eapli.shodrone.usermanagement.domain.ShodronePasswordPolicy;
 import eapli.framework.infrastructure.authz.application.AuthzRegistry;
 import eapli.framework.infrastructure.authz.domain.model.PlainTextEncoder;
 
+/**
+ * The type Shodrone server daemon.
+ */
 public final class ShodroneServerDaemon {
 
     private static final int TCP_SERVER_PORT = 12345;
@@ -15,6 +18,11 @@ public final class ShodroneServerDaemon {
         // Prevent instantiation
     }
 
+    /**
+     * Main.
+     *
+     * @param args the args
+     */
     public static void main(final String[] args) {
         System.out.println("Configuring Shodrone Server Daemon...");
 

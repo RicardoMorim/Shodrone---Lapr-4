@@ -14,6 +14,7 @@ public interface RegisterCustomerController {
      * Manual data for the representative is required
      * The exact mechanism (transactional vs. eventful) depends on the implementation.
      *
+     * @param name            the name
      * @param customerVat     The VAT number of the customer.
      * @param customerStreet  The street address of the customer.
      * @param customerCity    The city of the customer.
@@ -41,6 +42,7 @@ public interface RegisterCustomerController {
     /**
      * Register customer and representative customer.
      *
+     * @param name            the name
      * @param customerVat     the customer vat
      * @param customerStreet  the customer street
      * @param customerCity    the customer city

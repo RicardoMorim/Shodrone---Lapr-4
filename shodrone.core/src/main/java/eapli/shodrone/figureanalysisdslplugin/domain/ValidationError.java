@@ -4,6 +4,9 @@ import eapli.framework.domain.model.ValueObject;
 
 import java.util.Objects;
 
+/**
+ * The type Validation error.
+ */
 public class ValidationError implements ValueObject {
 
     private final int line;
@@ -11,6 +14,14 @@ public class ValidationError implements ValueObject {
     private final String message;
     private final ErrorType errorType;
 
+    /**
+     * Instantiates a new Validation error.
+     *
+     * @param line      the line
+     * @param column    the column
+     * @param message   the message
+     * @param errorType the error type
+     */
     public ValidationError(int line, int column, String message, ErrorType errorType) {
         this.line = line;
         this.column = column;
@@ -18,18 +29,38 @@ public class ValidationError implements ValueObject {
         this.errorType = errorType;
     }
 
+    /**
+     * Gets line.
+     *
+     * @return the line
+     */
     public int getLine() {
         return line;
     }
 
+    /**
+     * Gets column.
+     *
+     * @return the column
+     */
     public int getColumn() {
         return column;
     }
 
+    /**
+     * Gets message.
+     *
+     * @return the message
+     */
     public String getMessage() {
         return message;
     }
 
+    /**
+     * Gets error type.
+     *
+     * @return the error type
+     */
     public ErrorType getErrorType() {
         return errorType;
     }

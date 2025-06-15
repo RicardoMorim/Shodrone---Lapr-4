@@ -8,8 +8,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+/**
+ * The type Proposal template dto mapper.
+ */
 public class ProposalTemplateDTOMapper {
 
+    /**
+     * To dto proposal template dto.
+     *
+     * @param template the template
+     * @return the proposal template dto
+     */
     public ProposalTemplateDTO toDTO(ProposalTemplate template) {
         if (template == null) {
             return null;
@@ -23,6 +32,12 @@ public class ProposalTemplateDTOMapper {
         );
     }
 
+    /**
+     * To dto list list.
+     *
+     * @param templates the templates
+     * @return the list
+     */
     public List<ProposalTemplateDTO> toDTOList(Iterable<ProposalTemplate> templates) {
         if (templates == null) {
             return new ArrayList<>();

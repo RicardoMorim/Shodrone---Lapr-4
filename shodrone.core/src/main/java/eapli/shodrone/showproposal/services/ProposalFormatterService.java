@@ -2,12 +2,32 @@ package eapli.shodrone.showproposal.services;
 
 import eapli.shodrone.showproposal.domain.ShowProposal;
 
+/**
+ * The type Proposal formatter service.
+ */
 public class ProposalFormatterService {
 
+    /**
+     * The enum Format.
+     */
     public enum Format {
-        PDF, HTML
+        /**
+         * Pdf format.
+         */
+        PDF,
+        /**
+         * Html format.
+         */
+        HTML
     }
 
+    /**
+     * Format proposal string.
+     *
+     * @param proposal the proposal
+     * @param format   the format
+     * @return the string
+     */
     public String formatProposal(ShowProposal proposal, Format format) {
         switch (format) {
             case PDF:

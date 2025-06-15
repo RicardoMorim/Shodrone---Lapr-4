@@ -96,10 +96,10 @@ int main(int argc, char *argv[]) {
     }
 
     // Run the simulation
-    run_hybrid_time_steps(env, max_time, num_drones, drone_schedule,
-                         warning_flags, hard_collision_flags, &events,
-                         &events_count, &events_capacity, &collision_count,
-                         &abort_simulation, &abort_time);
+    run_hybrid_time_steps_lockstep(env, max_time, num_drones, drone_schedule, 
+                                  warning_flags, hard_collision_flags, &events, 
+                                  &events_count, &events_capacity, &collision_count, 
+                                  &abort_simulation, &abort_time);
 
     // Print final summary 
     for (int i = 0; i < num_drones; i++) {

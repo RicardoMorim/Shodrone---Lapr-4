@@ -30,7 +30,10 @@ public final class ShodroneServerDaemon {
         final ShodroneServer server = new ShodroneServer(TCP_SERVER_PORT, HTTP_PORT);
         server.start();
 
-        System.out.println("Exiting Shodrone Server Daemon.");
-        System.exit(0);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            server.stop();
+            System.out.println("Exiting Shodrone Server Daemon.");
+        }));
+
     }
 }

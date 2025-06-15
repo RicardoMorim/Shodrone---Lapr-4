@@ -2,6 +2,7 @@ package eapli.shodrone.showrequest.domain;
 
 import eapli.shodrone.customer.domain.Address;
 import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.CustomerName;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.figure.domain.FigureCode;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +38,8 @@ class ShowRequestTest {
     void setUp() {
         customer = new Customer(
                 VATNumber.valueOf("PT123456789"),
-                Address.valueOf("Street", "City", "1234-567", "Country")
+                Address.valueOf("Street", "City", "1234-567", "Country"),
+                CustomerName.valueOf("Ricardo")
         );
         place = Place.valueOf("Test Street", "Test City", "1234-567", "Test Country");
         // Corrected Time initialization

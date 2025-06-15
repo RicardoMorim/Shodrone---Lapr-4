@@ -2,6 +2,7 @@ package eapli.shodrone.show.domain;
 
 import eapli.shodrone.customer.domain.Address;
 import eapli.shodrone.customer.domain.Customer;
+import eapli.shodrone.customer.domain.CustomerName;
 import eapli.shodrone.customer.domain.VATNumber;
 import eapli.shodrone.drone.domain.DroneModel;
 import eapli.shodrone.showproposal.domain.CreatedBy;
@@ -53,7 +54,7 @@ class ShowTest {
         Address addr = new Address("Main Street", "Showville", "12345", "CountryX");
         VATNumber vatNumber = VATNumber.valueOf("PT123456789");
 
-        customer = new Customer(vatNumber, addr);
+        customer = new Customer(vatNumber, addr, CustomerName.valueOf("John Doe"));
         showRequest = new ShowRequest(
                 customer,
                 Place.valueOf("Main Street", "Showville", "12345", "CountryX"),

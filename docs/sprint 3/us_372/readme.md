@@ -167,16 +167,15 @@ Implementation:
   - Focused on enabling the retrieval of scheduled shows for the authenticated customer representative.
   - Ensured that only shows belonging to the logged-in customer are returned, using the customer representative’s username to resolve their identity and associated VAT number of their customer.
   - Designed the domain model and repository interfaces to support efficient queries by customer VAT.
-  
+
 - **Refinements**:
   - Introduced a DTO and mapper to decouple the domain from the presentation layer and ensure only the required fields are exposed.
   - Implemented the server protocol handler to parse requests, invoke the controller, and format the response for the UI.
   - Added error handling for missing parameters and empty results, providing clear feedback to the user.
-  
+
 - **Finalization**:
   - Integrated the UI with the server protocol, allowing the customer to select "Check My Show Dates" and view their scheduled shows.
   - Verified the end-to-end flow through acceptance and integration tests, ensuring correct data retrieval, formatting, and security.
-
 
 
 ## 8. Observations

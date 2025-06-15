@@ -28,7 +28,7 @@ _As a Customer, I want to accept/reject a proposal using the Customer App. I may
 
 ## 3. Analysis
 
-![Domain Model](3.analysis/svg/domain-model-us371.svg "Domain Model for US371")
+![Domain Model](3.analysis/svg/domain-model-expert-us371.svg "Domain Model for US371")
 
 ## 4. Design
 
@@ -63,6 +63,10 @@ Demonstration Instructions:
 - If rejecting, provide feedback in the designated field. 
 - Verify that the proposal's status is updated and feedback is stored.
 
-## 7. Observations
+## 7. Thought Process
+
+
+
+## 8. Observations
 
 - N/A

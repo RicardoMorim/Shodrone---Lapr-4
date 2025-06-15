@@ -1,0 +1,80 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Customer" as CUST
+participant "AcceptRejectProposalUI" as UI <<presentation>>
+participant "CustomerApp" as APP <<app>>
+participant "ShodroneServer" as SERVER <<server>>
+participant "ShodroneProtocolMessageParser" as PARSER <<server>>
+participant "AcceptRejectProposalRequest" as REQ <<server>>
+participant "AcceptRejectProposalController" as CTRL <<application>>
+participant "PersistenceContext" as PS <<persistence>>
+database "ProposalRepository" as PROPREP <<repository>>
+database "CustomerRepresentativeRepositoryInterface" as REPOR <<repository>>
+database "SystemUserRepository" as USERREP <<repository>>
+participant "ProposalDTOMapper" as MAPPER <<domain>>
+
+activate CUST
+
+    CUST -> UI: Selects "Accept/Reject Proposal"
+    activate UI
+
+        UI -> APP: send ACCEPT_REJECT_PROPOSAL;username=...
+        activate APP
+
+            APP -> SERVER: connect and send request
+            activate SERVER
+
+                SERVER -> PARSER: parse(request)
+                activate PARSER
+
+                    PARSER -> REQ: new AcceptRejectProposalRequest(params)
+                    activate REQ
+
+                        REQ -> CTRL: acceptRejectProposal(username, proposalId, feedback)
+                        activate CTRL
+
+                            CTRL -> USERREP: findByUsername(username)
+                            activate USERREP
+                                USERREP --> CTRL: SystemUser
+                            deactivate USERREP
+
+                            CTRL -> REPOR: findByEmail(user.email)
+                            activate REPOR
+                                REPOR --> CTRL: CustomerRepresentative
+                            deactivate REPOR
+
+                            CTRL -> PROPREP: findByCustomerVat(vatNumber)
+                            activate PROPREP
+                                PROPREP --> CTRL: Iterable<Proposal>
+                            deactivate PROPREP
+
+                            CTRL -> MAPPER: toDTOList(proposals)
+                            activate MAPPER
+                                MAPPER --> CTRL: List<ProposalDTO>
+                            deactivate MAPPER
+
+                            CTRL --> REQ: List<ProposalDTO>
+                        deactivate CTRL
+
+                        REQ -> REQ: format response string
+                        REQ --> PARSER: response
+                    deactivate REQ
+
+                PARSER --> SERVER: response
+            deactivate PARSER
+
+            SERVER --> APP: response
+        deactivate SERVER
+
+        APP --> UI: response
+    deactivate APP
+
+    UI -> CUST: Display list of proposals (status, feedback, etc.)
+deactivate UI
+
+@enduml

@@ -88,63 +88,7 @@ Caso, na validação do drone program, esta der inválida, é necessário guarda
 
 ### 4.4. Acceptance Tests
 
-*Test 1:* Verifies that the system enforces the existence of a plugin for each different drone language.
-
-*Refers to Acceptance Criteria:* US345.1
-
-    @Test
-    void droneModelWithoutPlugin_shouldNotBeUsable() {
-        DroneModel model = new DroneModel("X500", "Rust");
-        assertFalse(pluginRegistry.isPluginRegisteredFor(model.getLanguage()));
-    }
-
-*()*
-
-*Test 2:* Verifies that the system allows registering a plugin for a given drone language.
-*Refers to Acceptance Criteria:* US345.2
-
-    @Test
-    void registerPluginForDroneLanguage_shouldSucceed() {
-        DroneLanguagePlugin rustPlugin = new DroneLanguagePlugin("RustPlugin", "Rust");
-        pluginRegistry.registerPlugin(rustPlugin);
-        
-        assertTrue(pluginRegistry.isPluginRegisteredFor("Rust"));
-    }
-
-*()*
-
-
-*Test 3:* Verifies that each plugin implements a common validation interface used by the system.
-
-*Refers to Acceptance Criteria:* US345.3
-
-    @Test
-    void pluginMustImplementValidationInterface() {
-        DroneLanguagePlugin plugin = new LuaDronePlugin();
-        assertTrue(plugin instanceof DroneLanguagePlugin);
-
-        assertDoesNotThrow(() -> plugin.validate("validCode();"));
-    }
-
-*()*
-
-*Test 4:* Verifies that the system uses the correct plugin to validate a drone program based on the drone model's language.
-
-*Refers to Acceptance Criteria:* US345.4
-
-    @Test
-    void validateProgram_shouldUseCorrectPlugin() {
-        pluginRegistry.registerPlugin("Python", new PythonDronePlugin());
-        DroneModel model = new DroneModel("D200", "Python");
-        String code = "move_forward()";
-
-        DroneLanguagePlugin plugin = pluginRegistry.getPlugin(model.getLanguage());
-        boolean result = plugin.validate(code);
-    
-        assertTrue(result);
-    }
-
-*()*
+- N/A
 
 
 ## 5. Implementation

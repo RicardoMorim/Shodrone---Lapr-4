@@ -79,6 +79,61 @@ public class FigureBootstrapper implements Action {
                     Set.of(DroneType.valueOf("FIXED_WING"))
             ));
 
+            figRepo.save(new Figure(
+                    FigureCode.valueOf("FIG-004"),
+                    FigureDescription.valueOf("Line and Rectangle choreography"),
+                    DSLCode.valueOf("dsl-figure-1"),
+                    DSLVersion.valueOf("1.1.23"),
+                    FigureType.DYNAMIC,
+                    cat1,
+                    Set.of(Keyword.valueOf("line"), Keyword.valueOf("rectangle"), Keyword.valueOf("sample")),
+                    designer,
+                    null,
+                    Set.of(DroneType.valueOf("droneTypeA"))
+            ));
+
+
+            figRepo.save(new Figure(
+                    FigureCode.valueOf("FIG-005"),
+                    FigureDescription.valueOf("Rectangle choreography"),
+                    DSLCode.valueOf("dsl-figure-2"),
+                    DSLVersion.valueOf("1.1.23"),
+                    FigureType.DYNAMIC,
+                    cat2,
+                    Set.of(Keyword.valueOf("rectangle"), Keyword.valueOf("sample")),
+                    designer,
+                    null,
+                    Set.of(DroneType.valueOf("droneTypeA"))
+            ));
+
+
+            figRepo.save(new Figure(
+                    FigureCode.valueOf("FIG-006"),
+                    FigureDescription.valueOf("Circle and Circumference choreography"),
+                    DSLCode.valueOf("dsl-figure-3"),
+                    DSLVersion.valueOf("1.1.23"),
+                    FigureType.DYNAMIC,
+                    cat2,
+                    Set.of(Keyword.valueOf("circle"), Keyword.valueOf("circumference"), Keyword.valueOf("sample")),
+                    designer,
+                    null,
+                    Set.of(DroneType.valueOf("droneTypeA"))
+            ));
+
+
+            figRepo.save(new Figure(
+                    FigureCode.valueOf("FIG-007"),
+                    FigureDescription.valueOf("Line and Rectangle with rotation"),
+                    DSLCode.valueOf("dsl-figure-4"),
+                    DSLVersion.valueOf("1.1.23"),
+                    FigureType.DYNAMIC,
+                    cat1,
+                    Set.of(Keyword.valueOf("line"), Keyword.valueOf("rectangle"), Keyword.valueOf("rotation"), Keyword.valueOf("sample")),
+                    designer,
+                    null,
+                    Set.of(DroneType.valueOf("droneTypeA"))
+            ));
+
             tx.commit();
             System.out.println("Bootstrapped Figures.");
             return true;

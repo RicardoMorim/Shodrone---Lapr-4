@@ -68,12 +68,12 @@ The ShowTestLauncher is the main class for this functionality. It performs the f
 
 ### 4.3. Applied Patterns
 
-- N/A ??
+- N/A 
 
 
 ### 4.4. Acceptance Tests
 
-- N/A ??
+- N/A 
 
 
 ## 5. Implementation
